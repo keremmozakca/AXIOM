@@ -1,0 +1,141 @@
+// Moves the player with a CharacterController: camera-relative walking, sprinting, jumping, gravity
+// and sliding off slopes that are steeper than the slope limit.
+// Reads intent from PlayerInputReader, numbers from PlayerMovementSettings and "am I crouching?" from PlayerStance.
+// Other systems (animation, noise, AI) read the public state below or listen to the events.
+using System;
+using UnityEngine;
+
+namespace Axiom.Player
+{
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerMotor : MonoBehaviour
+    {
+        [SerializeField] private PlayerMovementSettings settings;
+        [SerializeField] private PlayerInputReader input;
+        [SerializeField] private PlayerStance stance;
+        [SerializeField] private CharacterController controller;
+        [Tooltip("Usually the Main Camera. Movement is relative to where it looks.")]
+        [SerializeField] private Transform cameraTransform;
+
+        public event Action Jumped;
+        public event Action<float> Landed; // argument: downward speed at the moment of landing
+
+        public Vector3 HorizontalVelocity => horizontalVelocity;
+        public float CurrentSpeed => horizontalVelocity.magnitude;
+        public bool IsGrounded { get; private set; }
+        public bool IsSprinting { get; private set; }
+
+        private Vector3 horizontalVelocity;
+        private float verticalVelocity;
+        private float rotationVelocity;
+        private float lastGroundedTime = float.NegativeInfinity;
+        private float lastJumpPressedTime = float.NegativeInfinity;
+        private Vector3 groundNormal = Vector3.up;
+
+        private void Reset() => controller = GetComponent<CharacterController>();
+
+        // Slope limit and step offset are copied from the settings asset once, at start.
+        private void Awake() => ApplyControllerSettings();
+
+        private void OnEnable() => input.JumpPressed += OnJumpPressed;
+
+        private void OnDisable() => input.JumpPressed -= OnJumpPressed;
+
+        private void OnJumpPressed() => lastJumpPressedTime = Time.time;
+
+        private void ApplyControllerSettings()
+        {
+            controller.slopeLimit = settings.slopeLimit;
+            controller.stepOffset = settings.stepOffset;
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            UpdateGroundedState();
+
+            Vector3 moveDirection = GetCameraRelativeInput();
+            UpdateHorizontalVelocity(moveDirection, dt);
+            UpdateVerticalVelocity(dt);
+
+            Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity + GetSteepSlopeSlide();
+            groundNormal = Vector3.up; // refreshed by OnControllerColliderHit during Move
+            controller.Move(velocity * dt);
+
+            RotateTowards(moveDirection, dt);
+        }
+
+        // controller.isGrounded is the result of the last Move call.
+        private void UpdateGroundedState()
+        {
+            bool wasGrounded = IsGrounded;
+            IsGrounded = controller.isGrounded;
+            if (IsGrounded) lastGroundedTime = Time.time;
+            if (IsGrounded && !wasGrounded) Landed?.Invoke(-verticalVelocity);
+        }
+
+        // Turns the 2D stick/WASD value into a world direction on the ground plane, relative to the camera.
+        private Vector3 GetCameraRelativeInput()
+        {
+            Vector2 raw = Vector2.ClampMagnitude(input.Move, 1f);
+            Vector3 forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
+            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            return forward * raw.y + right * raw.x;
+        }
+
+        private void UpdateHorizontalVelocity(Vector3 moveDirection, float dt)
+        {
+            bool hasInput = moveDirection.sqrMagnitude > 0.01f;
+            IsSprinting = hasInput && input.SprintHeld && !stance.IsCrouching;
+
+            float targetSpeed = stance.IsCrouching ? settings.crouchSpeed
+                : IsSprinting ? settings.sprintSpeed
+                : settings.walkSpeed;
+            Vector3 targetVelocity = moveDirection * targetSpeed; // analog stick: half push = half speed
+
+            float rate = !IsGrounded ? settings.airAcceleration
+                : hasInput ? settings.acceleration
+                : settings.deceleration;
+            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, rate * dt);
+        }
+
+        private void UpdateVerticalVelocity(float dt)
+        {
+            if (IsGrounded && verticalVelocity < 0f) verticalVelocity = settings.groundedGravity;
+
+            bool jumpBuffered = Time.time - lastJumpPressedTime <= settings.jumpBufferTime;
+            bool canJump = Time.time - lastGroundedTime <= settings.coyoteTime && !stance.IsCrouching;
+            if (jumpBuffered && canJump)
+            {
+                verticalVelocity = Mathf.Sqrt(2f * settings.jumpHeight * -settings.gravity); // v = sqrt(2gh)
+                lastJumpPressedTime = float.NegativeInfinity;
+                lastGroundedTime = float.NegativeInfinity;
+                Jumped?.Invoke();
+            }
+
+            verticalVelocity = Mathf.Max(verticalVelocity + settings.gravity * dt, -settings.maxFallSpeed);
+        }
+
+        // On a slope steeper than the limit the controller would get stuck, so push it down along the slope.
+        private Vector3 GetSteepSlopeSlide()
+        {
+            if (!IsGrounded || Vector3.Angle(groundNormal, Vector3.up) <= controller.slopeLimit) return Vector3.zero;
+            return Vector3.ProjectOnPlane(Vector3.down, groundNormal).normalized * settings.steepSlopeSlideSpeed;
+        }
+
+        private void RotateTowards(Vector3 moveDirection, float dt)
+        {
+            if (moveDirection.sqrMagnitude < 0.01f) return;
+            float targetYaw = Mathf.Atan2(moveDirection.x, moveDirection.z) * Mathf.Rad2Deg;
+            float yaw = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetYaw, ref rotationVelocity,
+                settings.rotationSmoothTime, Mathf.Infinity, dt);
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        // Called by the CharacterController during Move. Only hits below us count as ground.
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (hit.moveDirection.y < -0.3f) groundNormal = hit.normal;
+        }
+    }
+}
