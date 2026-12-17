@@ -1,0 +1,71 @@
+# AXIOM: Theorem of Rebellion
+
+A third-person stealth game made with **Unity 6.3 LTS (URP)** for the CSE 4213 Game Programming final project.
+
+A bored physics student puts on a porcelain mask and turns the science he learned in class into tools of a silent
+rebellion against the army that occupied his academy. One night, five zones, 5–10 minutes.
+
+> Status: in development. This README is a skeleton and will be completed before submission.
+
+## Track
+
+**3D track** (100 points).
+
+## Controls
+
+| Action | Keyboard + mouse | Gamepad |
+| --- | --- | --- |
+| Move | WASD | Left stick |
+| Camera | Mouse | Right stick |
+| Sprint | Left Shift (hold) | Left stick press |
+| Crouch | C / Left Ctrl | B / Circle |
+| Jump | Space | A / Cross |
+| Interact, takedown | E (hold) | X / Square |
+| Aim | Right mouse (hold) | LT |
+| Use / throw gadget | Left mouse | RT |
+| Select gadget | 1–3 / mouse wheel | D-pad left / right |
+| Mesmer Lens | Q | RB |
+| Objectives and notes | Tab | Select |
+| Pause | Esc | Start |
+
+## Rubric mapping
+
+| Criterion | Points | How AXIOM meets it | Where it is shown |
+| --- | --- | --- | --- |
+| NPC and enemy AI | 25 | _TBD_ | _TBD_ |
+| Player control and camera | 15 | _TBD_ | _TBD_ |
+| Core loop and game state | 10 | _TBD_ | _TBD_ |
+| Level and environment design | 10 | _TBD_ | _TBD_ |
+| 3D physics and interaction | 8 | _TBD_ | _TBD_ |
+| UI and HUD | 7 | _TBD_ | _TBD_ |
+| Animation and visual feedback | 8 | _TBD_ | _TBD_ |
+| Audio | 5 | _TBD_ | _TBD_ |
+| Code architecture | 7 | _TBD_ | _TBD_ |
+| Build, stability and performance | 5 | _TBD_ | _TBD_ |
+| **Total** | **100** | | |
+
+## Build
+
+_TBD: Windows standalone build instructions and download link._
+
+## Performance
+
+_TBD: Profiler screenshot._
+
+## Credits
+
+### Third-party assets
+
+_TBD_
+
+### AI tools
+
+_TBD_
+
+### Fonts
+
+_TBD_
+
+### Audio
+
+_TBD_
