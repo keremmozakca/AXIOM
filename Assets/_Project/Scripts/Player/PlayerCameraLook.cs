@@ -16,6 +16,8 @@ namespace Axiom.Player
 
         private float yaw;
         private float pitch;
+        private bool wasCursorLocked;
+        private int pointerFramesToSkip;
 
         private void Awake()
         {
@@ -26,9 +28,18 @@ namespace Axiom.Player
         private void LateUpdate()
         {
             Vector2 look = input.Look;
+            bool fromPointer = input.LookIsFromPointer;
+
+            // Ignore the mouse while the cursor is free (menus, clicking in the Editor), and for a few frames
+            // after it gets locked: locking warps the cursor to the screen centre, which reads as one huge delta.
+            bool cursorLocked = Cursor.lockState == CursorLockMode.Locked;
+            if (cursorLocked && !wasCursorLocked) pointerFramesToSkip = 3;
+            wasCursorLocked = cursorLocked;
+            if (pointerFramesToSkip > 0) pointerFramesToSkip--;
+            if (fromPointer && (!cursorLocked || pointerFramesToSkip > 0)) look = Vector2.zero;
 
             // Mouse delta is pixels this frame; stick is -1..1 and must be scaled by time.
-            float scale = input.LookIsFromPointer
+            float scale = fromPointer
                 ? settings.mouseSensitivity
                 : settings.gamepadDegreesPerSecond * Time.deltaTime;
 
