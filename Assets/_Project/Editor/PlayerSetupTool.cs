@@ -55,7 +55,7 @@ namespace Axiom.EditorTools
             GameObject player = EditorAssetUtils.FindOrCreateRoot("Player");
             player.tag = "Player";
             player.layer = LayerMask.NameToLayer("Player");
-            player.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            // Position is left alone: the greybox tool puts the player on the level's PlayerSpawn marker.
 
             var controller = EditorAssetUtils.GetOrAdd<CharacterController>(player);
             controller.height = movement.standingHeight;
