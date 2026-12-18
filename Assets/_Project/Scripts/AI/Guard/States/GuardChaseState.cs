@@ -1,7 +1,7 @@
 // CHASE — the guard is sure it saw an intruder. On entering it fills suspicion, shouts, and radios every
 // guard within 25 m to investigate. Then it runs to the player's last known position.
 // TimeSinceSeen counts how long the player has been out of sight.
-// Leaves when: player visible and within pistol range → Attack; not seen for 4 s → Search.
+// Leaves when: player visible and within engage range (8 m) → Attack; not seen for 4 s → Search.
 using UnityEngine;
 
 namespace Axiom.AI.Guard

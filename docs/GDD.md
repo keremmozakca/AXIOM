@@ -89,7 +89,7 @@ Her bölgede aynı döngü tekrarlanır ve her seferinde yeni bir alet ya da NPC
 
 ### Orta dozda çatışma
 
-- **Muhafızlar saldırır:** 2 m içinde cop (20 hasar), 2–12 m arası tabanca (10 hasar, oyuncu hızlı hareket ederse isabet düşer). Oyuncunun 100 canı vardır ve 6 saniye hasar almazsa yavaşça yenilenir.
+- **Muhafızlar saldırır:** 2 m içinde cop (20 hasar), 2–12 m arası tabanca (10 hasar; isabet mesafeyle %70’ten %30’a düşer, oyuncu koşuyorsa daha da düşer). Muhafız 8 m’ye kadar yaklaşıp saldırıya geçer (12 m’yi aşınca yeniden kovalar) ve ilk saldırıdan önce 0,8 sn nişan alır, böylece oyuncunun tepki verecek zamanı olur. Oyuncunun 100 canı vardır ve 6 saniye hasar almazsa yavaşça yenilenir.
 - **Oyuncu öldürmez:** Arkadan yaklaşıp **takedown** ile bayıltır, Volta Tuzağı ile sersemletir. Baygın bir muhafızı başka bir muhafız ya da öğrenci bulursa alarm verir. Bu, NPC’lerin birbirini uyarmasını doğal olarak oyuna sokar.
 - **Final gerilimi:** Yayından sonra genel alarm başlar ve tüm muhafızlar kuleye yönelir. Ek bir yapay zekâ gerekmeden bir kaçış sahnesi oluşur. Mekanik yürüteç boss’u yalnızca zaman kalırsa eklenir.
 

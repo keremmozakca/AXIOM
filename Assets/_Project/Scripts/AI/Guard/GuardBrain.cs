@@ -26,7 +26,7 @@ namespace Axiom.AI.Guard
         [SerializeField] private StealthTarget target;
         [Tooltip("Leave empty for a stationary guard: it stands at the spot where it was placed.")]
         [SerializeField] private PatrolRoute patrolRoute;
-        [Tooltip("Write every state change to the Console (off by default; handy in the demo).")]
+        [Tooltip("Write every state change and attack to the Console (off by default; handy in the demo).")]
         [SerializeField] private bool logTransitions;
 
         public event Action<string> StateChanged;
@@ -131,12 +131,12 @@ namespace Axiom.AI.Guard
             }
             else if (current == chase)
             {
-                if (sees && vision.DistanceToTarget <= profile.pistolRange) return attack;
+                if (sees && vision.DistanceToTarget <= profile.engageRange) return attack;
                 if (chase.TimeSinceSeen >= profile.loseSightTime) return search;
             }
             else if (current == attack)
             {
-                if (!sees || vision.DistanceToTarget > profile.pistolRange) return chase;
+                if (!sees || vision.DistanceToTarget > profile.pistolRange) return chase; // wider than engageRange on purpose
             }
             else if (current == search)
             {
@@ -149,7 +149,7 @@ namespace Axiom.AI.Guard
 
         private void ChangeState(IState next)
         {
-            if (logTransitions) Debug.Log($"[AXIOM] {name}: {CurrentStateName} -> {next.Name} (suspicion {suspicion.Value:0.00})", this);
+            Log($"{CurrentStateName} -> {next.Name} (suspicion {suspicion.Value:0.00})");
             current?.Exit();
             current = next;
             current.Enter();
@@ -208,6 +208,12 @@ namespace Axiom.AI.Guard
         }
 
         public void Bark(string line) => Barked?.Invoke(line);
+
+        // Debug output for the demo, only when "Log Transitions" is ticked on this guard.
+        public void Log(string message)
+        {
+            if (logTransitions) Debug.Log($"[AXIOM] {name}: {message}", this);
+        }
 
         public void BroadcastAlert(Vector3 point) => radio.Broadcast(point, profile.radioRadius);
 

@@ -33,13 +33,20 @@ namespace Axiom.AI.Guard
         [Min(0f)] public float radioRadius = 25f;
 
         [Header("Attack")]
+        [Tooltip("Seconds a guard aims after the player is spotted before the first attack (time to react).")]
+        [Min(0f)] public float aimTime = 0.8f;
+        [Tooltip("Chase turns into Attack inside this distance. Attack only stops beyond Pistol Range, so the guard " +
+                 "closes in instead of sniping from the edge of its range.")]
+        [Min(0f)] public float engageRange = 8f;
         [Min(0f)] public float batonRange = 2f;
         [Min(0f)] public float batonDamage = 20f;
         [Min(0f)] public float batonCooldown = 1.2f;
         [Min(0f)] public float pistolRange = 12f;
         [Min(0f)] public float pistolDamage = 10f;
         [Min(0f)] public float pistolCooldown = 1.5f;
+        [Tooltip("Hit chance at baton range. It falls linearly to Pistol Accuracy At Max Range.")]
         [Range(0f, 1f)] public float pistolAccuracy = 0.7f;
+        [Range(0f, 1f)] public float pistolAccuracyAtMaxRange = 0.3f;
         [Tooltip("Accuracy multiplier when the player moves faster than FastTargetSpeed (GDD: harder to hit).")]
         [Range(0f, 1f)] public float movingTargetAccuracy = 0.4f;
         [Min(0f)] public float fastTargetSpeed = 3.5f;
