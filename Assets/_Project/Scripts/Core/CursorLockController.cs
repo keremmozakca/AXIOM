@@ -1,5 +1,5 @@
 // Locks and hides the mouse cursor while playing, and locks it again when the game window regains focus.
-// The pause menu and other UI will call SetLocked(false) later to free the cursor.
+// GameStateManager calls SetLocked(false) for the pause and game over menus, and SetLocked(true) when play resumes.
 using UnityEngine;
 
 namespace Axiom.Core

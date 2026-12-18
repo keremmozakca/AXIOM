@@ -25,6 +25,14 @@ namespace Axiom.Player
             pitch = 0f;
         }
 
+        // Called after a teleport (checkpoint respawn) so the camera looks the way the player faces.
+        public void ResetView(float newYaw)
+        {
+            yaw = newYaw;
+            pitch = 0f;
+            cameraTarget.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        }
+
         private void LateUpdate()
         {
             Vector2 look = input.Look;

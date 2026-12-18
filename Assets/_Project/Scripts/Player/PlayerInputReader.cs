@@ -2,6 +2,7 @@
 // It turns the "Player" action map into simple properties (Move, Look, SprintHeld) and C# events
 // (JumpPressed, CrouchPressed, CrouchReleased). Other player scripts listen to this class, so bindings
 // can change in the Input Actions asset without touching gameplay code.
+// Disabling this component (GameStateManager does it while paused or dead) switches the gameplay actions off.
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -46,6 +47,12 @@ namespace Axiom.Player
             jump.action.performed -= OnJumpPerformed;
             crouch.action.started -= OnCrouchStarted;
             crouch.action.canceled -= OnCrouchCanceled;
+
+            move.action.Disable();
+            look.action.Disable();
+            sprint.action.Disable();
+            jump.action.Disable();
+            crouch.action.Disable();
         }
 
         private void OnJumpPerformed(InputAction.CallbackContext context) => JumpPressed?.Invoke();
