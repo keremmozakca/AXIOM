@@ -2,7 +2,7 @@
 //   1. Checkpoints at the Amphitheatre spawn and the Courtyard entrance (trigger boxes under "Checkpoints").
 //   2. GameStateManager and CheckpointManager on "Systems", wired to the player.
 //   3. EventSystem using the project's Input Actions asset.
-//   4. "UI" root: HUD canvas (health bar, damage flash) and menu canvas (Pause, Game Over).
+//   4. "UI" root: HUD canvas (health bar, damage flash) and menu canvas (Pause, Settings, Game Over).
 // Saves Academy.unity. Safe to run again: existing objects are reused; the UI is built only if it is missing
 // (delete the "UI" object to rebuild it).
 using System.Linq;
@@ -121,12 +121,7 @@ namespace Axiom.EditorTools
             // Menus above the HUD (sorting order 10)
             Canvas menus = UiKit.ScreenCanvas(uiRoot, "Menu_Canvas", 10);
 
-            MenuBuilder.Panel pausePanel = MenuBuilder.Build(menus.transform, "PauseMenu", "PAUSED", UiKit.Ink, UiKit.Paper,
-                new Color(0f, 0f, 0f, 0.6f), "Resume", "Restart from Checkpoint", "Main Menu");
-            var pause = pausePanel.Root.AddComponent<PauseMenuView>();
-            WirePanel(pause, pausePanel, eventSystem);
-            EditorAssetUtils.Wire(pause, ("gameState", gameState), ("resumeButton", pausePanel.Buttons[0]),
-                ("checkpointButton", pausePanel.Buttons[1]), ("mainMenuButton", pausePanel.Buttons[2]));
+            BuildPauseAndSettings(menus.transform, gameState, eventSystem);
 
             MenuBuilder.Panel overPanel = MenuBuilder.Build(menus.transform, "GameOverMenu", "AXIOM HAS FALLEN", UiKit.Blood,
                 UiKit.Ink, new Color(0.08f, 0.02f, 0.02f, 0.85f), "Last Checkpoint", "Restart", "Main Menu");
@@ -136,8 +131,24 @@ namespace Axiom.EditorTools
                 ("restartButton", overPanel.Buttons[1]), ("mainMenuButton", overPanel.Buttons[2]));
 
             // Hidden in edit mode too, so the Game view is clear (the views also hide themselves in Awake).
-            pausePanel.Group.alpha = 0f;
             overPanel.Group.alpha = 0f;
+        }
+
+        // Pause menu plus the settings panel it opens. Also used by "12. Add Settings Menu" to rebuild both.
+        public static void BuildPauseAndSettings(Transform menus, GameStateManager gameState, EventSystem eventSystem)
+        {
+            var volume = AudioMixerBuilder.LoadOrCreateVolumeSettings(AudioMixerBuilder.LoadOrCreateMixer());
+            MenuBuilder.Panel pausePanel = MenuBuilder.Build(menus, "PauseMenu", "PAUSED", UiKit.Ink, UiKit.Paper,
+                new Color(0f, 0f, 0f, 0.6f), "Resume", "Settings", "Restart from Checkpoint", "Main Menu");
+            SettingsMenuView settings = SettingsMenuBuilder.Build(menus, volume, eventSystem, gameState,
+                new Color(0f, 0f, 0f, 0.6f));
+
+            var pause = pausePanel.Root.AddComponent<PauseMenuView>();
+            WirePanel(pause, pausePanel, eventSystem);
+            EditorAssetUtils.Wire(pause, ("gameState", gameState), ("resumeButton", pausePanel.Buttons[0]),
+                ("settingsButton", pausePanel.Buttons[1]), ("settings", settings),
+                ("checkpointButton", pausePanel.Buttons[2]), ("mainMenuButton", pausePanel.Buttons[3]));
+            pausePanel.Group.alpha = 0f; // hidden in edit mode too, so the Game view is clear
         }
 
         public static void WirePanel(MenuPanel view, MenuBuilder.Panel panel, EventSystem eventSystem)

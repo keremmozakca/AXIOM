@@ -80,7 +80,9 @@ namespace Axiom.EditorTools
                     var feet = new GameObject("FootstepAudio") { layer = npcLayer };
                     feet.transform.SetParent(root.transform, false);
                     feet.transform.localPosition = new Vector3(0f, 0.1f, 0f);
-                    AudioSource source = AudioSetupTool.Configure3D(feet.AddComponent<AudioSource>());
+                    var mixer = AssetDatabase.LoadAssetAtPath<UnityEngine.Audio.AudioMixer>(AudioMixerBuilder.MixerPath);
+                    AudioSource source = AudioSetupTool.Configure3D(feet.AddComponent<AudioSource>(),
+                        mixer != null ? AudioMixerBuilder.Group(mixer, "SFX") : null);
                     var footsteps = root.AddComponent<Axiom.Audio.NpcFootsteps>();
                     EditorAssetUtils.Wire(footsteps, ("agent", agent), ("source", source), ("steps", steps));
                 }

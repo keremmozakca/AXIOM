@@ -1,7 +1,9 @@
 // Edit-mode tool. Menu: AXIOM/Setup/6. Build Main Menu Scene.
-// Opens MainMenu.unity and builds: a night-blue background, the title, and Start / Continue / Quit buttons
-// driven by MainMenuView. Saves the scene and returns to Academy.unity.
-// The canvas is built only if it is missing (delete "MainMenu_Canvas" to rebuild it).
+// Opens MainMenu.unity and builds: a night-blue background, the title, Start / Continue / Settings / Quit buttons
+// driven by MainMenuView, the settings panel, and an "Audio" object that loads the saved volumes.
+// Saves the scene and returns to Academy.unity.
+// The canvas is built only if it is missing (delete "MainMenu_Canvas" to rebuild it, or pass rebuild: true).
+using Axiom.Audio;
 using Axiom.UI;
 using TMPro;
 using UnityEditor;
@@ -19,7 +21,9 @@ namespace Axiom.EditorTools
         private const string InputActionsPath = "Assets/_Project/Data/Input/InputSystem_Actions.inputactions";
 
         [MenuItem("AXIOM/Setup/6. Build Main Menu Scene")]
-        public static void Run()
+        public static void Run() => Run(rebuild: false);
+
+        public static void Run(bool rebuild)
         {
             if (!UiKit.EnsureTmpEssentials()) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -33,9 +37,15 @@ namespace Axiom.EditorTools
             }
 
             EventSystem eventSystem = UiKit.EventSystem(AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
-            bool exists = false;
-            foreach (GameObject root in scene.GetRootGameObjects()) exists |= root.name == "MainMenu_Canvas";
-            if (!exists) BuildMenu(eventSystem);
+            VolumeSettings volume = AudioMixerBuilder.LoadOrCreateVolumeSettings(AudioMixerBuilder.LoadOrCreateMixer());
+            EditorAssetUtils.Wire(EditorAssetUtils.GetOrAdd<VolumeStartup>(EditorAssetUtils.FindOrCreateRoot("Audio")),
+                ("settings", volume));
+
+            GameObject existing = null;
+            foreach (GameObject root in scene.GetRootGameObjects())
+                if (root.name == "MainMenu_Canvas") existing = root;
+            if (existing != null && rebuild) Object.DestroyImmediate(existing);
+            if (existing == null || rebuild) BuildMenu(eventSystem, volume);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -43,7 +53,7 @@ namespace Axiom.EditorTools
             Debug.Log("[AXIOM] Main menu scene built.");
         }
 
-        private static void BuildMenu(EventSystem eventSystem)
+        private static void BuildMenu(EventSystem eventSystem, VolumeSettings volume)
         {
             Canvas canvas = UiKit.ScreenCanvas(null, "MainMenu_Canvas", 0);
 
@@ -58,18 +68,23 @@ namespace Axiom.EditorTools
             UiKit.Place(subtitle.rectTransform, new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 70f));
 
             RectTransform column = UiKit.ButtonColumn(background.transform, "Buttons", 18f);
-            UiKit.Place(column, new Vector2(0.5f, 0.48f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(420f, 3 * 64f + 2 * 18f));
+            UiKit.Place(column, new Vector2(0.5f, 0.48f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(420f, 4 * 64f + 3 * 18f));
             UnityEngine.UI.Button start = UiKit.Button(column, "StartButton", "Start");
             UnityEngine.UI.Button resume = UiKit.Button(column, "ContinueButton", "Continue");
+            UnityEngine.UI.Button settingsButton = UiKit.Button(column, "SettingsButton", "Settings");
             UnityEngine.UI.Button quit = UiKit.Button(column, "QuitButton", "Quit");
 
             TextMeshProUGUI footer = UiKit.Text(background.transform, "Footer", "CSE 4213 Game Programming · 3D Track", 22f,
                 new Color(UiKit.Paper.r, UiKit.Paper.g, UiKit.Paper.b, 0.6f));
             UiKit.Place(footer.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(1000f, 40f));
 
+            SettingsMenuView settings = SettingsMenuBuilder.Build(canvas.transform, volume, eventSystem, null, UiKit.Night);
+
             var view = background.gameObject.AddComponent<MainMenuView>();
-            GameUiSetupTool.WirePanel(view, new MenuBuilder.Panel(background.gameObject, group, new[] { start, resume, quit }), eventSystem);
-            EditorAssetUtils.Wire(view, ("startButton", start), ("continueButton", resume), ("quitButton", quit));
+            GameUiSetupTool.WirePanel(view, new MenuBuilder.Panel(background.gameObject, group,
+                new[] { start, resume, settingsButton, quit }), eventSystem);
+            EditorAssetUtils.Wire(view, ("startButton", start), ("continueButton", resume), ("quitButton", quit),
+                ("settingsButton", settingsButton), ("settings", settings));
         }
     }
 }

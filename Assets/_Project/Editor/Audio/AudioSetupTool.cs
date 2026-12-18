@@ -1,7 +1,9 @@
 // Edit-mode tool. Menu: AXIOM/Setup/11. Add Sound Effects (Academy).
-//   1. SoundLibraryBuilder: import options and the SoundSet assets.
+//   1. SoundLibraryBuilder: import options and the SoundSet assets. AudioMixerBuilder: the mixer
+//      (Master > Music, SFX, Voice) and the VolumeSettings asset.
 //   2. Scene "Audio" root: OneShotPool (12 pre-placed 3D AudioSources), NoiseSoundPlayer (one line per noise
-//      type: footsteps, landing, resonator, glass, gunshot, takedown) and PlayerHurtSound.
+//      type: footsteps, landing, resonator, glass, gunshot, takedown), PlayerHurtSound and VolumeStartup.
+//      Every source plays through the mixer's SFX group.
 //   3. Runs "4. Place Guards": the guard prefab gets NpcFootsteps with its own 3D AudioSource.
 // Saves Academy.unity. Safe to run again.
 using Axiom.Audio;
@@ -10,6 +12,7 @@ using Axiom.Player;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Axiom.EditorTools
 {
@@ -39,9 +42,13 @@ namespace Axiom.EditorTools
                 return;
             }
 
+            AudioMixer mixer = AudioMixerBuilder.LoadOrCreateMixer();
+            if (mixer == null) return;
+            VolumeSettings volume = AudioMixerBuilder.LoadOrCreateVolumeSettings(mixer);
             SoundLibraryBuilder.Library sounds = SoundLibraryBuilder.Build();
             GameObject audioRoot = EditorAssetUtils.FindOrCreateRoot("Audio");
-            AudioOneShotPool pool = BuildPool(audioRoot.transform);
+            AudioOneShotPool pool = BuildPool(audioRoot.transform, AudioMixerBuilder.Group(mixer, "SFX"));
+            EditorAssetUtils.Wire(EditorAssetUtils.GetOrAdd<VolumeStartup>(audioRoot), ("settings", volume));
 
             var noisePlayer = EditorAssetUtils.GetOrAdd<NoiseSoundPlayer>(audioRoot);
             EditorAssetUtils.Wire(noisePlayer, ("noiseChannel", noiseChannel), ("pool", pool));
@@ -63,7 +70,7 @@ namespace Axiom.EditorTools
             Debug.Log("[AXIOM] Sound effects added: sound sets, one-shot pool, noise sounds and guard footsteps.");
         }
 
-        private static AudioOneShotPool BuildPool(Transform audioRoot)
+        private static AudioOneShotPool BuildPool(Transform audioRoot, AudioMixerGroup output)
         {
             Transform poolRoot = EditorAssetUtils.FindOrCreateChild(audioRoot, "OneShotPool");
             for (int i = poolRoot.childCount - 1; i >= 0; i--) Object.DestroyImmediate(poolRoot.GetChild(i).gameObject);
@@ -72,7 +79,7 @@ namespace Axiom.EditorTools
             for (int i = 0; i < PoolSize; i++)
             {
                 Transform child = EditorAssetUtils.FindOrCreateChild(poolRoot, $"OneShot_{i:00}");
-                sources[i] = Configure3D(child.gameObject.AddComponent<AudioSource>());
+                sources[i] = Configure3D(child.gameObject.AddComponent<AudioSource>(), output);
             }
 
             var pool = EditorAssetUtils.GetOrAdd<AudioOneShotPool>(poolRoot.gameObject);
@@ -84,9 +91,11 @@ namespace Axiom.EditorTools
             return pool;
         }
 
-        // Shared by the pool and the guard's footstep source: fully 3D, natural (logarithmic) fade, no Doppler.
-        public static AudioSource Configure3D(AudioSource source)
+        // Shared by the pool and the guard's footstep source: fully 3D, natural (logarithmic) fade, no Doppler,
+        // played through a mixer group (SFX) so the settings slider controls it.
+        public static AudioSource Configure3D(AudioSource source, AudioMixerGroup output)
         {
+            source.outputAudioMixerGroup = output;
             source.playOnAwake = false;
             source.spatialBlend = 1f;
             source.rolloffMode = AudioRolloffMode.Logarithmic;

@@ -119,6 +119,53 @@ namespace Axiom.EditorTools
             return button;
         }
 
+        // Horizontal 0..1 slider: ink track, brass fill, dark brass handle that turns gold when selected (so keyboard and
+        // gamepad focus is visible). Same parts as Unity's default slider, built in code.
+        public static UnityEngine.UI.Slider Slider(Transform parent, string name)
+        {
+            RectTransform root = Rect(parent, name);
+            var bar = new Vector2(0f, 0.38f);
+            var barTop = new Vector2(1f, 0.62f);
+
+            UnityEngine.UI.Image track = Image(root, "Track", Ink, raycastTarget: true);
+            SetAnchors(track.rectTransform, bar, barTop);
+            RectTransform fillArea = Rect(root, "FillArea");
+            SetAnchors(fillArea, bar, barTop);
+            UnityEngine.UI.Image fill = Image(fillArea, "Fill", Brass);
+            SetAnchors(fill.rectTransform, Vector2.zero, new Vector2(0f, 1f));
+
+            RectTransform handleArea = Rect(root, "HandleArea");
+            Stretch(handleArea);
+            handleArea.offsetMin = new Vector2(12f, 0f);
+            handleArea.offsetMax = new Vector2(-12f, 0f);
+            UnityEngine.UI.Image handle = Image(handleArea, "Handle", Color.white, raycastTarget: true);
+            SetAnchors(handle.rectTransform, Vector2.zero, new Vector2(0f, 1f));
+            handle.rectTransform.sizeDelta = new Vector2(24f, 0f);
+
+            var slider = root.gameObject.AddComponent<UnityEngine.UI.Slider>();
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            UnityEngine.UI.ColorBlock colours = slider.colors;
+            colours.normalColor = new Color32(0x8A, 0x6C, 0x3F, 0xFF); // dark brass: visible on the paper box
+            colours.highlightedColor = Gold;
+            colours.selectedColor = Gold;
+            colours.pressedColor = Gold;
+            slider.colors = colours;
+            return slider;
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 min, Vector2 max)
+        {
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
         // Column of buttons: the layout group sets every child's width and keeps their preferred height.
         public static RectTransform ButtonColumn(Transform parent, string name, float spacing)
         {

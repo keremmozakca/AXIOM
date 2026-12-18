@@ -136,3 +136,15 @@ Short dated log of what was done each session.
 - Play test (log toggle on NoiseSoundPlayer): resonator bells at both impact points, walking steps at 0.61,
   sprinting steps at 1.00, guard pistol shots at the guard. Not checked by ear (only the log): guard footsteps,
   the hurt sound and the takedown sounds. Console clean. AudioMixer, music layers and ambience come next.
+- AudioMixer and settings menu. `Audio/Mixer/AXIOM_Mixer.mixer`: Master > Music, SFX, Voice, each volume exposed
+  (MasterVolume, MusicVolume, SFXVolume, VoiceVolume). Built by `AudioMixerBuilder` through the Audio Mixer window's
+  internal editor class (reflection, editor-only; Unity has no public API for it). All effect sources (pool and
+  guard footsteps) play through SFX.
+- `VolumeSettings` asset: four channels, slider 0..1 converted to dB (20 log10), saved in PlayerPrefs.
+  `VolumeStartup` applies them in Start (SetFloat is ignored in Awake). `SettingsMenuView`: one slider row per
+  channel with a percentage and Back; opened from the pause menu and the main menu. Tool
+  `12. Add Settings Menu (Academy + Main Menu)` rebuilds both menus with a Settings button.
+- Play test: Music starts at -2 dB (0.8); Effects slider at 45% showed SFX -7 dB in the Audio Mixer window;
+  the value survived a Play restart; Esc while in settings unpauses and closes the panel; Back returns to the
+  pause / main menu. Effects set back to 100% afterwards. Console clean. Not tested: gamepad/keyboard slider
+  navigation, and hearing the change by ear.
