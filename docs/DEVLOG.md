@@ -37,3 +37,14 @@ Short dated log of what was done each session.
 - Play test (log): Patrol → Suspicious → Chase → Attack; sprinting behind a guard → Investigate → Chase;
   player out of sight → Search after 4 s → Patrol after 15 s; a second guard joined by radio/gunshot.
   Console clean apart from the opt-in transition logs.
+- Game state and HUD. `GameStateManager` (Playing / Paused / Game Over; Esc or Start pauses; time scale,
+  player input and cursor lock change in one `SetState`), `CheckpointManager` + `Checkpoint` triggers at the
+  Amphitheatre spawn and the Courtyard entrance (restart reloads the scene and respawns at the last checkpoint;
+  saved in PlayerPrefs for Continue).
+- HUD and menus (uGUI + TextMeshPro, built by `AXIOM/Setup/5. Build Game State, HUD and Menus (Academy)`):
+  event-driven health bar, red damage flash, Pause menu, "AXIOM HAS FALLEN" Game Over screen. Main menu scene
+  (Start / Continue / Quit) built by `AXIOM/Setup/6. Build Main Menu Scene`.
+- World-space suspicion indicator on the guard prefab: bar fills with suspicion, "?" when alert, red "!" in
+  combat; redraws only on events. TMP Essential Resources imported.
+- Play test: pause/resume, death → Game Over → Last Checkpoint respawns at the Courtyard, Main Menu → Continue
+  returns to the saved checkpoint. Console clean.

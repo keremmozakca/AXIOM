@@ -2,7 +2,8 @@
 //   1. Creates the shared assets: GuardProfile, NoiseSettings, the Noise and GuardAlert event channels.
 //   2. Adds the stealth components to the Player (health, footstep noise, StealthTarget) and wires them.
 //   3. Turns the courtyard route markers into PatrolRoute components (with wait times).
-//   4. Rebuilds the guard prefab and places two guard instances under "NPCs", one per route.
+//   4. Rebuilds the guard prefab and places two guard instances under "NPCs", one per route
+//      (each instance's suspicion indicator is pointed at the Main Camera).
 // Then it saves Academy.unity. Safe to run again: existing objects are reused and re-wired.
 using Axiom.AI;
 using Axiom.AI.Guard;
@@ -46,6 +47,7 @@ namespace Axiom.EditorTools
         [MenuItem("AXIOM/Setup/4. Place Guards (Courtyard)")]
         public static void Run()
         {
+            if (!UiKit.EnsureTmpEssentials()) return; // the suspicion indicator uses TextMeshPro
             var scene = EditorSceneManager.GetActiveScene();
             if (scene.path != AcademyScenePath)
             {
@@ -141,6 +143,8 @@ namespace Axiom.EditorTools
 
             EditorAssetUtils.Wire(guard.GetComponent<GuardBrain>(), ("target", target), ("patrolRoute", route));
             EditorAssetUtils.Wire(guard.GetComponent<VisionSensor>(), ("target", target));
+            EditorAssetUtils.Wire(guard.GetComponentInChildren<Axiom.UI.SuspicionIndicator>(),
+                ("cameraTransform", EditorAssetUtils.FindOrCreateRoot("Main Camera").transform));
         }
     }
 }
