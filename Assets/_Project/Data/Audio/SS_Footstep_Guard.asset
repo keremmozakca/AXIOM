@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f45720335a77b234d83ef55b6b098594, type: 3}
+  m_Name: SS_Footstep_Guard
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.Audio.SoundSet
+  clips:
+  - {fileID: 8300000, guid: d9100e5bde8e2b54288fe2ebbd1d472f, type: 3}
+  - {fileID: 8300000, guid: 2a8af8930664f684192ff7b32bdb818b, type: 3}
+  - {fileID: 8300000, guid: 8caabf2b8b1e23948bedf098e14a8b6d, type: 3}
+  - {fileID: 8300000, guid: 4565eb5da9d43324e9d19c707c5af3ae, type: 3}
+  - {fileID: 8300000, guid: 4058b029934d7f54497e98b240016054, type: 3}
+  volume: 0.8
+  pitchRange: {x: 0.85, y: 0.95}
+  minDistance: 1.5
+  maxDistance: 25

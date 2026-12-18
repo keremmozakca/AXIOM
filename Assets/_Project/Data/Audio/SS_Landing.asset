@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f45720335a77b234d83ef55b6b098594, type: 3}
+  m_Name: SS_Landing
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.Audio.SoundSet
+  clips:
+  - {fileID: 8300000, guid: 579bf18b39c46bc4e903ce5aa3be5782, type: 3}
+  - {fileID: 8300000, guid: 22a3867579c625d4e91325e89e4253bc, type: 3}
+  - {fileID: 8300000, guid: 8a968ad85d826464caf8b0c4e2f2af95, type: 3}
+  volume: 0.8
+  pitchRange: {x: 0.9, y: 1}
+  minDistance: 1
+  maxDistance: 20

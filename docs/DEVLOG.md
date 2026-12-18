@@ -123,3 +123,16 @@ Short dated log of what was done each session.
   body and radios guards within the profile's radio radius; each body is reported once.
 - Play test: knocked out Guard A, moved its body 4 m in front of Guard B: B logged "found a body" and went
   Patrol → Investigate once. Console clean. Not tested: a third guard answering the radio call (only two guards).
+- Sound effects, built by `AXIOM/Setup/11. Add Sound Effects (Academy)`. Kenney Impact Sounds and RPG Audio
+  (CC0; raw packs in `AXIOM_RawAssets/kenney_audio`, only 27 clips copied, ~0.5 MB) plus a synthesized pistol
+  shot (`Tools/synth_pistol.py`: noise crack + low thump + echo tail).
+- `SoundSet` assets (Data/Audio): clips picked at random, volume, pitch range, 3D min/max distance.
+  `AudioOneShotPool`: 12 pre-placed 3D AudioSources under `Audio/OneShotPool`.
+- `NoiseSoundPlayer` listens to the same NoiseChannel as the guards' ears, so the player hears exactly what the
+  guards hear: walking steps play at sqrt(3/8) = 0.61 volume, sprinting at 1.0, crouching is silent for both.
+  Landing, resonator bell, glass, gunshot and takedown (punch + body) come from their noise events too.
+  `NpcFootsteps` (guard prefab, own AudioSource) steps every 0.75 m of real agent movement; `PlayerHurtSound`
+  plays on health loss. Kenney packs also hold the Interface Sounds for the menus (not used yet).
+- Play test (log toggle on NoiseSoundPlayer): resonator bells at both impact points, walking steps at 0.61,
+  sprinting steps at 1.00, guard pistol shots at the guard. Not checked by ear (only the log): guard footsteps,
+  the hurt sound and the takedown sounds. Console clean. AudioMixer, music layers and ambience come next.

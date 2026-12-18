@@ -18,7 +18,7 @@ namespace Axiom.Gadgets
         [SerializeField] private Collider ownCollider;
         [Tooltip("Glows while ringing. Optional.")]
         [SerializeField] private Light ringLight;
-        [Tooltip("Plays the ring. Optional until the audio pass.")]
+        [Tooltip("Optional extra source. The ring itself is played by NoiseSoundPlayer from the Resonator noise event.")]
         [SerializeField] private AudioSource ringSound;
 
         public bool IsAvailable => !gameObject.activeSelf;

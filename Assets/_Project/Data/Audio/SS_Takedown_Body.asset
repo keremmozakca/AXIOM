@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f45720335a77b234d83ef55b6b098594, type: 3}
+  m_Name: SS_Takedown_Body
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.Audio.SoundSet
+  clips:
+  - {fileID: 8300000, guid: 89bd9372a3a309b48b593ea90a843c54, type: 3}
+  - {fileID: 8300000, guid: c48471009d055ec4f8b88e0f8be7891d, type: 3}
+  - {fileID: 8300000, guid: e73232e595232844ba45f1e062443e6a, type: 3}
+  volume: 0.9
+  pitchRange: {x: 0.85, y: 0.95}
+  minDistance: 1
+  maxDistance: 20
