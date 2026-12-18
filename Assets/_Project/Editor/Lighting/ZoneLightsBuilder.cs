@@ -1,0 +1,152 @@
+// Places the zone lights that speak the GDD's light language:
+//   warm gold  = the way forward (the Amphitheatre exit, the Courtyard checkpoint, the locked Library gate),
+//   cool blue  = hiding (left to the moonlight; the arcades get no lamps on purpose),
+//   red        = the Concordat and danger (lamps on the sandbags, the sweeping searchlight).
+// Each lamp is a realtime Point/Spot Light (only the searchlight casts shadows: a point light's shadow
+// costs six shadow maps) with a small glowing housing (no collider, casts no shadow),
+// so Bloom has something bright to catch. Positions are world positions that match the grey-box builders.
+using Axiom.World;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Axiom.EditorTools
+{
+    public static class ZoneLightsBuilder
+    {
+        private static readonly Color Gold = new Color32(0xFF, 0xB8, 0x5C, 0xFF);
+        private static readonly Color Candle = new Color32(0xFF, 0xC9, 0x83, 0xFF);
+        private static readonly Color ConcordatRed = new Color32(0xD0, 0x2A, 0x20, 0xFF);
+        private static readonly Color SearchlightColor = new Color32(0xFF, 0xC0, 0x80, 0xFF);
+
+        private static Material warmGlow;
+        private static Material redGlow;
+        private static Material searchlightGlow;
+
+        public static void Build(Transform root)
+        {
+            warmGlow = LoadOrCreateGlow("M_Lamp_Warm", Gold, 6f);
+            redGlow = LoadOrCreateGlow("M_Lamp_Red", ConcordatRed, 5f);
+            searchlightGlow = LoadOrCreateGlow("M_Lamp_Searchlight", SearchlightColor, 12f);
+
+            BuildAmphitheatre(EditorAssetUtils.FindOrCreateChild(root, "Zone1_Amphitheatre_Lights"));
+            BuildCourtyard(EditorAssetUtils.FindOrCreateChild(root, "Zone2_Courtyard_Lights"));
+        }
+
+        // Indoor, under a roof: three hanging lamps over the seats, a spot on the blackboard (the lesson) and a
+        // gold lamp over the north door, the only exit. Moonlight still falls through the west windows.
+        private static void BuildAmphitheatre(Transform group)
+        {
+            Lamp(group, "HangingLamp_W", new Vector3(-6f, 5.2f, 8f), Candle, 30f, 14f, warmGlow, LightShadows.None);
+            Lamp(group, "HangingLamp_E", new Vector3(6f, 5.2f, 8f), Candle, 30f, 14f, warmGlow, LightShadows.None);
+            Lamp(group, "HangingLamp_Back", new Vector3(0f, 5.2f, 15f), Candle, 24f, 12f, warmGlow, LightShadows.None);
+            Lamp(group, "ExitLamp_N", new Vector3(0f, 3.4f, 19.6f), Gold, 15f, 8f, warmGlow, LightShadows.None);
+
+            Light board = Spot(group, "BlackboardSpot", new Vector3(0f, 5.5f, 6f), new Vector3(0f, 0.5f, 0.1f),
+                Candle, 60f, 14f, 70f, LightShadows.None);
+            board.innerSpotAngle = 40f;
+        }
+
+        private static void BuildCourtyard(Transform group)
+        {
+            // Gold: the door you came through (checkpoint) and the Library gate you must reach.
+            Lamp(group, "DoorLamp_S", new Vector3(0f, 3.6f, 21f), Gold, 20f, 10f, warmGlow, LightShadows.None);
+            Lamp(group, "GateLamp_W", new Vector3(-2.8f, 4f, 55.6f), Gold, 25f, 12f, warmGlow, LightShadows.None);
+            Lamp(group, "GateLamp_E", new Vector3(2.8f, 4f, 55.6f), Gold, 25f, 12f, warmGlow, LightShadows.None);
+
+            // Red: the Concordat's sandbag post in front of the gate.
+            Lamp(group, "SandbagLamp_W", new Vector3(-5f, 1.15f, 51.5f), ConcordatRed, 8f, 6f, redGlow, LightShadows.None);
+            Lamp(group, "SandbagLamp_E", new Vector3(5f, 1.15f, 51.5f), ConcordatRed, 8f, 6f, redGlow, LightShadows.None);
+
+            BuildSearchlight(group);
+        }
+
+        // Pivot on the searchlight housing (marker "SearchlightMount", facing 135° into the yard). The pivot
+        // turns (SearchlightSweep); the lens and the Spot Light ride on it.
+        private static void BuildSearchlight(Transform group)
+        {
+            Transform pivot = EditorAssetUtils.FindOrCreateChild(group, "Searchlight");
+            pivot.SetPositionAndRotation(new Vector3(-12f, 4.1f, 52f), Quaternion.Euler(18f, 135f, 0f));
+            EditorAssetUtils.GetOrAdd<SearchlightSweep>(pivot.gameObject);
+
+            Transform lens = Housing(pivot, "Lens", new Vector3(0.6f, 0.6f, 0.15f), searchlightGlow);
+            lens.localPosition = new Vector3(0f, 0f, 0.45f);
+            lens.localRotation = Quaternion.identity;
+
+            Transform beam = EditorAssetUtils.FindOrCreateChild(pivot, "Beam");
+            beam.localPosition = new Vector3(0f, 0f, 0.6f);
+            beam.localRotation = Quaternion.identity;
+            Light light = EditorAssetUtils.GetOrAdd<Light>(beam.gameObject);
+            Configure(light, LightType.Spot, SearchlightColor, 2500f, 40f, LightShadows.Soft);
+            light.spotAngle = 26f;
+            light.innerSpotAngle = 16f;
+        }
+
+        private static void Lamp(Transform group, string name, Vector3 position, Color color, float intensity,
+            float range, Material glow, LightShadows shadows)
+        {
+            Transform lamp = EditorAssetUtils.FindOrCreateChild(group, name);
+            lamp.SetPositionAndRotation(position, Quaternion.identity);
+            Housing(lamp, "Bulb", new Vector3(0.22f, 0.3f, 0.22f), glow).localPosition = new Vector3(0f, 0.2f, 0f);
+            Configure(EditorAssetUtils.GetOrAdd<Light>(lamp.gameObject), LightType.Point, color, intensity, range, shadows);
+        }
+
+        private static Light Spot(Transform group, string name, Vector3 position, Vector3 target, Color color,
+            float intensity, float range, float angle, LightShadows shadows)
+        {
+            Transform spot = EditorAssetUtils.FindOrCreateChild(group, name);
+            spot.SetPositionAndRotation(position, Quaternion.LookRotation(target - position));
+            Light light = EditorAssetUtils.GetOrAdd<Light>(spot.gameObject);
+            Configure(light, LightType.Spot, color, intensity, range, shadows);
+            light.spotAngle = angle;
+            return light;
+        }
+
+        private static void Configure(Light light, LightType type, Color color, float intensity, float range, LightShadows shadows)
+        {
+            light.type = type;
+            light.lightmapBakeType = LightmapBakeType.Realtime;
+            light.color = color;
+            light.useColorTemperature = false;
+            light.intensity = intensity;
+            light.range = range;
+            light.shadows = shadows;
+        }
+
+        // A small glowing box without a collider. It casts no shadow, otherwise it would block its own light.
+        private static Transform Housing(Transform parent, string name, Vector3 size, Material glow)
+        {
+            Transform housing = parent.Find(name);
+            if (housing == null)
+            {
+                GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(cube.GetComponent<Collider>());
+                cube.name = name;
+                housing = cube.transform;
+                housing.SetParent(parent, false);
+            }
+            housing.localScale = size;
+            var renderer = housing.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = glow;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            return housing;
+        }
+
+        private static Material LoadOrCreateGlow(string name, Color color, float hdrIntensity)
+        {
+            string path = $"{LightingSetupTool.LightingFolder}/{name}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetColor("_BaseColor", color * 0.5f);
+            material.SetColor("_EmissionColor", color * hdrIntensity);
+            material.EnableKeyword("_EMISSION");
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+    }
+}

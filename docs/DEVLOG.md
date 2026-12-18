@@ -77,3 +77,15 @@ Short dated log of what was done each session.
   swaps the player capsule for the body and rebuilds the guard prefab (tools 2 and 4 now use the body too).
   Interim look: flat palette materials (player #1E2130, guard #5A6068) until the Blender outfits.
 - Play test: player idle / walk / crouch and guard patrol walk animate; Console clean.
+- Night lighting and atmosphere, built by `AXIOM/Setup/9. Build Lighting and Atmosphere (Academy)`:
+  Poly Haven `kloppenheim_02_puresky` HDRI as a cubemap skybox (tinted night blue), three-colour ambient
+  gradient, exponential-squared night fog, the directional light turned into a cool blue moon from the west.
+  Global Volume `VP_Academy_Night` (ACES, colour adjustments, split toning blue shadows / sepia highlights, Bloom
+  above HDR 1.0, vignette, light film grain); URP colour grading switched to HDR, post-processing on the camera.
+- Zone lights follow the GDD light language: gold lamps on the way forward (Amphitheatre exit, Courtyard
+  checkpoint door, Library gate), red Concordat lamps on the sandbags, hanging lamps and a blackboard spot in the
+  Amphitheatre, and a sweeping searchlight (`SearchlightSweep`, ±45° every 12 s, the only shadow-casting lamp:
+  point-light shadows overflowed the shadow atlas). The searchlight is visual only for now.
+- Play test: Amphitheatre and Courtyard checked in Play (first pass was far too dark: sRGB ambient colours are
+  much darker in linear space, so ambient, moon, lamps and exposure were raised). Player walk, sprint and jump
+  poses seen in Play; guards still chase and shoot. Console clean.

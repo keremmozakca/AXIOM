@@ -60,6 +60,7 @@ _TBD: Profiler screenshot._
 | --- | --- | --- | --- |
 | [Universal Base Characters](https://quaternius.itch.io/universal-base-characters) | Quaternius | CC0 1.0 | Base body for all characters |
 | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) 1 and 2 | Quaternius | CC0 1.0 | Locomotion, crouch, jump and action clips |
+| [Kloppenheim 02 (Pure Sky)](https://polyhaven.com/a/kloppenheim_02_puresky) HDRI | Poly Haven | CC0 1.0 | Night skybox and reflections |
 
 ### AI tools
 
