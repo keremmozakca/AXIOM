@@ -1,6 +1,6 @@
 // The only player script that talks to the New Input System.
-// It turns the "Player" action map into simple properties (Move, Look, SprintHeld) and C# events
-// (JumpPressed, CrouchPressed, CrouchReleased). Other player scripts listen to this class, so bindings
+// It turns the "Player" action map into simple properties (Move, Look, SprintHeld, AimHeld) and C# events
+// (JumpPressed, CrouchPressed, CrouchReleased, UseGadgetPressed). Other player scripts listen to this class, so bindings
 // can change in the Input Actions asset without touching gameplay code.
 // Disabling this component (GameStateManager does it while paused or dead) switches the gameplay actions off.
 using System;
@@ -17,14 +17,18 @@ namespace Axiom.Player
         [SerializeField] private InputActionReference sprint;
         [SerializeField] private InputActionReference jump;
         [SerializeField] private InputActionReference crouch;
+        [SerializeField] private InputActionReference aim;
+        [SerializeField] private InputActionReference useGadget;
 
         public event Action JumpPressed;
         public event Action CrouchPressed;
         public event Action CrouchReleased;
+        public event Action UseGadgetPressed;
 
         public Vector2 Move => move.action.ReadValue<Vector2>();
         public Vector2 Look => look.action.ReadValue<Vector2>();
         public bool SprintHeld => sprint.action.IsPressed();
+        public bool AimHeld => aim.action.IsPressed();
 
         // Mouse delta is already "per frame", stick values are "per second". PlayerCameraLook needs to know which.
         public bool LookIsFromPointer => look.action.activeControl?.device is Pointer;
@@ -34,12 +38,15 @@ namespace Axiom.Player
             jump.action.performed += OnJumpPerformed;
             crouch.action.started += OnCrouchStarted;
             crouch.action.canceled += OnCrouchCanceled;
+            useGadget.action.performed += OnUseGadgetPerformed;
 
             move.action.Enable();
             look.action.Enable();
             sprint.action.Enable();
             jump.action.Enable();
             crouch.action.Enable();
+            aim.action.Enable();
+            useGadget.action.Enable();
         }
 
         private void OnDisable()
@@ -47,16 +54,20 @@ namespace Axiom.Player
             jump.action.performed -= OnJumpPerformed;
             crouch.action.started -= OnCrouchStarted;
             crouch.action.canceled -= OnCrouchCanceled;
+            useGadget.action.performed -= OnUseGadgetPerformed;
 
             move.action.Disable();
             look.action.Disable();
             sprint.action.Disable();
             jump.action.Disable();
             crouch.action.Disable();
+            aim.action.Disable();
+            useGadget.action.Disable();
         }
 
         private void OnJumpPerformed(InputAction.CallbackContext context) => JumpPressed?.Invoke();
         private void OnCrouchStarted(InputAction.CallbackContext context) => CrouchPressed?.Invoke();
         private void OnCrouchCanceled(InputAction.CallbackContext context) => CrouchReleased?.Invoke();
+        private void OnUseGadgetPerformed(InputAction.CallbackContext context) => UseGadgetPressed?.Invoke();
     }
 }

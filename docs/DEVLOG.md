@@ -55,3 +55,14 @@ Short dated log of what was done each session.
 - Play test: standing still in the open against both guards, death after ~24 s (was ~10 s); shots every 1.5 s.
 - Checkpoints only move forward: walking back into an earlier checkpoint (or the spawn trigger at Play start)
   no longer overwrites a later save.
+- Acoustic Resonator. `GadgetData` SO (3 charges, 12 m noise radius, 2 s ring, throw 15 m/s lobbed 20°),
+  `GadgetBelt` (charges, `ChargesChanged` event), `ResonatorThrower` (hold Aim = RMB / LT to draw the arc,
+  UseGadget = LMB / RT to throw), `ThrowTrajectory` (ballistic arc + landing marker), `AcousticResonator`
+  (Rigidbody; first impact raises a `Resonator` noise event and lights a gold ring light, returns to the pool
+  after 8 s), `Pickup` (+1 charge), `GadgetChargesView` (HUD panel bottom right, event driven). The input
+  action `Attack` was renamed to `UseGadget`; `Aim` was added.
+- `AXIOM/Setup/7. Add Acoustic Resonator (Academy)` builds the prefab, a pre-placed disabled pool of 4 under
+  `Pools/ResonatorPool`, the player's thrower and arc, two Courtyard pickups and the HUD panel.
+- Play test: throws use a charge (3 → 2 → 1); a guard 9.8 m away (path 11.1 m, limit 18 m) went to Investigate
+  at the landing point, while a throw onto the fountain 14.6–15.8 m from both guards was correctly not heard;
+  the Courtyard pickup refilled a charge (1 → 2). Console clean.

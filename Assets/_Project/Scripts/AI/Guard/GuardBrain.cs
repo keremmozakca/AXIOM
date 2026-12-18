@@ -156,7 +156,11 @@ namespace Axiom.AI.Guard
             StateChanged?.Invoke(current.Name);
         }
 
-        private void OnNoiseHeard(NoiseEvent noise) => ReceiveStimulus(noise.Position);
+        private void OnNoiseHeard(NoiseEvent noise)
+        {
+            Log($"heard {noise.Type} {Vector3.Distance(transform.position, noise.Position):0.0} m away");
+            ReceiveStimulus(noise.Position);
+        }
 
         private void OnAlertReceived(Vector3 reportedPoint) => ReceiveStimulus(reportedPoint);
 

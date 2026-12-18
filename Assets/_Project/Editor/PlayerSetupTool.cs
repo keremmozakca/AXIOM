@@ -77,7 +77,8 @@ namespace Axiom.EditorTools
             var cameraLook = EditorAssetUtils.GetOrAdd<PlayerCameraLook>(player);
 
             EditorAssetUtils.Wire(reader, ("move", ActionRef("Move")), ("look", ActionRef("Look")),
-                ("sprint", ActionRef("Sprint")), ("jump", ActionRef("Jump")), ("crouch", ActionRef("Crouch")));
+                ("sprint", ActionRef("Sprint")), ("jump", ActionRef("Jump")), ("crouch", ActionRef("Crouch")),
+                ("aim", ActionRef("Aim")), ("useGadget", ActionRef("UseGadget")));
 
             int ceilingMask = ~LayerMask.GetMask("Player", "NPC", "Throwable", "Unconscious");
             EditorAssetUtils.Wire(stance, ("settings", movement), ("input", reader), ("controller", controller),
@@ -173,7 +174,7 @@ namespace Axiom.EditorTools
         }
 
         // The importer stores one InputActionReference sub-asset per action inside the .inputactions file.
-        private static InputActionReference ActionRef(string actionName)
+        public static InputActionReference ActionRef(string actionName)
         {
             InputActionReference reference = AssetDatabase.LoadAllAssetsAtPath(InputActionsPath)
                 .OfType<InputActionReference>()
