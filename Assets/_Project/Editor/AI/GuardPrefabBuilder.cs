@@ -1,8 +1,8 @@
 // Builds the Concordat guard prefab (Prefabs/Characters/Guard_Concordat.prefab) in edit mode:
 // a NavMeshAgent with a capsule collider, the animated body (or, before the art is set up, a placeholder
 // capsule with a red visor that shows where it looks) driven by NavAgentAnimator,
-// an Eye point for the vision raycasts, the world-space suspicion indicator, and all AI components wired
-// to the shared assets.
+// an Eye point for the vision raycasts, the world-space suspicion indicator, the takedown target, and all AI
+// components wired to the shared assets.
 // Scene-specific references (the player, the patrol route) are set on each scene instance by GuardSetupTool.
 using Axiom.AI;
 using Axiom.AI.Guard;
@@ -67,6 +67,9 @@ namespace Axiom.EditorTools
                 EditorAssetUtils.Wire(brain,
                     ("profile", profile), ("agent", agent), ("vision", vision), ("hearing", hearing),
                     ("suspicion", suspicion), ("radio", radio), ("stuckDetector", stuck), ("noiseChannel", noiseChannel));
+
+                var takedown = root.AddComponent<GuardTakedownTarget>();
+                EditorAssetUtils.Wire(takedown, ("brain", brain), ("bodyCollider", capsule), ("animator", animator));
 
                 if (animator != null)
                 {

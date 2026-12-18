@@ -1,4 +1,5 @@
-// Drives the player's Animator from the movement scripts: Speed (m/s), Crouch, Grounded and a Jump trigger.
+// Drives the player's Animator from the movement scripts: Speed (m/s), Crouch, Grounded and the Jump and
+// Takedown triggers.
 // It only reads PlayerMotor / PlayerStance and listens to their events, so animation never changes gameplay:
 // the clips are in-place (root motion off) and the CharacterController still does all the moving.
 // The locomotion blend tree uses real speeds in m/s as thresholds, so Speed can be passed straight through.
@@ -12,6 +13,8 @@ namespace Axiom.Player
         [SerializeField] private Animator animator;
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private PlayerStance stance;
+        [Tooltip("Optional. Plays the takedown clip when PlayerTakedown starts one.")]
+        [SerializeField] private PlayerTakedown takedown;
         [Tooltip("Seconds to smooth Speed so the blend tree does not snap between clips.")]
         [SerializeField] private float speedDampTime = 0.1f;
         [Tooltip("Seconds in the air before Grounded turns false. Walking down slopes or steps leaves the ground for " +
@@ -22,6 +25,7 @@ namespace Axiom.Player
         private static readonly int CrouchId = Animator.StringToHash("Crouch");
         private static readonly int GroundedId = Animator.StringToHash("Grounded");
         private static readonly int JumpId = Animator.StringToHash("Jump");
+        private static readonly int TakedownId = Animator.StringToHash("Takedown");
 
         private float airTime;
 
@@ -29,6 +33,7 @@ namespace Axiom.Player
         {
             motor.Jumped += OnJumped;
             stance.CrouchChanged += OnCrouchChanged;
+            if (takedown != null) takedown.Performed += OnTakedown;
             animator.SetBool(CrouchId, stance.IsCrouching);
         }
 
@@ -36,6 +41,7 @@ namespace Axiom.Player
         {
             motor.Jumped -= OnJumped;
             stance.CrouchChanged -= OnCrouchChanged;
+            if (takedown != null) takedown.Performed -= OnTakedown;
         }
 
         // Speed and Grounded change every frame, so they are copied every frame (no lookups, just two setters).
@@ -54,5 +60,7 @@ namespace Axiom.Player
         }
 
         private void OnCrouchChanged(bool crouching) => animator.SetBool(CrouchId, crouching);
+
+        private void OnTakedown() => animator.SetTrigger(TakedownId);
     }
 }

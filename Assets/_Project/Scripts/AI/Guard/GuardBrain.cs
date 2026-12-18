@@ -4,6 +4,7 @@
 //   3. Decide: ChooseNextState() checks the transitions of the current state (the arrows of the GDD diagram).
 // Noises (HearingSensor) and radio calls (AlertBroadcaster) arrive as events; they only set the
 // PointOfInterest and a "new stimulus" flag, which ChooseNextState reads.
+// A takedown (KnockOut) switches to the permanent Unconscious state: from then on the brain does nothing.
 // The helpers at the bottom (MoveTo, Stop, FaceTowards...) are shared by all state classes.
 using System;
 using Axiom.Core.Events;
@@ -41,6 +42,7 @@ namespace Axiom.AI.Guard
         public string CurrentStateName => current?.Name ?? "-";
         public bool IsInCombat => current == chase || current == attack;
         public bool IsCalm => current == null || current == patrol;
+        public bool IsUnconscious => current == unconscious;
 
         public Vector3 PointOfInterest { get; private set; }       // last thing seen or heard
         public Vector3 LastKnownPlayerPosition { get; private set; }
@@ -53,6 +55,7 @@ namespace Axiom.AI.Guard
         private GuardChaseState chase;
         private GuardAttackState attack;
         private GuardSearchState search;
+        private GuardUnconsciousState unconscious;
         private IState current;
         private bool hasNewStimulus;
 
@@ -67,6 +70,7 @@ namespace Axiom.AI.Guard
             chase = new GuardChaseState(this);
             attack = new GuardAttackState(this);
             search = new GuardSearchState(this);
+            unconscious = new GuardUnconsciousState(this);
         }
 
         private void OnEnable()
@@ -87,6 +91,7 @@ namespace Axiom.AI.Guard
 
         private void Update()
         {
+            if (IsUnconscious) return; // knocked out: no senses, no decisions
             float dt = Time.deltaTime;
 
             // 1. Sense
@@ -167,9 +172,15 @@ namespace Axiom.AI.Guard
 
         private void ReceiveStimulus(Vector3 point)
         {
-            if (IsInCombat) return; // already busy with the player
+            if (IsInCombat || IsUnconscious) return; // busy with the player, or knocked out
             PointOfInterest = point;
             hasNewStimulus = true;
+        }
+
+        // Called by GuardTakedownTarget. Permanent: there is no transition out of Unconscious.
+        public void KnockOut()
+        {
+            if (!IsUnconscious) ChangeState(unconscious);
         }
 
         private void OnStuck()

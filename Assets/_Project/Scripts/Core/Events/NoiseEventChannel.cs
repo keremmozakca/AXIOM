@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Axiom.Core.Events
 {
-    public enum NoiseType { Footstep, Landing, Resonator, Glass, Gunshot, Alarm }
+    public enum NoiseType { Footstep, Landing, Resonator, Glass, Gunshot, Alarm, Takedown }
 
     public readonly struct NoiseEvent
     {

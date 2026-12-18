@@ -2,7 +2,7 @@
 //   bar fill  = suspicion 0..1, colour white → yellow → red
 //   "?"       = Suspicious, Investigate or Search
 //   "!"       = Chase or Attack (red)
-//   hidden    = calm patrol with no suspicion
+//   hidden    = calm patrol with no suspicion, or knocked out
 // It redraws only on SuspicionMeter.ValueChanged and GuardBrain.StateChanged. The only per-frame work is
 // turning to face the camera (billboard), which has to follow the camera every frame.
 using Axiom.AI;
@@ -51,6 +51,12 @@ namespace Axiom.UI
 
         private void Refresh()
         {
+            if (brain.IsUnconscious)
+            {
+                group.alpha = 0f;
+                return;
+            }
+
             float value = suspicion.Value;
             bool hostile = brain.IsInCombat;
             bool alert = !brain.IsCalm;

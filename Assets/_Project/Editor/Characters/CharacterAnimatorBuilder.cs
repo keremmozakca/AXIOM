@@ -1,7 +1,9 @@
 // Builds the Animator Controllers in edit mode (Art/Animations/Controllers):
 //   AC_Player: Locomotion (1D blend on Speed: idle / walk / jog / sprint) <-> Crouch (crouch idle / crouch walk),
-//              JumpStart -> Airborne -> back to the ground. Parameters: Speed, Crouch, Grounded, Jump.
-//   AC_Guard:  Locomotion (idle / walk / jog). Parameter: Speed. Combat and reaction clips come later.
+//              JumpStart -> Airborne -> back to the ground, Takedown (a hook punch, then back to Locomotion).
+//              Parameters: Speed, Crouch, Grounded, Jump, Takedown.
+//   AC_Guard:  Locomotion (idle / walk / jog), KnockedOut from any state (falls and stays down).
+//              Parameters: Speed, KnockedOut. Combat clips come later.
 // Blend thresholds are the clips' own root speeds in m/s, measured once from the root-motion versions of the
 // Quaternius clips (distance / duration). So when PlayerAnimator or NavAgentAnimator sends the real speed,
 // the blend tree picks the mix of clips whose feet move at that speed, and the feet do not slide.
@@ -41,6 +43,7 @@ namespace Axiom.EditorTools
             controller.AddParameter(new AnimatorControllerParameter
                 { name = "Grounded", type = AnimatorControllerParameterType.Bool, defaultBool = true });
             controller.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Takedown", AnimatorControllerParameterType.Trigger);
 
             AnimatorState locomotion = AddBlendState(controller, "Locomotion", movement.sprintSpeed,
                 ("Idle_Loop", 0f), ("Walk_Loop", WalkClipSpeed), ("Jog_Fwd_Loop", JogClipSpeed), ("Sprint_Loop", SprintClipSpeed));
@@ -48,7 +51,8 @@ namespace Axiom.EditorTools
                 ("Crouch_Idle_Loop", 0f), ("Crouch_Fwd_Loop", CrouchWalkClipSpeed));
             AnimatorState jumpStart = AddClipState(controller, "JumpStart", "Jump_Start");
             AnimatorState airborne = AddClipState(controller, "Airborne", "Jump_Loop");
-            if (locomotion == null || crouch == null || jumpStart == null || airborne == null) return false;
+            AnimatorState takedown = AddClipState(controller, "Takedown", "Melee_Hook");
+            if (locomotion == null || crouch == null || jumpStart == null || airborne == null || takedown == null) return false;
             controller.layers[0].stateMachine.defaultState = locomotion;
 
             // Every transition is one line: from, to, blend seconds, conditions.
@@ -59,12 +63,20 @@ namespace Axiom.EditorTools
             Connect(crouch, airborne, 0.15f, (AnimatorConditionMode.IfNot, "Grounded"));
             Connect(airborne, locomotion, 0.1f, (AnimatorConditionMode.If, "Grounded"), (AnimatorConditionMode.IfNot, "Crouch"));
             Connect(airborne, crouch, 0.1f, (AnimatorConditionMode.If, "Grounded"), (AnimatorConditionMode.If, "Crouch"));
+            Connect(locomotion, takedown, 0.1f, (AnimatorConditionMode.If, "Takedown"));
+            Connect(crouch, takedown, 0.1f, (AnimatorConditionMode.If, "Takedown"));
 
             // JumpStart plays its take-off, then hands over to the in-air loop.
             AnimatorStateTransition takeOff = jumpStart.AddTransition(airborne);
             takeOff.hasExitTime = true;
             takeOff.exitTime = 0.6f;
             takeOff.duration = 0.15f;
+
+            // The takedown punch plays once, then the player is back on their feet (Crouch takes over if held).
+            AnimatorStateTransition recover = takedown.AddTransition(locomotion);
+            recover.hasExitTime = true;
+            recover.exitTime = 0.85f;
+            recover.duration = 0.2f;
 
             Save(controller);
             return true;
@@ -74,11 +86,20 @@ namespace Axiom.EditorTools
         {
             AnimatorController controller = CreateController(GuardControllerPath);
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            controller.AddParameter("KnockedOut", AnimatorControllerParameterType.Trigger);
 
             AnimatorState locomotion = AddBlendState(controller, "Locomotion", guard.runSpeed,
                 ("Idle_Loop", 0f), ("Walk_Loop", WalkClipSpeed), ("Jog_Fwd_Loop", JogClipSpeed));
-            if (locomotion == null) return false;
+            AnimatorState knockedOut = AddClipState(controller, "KnockedOut", "Death01");
+            if (locomotion == null || knockedOut == null) return false;
             controller.layers[0].stateMachine.defaultState = locomotion;
+
+            // From any state, once. The clip does not loop and the state has no way out, so the guard stays down.
+            AnimatorStateTransition fall = controller.layers[0].stateMachine.AddAnyStateTransition(knockedOut);
+            fall.canTransitionToSelf = false;
+            fall.hasExitTime = false;
+            fall.duration = 0.1f;
+            fall.AddCondition(AnimatorConditionMode.If, 0f, "KnockedOut");
 
             Save(controller);
             return true;

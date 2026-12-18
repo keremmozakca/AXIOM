@@ -1,7 +1,7 @@
 // The only player script that talks to the New Input System.
 // It turns the "Player" action map into simple properties (Move, Look, SprintHeld, AimHeld) and C# events
-// (JumpPressed, CrouchPressed, CrouchReleased, UseGadgetPressed). Other player scripts listen to this class, so bindings
-// can change in the Input Actions asset without touching gameplay code.
+// (JumpPressed, CrouchPressed, CrouchReleased, UseGadgetPressed, InteractPerformed). Other player scripts listen
+// to this class, so bindings can change in the Input Actions asset without touching gameplay code.
 // Disabling this component (GameStateManager does it while paused or dead) switches the gameplay actions off.
 using System;
 using UnityEngine;
@@ -19,11 +19,14 @@ namespace Axiom.Player
         [SerializeField] private InputActionReference crouch;
         [SerializeField] private InputActionReference aim;
         [SerializeField] private InputActionReference useGadget;
+        [Tooltip("Has a Hold interaction in the asset: 'performed' fires only after the key is held (default 0.4 s).")]
+        [SerializeField] private InputActionReference interact;
 
         public event Action JumpPressed;
         public event Action CrouchPressed;
         public event Action CrouchReleased;
         public event Action UseGadgetPressed;
+        public event Action InteractPerformed;
 
         public Vector2 Move => move.action.ReadValue<Vector2>();
         public Vector2 Look => look.action.ReadValue<Vector2>();
@@ -39,6 +42,7 @@ namespace Axiom.Player
             crouch.action.started += OnCrouchStarted;
             crouch.action.canceled += OnCrouchCanceled;
             useGadget.action.performed += OnUseGadgetPerformed;
+            interact.action.performed += OnInteractPerformed;
 
             move.action.Enable();
             look.action.Enable();
@@ -47,6 +51,7 @@ namespace Axiom.Player
             crouch.action.Enable();
             aim.action.Enable();
             useGadget.action.Enable();
+            interact.action.Enable();
         }
 
         private void OnDisable()
@@ -55,6 +60,7 @@ namespace Axiom.Player
             crouch.action.started -= OnCrouchStarted;
             crouch.action.canceled -= OnCrouchCanceled;
             useGadget.action.performed -= OnUseGadgetPerformed;
+            interact.action.performed -= OnInteractPerformed;
 
             move.action.Disable();
             look.action.Disable();
@@ -63,11 +69,13 @@ namespace Axiom.Player
             crouch.action.Disable();
             aim.action.Disable();
             useGadget.action.Disable();
+            interact.action.Disable();
         }
 
         private void OnJumpPerformed(InputAction.CallbackContext context) => JumpPressed?.Invoke();
         private void OnCrouchStarted(InputAction.CallbackContext context) => CrouchPressed?.Invoke();
         private void OnCrouchCanceled(InputAction.CallbackContext context) => CrouchReleased?.Invoke();
         private void OnUseGadgetPerformed(InputAction.CallbackContext context) => UseGadgetPressed?.Invoke();
+        private void OnInteractPerformed(InputAction.CallbackContext context) => InteractPerformed?.Invoke();
     }
 }

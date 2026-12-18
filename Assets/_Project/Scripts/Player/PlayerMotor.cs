@@ -24,6 +24,8 @@ namespace Axiom.Player
         public float CurrentSpeed => horizontalVelocity.magnitude;
         public bool IsGrounded { get; private set; }
         public bool IsSprinting { get; private set; }
+        // Set by actions that root the player for a moment (takedown): no walking, no jumping, gravity still works.
+        public bool MovementLocked { get; set; }
 
         private Vector3 horizontalVelocity;
         private float verticalVelocity;
@@ -77,6 +79,7 @@ namespace Axiom.Player
         // Turns the 2D stick/WASD value into a world direction on the ground plane, relative to the camera.
         private Vector3 GetCameraRelativeInput()
         {
+            if (MovementLocked) return Vector3.zero;
             Vector2 raw = Vector2.ClampMagnitude(input.Move, 1f);
             Vector3 forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
@@ -105,7 +108,7 @@ namespace Axiom.Player
 
             bool jumpBuffered = Time.time - lastJumpPressedTime <= settings.jumpBufferTime;
             bool canJump = Time.time - lastGroundedTime <= settings.coyoteTime && !stance.IsCrouching;
-            if (jumpBuffered && canJump)
+            if (jumpBuffered && canJump && !MovementLocked)
             {
                 verticalVelocity = Mathf.Sqrt(2f * settings.jumpHeight * -settings.gravity); // v = sqrt(2gh)
                 lastJumpPressedTime = float.NegativeInfinity;

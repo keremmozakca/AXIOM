@@ -296,6 +296,7 @@ GameObject:
   - component: {fileID: 4812251238670813598}
   - component: {fileID: 4198267368825372165}
   - component: {fileID: 3518733386076198498}
+  - component: {fileID: 8843138595216969643}
   - component: {fileID: 3992133292632468899}
   m_Layer: 9
   m_Name: Guard_Concordat
@@ -464,6 +465,22 @@ MonoBehaviour:
   target: {fileID: 0}
   patrolRoute: {fileID: 0}
   logTransitions: 0
+--- !u!114 &8843138595216969643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6000649078223700000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a485cfdfe055a7b4aaea572d473ad81a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Guard.GuardTakedownTarget
+  brain: {fileID: 3518733386076198498}
+  bodyCollider: {fileID: 5801191378231832418}
+  animator: {fileID: 836955584367727348}
+  maxAngleFromBehind: 70
 --- !u!114 &3992133292632468899
 MonoBehaviour:
   m_ObjectHideFlags: 0

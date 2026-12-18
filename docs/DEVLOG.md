@@ -107,3 +107,13 @@ Short dated log of what was done each session.
 - Play test (guard transition log now prints distance, lit/dark and vision range): in the dark Courtyard a guard
   noticed the player only at 5.7 m (range 7 m); in the beam's rest spot the searchlight spotted the player and
   the guard went Investigate → Chase with range 14 m while lit. Console clean.
+- Takedown (GDD: hold E / X, Lucian never kills). `PlayerTakedown` picks the closest guard within 1.6 m that
+  allows it (`GuardTakedownTarget`: player inside a 140° cone behind the guard, guard not in Chase / Attack);
+  `TargetChanged` drives the HUD prompt "HOLD [E]  TAKEDOWN". When the Interact hold completes the player turns
+  to the guard, is rooted for 1.1 s (`PlayerMotor.MovementLocked`), and a 3 m `Takedown` noise goes out.
+- The guard enters the new permanent `Unconscious` state (no senses, no transitions, ignores noises and radio),
+  its collider switches off, the suspicion sign hides and it plays the fall clip (`Death01`, KnockedOut from
+  any state). The player plays `Melee_Hook`. Guards are found through `ITakedownable` / `TakedownTargets`.
+- `AXIOM/Setup/10. Add Takedown (Academy)` reruns tool 8 (controllers, guard prefab) and wires the player and HUD.
+- Play test: behind Guard A the prompt appeared; holding E knocked it out (state Unconscious, lying on the ground,
+  collider off). In front of Guard B no prompt appeared and the guard saw the player (? then !). Console clean.
