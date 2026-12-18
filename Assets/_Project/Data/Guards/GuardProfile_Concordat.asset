@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76bcac35ed22f104682554a43422de50, type: 3}
+  m_Name: GuardProfile_Concordat
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Guard.GuardProfile
+  visionAngle: 110
+  visionRange: 14
+  crouchVisibility: 0.5
+  suspicionFillRate: 0.6
+  suspicionDrainRate: 0.15
+  distanceFillMultiplier: {x: 0.4, y: 2.5}
+  suspiciousThreshold: 0.3
+  chaseThreshold: 1
+  hearingMultiplier: 1
+  pathLengthFactor: 1.5
+  walkSpeed: 1.6
+  investigateSpeed: 1.3
+  runSpeed: 4.5
+  turnSpeed: 240
+  visionBonusAfterSearch: 1.2
+  investigateLookTime: 3
+  searchRadius: 8
+  searchPointCount: 3
+  searchDuration: 15
+  loseSightTime: 4
+  radioRadius: 25
+  batonRange: 2
+  batonDamage: 20
+  batonCooldown: 1.2
+  pistolRange: 12
+  pistolDamage: 10
+  pistolCooldown: 1.5
+  pistolAccuracy: 0.7
+  movingTargetAccuracy: 0.4
+  fastTargetSpeed: 3.5
+  gunshotNoiseRadius: 25

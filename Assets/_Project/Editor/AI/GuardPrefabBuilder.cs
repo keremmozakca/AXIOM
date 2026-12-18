@@ -1,0 +1,100 @@
+// Builds the Concordat guard prefab (Prefabs/Characters/Guard_Concordat.prefab) in edit mode:
+// a NavMeshAgent with a capsule collider, a placeholder body with a red visor that shows where it looks,
+// an Eye point for the vision raycasts, and all AI components wired to the shared assets.
+// Scene-specific references (the player, the patrol route) are set on each scene instance by GuardSetupTool.
+using Axiom.AI;
+using Axiom.AI.Guard;
+using Axiom.Core.Events;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Axiom.EditorTools
+{
+    public static class GuardPrefabBuilder
+    {
+        public const string PrefabPath = "Assets/_Project/Prefabs/Characters/Guard_Concordat.prefab";
+        private const string BodyMaterialPath = "Assets/_Project/Art/Materials/M_Placeholder_Guard.mat";
+        private const string VisorMaterialPath = "Assets/_Project/Art/Materials/M_Placeholder_GuardVisor.mat";
+
+        private const float Height = 1.8f;
+        private const float Radius = 0.35f;
+        private const float EyeHeight = 1.65f;
+
+        public static GameObject Build(GuardProfile profile, NoiseEventChannel noiseChannel, GuardAlertChannel alertChannel)
+        {
+            int npcLayer = LayerMask.NameToLayer("NPC");
+            var root = new GameObject("Guard_Concordat") { layer = npcLayer };
+            try
+            {
+                AddBody(root.transform, npcLayer);
+                Transform eye = new GameObject("Eye").transform;
+                eye.SetParent(root.transform, false);
+                eye.localPosition = new Vector3(0f, EyeHeight, 0.12f);
+
+                var capsule = root.AddComponent<CapsuleCollider>();
+                capsule.center = new Vector3(0f, Height * 0.5f, 0f);
+                capsule.height = Height;
+                capsule.radius = Radius;
+
+                var agent = root.AddComponent<NavMeshAgent>();
+                agent.radius = Radius;
+                agent.height = Height;
+                agent.baseOffset = 0f;
+                agent.speed = profile.walkSpeed;
+                agent.acceleration = 12f;
+                agent.angularSpeed = profile.turnSpeed;
+                agent.stoppingDistance = 0.3f;
+                agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
+
+                var suspicion = root.AddComponent<SuspicionMeter>();
+                var vision = root.AddComponent<VisionSensor>();
+                var hearing = root.AddComponent<HearingSensor>();
+                var radio = root.AddComponent<AlertBroadcaster>();
+                var stuck = root.AddComponent<StuckDetector>();
+                var brain = root.AddComponent<GuardBrain>();
+
+                EditorAssetUtils.Wire(suspicion, ("profile", profile));
+                EditorAssetUtils.Wire(vision, ("profile", profile), ("eye", eye));
+                EditorAssetUtils.SetInt(vision, "occlusionMask", LayerMask.GetMask("Environment", "VisionBlocker"));
+                EditorAssetUtils.Wire(hearing, ("profile", profile), ("noiseChannel", noiseChannel));
+                EditorAssetUtils.Wire(radio, ("alertChannel", alertChannel));
+                EditorAssetUtils.Wire(stuck, ("agent", agent));
+                EditorAssetUtils.Wire(brain,
+                    ("profile", profile), ("agent", agent), ("vision", vision), ("hearing", hearing),
+                    ("suspicion", suspicion), ("radio", radio), ("stuckDetector", stuck), ("noiseChannel", noiseChannel));
+
+                return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        // Placeholder look until the Mixamo character arrives: a navy capsule and a red visor facing forward.
+        private static void AddBody(Transform parent, int layer)
+        {
+            Material bodyMaterial = EditorAssetUtils.LoadOrCreateLitMaterial(BodyMaterialPath, new Color32(0x2F, 0x3D, 0x5C, 0xFF));
+            Material visorMaterial = EditorAssetUtils.LoadOrCreateLitMaterial(VisorMaterialPath, new Color32(0xFF, 0x3B, 0x2F, 0xFF));
+
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = "PlaceholderBody";
+            body.layer = layer;
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(parent, false);
+            body.transform.localPosition = new Vector3(0f, Height * 0.5f, 0f);
+            body.transform.localScale = new Vector3(Radius * 2f, Height * 0.5f, Radius * 2f);
+            body.GetComponent<MeshRenderer>().sharedMaterial = bodyMaterial;
+
+            GameObject visor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            visor.name = "Visor";
+            visor.layer = layer;
+            Object.DestroyImmediate(visor.GetComponent<Collider>());
+            visor.transform.SetParent(parent, false);
+            visor.transform.localPosition = new Vector3(0f, EyeHeight, 0.3f);
+            visor.transform.localScale = new Vector3(0.45f, 0.12f, 0.12f);
+            visor.GetComponent<MeshRenderer>().sharedMaterial = visorMaterial;
+        }
+    }
+}

@@ -23,3 +23,17 @@ Short dated log of what was done each session.
 - One `NavMeshSurface` on `Level` (agent radius 0.35, height 1.8, climb 0.35). Walls, roofs and props are
   marked Not Walkable, so NPCs only get floor destinations. Player test yard parked at x = -100 (EditorOnly).
 - Play test: seat → west aisle ramp → back walkway → door → Courtyard works; Console clean.
+- Guard AI, first slice. Perception: `VisionSensor` (range → angle → 3 Linecasts to head/chest/feet, crouch ×0.5),
+  `SuspicionMeter` (fills with visibility × distance, drains when unseen), `HearingSensor` (noise channel + NavMesh
+  path length ≤ radius × 1.5), `AlertBroadcaster` (radio over a ScriptableObject event channel, 25 m),
+  `StuckDetector`. Shared values in `PerceptionProfile`, guard values in `GuardProfile`.
+- `GuardBrain` state machine with 6 states, one class each: Patrol, Suspicious, Investigate, Chase, Attack, Search.
+  All transitions live in `GuardBrain.ChooseNextState()`. Scene label shows state + suspicion; optional
+  "Log Transitions" checkbox writes every change to the Console.
+- Player stealth parts: `PlayerHealth` (100 HP, regen after 6 s), `PlayerNoiseEmitter` (walk 3 m, sprint 8 m,
+  crouch silent, hard landing 6 m), `StealthTarget`.
+- `AXIOM/Setup/4. Place Guards (Courtyard)` builds `Guard_Concordat.prefab` and places two patrol guards on
+  routes A and B under `NPCs`.
+- Play test (log): Patrol → Suspicious → Chase → Attack; sprinting behind a guard → Investigate → Chase;
+  player out of sight → Search after 4 s → Patrol after 15 s; a second guard joined by radio/gunshot.
+  Console clean apart from the opt-in transition logs.
