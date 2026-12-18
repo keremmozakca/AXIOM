@@ -170,7 +170,8 @@ namespace Axiom.AI.Guard
 
         private void OnAlertReceived(Vector3 reportedPoint) => ReceiveStimulus(reportedPoint);
 
-        private void ReceiveStimulus(Vector3 point)
+        // Noises, radio calls and found bodies all end here: "go and look at this point".
+        public void ReceiveStimulus(Vector3 point)
         {
             if (IsInCombat || IsUnconscious) return; // busy with the player, or knocked out
             PointOfInterest = point;

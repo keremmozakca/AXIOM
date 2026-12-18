@@ -16,6 +16,14 @@ namespace Axiom.World
         private static readonly List<LightZone> all = new List<LightZone>();
         public static IReadOnlyList<LightZone> All => all;
 
+        // Is this point inside any light zone? Used for the player and for knocked-out bodies.
+        public static bool IsLit(Vector3 worldPoint)
+        {
+            foreach (LightZone zone in all)
+                if (zone.Contains(worldPoint)) return true;
+            return false;
+        }
+
         private void OnEnable() => all.Add(this);
 
         private void OnDisable() => all.Remove(this);

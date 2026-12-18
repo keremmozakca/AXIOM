@@ -117,3 +117,9 @@ Short dated log of what was done each session.
 - `AXIOM/Setup/10. Add Takedown (Academy)` reruns tool 8 (controllers, guard prefab) and wires the player and HUD.
 - Play test: behind Guard A the prompt appeared; holding E knocked it out (state Unconscious, lying on the ground,
   collider off). In front of Guard B no prompt appeared and the guard saw the player (? then !). Console clean.
+- Found bodies raise the alarm (GDD). A knocked-out guard waits in `GuardTakedownTarget.UnreportedBodies`;
+  `GuardBodyDetector` (4 checks a second) asks `VisionSensor.CanSeePoint` (same cone and walls as for the player,
+  dark range if the body lies outside every light zone, `LightZone.IsLit`). The finder shouts, investigates the
+  body and radios guards within the profile's radio radius; each body is reported once.
+- Play test: knocked out Guard A, moved its body 4 m in front of Guard B: B logged "found a body" and went
+  Patrol → Investigate once. Console clean. Not tested: a third guard answering the radio call (only two guards).

@@ -31,18 +31,10 @@ namespace Axiom.Player
 
         private void Update()
         {
-            bool lit = Time.time < beamLitUntil || IsInsideLightZone();
+            bool lit = Time.time < beamLitUntil || LightZone.IsLit(transform.position + Vector3.up * checkHeight);
             if (lit == IsLit) return;
             IsLit = lit;
             LitChanged?.Invoke(lit);
-        }
-
-        private bool IsInsideLightZone()
-        {
-            Vector3 point = transform.position + Vector3.up * checkHeight;
-            foreach (LightZone zone in LightZone.All)
-                if (zone.Contains(point)) return true;
-            return false;
         }
     }
 }

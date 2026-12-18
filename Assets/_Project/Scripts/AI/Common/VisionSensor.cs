@@ -7,6 +7,7 @@
 //      Only Environment and VisionBlocker layers block sight (walls, hedges, smoke), not other NPCs.
 // Visibility = (points seen / 3) × crouch multiplier. 2 of 3 points seen = partly hidden behind cover.
 // The brain calls Sense() once per frame; the cone is drawn as a gizmo for the demo.
+// CanSeePoint uses the same three checks for anything else worth noticing (a knocked-out body).
 using Axiom.Player;
 using UnityEngine;
 
@@ -51,6 +52,17 @@ namespace Axiom.AI
 
             float multiplier = target.IsCrouching ? profile.crouchVisibility : 1f;
             Visibility = (float)seen / sightPoints.Length * multiplier;
+        }
+
+        // Same cone and walls as for the player, one line of sight; a point in the dark is seen at the dark range.
+        public bool CanSeePoint(Vector3 point, bool lit)
+        {
+            float range = profile.visionRange * RangeMultiplier * (lit ? 1f : profile.darkRangeMultiplier);
+            if (Vector3.Distance(eye.position, point) > range) return false;
+            Vector3 toPoint = point - transform.position;
+            toPoint.y = 0f;
+            if (Vector3.Angle(transform.forward, toPoint) > profile.visionAngle * 0.5f) return false;
+            return !Physics.Linecast(eye.position, point, occlusionMask, QueryTriggerInteraction.Ignore);
         }
 
         private void OnDrawGizmos()
