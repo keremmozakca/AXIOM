@@ -56,7 +56,10 @@ _TBD: Profiler screenshot._
 
 ### Third-party assets
 
-_TBD_
+| Asset | Author | License | Used for |
+| --- | --- | --- | --- |
+| [Universal Base Characters](https://quaternius.itch.io/universal-base-characters) | Quaternius | CC0 1.0 | Base body for all characters |
+| [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) 1 and 2 | Quaternius | CC0 1.0 | Locomotion, crouch, jump and action clips |
 
 ### AI tools
 

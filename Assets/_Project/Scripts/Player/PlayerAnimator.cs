@@ -14,11 +14,16 @@ namespace Axiom.Player
         [SerializeField] private PlayerStance stance;
         [Tooltip("Seconds to smooth Speed so the blend tree does not snap between clips.")]
         [SerializeField] private float speedDampTime = 0.1f;
+        [Tooltip("Seconds in the air before Grounded turns false. Walking down slopes or steps leaves the ground for " +
+                 "a frame or two; without this grace the falling pose would flicker.")]
+        [SerializeField] private float groundedGrace = 0.15f;
 
         private static readonly int SpeedId = Animator.StringToHash("Speed");
         private static readonly int CrouchId = Animator.StringToHash("Crouch");
         private static readonly int GroundedId = Animator.StringToHash("Grounded");
         private static readonly int JumpId = Animator.StringToHash("Jump");
+
+        private float airTime;
 
         private void OnEnable()
         {
@@ -37,10 +42,16 @@ namespace Axiom.Player
         private void Update()
         {
             animator.SetFloat(SpeedId, motor.CurrentSpeed, speedDampTime, Time.deltaTime);
-            animator.SetBool(GroundedId, motor.IsGrounded);
+            airTime = motor.IsGrounded ? 0f : airTime + Time.deltaTime;
+            animator.SetBool(GroundedId, airTime < groundedGrace);
         }
 
-        private void OnJumped() => animator.SetTrigger(JumpId);
+        // A jump leaves the ground on purpose, so the grace time is skipped and the jump pose starts at once.
+        private void OnJumped()
+        {
+            airTime = groundedGrace;
+            animator.SetTrigger(JumpId);
+        }
 
         private void OnCrouchChanged(bool crouching) => animator.SetBool(CrouchId, crouching);
     }

@@ -68,3 +68,12 @@ Short dated log of what was done each session.
   the Courtyard pickup refilled a charge (1 → 2). Console clean.
 - Asset research (characters, architecture, props, audio, VFX/UI, AI-3D tools) summarised in `docs/ASSET_PLAN.md`:
   free sources, licenses, LFS budget, what to model in Blender and the order of work.
+- Animated characters. Quaternius Universal Base Characters (male body) and Universal Animation Library 1 + 2
+  (CC0, in-place) imported as Humanoid. `PlayerAnimator` (Speed, Crouch, Grounded with 0.15 s grace, Jump trigger)
+  and `NavAgentAnimator` (Speed from the agent's horizontal velocity). Blend thresholds are the clips' measured
+  root speeds (walk 0.97, jog 5.36, sprint 8.25, crouch walk 0.75 m/s); a gameplay speed above the fastest clip
+  speeds that clip up (crouch walk ×1.87).
+- `AXIOM/Setup/8. Build Animated Characters (Academy)` sets the import options, builds `AC_Player` / `AC_Guard`,
+  swaps the player capsule for the body and rebuilds the guard prefab (tools 2 and 4 now use the body too).
+  Interim look: flat palette materials (player #1E2130, guard #5A6068) until the Blender outfits.
+- Play test: player idle / walk / crouch and guard patrol walk animate; Console clean.

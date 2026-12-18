@@ -39,6 +39,8 @@ namespace Axiom.EditorTools
             Camera mainCamera = EnsureMainCamera();
             GameObject player = BuildPlayer(movement, look, playerMaterial, mainCamera.transform, out Transform cameraTarget);
             BuildFollowCamera(cameraTarget);
+            // Once "8. Build Animated Characters" has set up the art, the capsule is replaced by the real body.
+            if (CharacterModelKit.IsAvailable(CharacterModelKit.Player)) CharacterSetupTool.ApplyPlayerBody(player);
 
             Selection.activeGameObject = player;
             EditorSceneManager.MarkSceneDirty(scene);

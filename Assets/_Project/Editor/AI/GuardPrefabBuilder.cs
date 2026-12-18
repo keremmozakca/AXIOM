@@ -1,5 +1,6 @@
 // Builds the Concordat guard prefab (Prefabs/Characters/Guard_Concordat.prefab) in edit mode:
-// a NavMeshAgent with a capsule collider, a placeholder body with a red visor that shows where it looks,
+// a NavMeshAgent with a capsule collider, the animated body (or, before the art is set up, a placeholder
+// capsule with a red visor that shows where it looks) driven by NavAgentAnimator,
 // an Eye point for the vision raycasts, the world-space suspicion indicator, and all AI components wired
 // to the shared assets.
 // Scene-specific references (the player, the patrol route) are set on each scene instance by GuardSetupTool.
@@ -28,7 +29,9 @@ namespace Axiom.EditorTools
             var root = new GameObject("Guard_Concordat") { layer = npcLayer };
             try
             {
-                AddBody(root.transform, npcLayer);
+                // The animated body once "8. Build Animated Characters" has set up the art, otherwise a capsule.
+                Animator animator = CharacterModelKit.AddModel(root.transform, CharacterModelKit.Guard, npcLayer);
+                if (animator == null) AddPlaceholderBody(root.transform, npcLayer);
                 Transform eye = new GameObject("Eye").transform;
                 eye.SetParent(root.transform, false);
                 eye.localPosition = new Vector3(0f, EyeHeight, 0.12f);
@@ -65,6 +68,12 @@ namespace Axiom.EditorTools
                     ("profile", profile), ("agent", agent), ("vision", vision), ("hearing", hearing),
                     ("suspicion", suspicion), ("radio", radio), ("stuckDetector", stuck), ("noiseChannel", noiseChannel));
 
+                if (animator != null)
+                {
+                    var navAnimator = root.AddComponent<NavAgentAnimator>();
+                    EditorAssetUtils.Wire(navAnimator, ("agent", agent), ("animator", animator));
+                }
+
                 SuspicionIndicatorBuilder.Build(root.transform, suspicion, brain);
                 return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             }
@@ -74,8 +83,8 @@ namespace Axiom.EditorTools
             }
         }
 
-        // Placeholder look until the Mixamo character arrives: a navy capsule and a red visor facing forward.
-        private static void AddBody(Transform parent, int layer)
+        // Fallback look before the animated body is set up: a navy capsule and a red visor facing forward.
+        private static void AddPlaceholderBody(Transform parent, int layer)
         {
             Material bodyMaterial = EditorAssetUtils.LoadOrCreateLitMaterial(BodyMaterialPath, new Color32(0x2F, 0x3D, 0x5C, 0xFF));
             Material visorMaterial = EditorAssetUtils.LoadOrCreateLitMaterial(VisorMaterialPath, new Color32(0xFF, 0x3B, 0x2F, 0xFF));

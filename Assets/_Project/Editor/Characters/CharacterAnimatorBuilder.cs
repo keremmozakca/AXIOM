@@ -1,0 +1,144 @@
+// Builds the Animator Controllers in edit mode (Art/Animations/Controllers):
+//   AC_Player: Locomotion (1D blend on Speed: idle / walk / jog / sprint) <-> Crouch (crouch idle / crouch walk),
+//              JumpStart -> Airborne -> back to the ground. Parameters: Speed, Crouch, Grounded, Jump.
+//   AC_Guard:  Locomotion (idle / walk / jog). Parameter: Speed. Combat and reaction clips come later.
+// Blend thresholds are the clips' own root speeds in m/s, measured once from the root-motion versions of the
+// Quaternius clips (distance / duration). So when PlayerAnimator or NavAgentAnimator sends the real speed,
+// the blend tree picks the mix of clips whose feet move at that speed, and the feet do not slide.
+// If the game can move faster than the fastest clip, that clip is played faster (timeScale) instead.
+// Running this again deletes and rebuilds both controllers; the setup tool then re-assigns them.
+using Axiom.AI.Guard;
+using Axiom.Player;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace Axiom.EditorTools
+{
+    public static class CharacterAnimatorBuilder
+    {
+        public const string PlayerControllerPath = "Assets/_Project/Art/Animations/Controllers/AC_Player.controller";
+        public const string GuardControllerPath = "Assets/_Project/Art/Animations/Controllers/AC_Guard.controller";
+
+        // Natural root speed of each clip (m/s), measured from UAL1_Standard_RM.
+        private const float WalkClipSpeed = 0.97f;
+        private const float JogClipSpeed = 5.36f;
+        private const float SprintClipSpeed = 8.25f;
+        private const float CrouchWalkClipSpeed = 0.75f;
+
+        public static bool BuildAll(PlayerMovementSettings movement, GuardProfile guard)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Art/Animations/Controllers"))
+                AssetDatabase.CreateFolder("Assets/_Project/Art/Animations", "Controllers");
+            return BuildPlayer(movement) && BuildGuard(guard);
+        }
+
+        private static bool BuildPlayer(PlayerMovementSettings movement)
+        {
+            AnimatorController controller = CreateController(PlayerControllerPath);
+            controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            controller.AddParameter("Crouch", AnimatorControllerParameterType.Bool);
+            controller.AddParameter(new AnimatorControllerParameter
+                { name = "Grounded", type = AnimatorControllerParameterType.Bool, defaultBool = true });
+            controller.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
+
+            AnimatorState locomotion = AddBlendState(controller, "Locomotion", movement.sprintSpeed,
+                ("Idle_Loop", 0f), ("Walk_Loop", WalkClipSpeed), ("Jog_Fwd_Loop", JogClipSpeed), ("Sprint_Loop", SprintClipSpeed));
+            AnimatorState crouch = AddBlendState(controller, "Crouch", movement.crouchSpeed,
+                ("Crouch_Idle_Loop", 0f), ("Crouch_Fwd_Loop", CrouchWalkClipSpeed));
+            AnimatorState jumpStart = AddClipState(controller, "JumpStart", "Jump_Start");
+            AnimatorState airborne = AddClipState(controller, "Airborne", "Jump_Loop");
+            if (locomotion == null || crouch == null || jumpStart == null || airborne == null) return false;
+            controller.layers[0].stateMachine.defaultState = locomotion;
+
+            // Every transition is one line: from, to, blend seconds, conditions.
+            Connect(locomotion, crouch, 0.2f, (AnimatorConditionMode.If, "Crouch"));
+            Connect(crouch, locomotion, 0.2f, (AnimatorConditionMode.IfNot, "Crouch"));
+            Connect(locomotion, jumpStart, 0.05f, (AnimatorConditionMode.If, "Jump"));
+            Connect(locomotion, airborne, 0.15f, (AnimatorConditionMode.IfNot, "Grounded")); // walked off a ledge
+            Connect(crouch, airborne, 0.15f, (AnimatorConditionMode.IfNot, "Grounded"));
+            Connect(airborne, locomotion, 0.1f, (AnimatorConditionMode.If, "Grounded"), (AnimatorConditionMode.IfNot, "Crouch"));
+            Connect(airborne, crouch, 0.1f, (AnimatorConditionMode.If, "Grounded"), (AnimatorConditionMode.If, "Crouch"));
+
+            // JumpStart plays its take-off, then hands over to the in-air loop.
+            AnimatorStateTransition takeOff = jumpStart.AddTransition(airborne);
+            takeOff.hasExitTime = true;
+            takeOff.exitTime = 0.6f;
+            takeOff.duration = 0.15f;
+
+            Save(controller);
+            return true;
+        }
+
+        private static bool BuildGuard(GuardProfile guard)
+        {
+            AnimatorController controller = CreateController(GuardControllerPath);
+            controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+
+            AnimatorState locomotion = AddBlendState(controller, "Locomotion", guard.runSpeed,
+                ("Idle_Loop", 0f), ("Walk_Loop", WalkClipSpeed), ("Jog_Fwd_Loop", JogClipSpeed));
+            if (locomotion == null) return false;
+            controller.layers[0].stateMachine.defaultState = locomotion;
+
+            Save(controller);
+            return true;
+        }
+
+        private static AnimatorController CreateController(string path)
+        {
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path) != null) AssetDatabase.DeleteAsset(path);
+            return AnimatorController.CreateAnimatorControllerAtPath(path);
+        }
+
+        private static AnimatorState AddBlendState(AnimatorController controller, string name, float maxGameplaySpeed,
+            params (string clip, float speed)[] motions)
+        {
+            AnimatorState state = controller.CreateBlendTreeInController(name, out BlendTree tree, 0);
+            tree.blendType = BlendTreeType.Simple1D;
+            tree.blendParameter = "Speed";
+            tree.useAutomaticThresholds = false;
+            foreach ((string clipName, float speed) in motions)
+            {
+                AnimationClip clip = CharacterAnimationImport.LoadClip(clipName);
+                if (clip == null) return null;
+                tree.AddChild(clip, speed);
+            }
+
+            // The game moves faster than the fastest clip: speed that clip up so the feet keep up.
+            ChildMotion[] children = tree.children;
+            int last = children.Length - 1;
+            if (maxGameplaySpeed > children[last].threshold)
+            {
+                children[last].timeScale = maxGameplaySpeed / children[last].threshold;
+                children[last].threshold = maxGameplaySpeed;
+                tree.children = children;
+            }
+            return state;
+        }
+
+        private static AnimatorState AddClipState(AnimatorController controller, string name, string clipName)
+        {
+            AnimationClip clip = CharacterAnimationImport.LoadClip(clipName);
+            if (clip == null) return null;
+            AnimatorState state = controller.layers[0].stateMachine.AddState(name);
+            state.motion = clip;
+            return state;
+        }
+
+        private static void Connect(AnimatorState from, AnimatorState to, float duration,
+            params (AnimatorConditionMode mode, string parameter)[] conditions)
+        {
+            AnimatorStateTransition transition = from.AddTransition(to);
+            transition.hasExitTime = false;
+            transition.duration = duration;
+            foreach ((AnimatorConditionMode mode, string parameter) in conditions)
+                transition.AddCondition(mode, 0f, parameter);
+        }
+
+        private static void Save(AnimatorController controller)
+        {
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+        }
+    }
+}
