@@ -40,6 +40,7 @@ namespace Axiom.AI.Guard
         public PatrolRoute Route => patrolRoute;
         public string CurrentStateName => current?.Name ?? "-";
         public bool IsInCombat => current == chase || current == attack;
+        public bool IsCalm => current == null || current == patrol;
 
         public Vector3 PointOfInterest { get; private set; }       // last thing seen or heard
         public Vector3 LastKnownPlayerPosition { get; private set; }
