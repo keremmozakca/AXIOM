@@ -48,3 +48,10 @@ Short dated log of what was done each session.
   combat; redraws only on events. TMP Essential Resources imported.
 - Play test: pause/resume, death → Game Over → Last Checkpoint respawns at the Courtyard, Main Menu → Continue
   returns to the saved checkpoint. Console clean.
+- Guard damage tuning (GDD damage numbers kept). Fixed a bug where re-entering Attack reset the cooldown to
+  0.4 s, so flickering line of sight made guards fire too fast; the next-attack time now survives state changes.
+  Guards aim 0.8 s before the first attack, pistol hit chance falls from 70 % (2 m) to 30 % (12 m), and guards
+  close in to 8 m before attacking (Attack still holds up to 12 m). "Log Transitions" now also logs every shot.
+- Play test: standing still in the open against both guards, death after ~24 s (was ~10 s); shots every 1.5 s.
+- Checkpoints only move forward: walking back into an earlier checkpoint (or the spawn trigger at Play start)
+  no longer overwrites a later save.

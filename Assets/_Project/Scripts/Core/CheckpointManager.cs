@@ -78,9 +78,10 @@ namespace Axiom.Core
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        // Checkpoints are listed in level order. Walking back into an earlier one must not undo progress.
         private void OnCheckpointReached(Checkpoint checkpoint)
         {
-            if (checkpoint == Current) return;
+            if (Array.IndexOf(checkpoints, checkpoint) <= Array.IndexOf(checkpoints, Current)) return;
             Current = checkpoint;
             PlayerPrefs.SetString(SaveKey, checkpoint.Id);
             CheckpointReached?.Invoke(checkpoint);
