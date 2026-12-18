@@ -66,3 +66,5 @@ Short dated log of what was done each session.
 - Play test: throws use a charge (3 → 2 → 1); a guard 9.8 m away (path 11.1 m, limit 18 m) went to Investigate
   at the landing point, while a throw onto the fountain 14.6–15.8 m from both guards was correctly not heard;
   the Courtyard pickup refilled a charge (1 → 2). Console clean.
+- Asset research (characters, architecture, props, audio, VFX/UI, AI-3D tools) summarised in `docs/ASSET_PLAN.md`:
+  free sources, licenses, LFS budget, what to model in Blender and the order of work.
