@@ -89,3 +89,21 @@ Short dated log of what was done each session.
 - Play test: Amphitheatre and Courtyard checked in Play (first pass was far too dark: sRGB ambient colours are
   much darker in linear space, so ambient, moon, lamps and exposure were raised). Player walk, sprint and jump
   poses seen in Play; guards still chase and shoot. Console clean.
+
+## 2026-12-19
+
+- Light now matters for stealth. `LightZone` boxes cover the pools of lamp light (whole Amphitheatre, the
+  Courtyard door, the Library gate post); `PlayerLightExposure` checks every frame whether the player's chest is
+  inside one (or was touched by the searchlight beam in the last 0.2 s) and raises `LitChanged` on a flip.
+  `StealthTarget.IsLit` passes it on, and `VisionSensor.CurrentRange` multiplies the vision range by the
+  profile's `darkRangeMultiplier` (0.5: 14 m lit, 7 m dark).
+- `SearchlightDetector` on the sweeping searchlight: player within the beam's range and cone and not behind
+  Environment / VisionBlocker for 0.6 s → it lights the player and radios a guard alert (40 m, 6 s cooldown)
+  through a send-only `AlertBroadcaster`. Built by `LightGameplayBuilder`, called from tool 9.
+- Zone checks are point-in-box tests instead of trigger enter/exit counting, so a teleport (checkpoint respawn)
+  cannot leave the counter wrong.
+- Fix: the lamp glow materials lost `_EMISSION` on every reimport because their GI flags were `None`; they are
+  now `BakedEmissive`, like the Inspector's Emission toggle sets them.
+- Play test (guard transition log now prints distance, lit/dark and vision range): in the dark Courtyard a guard
+  noticed the player only at 5.7 m (range 7 m); in the beam's rest spot the searchlight spotted the player and
+  the guard went Investigate → Chase with range 14 m while lit. Console clean.

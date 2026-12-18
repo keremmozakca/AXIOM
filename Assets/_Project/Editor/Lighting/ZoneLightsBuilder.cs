@@ -144,7 +144,9 @@ namespace Axiom.EditorTools
             material.SetColor("_BaseColor", color * 0.5f);
             material.SetColor("_EmissionColor", color * hdrIntensity);
             material.EnableKeyword("_EMISSION");
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            // URP turns _EMISSION off again on import unless the GI flags mark the material as emissive
+            // (the Inspector's Emission toggle sets Baked too).
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
             EditorUtility.SetDirty(material);
             return material;
         }

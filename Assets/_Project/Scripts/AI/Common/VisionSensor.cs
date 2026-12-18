@@ -1,6 +1,7 @@
 // VISION — answers "how well can I see the player right now?" with a number from 0 to 1.
 // Three checks, cheapest first:
-//   1. Distance: is the player inside the vision range?
+//   1. Distance: is the player inside the vision range? The range is halved while the player is in the
+//      dark (outside every LightZone and searchlight beam), so shadows really hide.
 //   2. Angle:    is the player inside the vision cone (e.g. 110°, so 55° each side of forward)?
 //   3. Line of sight: three Linecasts from the eye to the player's head, chest and feet.
 //      Only Environment and VisionBlocker layers block sight (walls, hedges, smoke), not other NPCs.
@@ -23,7 +24,8 @@ namespace Axiom.AI
         public bool CanSeeTarget => Visibility > 0f;
         public float DistanceToTarget { get; private set; }
         public float RangeMultiplier { get; set; } = 1f; // grows after an empty search
-        public float CurrentRange => profile.visionRange * RangeMultiplier;
+        public float LightMultiplier => target == null || target.IsLit ? 1f : profile.darkRangeMultiplier;
+        public float CurrentRange => profile.visionRange * RangeMultiplier * LightMultiplier;
 
         private readonly Vector3[] sightPoints = new Vector3[StealthTarget.SightPointCount];
 

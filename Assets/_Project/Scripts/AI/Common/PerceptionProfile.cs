@@ -12,6 +12,8 @@ namespace Axiom.AI
         [Min(0f)] public float visionRange = 14f;
         [Tooltip("Visibility multiplier for a crouching player (GDD: 0.5).")]
         [Range(0f, 1f)] public float crouchVisibility = 0.5f;
+        [Tooltip("Vision range multiplier while the player stands in the dark, outside every lamp's light (GDD: 14 m → 7 m).")]
+        [Range(0f, 1f)] public float darkRangeMultiplier = 0.5f;
 
         [Header("Suspicion")]
         [Tooltip("Suspicion per second at full visibility (before the distance multiplier).")]

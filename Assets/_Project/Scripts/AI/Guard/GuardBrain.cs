@@ -149,7 +149,8 @@ namespace Axiom.AI.Guard
 
         private void ChangeState(IState next)
         {
-            Log($"{CurrentStateName} -> {next.Name} (suspicion {suspicion.Value:0.00})");
+            Log($"{CurrentStateName} -> {next.Name} (suspicion {suspicion.Value:0.00}, player {vision.DistanceToTarget:0.0} m, " +
+                $"{(target.IsLit ? "lit" : "dark")}, vision range {vision.CurrentRange:0.0} m)");
             current?.Exit();
             current = next;
             current.Enter();

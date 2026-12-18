@@ -1,6 +1,6 @@
 // What a guard can perceive of the player, in one place: three sight points (head, chest, feet) that follow
-// the capsule height (so crouching lowers them), whether the player is crouching, how fast they move,
-// and the IDamageable that guards hit. Guards only reference this component, not the other player scripts.
+// the capsule height (so crouching lowers them), whether the player is crouching or standing in light,
+// how fast they move, and the IDamageable that guards hit. Guards only reference this component, not the other player scripts.
 using Axiom.Core;
 using UnityEngine;
 
@@ -12,9 +12,12 @@ namespace Axiom.Player
         [SerializeField] private PlayerStance stance;
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private PlayerHealth health;
+        [Tooltip("Optional. Without it the player always counts as lit (guards see the full range).")]
+        [SerializeField] private PlayerLightExposure lightExposure;
 
         public Vector3 Position => transform.position;
         public bool IsCrouching => stance.IsCrouching;
+        public bool IsLit => lightExposure == null || lightExposure.IsLit;
         public float Speed => motor.CurrentSpeed;
         public bool IsDead => health.IsDead;
         public IDamageable Damageable => health;

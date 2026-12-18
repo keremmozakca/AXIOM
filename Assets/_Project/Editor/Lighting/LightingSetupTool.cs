@@ -7,6 +7,8 @@
 //     post-processing switched on for the main camera.
 //   - Zone lights: warm lamps on the way forward, red Concordat lights and the sweeping searchlight
 //     (see ZoneLightsBuilder).
+//   - Light and stealth: LightZones around the lamps, the player's light exposure and the searchlight's
+//     detector (see LightGameplayBuilder).
 // Everything lives under a "Lighting" root. Running the tool again re-applies these values, so hand-made
 // Inspector changes to these objects are overwritten: copy good values back into this file.
 using UnityEditor;
@@ -52,6 +54,7 @@ namespace Axiom.EditorTools
             SetUpSkyAmbientAndFog(moon);
             SetUpPostProcessing(root);
             ZoneLightsBuilder.Build(root);
+            LightGameplayBuilder.Build(root);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
