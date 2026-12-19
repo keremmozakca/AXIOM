@@ -7,6 +7,7 @@
 //   13 music (the alert-level manager must know every guard)
 //   14 objectives and gameplay objects (gates, notes, key, fuse box, panel door, capacitor, plans, radio,
 //      general alarm, escape), NavMesh re-bake
+//   16 victory screen and run stats (after 14, which wires the victory to the last objective)
 // Every step is safe to run again on its own too.
 using UnityEditor;
 using UnityEngine;
@@ -24,7 +25,8 @@ namespace Axiom.EditorTools
             LightingSetupTool.Run();
             MusicSetupTool.Run();
             ObjectiveSetupTool.Build(rebuildLevel: false);
-            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 5, 9, 13, 14).");
+            VictoryScreenBuilder.Run();
+            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 5, 9, 13, 14, 16).");
         }
     }
 }

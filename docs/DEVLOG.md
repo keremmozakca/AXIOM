@@ -256,3 +256,17 @@ Short dated log of what was done each session.
   Investigate; roof escape trigger -> all objectives done -> "[AXIOM] Victory". Console clean. Not tested: a
   whole run without debug skips, whether every guard really reaches the tower in 60 s, the bell by ear, the
   Victory state has no screen yet (1.7), so the game simply freezes there.
+- ROADMAP 1.7, the victory screen. `RunStats` (on Systems): time played (Time.timeSinceLevelLoad, so pauses do
+  not count, carried over checkpoint reloads in static fields), times the world went to Alarm because of a
+  chase (the tower's general alarm excluded via `AlertLevelManager.IsGeneralAlarm`), takedowns
+  (PlayerTakedown.Performed), gadget charges spent (GadgetBelt.ChargesChanged going down); title Ghost (never
+  detected) / Strategist / Brute (3+ detections). `VictoryView`: a tilted front page of THE ALDENMOOR HERALD
+  ("AXIOM SPEAKS FROM THE CLOCK TOWER"), the numbers, a red title stamp, Play Again / Main Menu; it clears the
+  checkpoint save. Setup tool `16. Add Victory Screen (Academy)` adds it to the existing Menu_Canvas; step 15
+  now runs it too. Phase 1 is complete.
+- Bug found in play: finishing the last objective while paused did not win (only Playing could). Victory now
+  comes from Playing or Paused.
+- Play test: objectives skipped with the debug menu, one resonator thrown, last objective done -> "[AXIOM]
+  Victory", the front page showed 0:40, 0 alarms, 0 takedowns, 1 gadget, GHOST; Main Menu loaded the menu
+  with Continue disabled. Console clean. Not tested: Play Again, a detected run (Strategist / Brute), the
+  stamp after the last layout nudge (stats column moved left so the stamp no longer overlaps it).

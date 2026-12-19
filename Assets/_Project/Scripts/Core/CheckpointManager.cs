@@ -40,6 +40,9 @@ namespace Axiom.Core
             PlayerPrefs.DeleteKey(SaveKey);
         }
 
+        // After a victory there is nothing to continue: the main menu's Continue button disappears.
+        public static void ClearSave() => StartNewGame();
+
         private void Awake()
         {
             foreach (Checkpoint checkpoint in checkpoints) checkpoint.Reached += OnCheckpointReached;

@@ -26,6 +26,7 @@ namespace Axiom.AI
         public event Action<AlertLevel> LevelChanged;
 
         public AlertLevel Level { get; private set; } = AlertLevel.Calm;
+        public bool IsGeneralAlarm => Time.time < forcedUntil;
 
         private AlertLevel pendingLevel = AlertLevel.Calm;
         private float dropTime = float.PositiveInfinity; // when the pending lower level takes over

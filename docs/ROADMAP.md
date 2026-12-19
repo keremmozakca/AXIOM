@@ -23,7 +23,7 @@ Bu belge **hangi işin hangi sırayla** yapılacağını söyler. Her oturum bur
 | Sivil AI | **Yok** (rubrikte 25 puanlık AI'ın "Excellent" seviyesi için 2. NPC türü şart) |
 | Aletler | Akustik Rezonatör, takedown. Eksik: Volta Tuzağı, Mesmer Lensi, alet seçimi |
 | Bölgeler | Beş bölge de gotik kitle kuruldu: Amfi, Avlu, Büyük Kütüphane, Laboratuvar Kanadı, Saat Kulesi (1.1–1.6 bitti) |
-| Görev ve zafer | Görev sistemi, E ile etkileşim, bölge kapısı, HUD görev metni (1.3 bitti). Eksik: zafer ekranı, oyunun sonu |
+| Görev ve zafer | Görev sistemi, E ile etkileşim, bölge kapıları, genel alarm, çatıdan kaçış ve gazete manşetli zafer ekranı (süre, alarm sayısı, bayıltma, alet, Ghost / Strategist / Brute) — Faz 1 bitti |
 | Görsel | Gece ışığı, sis, post-processing, ışık gizlilik ilişkisi. Gotik mimari kit (PBR taş, sıva, ahşap, vitray). Proplar geçici dokulu kutu, karakterler kıyafetsiz manken |
 | Ses | Efektler, mixer, ayarlar, alarm seviyesine bağlı müzik. Eksik: ortam sesi, replikler |
 | Menü ve HUD | Ana menü, duraklatma, ayarlar, game over, can, şarj, takedown istemi, şüphe göstergesi |

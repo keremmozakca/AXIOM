@@ -84,7 +84,7 @@ namespace Axiom.Core
 
         private void OnAllObjectivesCompleted()
         {
-            if (State != GameState.Playing) return;
+            if (State == GameState.GameOver || State == GameState.Victory) return; // (also wins from Paused)
             Debug.Log("[AXIOM] Victory");
             SetState(GameState.Victory);
         }
