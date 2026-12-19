@@ -70,6 +70,16 @@ namespace Axiom.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // Fills a serialized array field, e.g. ("sequence", objectiveAssets).
+        public static void WireArray(Object target, string field, Object[] values)
+        {
+            var so = new SerializedObject(target);
+            SerializedProperty array = so.FindProperty(field);
+            array.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) array.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void SetInt(Object target, string field, int value)
         {
             var so = new SerializedObject(target);

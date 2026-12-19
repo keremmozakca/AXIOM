@@ -187,3 +187,21 @@ Short dated log of what was done each session.
   spawn -> Library gate. In Play the player walked from the seat up the west aisle to the walkway; guards' debug
   labels moved along their routes; Console clean (no NavMeshAgent warnings). Not tested: walking through the
   door into the Courtyard by hand (editor clicks stopped reaching Unity during Play), and a full stealth run.
+- ROADMAP 1.3, objectives and interaction. `IInteractable` + `Interactables` registry; `PlayerInteractor` focuses
+  the closest usable object within 2 m, in front of the player and in clear view (Linecast vs Environment and
+  VisionBlocker), uses it on the same hold-E input as the takedown, and gives way to a takedown target.
+  `ObjectiveData` assets + `ObjectiveManager` (strict order; only the current objective can be completed;
+  the index is saved when a checkpoint is reached and restored after a checkpoint reload, earlier objectives
+  are replayed with instant = true). World: `ObjectiveTrigger`, `ObjectiveInteractable`, `LeverHandle`,
+  `ZoneGate` (barrier sinks into the ground, NavMeshObstacle stops carving, Machinery noise radius 14 m).
+  HUD: `ObjectiveTextView` (top left, typewriter via maxVisibleCharacters, unscaled time) and
+  `InteractPromptView` ("HOLD [E]   RELEASE WINCH").
+- Tool `14. Add Objectives and Gates (Academy)`: three objectives (leave the amphitheatre -> release the gate
+  winch in the east arcade -> enter the Great Library), the winch under a gold lamp with a LightZone, the
+  Library gate, triggers, a temporary invisible pocket behind the gate (until 1.4), the HUD parts; re-bakes and
+  re-checks the NavMesh. `AXIOM/Debug/Teleport/...` moves the player in Play mode for testing.
+- Play test: objective 1 completed at the amphitheatre door, the HUD typed objective 2; at the winch the prompt
+  showed, holding E completed it and the gate sank; walking through completed objective 3 (list done, panel
+  hidden); the pocket stopped the player. Restart from the Courtyard checkpoint restored "all done". Console
+  clean. Not tested: whether nearby guards came to investigate the gate noise, the sounds by ear, and the
+  gate's instant-open look after a reload (only the log was checked).

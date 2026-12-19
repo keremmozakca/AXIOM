@@ -48,7 +48,7 @@ namespace Axiom.EditorTools
                 WallRun(geo, $"Wall_S_{side}_Upper", a + Vector3.up * 4f, b + Vector3.up * 4f, All("Wall_Window_4m"));
             }
 
-            // North side: the 8 m arched gate to the Library in the middle (locked for now).
+            // North side: the 8 m arched gate to the Library in the middle.
             Module(geo, "Wall_Gate_4m", new Vector3(0f, 0f, 56.25f), 0f, null, "Wall_N_Gate");
             foreach (float sign in new[] { -1f, 1f })
             {
@@ -57,7 +57,7 @@ namespace Axiom.EditorTools
                 WallRun(geo, $"Wall_N_{side}_Lower", a, b, All("Wall_4m"));
                 WallRun(geo, $"Wall_N_{side}_Upper", a + Vector3.up * 4f, b + Vector3.up * 4f, All("Wall_Window_4m"));
             }
-            Box(geo, "Gate_Library_Locked", new Vector3(0f, 2.7f, 56.25f), new Vector3(3.2f, 5.4f, 0.3f), "Concordat");
+            // The gate's barrier is a gameplay object (ZoneGate), built by setup step 14, not part of the geometry.
 
             // Corner piers, both courses.
             foreach (float x in new[] { -20.25f, 20.25f })

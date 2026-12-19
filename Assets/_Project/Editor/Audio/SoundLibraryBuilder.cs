@@ -43,7 +43,7 @@ namespace Axiom.EditorTools
             return library;
         }
 
-        private static SoundSet Set(string name, string filePrefix, float volume, float minPitch, float maxPitch,
+        public static SoundSet Set(string name, string filePrefix, float volume, float minPitch, float maxPitch,
             float minDistance, float maxDistance)
         {
             var set = EditorAssetUtils.LoadOrCreate<SoundSet>($"{Folder}/{name}.asset");

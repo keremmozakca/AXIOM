@@ -108,6 +108,14 @@ namespace Axiom.EditorTools
             followCamera.transform.SetPositionAndRotation(behindShoulder, spawn.rotation);
         }
 
+        // For tools that add level objects after the build (gameplay props): bake again and re-check the routes.
+        public static void RebakeNavMesh()
+        {
+            Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
+            BakeNavMesh(level);
+            CheckPaths(level);
+        }
+
         // Logs whether NPCs can walk every leg of each patrol route, and whether the player spawn connects to the
         // Courtyard gate. Any result other than PathComplete means the new geometry blocks the old gameplay.
         private static void CheckPaths(Transform level)

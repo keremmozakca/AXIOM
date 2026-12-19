@@ -98,6 +98,18 @@ namespace Axiom.EditorTools
             return go;
         }
 
+        // A moving or gameplay piece (lever handle, gate panel): textured box mesh only. Not static, no collider,
+        // default layer; the caller adds what it needs.
+        public static GameObject Prop(Transform parent, string name, Vector3 localPosition, Vector3 size, string surface)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.AddComponent<MeshFilter>().sharedMesh = BoxMesh(size);
+            go.AddComponent<MeshRenderer>().sharedMaterial = Mat(surface);
+            return go;
+        }
+
         public static GameObject Floor(Transform parent, string name, Vector3 localPosition, Vector3 size, string surface) =>
             Box(parent, name, localPosition, size, surface, null, walkable: true);
 

@@ -61,8 +61,8 @@ _TBD: Profiler screenshot._
 | [Universal Base Characters](https://quaternius.itch.io/universal-base-characters) | Quaternius | CC0 1.0 | Base body for all characters |
 | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) 1 and 2 | Quaternius | CC0 1.0 | Locomotion, crouch, jump and action clips |
 | [Kloppenheim 02 (Pure Sky)](https://polyhaven.com/a/kloppenheim_02_puresky) HDRI | Poly Haven | CC0 1.0 | Night skybox and reflections |
-| [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 1.0 | Footsteps, landing, resonator bell, takedown, hits, glass |
-| [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 | Guard footsteps |
+| [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 1.0 | Footsteps, landing, resonator bell, takedown, hits, glass, gate clang |
+| [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 | Guard footsteps, gate winch latch, gate creaks |
 | Pistol shot (`Tools/synth_pistol.py`) | This project | Own work | Guard pistol |
 | "Long Note One", "Gloom Horizon", "Evil March" ([incompetech.com](https://incompetech.com)) | Kevin MacLeod | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Music layers: calm (and main menu), tense, alarm |
 | Medieval Blocks 02, Plastered Stone Wall, Worn Planks, Herringbone Parquet, Marble 01, Cobblestone Floor 08, Roof Slates 02 ([polyhaven.com](https://polyhaven.com/textures)) | Poly Haven | CC0 1.0 | Architecture kit surfaces (colour-graded, mask maps repacked for URP) |
