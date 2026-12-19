@@ -1,4 +1,4 @@
-// Edit-mode tool: builds the Amphitheatre and Courtyard from the gothic architecture kit under a "Level" root
+// Edit-mode tool: builds the Amphitheatre, Courtyard and Great Library from the gothic architecture kit under a "Level" root
 // in Academy.unity, bakes one NavMesh for the whole level, moves the player to the Amphitheatre spawn and saves.
 // Re-running it rebuilds the ground and each zone's Geometry but keeps its Markers, so guard routes, pickups,
 // checkpoints and every reference to a marker survive. The NavMesh is always re-baked.
@@ -25,7 +25,7 @@ namespace Axiom.EditorTools
         private const float AgentClimb = 0.35f;
         private const float AgentSlope = 45f;
 
-        [MenuItem("AXIOM/Setup/3. Build Academy Level (Amphitheatre + Courtyard)")]
+        [MenuItem("AXIOM/Setup/3. Build Academy Level (Amphitheatre + Courtyard + Library)")]
         public static void Run()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -38,6 +38,7 @@ namespace Axiom.EditorTools
             BuildGround(level);
             BuildZone(level, AmphitheatreBuilder.RootName, AmphitheatreBuilder.Build, AmphitheatreBuilder.BuildGeometry);
             BuildZone(level, CourtyardBuilder.RootName, CourtyardBuilder.Build, CourtyardBuilder.BuildGeometry);
+            BuildZone(level, LibraryBuilder.RootName, LibraryBuilder.Build, LibraryBuilder.BuildGeometry);
 
             ParkTestArea();
             MovePlayerToSpawn(level);
@@ -68,7 +69,7 @@ namespace Axiom.EditorTools
 
         // Ground at y = 0. Only the Courtyard floor is walkable; the strips outside the walls (seen through the
         // Amphitheatre windows) are not, so NPCs never pick a point they cannot reach.
-        // The sunken Amphitheatre (x -12.5..12.5, z -0.5..20.5) is left open.
+        // The sunken Amphitheatre (x -12.5..12.5, z -0.5..20.5) is left open; the Library has its own floor.
         private static void BuildGround(Transform level)
         {
             Transform old = level.Find("Ground");
@@ -77,7 +78,6 @@ namespace Axiom.EditorTools
             KitPlacer.Floor(ground, "Ground_Courtyard", new Vector3(0f, -0.5f, 38.25f), new Vector3(40f, 1f, 35.5f), "Cobble");
             KitPlacer.Box(ground, "Outside_W", new Vector3(-23f, -0.5f, 28f), new Vector3(6f, 1f, 68f), "Cobble");
             KitPlacer.Box(ground, "Outside_E", new Vector3(23f, -0.5f, 28f), new Vector3(6f, 1f, 68f), "Cobble");
-            KitPlacer.Box(ground, "Outside_N", new Vector3(0f, -0.5f, 59f), new Vector3(40f, 1f, 6f), "Cobble");
             KitPlacer.Box(ground, "Outside_SW", new Vector3(-16.25f, -0.5f, 7.25f), new Vector3(7.5f, 1f, 26.5f), "Cobble");
             KitPlacer.Box(ground, "Outside_SE", new Vector3(16.25f, -0.5f, 7.25f), new Vector3(7.5f, 1f, 26.5f), "Cobble");
             KitPlacer.Box(ground, "Outside_S", new Vector3(0f, -0.5f, -3.25f), new Vector3(25f, 1f, 5.5f), "Cobble");
@@ -117,18 +117,29 @@ namespace Axiom.EditorTools
         }
 
         // Logs whether NPCs can walk every leg of each patrol route, and whether the player spawn connects to the
-        // Courtyard gate. Any result other than PathComplete means the new geometry blocks the old gameplay.
+        // Courtyard gate, and each stretch of the Library between its doors. Closed doors carve the NavMesh even
+        // in edit mode (NavMeshObstacle), so no check crosses a door. Anything but PathComplete is an error.
         private static void CheckPaths(Transform level)
         {
-            string markers = CourtyardBuilder.RootName + "/Markers/";
-            foreach (string route in new[] { "PatrolRoute_A_West", "PatrolRoute_B_East" })
+            CheckRoutes(level, CourtyardBuilder.RootName, "PatrolRoute_A_West", "PatrolRoute_B_East");
+            CheckRoutes(level, LibraryBuilder.RootName, "PatrolRoute_Hall", "PatrolRoute_Gallery");
+            Transform spawn = level.Find(AmphitheatreBuilder.RootName + "/Markers/PlayerSpawn");
+            CheckPath("PlayerSpawn -> Library gate", spawn.position, new Vector3(0f, 0f, 54.5f));
+            Vector3 libraryEntrance = new Vector3(0f, 0f, 58.5f);
+            CheckPath("Library entrance -> east gallery", libraryEntrance, new Vector3(14f, LibraryBuilder.GalleryHeight, 74f));
+            CheckPath("Library entrance -> archive door", libraryEntrance, new Vector3(-10f, 0f, 83.4f));
+            CheckPath("Archive door -> Laboratory door", new Vector3(-10f, 0f, 86.2f), new Vector3(10f, 0f, 95.6f));
+        }
+
+        private static void CheckRoutes(Transform level, string zone, params string[] routes)
+        {
+            foreach (string route in routes)
             {
-                Transform r = level.Find(markers + route);
+                Transform r = level.Find($"{zone}/Markers/{route}");
+                if (r == null) continue;
                 for (int i = 0; i < r.childCount; i++)
                     CheckPath($"{route} {i}->{(i + 1) % r.childCount}", r.GetChild(i).position, r.GetChild((i + 1) % r.childCount).position);
             }
-            Transform spawn = level.Find(AmphitheatreBuilder.RootName + "/Markers/PlayerSpawn");
-            CheckPath("PlayerSpawn -> Library gate", spawn.position, new Vector3(0f, 0f, 54.5f));
         }
 
         private static void CheckPath(string label, Vector3 from, Vector3 to)

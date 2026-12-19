@@ -23,6 +23,12 @@ namespace Axiom.EditorTools
             ("05_Courtyard_WestArcade", new Vector3(-18f, 1.6f, 22.5f), new Vector3(-17f, 1.5f, 50f)),
             ("06_Courtyard_LibraryGate", new Vector3(4f, 1.7f, 44f), new Vector3(0f, 3f, 56f)),
             ("07_Courtyard_AmphiFacade", new Vector3(6f, 2f, 34f), new Vector3(0f, 4f, 20f)),
+            ("08_Library_FromEntrance", new Vector3(0f, 1.7f, 58.5f), new Vector3(0f, 2f, 80f)),
+            ("09_Library_FromWestGallery", new Vector3(-13.5f, 5.7f, 68f), new Vector3(4f, 1f, 76f)),
+            ("10_Library_ShelfLane", new Vector3(-7f, 1.6f, 64.2f), new Vector3(-7f, 1.2f, 80f)),
+            ("11_Library_NorthGallery", new Vector3(11f, 5.7f, 82.5f), new Vector3(-12f, 4.5f, 82f)),
+            ("12_Library_ArchiveDoor", new Vector3(-6f, 1.7f, 79f), new Vector3(-10f, 1.5f, 84.5f)),
+            ("13_Archive_Stacks", new Vector3(-14f, 1.7f, 86f), new Vector3(10f, 1.2f, 95f)),
         };
 
         [MenuItem("AXIOM/Art/Capture Level Shots")]

@@ -1,6 +1,7 @@
 // HUD objective (top left): "OBJECTIVE" and the current objective's text, typed out letter by letter like a
 // telegraph. Listens to ObjectiveManager.ObjectiveChanged; it never polls. Uses unscaled time, so the text
 // still finishes while the game is paused. The panel hides when there is no objective.
+// A "collect several" objective shows its count after the text, "(1/3)"; progress only updates the number.
 using System.Collections;
 using Axiom.Core.Objectives;
 using TMPro;
@@ -23,17 +24,28 @@ namespace Axiom.UI
         private void OnEnable()
         {
             objectives.ObjectiveChanged += OnObjectiveChanged;
+            objectives.ObjectiveProgressed += OnObjectiveProgressed;
             group.alpha = 0f;
         }
 
-        private void OnDisable() => objectives.ObjectiveChanged -= OnObjectiveChanged;
+        private void OnDisable()
+        {
+            objectives.ObjectiveChanged -= OnObjectiveChanged;
+            objectives.ObjectiveProgressed -= OnObjectiveProgressed;
+        }
 
         private void OnObjectiveChanged(ObjectiveData objective)
         {
             if (typing != null) StopCoroutine(typing);
-            typing = objective != null ? StartCoroutine(Type(objective.Text)) : null;
+            typing = objective != null ? StartCoroutine(Type(Format(objective, 0))) : null;
             if (objective == null) group.alpha = 0f;
         }
+
+        // Same length as before (the digits change), so a text still being typed keeps typing.
+        private void OnObjectiveProgressed(ObjectiveData objective, int progress) => label.text = Format(objective, progress);
+
+        private static string Format(ObjectiveData objective, int progress) =>
+            objective.Count > 1 ? $"{objective.Text}  ({progress}/{objective.Count})" : objective.Text;
 
         // TextMeshPro's maxVisibleCharacters reveals the text without rebuilding the string each letter.
         private IEnumerator Type(string text)

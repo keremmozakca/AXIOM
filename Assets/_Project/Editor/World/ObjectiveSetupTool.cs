@@ -1,11 +1,12 @@
 // Edit-mode tool. Menu: AXIOM/Setup/14. Add Objectives and Gates (Academy).
-//   1. Rebuilds the level (step 3), so the Library gate's old static barrier is gone from the geometry.
+//   1. Rebuilds the level (step 3) first (step 15 skips this, it has just built it).
 //   2. Objective assets in Data/Objectives and an ObjectiveManager on "Systems" listing them in order:
-//      leave the amphitheatre -> release the gate winch -> enter the Great Library.
+//      leave the amphitheatre -> release the gate winch -> enter the Great Library -> find Lenz's notes (3)
+//      -> take the archive key -> unlock the archive -> release the Laboratory bolt -> enter the Laboratory.
 //   3. Gameplay objects under each zone's "Gameplay" group (the level tool never touches them):
-//      objective triggers, the gate winch lever in the east arcade (under a gold lamp: using it means standing
-//      in light), the Library gate (ZoneGate, its barrier sinks into the ground) and a temporary invisible
-//      pocket behind the gate until the Library is built (ROADMAP 1.4).
+//      Amphitheatre and Courtyard: objective triggers, the gate winch lever in the east arcade (under a gold
+//      lamp: using it means standing in light), the Library gate (ZoneGate, its barrier sinks into the ground).
+//      Library: see LibraryGameplayBuilder.
 //   4. PlayerInteractor on the player; HUD objective text (top left) and interact prompt (lower middle).
 // Re-bakes the NavMesh and saves Academy.unity. Safe to run again (gameplay objects are rebuilt).
 using Axiom.Audio;
@@ -29,9 +30,11 @@ namespace Axiom.EditorTools
         private static readonly Color Gold = new Color32(0xFF, 0xB8, 0x5C, 0xFF);
 
         [MenuItem("AXIOM/Setup/14. Add Objectives and Gates (Academy)")]
-        public static void Run()
+        public static void Run() => Build(true);
+
+        public static void Build(bool rebuildLevel)
         {
-            AcademyGreyboxTool.Run(); // opens Academy, rebuilds geometry, saves
+            if (rebuildLevel) AcademyGreyboxTool.Run(); // opens Academy, rebuilds geometry, saves
             var scene = EditorSceneManager.GetActiveScene();
             SoundLibraryBuilder.Build(); // import settings for the new clips
 
@@ -39,6 +42,13 @@ namespace Axiom.EditorTools
             ObjectiveData winch = Objective("02_ReleaseGateWinch",
                 "The Library gate is barred. Release the gate winch in the east arcade.");
             ObjectiveData enter = Objective("03_EnterLibrary", "Enter the Great Library.");
+            var library = new LibraryGameplayBuilder.Objectives(
+                Objective("04_FindLenzNotes", "Find Professor Lenz's hidden notes: his desk, and the reading galleries upstairs.", 3),
+                Objective("05_TakeArchiveKey",
+                    "The notes point to the sealed archive. The archivist on the galleries carries its key: take him down from behind."),
+                Objective("06_UnlockArchive", "Unlock the archive door beneath the north gallery."),
+                Objective("07_ReleaseLabBolt", "Throw the bolt release at the back of the archive to open the Laboratory wing."),
+                Objective("08_EnterLaboratory", "Enter the Laboratory wing."));
             AssetDatabase.SaveAssets();
 
             GameObject systems = EditorAssetUtils.FindOrCreateRoot("Systems");
@@ -49,16 +59,20 @@ namespace Axiom.EditorTools
             }
             var manager = EditorAssetUtils.GetOrAdd<ObjectiveManager>(systems);
             EditorAssetUtils.Wire(manager, ("checkpoints", checkpoints));
-            EditorAssetUtils.WireArray(manager, "sequence", new Object[] { leave, winch, enter });
+            EditorAssetUtils.WireArray(manager, "sequence", new Object[]
+                { leave, winch, enter, library.Notes, library.Key, library.Unlock, library.Bolt, library.EnterLab });
+            var noise = AssetDatabase.LoadAssetAtPath<NoiseEventChannel>(NoiseChannelPath);
 
             Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
             Transform amphi = Gameplay(level, AmphitheatreBuilder.RootName);
             Transform yard = Gameplay(level, CourtyardBuilder.RootName);
             Trigger(amphi, "ObjectiveTrigger_LeaveAmphitheatre", new Vector3(0f, 1.2f, 19.4f), new Vector3(3f, 2.4f, 1.2f), manager, leave);
-            WorldPropsBuilder.BuildWinch(yard, manager, winch, Gold);
-            WorldPropsBuilder.BuildGate(yard, manager, winch, AssetDatabase.LoadAssetAtPath<NoiseEventChannel>(NoiseChannelPath));
+            WorldPropsBuilder.BuildLever(yard, "GateWinch", new Vector3(18.9f, 0f, 55.35f), 180f, manager, winch, "RELEASE WINCH", Gold);
+            WorldPropsBuilder.BuildDoor(yard, "LibraryGate", new Vector3(0f, 0f, 56.25f),
+                new WorldPropsBuilder.DoorSpec(new Vector3(3.2f, 5.4f, 0.3f), "Concordat", new Vector3(0f, -5.6f, 0f), 3f, 14f, true),
+                manager, winch, noise);
             Trigger(yard, "ObjectiveTrigger_EnterLibrary", new Vector3(0f, 1.2f, 58f), new Vector3(4f, 2.4f, 1.5f), manager, enter);
-            WorldPropsBuilder.BuildTempPocket(yard);
+            LibraryGameplayBuilder.Build(Gameplay(level, LibraryBuilder.RootName), manager, library, noise, Gold);
 
             PlayerInteractor interactor = SetUpPlayer();
             if (interactor != null) ObjectiveHudBuilder.Build(manager, interactor);
@@ -66,15 +80,16 @@ namespace Axiom.EditorTools
             AcademyGreyboxTool.RebakeNavMesh();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[AXIOM] Objectives, interactables, Library gate and objective HUD added.");
+            Debug.Log("[AXIOM] Objectives, interactables, gates, Library gameplay and objective HUD added.");
         }
 
-        private static ObjectiveData Objective(string name, string text)
+        private static ObjectiveData Objective(string name, string text, int count = 1)
         {
             if (!AssetDatabase.IsValidFolder(ObjectiveFolder)) AssetDatabase.CreateFolder("Assets/_Project/Data", "Objectives");
             var objective = EditorAssetUtils.LoadOrCreate<ObjectiveData>($"{ObjectiveFolder}/{name}.asset");
             var so = new SerializedObject(objective);
             so.FindProperty("text").stringValue = text;
+            so.FindProperty("count").intValue = count;
             so.ApplyModifiedPropertiesWithoutUndo();
             return objective;
         }
@@ -88,7 +103,7 @@ namespace Axiom.EditorTools
             return GreyboxKit.Group(zone, "Gameplay");
         }
 
-        private static void Trigger(Transform parent, string name, Vector3 position, Vector3 size, ObjectiveManager manager,
+        public static void Trigger(Transform parent, string name, Vector3 position, Vector3 size, ObjectiveManager manager,
             ObjectiveData objective)
         {
             var go = new GameObject(name) { layer = LayerMask.NameToLayer("Ignore Raycast") };

@@ -1,5 +1,5 @@
 // Edit-mode tool. Menu: AXIOM/Setup/5. Build Game State, HUD and Menus (Academy).
-//   1. Checkpoints at the Amphitheatre spawn and the Courtyard entrance (trigger boxes under "Checkpoints").
+//   1. Checkpoints at the Amphitheatre spawn, the Courtyard and Library entrances (trigger boxes under "Checkpoints").
 //   2. GameStateManager and CheckpointManager on "Systems", wired to the player.
 //   3. EventSystem using the project's Input Actions asset.
 //   4. "UI" root: HUD canvas (health bar, damage flash) and menu canvas (Pause, Settings, Game Over).
@@ -67,6 +67,8 @@ namespace Axiom.EditorTools
                     level.Find("Zone1_Amphitheatre/Markers/PlayerSpawn"), new Vector3(3f, 2.5f, 3f)),
                 CreateCheckpoint(root, "Checkpoint_Courtyard", "courtyard",
                     level.Find("Zone2_Courtyard/Markers/Checkpoint_Courtyard"), new Vector3(8f, 3f, 2.5f)),
+                CreateCheckpoint(root, "Checkpoint_Library", "library",
+                    level.Find("Zone3_Library/Markers/Checkpoint_Library"), new Vector3(6f, 3f, 2.5f)),
             };
         }
 

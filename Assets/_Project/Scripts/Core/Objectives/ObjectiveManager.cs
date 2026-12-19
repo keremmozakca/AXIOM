@@ -4,6 +4,8 @@
 //   ObjectiveCompleted : fires per finished objective (gates open on it). `instant` is true when progress is
 //                        restored after a reload, so a gate snaps open instead of playing its animation.
 //   ObjectiveChanged   : fires with the new current objective (null when the list is done); the HUD types it.
+//   ObjectiveProgressed: fires when a "collect several" objective (Count > 1) gets one step closer (1/3, 2/3).
+// Partial progress (2 of 3 notes) is not saved: after a reload the notes are back and the count starts at 0.
 // Checkpoints: "Restart from checkpoint" reloads the scene. When a checkpoint is reached the current objective
 // index is saved with it; after a reload at that checkpoint the index is restored, otherwise the list starts
 // over. Runs after CheckpointManager (execution order) so CheckpointManager.Current is already known in Start.
@@ -24,10 +26,13 @@ namespace Axiom.Core.Objectives
 
         public event Action<ObjectiveData> ObjectiveChanged;
         public event Action<ObjectiveData, bool> ObjectiveCompleted;
+        public event Action<ObjectiveData, int> ObjectiveProgressed;
 
         public ObjectiveData Current => index < sequence.Length ? sequence[index] : null;
+        public int Progress => progress; // completions of the current objective so far
 
         private int index;
+        private int progress;
 
         private void OnEnable() => checkpoints.CheckpointReached += OnCheckpointReached;
 
@@ -46,6 +51,14 @@ namespace Axiom.Core.Objectives
         public void Complete(ObjectiveData objective)
         {
             if (!IsCurrent(objective)) return;
+            progress++;
+            if (progress < objective.Count)
+            {
+                if (logChanges) Debug.Log($"[AXIOM] Objective progress: {objective.name} {progress}/{objective.Count}");
+                ObjectiveProgressed?.Invoke(objective, progress);
+                return;
+            }
+            progress = 0;
             if (logChanges) Debug.Log($"[AXIOM] Objective done: {objective.name}");
             index++;
             ObjectiveCompleted?.Invoke(objective, false);

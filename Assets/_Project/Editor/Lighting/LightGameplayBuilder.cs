@@ -22,7 +22,7 @@ namespace Axiom.EditorTools
             GameObject player = EditorAssetUtils.FindOrCreateRoot("Player");
             if (!player.TryGetComponent(out StealthTarget target))
             {
-                Debug.LogError("[AXIOM] Player has no StealthTarget. Run '4. Place Guards (Courtyard)' first.");
+                Debug.LogError("[AXIOM] Player has no StealthTarget. Run '4. Place Guards' first.");
                 return;
             }
             var exposure = EditorAssetUtils.GetOrAdd<PlayerLightExposure>(player);
@@ -39,6 +39,17 @@ namespace Axiom.EditorTools
             // Courtyard: the gold pool at the door you came through, and the lit gate post (gold + red lamps).
             Zone(group, "Zone_CourtyardDoor", new Vector3(0f, 1.5f, 23f), new Vector3(7f, 3f, 5f));
             Zone(group, "Zone_GatePost", new Vector3(0f, 1.5f, 52.75f), new Vector3(16f, 3f, 6.5f));
+            // Library: the entrance, each desk lamp's island, the notes, both doors. Everything else is dark.
+            Zone(group, "Zone_LibraryEntrance", new Vector3(0f, 1.5f, 59f), new Vector3(6f, 3f, 4f));
+            foreach (float z in new[] { 62f, 72f })
+            foreach (float x in new[] { -7f, 7f })
+                Zone(group, $"Zone_Desk_{x:0}_{z:0}", new Vector3(x, 1.5f, z), new Vector3(4.5f, 3f, 3.5f));
+            Zone(group, "Zone_LenzDesk", new Vector3(0f, 1.5f, 72f), new Vector3(3.5f, 3f, 3f));
+            float gallery = LibraryBuilder.GalleryHeight + 1.5f;
+            Zone(group, "Zone_NoteGalleryW", new Vector3(-14.4f, gallery, 74.75f), new Vector3(3.2f, 3f, 3f));
+            Zone(group, "Zone_NoteGalleryN", new Vector3(8f, gallery, 83f), new Vector3(3f, 3f, 3f));
+            Zone(group, "Zone_ArchiveDoor", new Vector3(-10f, 1.5f, 83.3f), new Vector3(3.5f, 3f, 2.5f));
+            Zone(group, "Zone_LabDoor", new Vector3(10f, 1.5f, 95.4f), new Vector3(4f, 3f, 2.5f));
         }
 
         private static void Zone(Transform group, string name, Vector3 center, Vector3 size)

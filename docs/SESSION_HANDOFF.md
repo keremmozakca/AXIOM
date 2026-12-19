@@ -55,13 +55,20 @@ AXIOM: Theorem of Rebellion projesine yeni bir oturumda devam ediyoruz. Önce ba
 ## Editor menü araçları (AXIOM > Setup)
 1. Run Full Project Setup
 2. Build Player and Camera (Academy) — animasyonlu gövde hazırsa onu kullanır
-3. Build Academy Level (Amphitheatre + Courtyard)
-4. Place Guards (Courtyard) — muhafız prefab'ını animasyonlu gövdeyle kurar
+3. Build Academy Level (Amphitheatre + Courtyard + Library)
+4. Place Guards (Courtyard + Library) — muhafız prefab'ını animasyonlu gövdeyle kurar
 5. Build Game State, HUD and Menus (Academy)
 6. Build Main Menu Scene
 7. Add Acoustic Resonator (Academy)
 8. Build Animated Characters (Academy) — import ayarları, controller'lar, oyuncu gövdesi, 4'ü yeniden çalıştırır
    (tekrar çalışırsa blend tree'de elle yapılan eşik/timeScale ayarları sıfırlanır)
+9. Build Lighting and Atmosphere (Academy)
+13. Add Music (Academy + Main Menu) — muhafız listesini de günceller
+14. Add Objectives and Gates (Academy) — görevler, kapılar, notlar, anahtar, HUD görev metni
+15. Build Library (Zone 3) and Rewire Academy — 3, 4, 5, 9, 13, 14'ü sırayla çalıştırır
+
+Debug (yalnızca Play'de): `AXIOM/Debug/Teleport/...`, `Complete Current Objective`, `Knock Out Archivist`,
+`Teleport To Archivist`.
 
 Yardımcılar: `Editor/EditorAssetUtils.cs` (LoadOrCreate, LoadOrCreateLitMaterial, FindOrCreateRoot/Child, GetOrAdd,
 Wire, SetInt), `Editor/UI/UiKit.cs`, `PlayerSetupTool.ActionRef("Action")`,

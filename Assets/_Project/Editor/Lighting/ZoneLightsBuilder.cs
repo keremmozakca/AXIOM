@@ -31,6 +31,7 @@ namespace Axiom.EditorTools
 
             BuildAmphitheatre(EditorAssetUtils.FindOrCreateChild(root, "Zone1_Amphitheatre_Lights"));
             BuildCourtyard(EditorAssetUtils.FindOrCreateChild(root, "Zone2_Courtyard_Lights"));
+            BuildLibrary(EditorAssetUtils.FindOrCreateChild(root, "Zone3_Library_Lights"));
         }
 
         // Indoor, under a roof: three hanging lamps over the seats, two wall lamps by the stage, a spot on the
@@ -62,6 +63,26 @@ namespace Axiom.EditorTools
             Lamp(group, "SandbagLamp_E", new Vector3(5f, 1.15f, 51.5f), ConcordatRed, 8f, 6f, redGlow, LightShadows.None);
 
             BuildSearchlight(group);
+        }
+
+        // GDD: light islands from desk lamps, darkness between the shelves. Each reading desk has a low candle
+        // lamp (its LightZone is in LightGameplayBuilder); gold marks Lenz's notes (his desk and two lecterns on the
+        // galleries) and the Laboratory door at the back of the archive; red marks the Concordat-locked archive door.
+        // Two dim chandeliers keep the hall readable without lighting the floor enough to count as "lit".
+        private static void BuildLibrary(Transform group)
+        {
+            Lamp(group, "EntranceLamp", new Vector3(0f, 4.5f, 60f), Candle, 14f, 9f, warmGlow, LightShadows.None);
+            foreach (float z in new[] { 62f, 72f })
+            foreach (float x in new[] { -7f, 7f })
+                Lamp(group, $"DeskLamp_{x:0}_{z:0}", new Vector3(x, 1.05f, z), Candle, 5f, 4.5f, warmGlow, LightShadows.None);
+            Lamp(group, "NoteLamp_LenzDesk", new Vector3(0f, 1.05f, 72f), Gold, 6f, 4.5f, warmGlow, LightShadows.None);
+            float gallery = LibraryBuilder.GalleryHeight;
+            Lamp(group, "NoteLamp_GalleryW", new Vector3(-15.2f, gallery + 1.8f, 74.75f), Gold, 6f, 4.5f, warmGlow, LightShadows.None);
+            Lamp(group, "NoteLamp_GalleryN", new Vector3(8f, gallery + 1.8f, 84f), Gold, 6f, 4.5f, warmGlow, LightShadows.None);
+            Lamp(group, "Chandelier_S", new Vector3(0f, 9f, 66f), Candle, 5f, 12f, warmGlow, LightShadows.None);
+            Lamp(group, "Chandelier_N", new Vector3(0f, 9f, 76f), Candle, 5f, 12f, warmGlow, LightShadows.None);
+            Lamp(group, "ArchiveDoorLamp", new Vector3(-10f, 3.4f, 84.2f), ConcordatRed, 6f, 5f, redGlow, LightShadows.None);
+            Lamp(group, "LabDoorLamp", new Vector3(10f, 3.4f, 96.2f), Gold, 10f, 6f, warmGlow, LightShadows.None);
         }
 
         // Pivot on the searchlight housing (marker "SearchlightMount", facing 135° into the yard). The pivot

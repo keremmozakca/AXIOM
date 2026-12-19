@@ -16,6 +16,8 @@ namespace Axiom.World
         [SerializeField] private string prompt = "USE";
         [Tooltip("The point the player must be near and able to see (defaults to this object).")]
         [SerializeField] private Transform focusPoint;
+        [Tooltip("Optional. Hidden once used (a note that is picked up).")]
+        [SerializeField] private GameObject hideWhenUsed;
 
         public event Action Used;
 
@@ -33,6 +35,7 @@ namespace Axiom.World
         {
             if (!CanInteract) return;
             used = true;
+            if (hideWhenUsed != null) hideWhenUsed.SetActive(false);
             Used?.Invoke();
             objectives.Complete(objective);
         }

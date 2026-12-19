@@ -205,3 +205,22 @@ Short dated log of what was done each session.
   hidden); the pocket stopped the player. Restart from the Courtyard checkpoint restored "all done". Console
   clean. Not tested: whether nearby guards came to investigate the gate noise, the sounds by ear, and the
   gate's instant-open look after a reload (only the log was checked).
+- ROADMAP 1.4, the Great Library (zone 3, z 56..100 behind the Courtyard gate). `LibraryBuilder`: 12 m reading
+  hall with moonlit top windows, a U-shaped gallery at 4 m (two kit stairs with landings, columns, railings),
+  the low dark archive behind a door under the north gallery, the Laboratory door in the back wall.
+  `LibraryFurnitureBuilder`: tall shelf bands (dark lanes), reading desks (each a desk-lamp light island with
+  a LightZone), Lenz's desk, alcove shelves under the galleries, archive stacks. Two guards: hall loop and the
+  archivist on the galleries (`GuardKeyCarrier`: the archive key can be taken only from his unconscious body).
+  Objectives 04-08: Lenz's notes (one objective with Count 3, HUD "(1/3)"), take the key, unlock the archive
+  (door slides into the wall, quiet), release the Laboratory bolt (lever), enter the Laboratory (temporary
+  invisible pocket until 1.5). Library checkpoint. Tool `15. Build Library (Zone 3) and Rewire Academy`.
+- NavMesh lessons: a "not walkable" block whose top meets a stair flight cuts the mesh (stair bases are
+  walkable floors now); closed doors' carving NavMeshObstacles also carve in edit mode, so path checks stop at
+  doors. All route legs and door-to-door stretches PathComplete.
+- Play test: notes 1/3 -> 2/3 -> done (real hold-E on all three), objective text typed with the counter;
+  restart at the Library checkpoint restored objective 04; prompt TAKE ARCHIVE KEY on the archivist's body,
+  key taken; UNLOCK ARCHIVE opened the door and the player walked into the archive; RELEASE BOLT sank the
+  Laboratory door; walking through completed the list. Console clean. Not tested: a real takedown of the
+  archivist (he was knocked out with the debug menu; teleporting behind him caught him turning), whether the
+  hall guard's new start point plays well, sounds by ear. Found in play: the Courtyard gate noise brings the
+  Courtyard guards into the Library; the hall guard used to start on the Library checkpoint (moved).

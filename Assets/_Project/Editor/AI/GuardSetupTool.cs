@@ -1,8 +1,9 @@
-// Edit-mode tool for the guard AI slice. Menu: AXIOM/Setup/4. Place Guards (Courtyard).
+// Edit-mode tool for the guard AI slice. Menu: AXIOM/Setup/4. Place Guards (Courtyard + Library).
 //   1. Creates the shared assets: GuardProfile, NoiseSettings, the Noise and GuardAlert event channels.
 //   2. Adds the stealth components to the Player (health, footstep noise, StealthTarget) and wires them.
-//   3. Turns the courtyard route markers into PatrolRoute components (with wait times).
-//   4. Rebuilds the guard prefab and places two guard instances under "NPCs", one per route
+//   3. Turns each zone's route markers into PatrolRoute components (with wait times).
+//   4. Rebuilds the guard prefab and places one guard instance under "NPCs" per route (two in the Courtyard,
+//      two in the Library; a zone that is not built yet is skipped)
 //      (each instance's suspicion indicator is pointed at the Main Camera).
 // Then it saves Academy.unity. Safe to run again: existing objects are reused and re-wired.
 using Axiom.AI;
@@ -22,17 +23,18 @@ namespace Axiom.EditorTools
         private const string NoiseSettingsPath = "Assets/_Project/Data/Player/NoiseSettings.asset";
         private const string NoiseChannelPath = "Assets/_Project/Data/Events/NoiseChannel.asset";
         private const string AlertChannelPath = "Assets/_Project/Data/Events/GuardAlertChannel.asset";
-        private const string MarkersPath = "Zone2_Courtyard/Markers/";
 
         private readonly struct GuardSpec
         {
             public readonly string Name;
+            public readonly string Zone;
             public readonly string RouteName;
             public readonly float[] WaitSeconds;
 
-            public GuardSpec(string name, string routeName, float[] waitSeconds)
+            public GuardSpec(string name, string zone, string routeName, float[] waitSeconds)
             {
                 Name = name;
+                Zone = zone;
                 RouteName = routeName;
                 WaitSeconds = waitSeconds;
             }
@@ -40,11 +42,15 @@ namespace Axiom.EditorTools
 
         private static readonly GuardSpec[] Guards =
         {
-            new GuardSpec("Guard_Courtyard_A", "PatrolRoute_A_West", new[] { 2f, 3f, 0f, 2f }),
-            new GuardSpec("Guard_Courtyard_B", "PatrolRoute_B_East", new[] { 3f, 2f, 0f, 2f }),
+            new GuardSpec("Guard_Courtyard_A", CourtyardBuilder.RootName, "PatrolRoute_A_West", new[] { 2f, 3f, 0f, 2f }),
+            new GuardSpec("Guard_Courtyard_B", CourtyardBuilder.RootName, "PatrolRoute_B_East", new[] { 3f, 2f, 0f, 2f }),
+            new GuardSpec("Guard_Library_Hall", LibraryBuilder.RootName, "PatrolRoute_Hall", new[] { 3f, 2f, 3f, 2f }),
+            new GuardSpec(ArchivistName, LibraryBuilder.RootName, "PatrolRoute_Gallery", new[] { 3f, 0f, 3f, 0f }),
         };
 
-        [MenuItem("AXIOM/Setup/4. Place Guards (Courtyard)")]
+        public const string ArchivistName = "Guard_Library_Archivist"; // carries the archive key
+
+        [MenuItem("AXIOM/Setup/4. Place Guards (Courtyard + Library)")]
         public static void Run()
         {
             if (!UiKit.EnsureTmpEssentials()) return; // the suspicion indicator uses TextMeshPro
@@ -69,11 +75,11 @@ namespace Axiom.EditorTools
 
             foreach (GuardSpec spec in Guards)
             {
-                Transform routeTransform = level.Find(MarkersPath + spec.RouteName);
+                Transform routeTransform = level.Find($"{spec.Zone}/Markers/{spec.RouteName}");
                 if (routeTransform == null)
                 {
-                    Debug.LogError($"[AXIOM] {spec.RouteName} not found. Run 'AXIOM/Setup/3. Build Academy Level' first.");
-                    return;
+                    Debug.LogWarning($"[AXIOM] {spec.RouteName} not found, {spec.Name} skipped. Run 'AXIOM/Setup/3. Build Academy Level'.");
+                    continue;
                 }
                 PatrolRoute route = SetUpRoute(routeTransform, spec.WaitSeconds);
                 PlaceGuard(spec.Name, prefab, npcs, route, target);
@@ -81,7 +87,7 @@ namespace Axiom.EditorTools
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[AXIOM] Guards placed in the Courtyard.");
+            Debug.Log("[AXIOM] Guards placed in the Courtyard and the Library.");
         }
 
         // Called by batch mode: Unity.exe -batchmode -executeMethod Axiom.EditorTools.GuardSetupTool.RunFromCommandLine

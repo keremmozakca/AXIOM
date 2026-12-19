@@ -20,12 +20,36 @@ namespace Axiom.EditorTools
         [MenuItem(Root + "Library Gate")]
         private static void LibraryGate() => Teleport(new Vector3(0f, 0.05f, 53.5f), 0f);
 
+        [MenuItem(Root + "Library Hall (Lenz's desk)")]
+        private static void LibraryHall() => Teleport(new Vector3(0f, 0.05f, 69.5f), 0f);
+
+        [MenuItem(Root + "Library West Gallery")]
+        private static void WestGallery() => Teleport(new Vector3(-13.5f, 4.05f, 68f), 0f);
+
+        [MenuItem(Root + "Archive Door (hall side)")]
+        private static void ArchiveDoor() => Teleport(new Vector3(-9.5f, 0.05f, 83.5f), 0f);
+
+        [MenuItem(Root + "Archive Bolt Release")]
+        private static void BoltRelease() => Teleport(new Vector3(14.4f, 0.05f, 94.7f), 0f);
+
+        [MenuItem(Root + "Note: West Gallery Lectern")]
+        private static void NoteWest() => Teleport(new Vector3(-14.3f, 4.05f, 73.4f), 0f);
+
+        [MenuItem(Root + "Note: North Gallery Lectern")]
+        private static void NoteNorth() => Teleport(new Vector3(8f, 4.05f, 82.6f), 0f);
+
         [MenuItem(Root + "Amphitheatre Door (inside)", true)]
         [MenuItem(Root + "Courtyard Gate Winch", true)]
         [MenuItem(Root + "Library Gate", true)]
+        [MenuItem(Root + "Library Hall (Lenz's desk)", true)]
+        [MenuItem(Root + "Library West Gallery", true)]
+        [MenuItem(Root + "Archive Door (hall side)", true)]
+        [MenuItem(Root + "Archive Bolt Release", true)]
+        [MenuItem(Root + "Note: West Gallery Lectern", true)]
+        [MenuItem(Root + "Note: North Gallery Lectern", true)]
         private static bool InPlayMode() => EditorApplication.isPlaying;
 
-        private static void Teleport(Vector3 position, float yaw)
+        internal static void Teleport(Vector3 position, float yaw)
         {
             var player = Object.FindFirstObjectByType<CharacterController>();
             if (player == null) return;
