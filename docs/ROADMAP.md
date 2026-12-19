@@ -21,7 +21,7 @@ Bu belge **hangi işin hangi sırayla** yapılacağını söyler. Her oturum bur
 | Oyuncu ve kamera | Bitti: yürüme, koşma, çömelme, zıplama, Cinemachine omuz kamerası, çarpışma |
 | Muhafız AI | 8 durum (Devriye, Şüphelenme, Araştırma, Kovalama, Saldırı, Arama, Baygın, Sersemleme); görüş, duyma, telsiz, ceset bulma. Eksik: Emir altında (Mesmer) |
 | Sivil AI | 6 durum (Rutin, Fark etme, Kaçış, İhbar, Siper alma, Sakinleşme); muhafızla aynı görüş/duyma; ihbar telsiz kanalından. Amfi'de 6, Kütüphane'de 4 sivil (2.2 bitti) |
-| Aletler | Akustik Rezonatör, Volta Tuzağı (yere kurulur, panelli kapıyı açar), takedown. Eksik: alet seçimi tuşları ve çark (2.4), Mesmer Lensi |
+| Aletler | Akustik Rezonatör, Volta Tuzağı (yere kurulur, panelli kapıyı açar), takedown; alet seçimi 1–3 / tekerlek / D-pad ve HUD alet çarkı (2.4). Eksik: Mesmer Lensi |
 | Bölgeler | Beş bölge de gotik kitle kuruldu: Amfi, Avlu, Büyük Kütüphane, Laboratuvar Kanadı, Saat Kulesi (1.1–1.6 bitti) |
 | Görev ve zafer | Görev sistemi, E ile etkileşim, bölge kapıları, genel alarm, çatıdan kaçış ve gazete manşetli zafer ekranı (süre, alarm sayısı, bayıltma, alet, Ghost / Strategist / Brute) — Faz 1 bitti |
 | Görsel | Gece ışığı, sis, post-processing, ışık gizlilik ilişkisi. Gotik mimari kit (PBR taş, sıva, ahşap, vitray). Proplar geçici dokulu kutu, karakterler kıyafetsiz manken |

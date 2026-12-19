@@ -1,6 +1,7 @@
 // The only player script that talks to the New Input System.
 // It turns the "Player" action map into simple properties (Move, Look, SprintHeld, AimHeld) and C# events
-// (JumpPressed, CrouchPressed, CrouchReleased, UseGadgetPressed, InteractPerformed). Other player scripts listen
+// (JumpPressed, CrouchPressed, CrouchReleased, UseGadgetPressed, InteractPerformed, GadgetSlotPressed,
+// NextGadgetPressed, PreviousGadgetPressed). Other player scripts listen
 // to this class, so bindings can change in the Input Actions asset without touching gameplay code.
 // Disabling this component (GameStateManager does it while paused or dead) switches the gameplay actions off.
 using System;
@@ -21,12 +22,22 @@ namespace Axiom.Player
         [SerializeField] private InputActionReference useGadget;
         [Tooltip("Has a Hold interaction in the asset: 'performed' fires only after the key is held (default 0.4 s).")]
         [SerializeField] private InputActionReference interact;
+        [Header("Gadget choice")]
+        [Tooltip("Keys 1, 2, 3: one gadget slot each.")]
+        [SerializeField] private InputActionReference[] gadgetSlots = Array.Empty<InputActionReference>();
+        [Tooltip("Mouse wheel up / D-pad right.")]
+        [SerializeField] private InputActionReference nextGadget;
+        [Tooltip("Mouse wheel down / D-pad left.")]
+        [SerializeField] private InputActionReference previousGadget;
 
         public event Action JumpPressed;
         public event Action CrouchPressed;
         public event Action CrouchReleased;
         public event Action UseGadgetPressed;
         public event Action InteractPerformed;
+        public event Action<int> GadgetSlotPressed; // 0-based slot
+        public event Action NextGadgetPressed;
+        public event Action PreviousGadgetPressed;
 
         public Vector2 Move => move.action.ReadValue<Vector2>();
         public Vector2 Look => look.action.ReadValue<Vector2>();
@@ -52,6 +63,10 @@ namespace Axiom.Player
             aim.action.Enable();
             useGadget.action.Enable();
             interact.action.Enable();
+
+            if (nextGadget != null) Hook(nextGadget, OnNextGadget, true);
+            if (previousGadget != null) Hook(previousGadget, OnPreviousGadget, true);
+            foreach (InputActionReference slot in gadgetSlots) Hook(slot, OnGadgetSlot, true);
         }
 
         private void OnDisable()
@@ -70,7 +85,35 @@ namespace Axiom.Player
             aim.action.Disable();
             useGadget.action.Disable();
             interact.action.Disable();
+
+            if (nextGadget != null) Hook(nextGadget, OnNextGadget, false);
+            if (previousGadget != null) Hook(previousGadget, OnPreviousGadget, false);
+            foreach (InputActionReference slot in gadgetSlots) Hook(slot, OnGadgetSlot, false);
         }
+
+        private static void Hook(InputActionReference reference, Action<InputAction.CallbackContext> handler, bool on)
+        {
+            if (on)
+            {
+                reference.action.performed += handler;
+                reference.action.Enable();
+            }
+            else
+            {
+                reference.action.performed -= handler;
+                reference.action.Disable();
+            }
+        }
+
+        // Which slot key was pressed: its position in the gadgetSlots array.
+        private void OnGadgetSlot(InputAction.CallbackContext context)
+        {
+            for (int i = 0; i < gadgetSlots.Length; i++)
+                if (gadgetSlots[i].action == context.action) GadgetSlotPressed?.Invoke(i);
+        }
+
+        private void OnNextGadget(InputAction.CallbackContext context) => NextGadgetPressed?.Invoke();
+        private void OnPreviousGadget(InputAction.CallbackContext context) => PreviousGadgetPressed?.Invoke();
 
         private void OnJumpPerformed(InputAction.CallbackContext context) => JumpPressed?.Invoke();
         private void OnCrouchStarted(InputAction.CallbackContext context) => CrouchPressed?.Invoke();

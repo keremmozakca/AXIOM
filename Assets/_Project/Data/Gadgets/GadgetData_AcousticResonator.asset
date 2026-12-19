@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GadgetData_AcousticResonator
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Gadgets.GadgetData
   displayName: Acoustic Resonator
+  shortName: Resonator
   startCharges: 3
   maxCharges: 3
   effectRadius: 12

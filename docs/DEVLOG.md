@@ -309,3 +309,11 @@ Short dated log of what was done each session.
   "Guard_Lab_Capacitor: Chase -> Stunned" and the crack heard by the other guards; debug stun -> Stunned ->
   Investigate -> Search. Console clean. Not seen: the fall and get-up animation and the sparks by eye (the lab
   guards killed the player first), the trap visuals on the floor.
+- ROADMAP 2.4, gadget selection. Input actions: Gadget1-3 on keys 1, 2, 3 (new), Next = mouse wheel up + D-pad
+  right, Previous = mouse wheel down + D-pad left (keys 1/2 moved off them); edited in the .inputactions JSON with
+  the existing ids kept. PlayerInputReader fires GadgetSlotPressed / NextGadgetPressed / PreviousGadgetPressed;
+  `GadgetSelector` passes them to GadgetBelt (SelectIndex, SelectNext, SelectPrevious). `GadgetWheelView`: three
+  HUD slots above the charges panel (key, short name, charges; gold = in hand, dark = empty slot for the Mesmer
+  Lens). GadgetData got a shortName. Setup tool `19. Add Gadget Selection`; step 15 runs it.
+- Play test: 2 -> Volta (slot 2 gold, panel "VOLTA TRAP 2/2"), 3 -> nothing, 1 -> resonator, wheel up -> Volta,
+  wheel down -> resonator. Console clean. Not tested: the gamepad D-pad.

@@ -4,6 +4,7 @@
 // Selected = the gadget in hand (the first one at the start). Only the selected gadget reacts to Use Gadget;
 // Select / SelectNext change it and fire SelectionChanged (HUD).
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Axiom.Gadgets
@@ -16,6 +17,7 @@ namespace Axiom.Gadgets
         public event Action<GadgetData> SelectionChanged;
 
         public GadgetData Selected { get; private set; }
+        public IReadOnlyList<GadgetData> Gadgets => gadgets; // slot order: 1 = resonator, 2 = Volta (3 = Mesmer later)
 
         private int[] charges;
 
@@ -40,10 +42,21 @@ namespace Axiom.Gadgets
             SelectionChanged?.Invoke(gadget);
         }
 
-        public void SelectNext()
+        // Slot by number (0-based); a slot with no gadget yet (the Mesmer Lens) is ignored.
+        public void SelectIndex(int index)
+        {
+            if (index >= 0 && index < gadgets.Length) Select(gadgets[index]);
+        }
+
+        public void SelectNext() => Step(1);
+
+        public void SelectPrevious() => Step(-1);
+
+        private void Step(int direction)
         {
             if (gadgets.Length == 0) return;
-            Select(gadgets[(Array.IndexOf(gadgets, Selected) + 1) % gadgets.Length]);
+            int index = (Array.IndexOf(gadgets, Selected) + direction + gadgets.Length) % gadgets.Length;
+            Select(gadgets[index]);
         }
 
         public int GetCharges(GadgetData gadget)

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GadgetData_VoltaTrap
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Gadgets.GadgetData
   displayName: Volta Trap
+  shortName: Volta
   startCharges: 2
   maxCharges: 2
   effectRadius: 1.5

@@ -10,6 +10,8 @@ namespace Axiom.Gadgets
     public class GadgetData : ScriptableObject
     {
         public string displayName = "Acoustic Resonator";
+        [Tooltip("Short name for the HUD gadget wheel slot.")]
+        public string shortName = "Resonator";
 
         [Header("Charges")]
         [Min(0)] public int startCharges = 3;

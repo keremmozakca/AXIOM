@@ -69,9 +69,10 @@ AXIOM: Theorem of Rebellion projesine yeni bir oturumda devam ediyoruz. Önce ba
 16. Add Victory Screen (Academy) — zafer ekranı ve RunStats
 17. Place Civilians (Amphitheatre + Library) — sivil profil, prefab, rotalar, güvenli noktalar
 18. Add Volta Trap (Academy) — Volta verisi, 2'lik havuz, oyuncu yerleştirici, muhafız Recover geçişi
+19. Add Gadget Selection (Academy) — 1–3 / tekerlek / D-pad eylemleri ve HUD alet çarkı
 
 Debug (yalnızca Play'de): `AXIOM/Debug/Teleport/...`, `Complete Current Objective`, `Knock Out Archivist`,
-`Teleport To Archivist`, `Stun Nearest Guard`, `Select Next Gadget` (2.4'e kadar), `Log All NPC States` (demo: her durum değişimi Console'a). Zafer: son görev (çatıdan kaçış) bitince GameStateManager Victory'ye geçer ve 16. adımın kurduğu gazete ön sayfası (VictoryView + RunStats) açılır.
+`Teleport To Archivist`, `Stun Nearest Guard`, `Log All NPC States` (demo: her durum değişimi Console'a). Zafer: son görev (çatıdan kaçış) bitince GameStateManager Victory'ye geçer ve 16. adımın kurduğu gazete ön sayfası (VictoryView + RunStats) açılır.
 
 Yardımcılar: `Editor/EditorAssetUtils.cs` (LoadOrCreate, LoadOrCreateLitMaterial, FindOrCreateRoot/Child, GetOrAdd,
 Wire, SetInt), `Editor/UI/UiKit.cs`, `PlayerSetupTool.ActionRef("Action")`,

@@ -10,6 +10,7 @@
 //      general alarm, escape), NavMesh re-bake
 //   16 victory screen and run stats (after 14, which wires the victory to the last objective)
 //   18 Volta trap (pool, placer, guard Recover transition)
+//   19 gadget selection (keys 1-3, wheel, D-pad, HUD gadget wheel)
 // Every step is safe to run again on its own too.
 using UnityEditor;
 using UnityEngine;
@@ -30,7 +31,8 @@ namespace Axiom.EditorTools
             ObjectiveSetupTool.Build(rebuildLevel: false);
             VictoryScreenBuilder.Run();
             VoltaSetupTool.Run();
-            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 17, 5, 9, 13, 14, 16, 18).");
+            GadgetSelectionSetupTool.Run();
+            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 17, 5, 9, 13, 14, 16, 18, 19).");
         }
     }
 }
