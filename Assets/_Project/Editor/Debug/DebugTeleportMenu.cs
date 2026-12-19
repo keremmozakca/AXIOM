@@ -38,9 +38,29 @@ namespace Axiom.EditorTools
         [MenuItem(Root + "Note: North Gallery Lectern")]
         private static void NoteNorth() => Teleport(new Vector3(8f, 4.05f, 82.6f), 0f);
 
+        [MenuItem(Root + "Lab Entrance")]
+        private static void LabEntrance() => Teleport(new Vector3(10f, 0.05f, 99.5f), 0f);
+
+        [MenuItem(Root + "Lab Fuse Box")]
+        private static void LabFuseBox() => Teleport(new Vector3(-6.6f, 0.05f, 110f), -90f);
+
+        [MenuItem(Root + "Lab Panel Door")]
+        private static void LabPanelDoor() => Teleport(new Vector3(4.8f, 0.05f, 117.9f), 0f);
+
+        [MenuItem(Root + "Capacitor Console")]
+        private static void CapacitorConsole() => Teleport(new Vector3(4f, 0.05f, 123.1f), 0f);
+
+        [MenuItem(Root + "Tower Door (inside)")]
+        private static void TowerDoor() => Teleport(new Vector3(4f, 0.05f, 131.8f), 0f);
+
         [MenuItem(Root + "Amphitheatre Door (inside)", true)]
         [MenuItem(Root + "Courtyard Gate Winch", true)]
         [MenuItem(Root + "Library Gate", true)]
+        [MenuItem(Root + "Lab Entrance", true)]
+        [MenuItem(Root + "Lab Fuse Box", true)]
+        [MenuItem(Root + "Lab Panel Door", true)]
+        [MenuItem(Root + "Capacitor Console", true)]
+        [MenuItem(Root + "Tower Door (inside)", true)]
         [MenuItem(Root + "Library Hall (Lenz's desk)", true)]
         [MenuItem(Root + "Library West Gallery", true)]
         [MenuItem(Root + "Archive Door (hall side)", true)]

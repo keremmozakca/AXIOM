@@ -52,7 +52,7 @@ namespace Axiom.EditorTools
             Zone(group, "Zone_LabDoor", new Vector3(10f, 1.5f, 95.4f), new Vector3(4f, 3f, 2.5f));
         }
 
-        private static void Zone(Transform group, string name, Vector3 center, Vector3 size)
+        internal static void Zone(Transform group, string name, Vector3 center, Vector3 size)
         {
             Transform zone = EditorAssetUtils.FindOrCreateChild(group, name);
             zone.gameObject.layer = LayerMask.NameToLayer("Ignore Raycast");

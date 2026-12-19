@@ -69,6 +69,8 @@ namespace Axiom.EditorTools
                     level.Find("Zone2_Courtyard/Markers/Checkpoint_Courtyard"), new Vector3(8f, 3f, 2.5f)),
                 CreateCheckpoint(root, "Checkpoint_Library", "library",
                     level.Find("Zone3_Library/Markers/Checkpoint_Library"), new Vector3(6f, 3f, 2.5f)),
+                CreateCheckpoint(root, "Checkpoint_Lab", "lab",
+                    level.Find("Zone4_Lab/Markers/Checkpoint_Lab"), new Vector3(4f, 3f, 2.5f)),
             };
         }
 

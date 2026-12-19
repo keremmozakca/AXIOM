@@ -1,4 +1,4 @@
-// Edit-mode tool: builds the Amphitheatre, Courtyard and Great Library from the gothic architecture kit under a "Level" root
+// Edit-mode tool: builds the Amphitheatre, Courtyard, Great Library and Laboratory wing from the gothic architecture kit under a "Level" root
 // in Academy.unity, bakes one NavMesh for the whole level, moves the player to the Amphitheatre spawn and saves.
 // Re-running it rebuilds the ground and each zone's Geometry but keeps its Markers, so guard routes, pickups,
 // checkpoints and every reference to a marker survive. The NavMesh is always re-baked.
@@ -25,7 +25,7 @@ namespace Axiom.EditorTools
         private const float AgentClimb = 0.35f;
         private const float AgentSlope = 45f;
 
-        [MenuItem("AXIOM/Setup/3. Build Academy Level (Amphitheatre + Courtyard + Library)")]
+        [MenuItem("AXIOM/Setup/3. Build Academy Level (all zones)")]
         public static void Run()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -39,6 +39,7 @@ namespace Axiom.EditorTools
             BuildZone(level, AmphitheatreBuilder.RootName, AmphitheatreBuilder.Build, AmphitheatreBuilder.BuildGeometry);
             BuildZone(level, CourtyardBuilder.RootName, CourtyardBuilder.Build, CourtyardBuilder.BuildGeometry);
             BuildZone(level, LibraryBuilder.RootName, LibraryBuilder.Build, LibraryBuilder.BuildGeometry);
+            BuildZone(level, LabBuilder.RootName, LabBuilder.Build, LabBuilder.BuildGeometry);
 
             ParkTestArea();
             MovePlayerToSpawn(level);
@@ -129,6 +130,12 @@ namespace Axiom.EditorTools
             CheckPath("Library entrance -> east gallery", libraryEntrance, new Vector3(14f, LibraryBuilder.GalleryHeight, 74f));
             CheckPath("Library entrance -> archive door", libraryEntrance, new Vector3(-10f, 0f, 83.4f));
             CheckPath("Archive door -> Laboratory door", new Vector3(-10f, 0f, 86.2f), new Vector3(10f, 0f, 95.6f));
+            CheckRoutes(level, LabBuilder.RootName, "PatrolRoute_LabWest", "PatrolRoute_LabEast", "PatrolRoute_Capacitor");
+            Vector3 labEntrance = new Vector3(10f, 0f, 98.2f);
+            CheckPath("Lab entrance -> fuse box", labEntrance, new Vector3(-6.6f, 0f, 110f));
+            CheckPath("Lab entrance -> panel door", labEntrance, LabBuilder.PanelDoor + new Vector3(0f, 0f, -1.2f));
+            CheckPath("Panel door -> capacitor console", LabBuilder.PanelDoor + new Vector3(0f, 0f, 1.2f), new Vector3(4f, 0f, 123.2f));
+            CheckPath("Capacitor console -> tower door", new Vector3(4f, 0f, 123.2f), LabBuilder.TowerDoor + new Vector3(0f, 0f, -1.2f));
         }
 
         private static void CheckRoutes(Transform level, string zone, params string[] routes)

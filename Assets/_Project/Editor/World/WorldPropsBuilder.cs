@@ -141,9 +141,9 @@ namespace Axiom.EditorTools
             go.AddComponent<BoxCollider>().size = size;
         }
 
-        private static SoundSet LatchSound() => SoundLibraryBuilder.Set("SS_Lever", "World/metalLatch", 0.9f, 0.95f, 1.05f, 1.5f, 15f);
+        internal static SoundSet LatchSound() => SoundLibraryBuilder.Set("SS_Lever", "World/metalLatch", 0.9f, 0.95f, 1.05f, 1.5f, 15f);
 
-        private static AudioMixerGroup SfxGroup() => AudioMixerBuilder.Group(AudioMixerBuilder.LoadOrCreateMixer(), "SFX");
+        internal static AudioMixerGroup SfxGroup() => AudioMixerBuilder.Group(AudioMixerBuilder.LoadOrCreateMixer(), "SFX");
 
         public static void SetString(Object target, string field, string value)
         {

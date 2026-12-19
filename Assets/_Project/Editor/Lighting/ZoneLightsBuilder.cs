@@ -14,9 +14,9 @@ namespace Axiom.EditorTools
 {
     public static class ZoneLightsBuilder
     {
-        private static readonly Color Gold = new Color32(0xFF, 0xB8, 0x5C, 0xFF);
-        private static readonly Color Candle = new Color32(0xFF, 0xC9, 0x83, 0xFF);
-        private static readonly Color ConcordatRed = new Color32(0xD0, 0x2A, 0x20, 0xFF);
+        internal static readonly Color Gold = new Color32(0xFF, 0xB8, 0x5C, 0xFF);
+        internal static readonly Color Candle = new Color32(0xFF, 0xC9, 0x83, 0xFF);
+        internal static readonly Color ConcordatRed = new Color32(0xD0, 0x2A, 0x20, 0xFF);
         private static readonly Color SearchlightColor = new Color32(0xFF, 0xC0, 0x80, 0xFF);
 
         private static Material warmGlow;
@@ -32,6 +32,7 @@ namespace Axiom.EditorTools
             BuildAmphitheatre(EditorAssetUtils.FindOrCreateChild(root, "Zone1_Amphitheatre_Lights"));
             BuildCourtyard(EditorAssetUtils.FindOrCreateChild(root, "Zone2_Courtyard_Lights"));
             BuildLibrary(EditorAssetUtils.FindOrCreateChild(root, "Zone3_Library_Lights"));
+            LabLightsBuilder.Build(EditorAssetUtils.FindOrCreateChild(root, "Zone4_Lab_Lights"), warmGlow, redGlow);
         }
 
         // Indoor, under a roof: three hanging lamps over the seats, two wall lamps by the stage, a spot on the
@@ -106,13 +107,15 @@ namespace Axiom.EditorTools
             light.innerSpotAngle = 16f;
         }
 
-        private static void Lamp(Transform group, string name, Vector3 position, Color color, float intensity,
+        internal static Light Lamp(Transform group, string name, Vector3 position, Color color, float intensity,
             float range, Material glow, LightShadows shadows)
         {
             Transform lamp = EditorAssetUtils.FindOrCreateChild(group, name);
             lamp.SetPositionAndRotation(position, Quaternion.identity);
             Housing(lamp, "Bulb", new Vector3(0.22f, 0.3f, 0.22f), glow).localPosition = new Vector3(0f, 0.2f, 0f);
-            Configure(EditorAssetUtils.GetOrAdd<Light>(lamp.gameObject), LightType.Point, color, intensity, range, shadows);
+            Light light = EditorAssetUtils.GetOrAdd<Light>(lamp.gameObject);
+            Configure(light, LightType.Point, color, intensity, range, shadows);
+            return light;
         }
 
         private static Light Spot(Transform group, string name, Vector3 position, Vector3 target, Color color,
@@ -138,7 +141,7 @@ namespace Axiom.EditorTools
         }
 
         // A small glowing box without a collider. It casts no shadow, otherwise it would block its own light.
-        private static Transform Housing(Transform parent, string name, Vector3 size, Material glow)
+        internal static Transform Housing(Transform parent, string name, Vector3 size, Material glow)
         {
             Transform housing = parent.Find(name);
             if (housing == null)
@@ -156,7 +159,7 @@ namespace Axiom.EditorTools
             return housing;
         }
 
-        private static Material LoadOrCreateGlow(string name, Color color, float hdrIntensity)
+        internal static Material LoadOrCreateGlow(string name, Color color, float hdrIntensity)
         {
             string path = $"{LightingSetupTool.LightingFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);

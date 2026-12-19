@@ -2,11 +2,12 @@
 //   1. Rebuilds the level (step 3) first (step 15 skips this, it has just built it).
 //   2. Objective assets in Data/Objectives and an ObjectiveManager on "Systems" listing them in order:
 //      leave the amphitheatre -> release the gate winch -> enter the Great Library -> find Lenz's notes (3)
-//      -> take the archive key -> unlock the archive -> release the Laboratory bolt -> enter the Laboratory.
+//      -> take the archive key -> unlock the archive -> release the Laboratory bolt -> enter the Laboratory
+//      -> cut the lab power -> open the panel door (in the blackout) -> overload the capacitor -> enter the tower.
 //   3. Gameplay objects under each zone's "Gameplay" group (the level tool never touches them):
 //      Amphitheatre and Courtyard: objective triggers, the gate winch lever in the east arcade (under a gold
 //      lamp: using it means standing in light), the Library gate (ZoneGate, its barrier sinks into the ground).
-//      Library: see LibraryGameplayBuilder.
+//      Library: see LibraryGameplayBuilder. Laboratory: see LabGameplayBuilder.
 //   4. PlayerInteractor on the player; HUD objective text (top left) and interact prompt (lower middle).
 // Re-bakes the NavMesh and saves Academy.unity. Safe to run again (gameplay objects are rebuilt).
 using Axiom.Audio;
@@ -49,6 +50,13 @@ namespace Axiom.EditorTools
                 Objective("06_UnlockArchive", "Unlock the archive door beneath the north gallery."),
                 Objective("07_ReleaseLabBolt", "Throw the bolt release at the back of the archive to open the Laboratory wing."),
                 Objective("08_EnterLaboratory", "Enter the Laboratory wing."));
+            var lab = new LabGameplayBuilder.Objectives(
+                Objective("09_CutLabPower",
+                    "The capacitor sits behind a panel door with a magnetic lock. Cut the wing's power at the fuse box on the west wall."),
+                Objective("10_OpenPanelDoor",
+                    "The lock is dead while the power is out. Open the panel door before the guards restore it."),
+                Objective("11_OverloadCapacitor", "Overload the HELIOS capacitor at its console, then get clear."),
+                Objective("12_EnterClockTower", "The tower door is open. Get into the Clock Tower."));
             AssetDatabase.SaveAssets();
 
             GameObject systems = EditorAssetUtils.FindOrCreateRoot("Systems");
@@ -60,7 +68,10 @@ namespace Axiom.EditorTools
             var manager = EditorAssetUtils.GetOrAdd<ObjectiveManager>(systems);
             EditorAssetUtils.Wire(manager, ("checkpoints", checkpoints));
             EditorAssetUtils.WireArray(manager, "sequence", new Object[]
-                { leave, winch, enter, library.Notes, library.Key, library.Unlock, library.Bolt, library.EnterLab });
+                {
+                    leave, winch, enter, library.Notes, library.Key, library.Unlock, library.Bolt, library.EnterLab,
+                    lab.CutPower, lab.OpenPanel, lab.Overload, lab.EnterTower
+                });
             var noise = AssetDatabase.LoadAssetAtPath<NoiseEventChannel>(NoiseChannelPath);
 
             Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
@@ -73,6 +84,7 @@ namespace Axiom.EditorTools
                 manager, winch, noise);
             Trigger(yard, "ObjectiveTrigger_EnterLibrary", new Vector3(0f, 1.2f, 58f), new Vector3(4f, 2.4f, 1.5f), manager, enter);
             LibraryGameplayBuilder.Build(Gameplay(level, LibraryBuilder.RootName), manager, library, noise, Gold);
+            LabGameplayBuilder.Build(Gameplay(level, LabBuilder.RootName), manager, lab, noise);
 
             PlayerInteractor interactor = SetUpPlayer();
             if (interactor != null) ObjectiveHudBuilder.Build(manager, interactor);
@@ -80,7 +92,7 @@ namespace Axiom.EditorTools
             AcademyGreyboxTool.RebakeNavMesh();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[AXIOM] Objectives, interactables, gates, Library gameplay and objective HUD added.");
+            Debug.Log("[AXIOM] Objectives, interactables, gates, Library and Laboratory gameplay and objective HUD added.");
         }
 
         private static ObjectiveData Objective(string name, string text, int count = 1)

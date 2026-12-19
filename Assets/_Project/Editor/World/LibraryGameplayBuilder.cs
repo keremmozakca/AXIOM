@@ -7,8 +7,7 @@
 //   Archive door     : a wooden door under the north gallery; UNLOCK ARCHIVE (with the key) slides it into the
 //                      wall, quietly.
 //   Bolt release     : a lever at the back of the archive that opens the Laboratory wing door (loud, it sinks).
-//   Trigger + pocket : entering the Laboratory threshold completes the zone; invisible walls stop the player
-//                      there until the Laboratory is built (ROADMAP 1.5).
+//   Trigger          : entering the Laboratory threshold completes the zone.
 using Axiom.AI.Guard;
 using Axiom.Core.Events;
 using Axiom.Core.Objectives;
@@ -65,7 +64,6 @@ namespace Axiom.EditorTools
 
             ObjectiveSetupTool.Trigger(gameplay, "ObjectiveTrigger_EnterLab", new Vector3(10f, 1.2f, 98.6f),
                 new Vector3(3f, 2.4f, 1.2f), manager, o.EnterLab);
-            WorldPropsBuilder.BuildPocket(gameplay, "TempBlocker_LabNotBuilt", new Vector3(10f, 0f, 98.6f), new Vector2(4.4f, 3.2f));
         }
 
         private static void Note(Transform parent, string name, Vector3 position, ObjectiveManager manager, ObjectiveData notes)
