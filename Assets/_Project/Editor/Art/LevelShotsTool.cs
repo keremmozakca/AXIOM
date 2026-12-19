@@ -33,6 +33,9 @@ namespace Axiom.EditorTools
             ("15_Lab_FuseBoxSide", new Vector3(12f, 2.2f, 116f), new Vector3(-7f, 1.2f, 106f)),
             ("16_Lab_PanelDoor", new Vector3(4f, 1.7f, 108f), new Vector3(4f, 1.6f, 119f)),
             ("17_Capacitor_Hall", new Vector3(-2.5f, 2f, 121f), new Vector3(5f, 3f, 129f)),
+            ("18_Tower_FromDoor", new Vector3(4f, 1.7f, 134.5f), new Vector3(4f, 8f, 149f)),
+            ("19_Tower_Gallery", new Vector3(10f, 5.7f, 135f), new Vector3(0f, 5f, 147f)),
+            ("20_Tower_Roof", new Vector3(-2f, 14f, 135f), new Vector3(10f, 12.5f, 148f)),
         };
 
         [MenuItem("AXIOM/Art/Capture Level Shots")]

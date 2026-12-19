@@ -5,6 +5,7 @@
 //                        restored after a reload, so a gate snaps open instead of playing its animation.
 //   ObjectiveChanged   : fires with the new current objective (null when the list is done); the HUD types it.
 //   ObjectiveProgressed: fires when a "collect several" objective (Count > 1) gets one step closer (1/3, 2/3).
+//   AllCompleted       : fires once when the last objective is done (the roof escape): the game is won.
 // Partial progress (2 of 3 notes) is not saved: after a reload the notes are back and the count starts at 0.
 // Checkpoints: "Restart from checkpoint" reloads the scene. When a checkpoint is reached the current objective
 // index is saved with it; after a reload at that checkpoint the index is restored, otherwise the list starts
@@ -27,6 +28,7 @@ namespace Axiom.Core.Objectives
         public event Action<ObjectiveData> ObjectiveChanged;
         public event Action<ObjectiveData, bool> ObjectiveCompleted;
         public event Action<ObjectiveData, int> ObjectiveProgressed;
+        public event Action AllCompleted;
 
         public ObjectiveData Current => index < sequence.Length ? sequence[index] : null;
         public int Progress => progress; // completions of the current objective so far
@@ -63,6 +65,7 @@ namespace Axiom.Core.Objectives
             index++;
             ObjectiveCompleted?.Invoke(objective, false);
             Announce();
+            if (index == sequence.Length) AllCompleted?.Invoke();
         }
 
         private void Announce()

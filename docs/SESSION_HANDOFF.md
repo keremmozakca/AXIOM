@@ -68,7 +68,7 @@ AXIOM: Theorem of Rebellion projesine yeni bir oturumda devam ediyoruz. Önce ba
 15. Rebuild Academy Zones and Rewire — 3, 4, 5, 9, 13, 14'ü sırayla çalıştırır (tüm bölgeler)
 
 Debug (yalnızca Play'de): `AXIOM/Debug/Teleport/...`, `Complete Current Objective`, `Knock Out Archivist`,
-`Teleport To Archivist`.
+`Teleport To Archivist`. Zafer: son görev (çatıdan kaçış) bitince GameStateManager Victory'ye geçer (ekran 1.7).
 
 Yardımcılar: `Editor/EditorAssetUtils.cs` (LoadOrCreate, LoadOrCreateLitMaterial, FindOrCreateRoot/Child, GetOrAdd,
 Wire, SetInt), `Editor/UI/UiKit.cs`, `PlayerSetupTool.ActionRef("Action")`,

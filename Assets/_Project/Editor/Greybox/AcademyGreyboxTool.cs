@@ -1,4 +1,4 @@
-// Edit-mode tool: builds the Amphitheatre, Courtyard, Great Library and Laboratory wing from the gothic architecture kit under a "Level" root
+// Edit-mode tool: builds the Amphitheatre, Courtyard, Great Library, Laboratory wing and Clock Tower from the gothic architecture kit under a "Level" root
 // in Academy.unity, bakes one NavMesh for the whole level, moves the player to the Amphitheatre spawn and saves.
 // Re-running it rebuilds the ground and each zone's Geometry but keeps its Markers, so guard routes, pickups,
 // checkpoints and every reference to a marker survive. The NavMesh is always re-baked.
@@ -40,6 +40,7 @@ namespace Axiom.EditorTools
             BuildZone(level, CourtyardBuilder.RootName, CourtyardBuilder.Build, CourtyardBuilder.BuildGeometry);
             BuildZone(level, LibraryBuilder.RootName, LibraryBuilder.Build, LibraryBuilder.BuildGeometry);
             BuildZone(level, LabBuilder.RootName, LabBuilder.Build, LabBuilder.BuildGeometry);
+            BuildZone(level, TowerBuilder.RootName, TowerBuilder.Build, TowerBuilder.BuildGeometry);
 
             ParkTestArea();
             MovePlayerToSpawn(level);
@@ -136,6 +137,15 @@ namespace Axiom.EditorTools
             CheckPath("Lab entrance -> panel door", labEntrance, LabBuilder.PanelDoor + new Vector3(0f, 0f, -1.2f));
             CheckPath("Panel door -> capacitor console", LabBuilder.PanelDoor + new Vector3(0f, 0f, 1.2f), new Vector3(4f, 0f, 123.2f));
             CheckPath("Capacitor console -> tower door", new Vector3(4f, 0f, 123.2f), LabBuilder.TowerDoor + new Vector3(0f, 0f, -1.2f));
+            CheckRoutes(level, TowerBuilder.RootName, "PatrolRoute_TowerGround", "PatrolRoute_TowerGallery");
+            Vector3 towerEntrance = LabBuilder.TowerDoor + new Vector3(0f, 0f, 1.5f);
+            CheckPath("Tower entrance -> plans table", towerEntrance, new Vector3(0.5f, TowerBuilder.Gallery1, 146.6f));
+            CheckPath("Tower entrance -> radio console", towerEntrance, new Vector3(4f, TowerBuilder.Gallery2, 146.8f));
+            CheckPath("Tower entrance -> roof escape", towerEntrance, new Vector3(10.5f, TowerBuilder.RoofHeight, 147.8f));
+            Transform rally = level.Find(TowerBuilder.RootName + "/Markers/AlarmRallyPoints");
+            if (rally != null)
+                for (int i = 0; i < rally.childCount; i++)
+                    CheckPath($"Tower entrance -> alarm rally point {i}", towerEntrance, rally.GetChild(i).position);
         }
 
         private static void CheckRoutes(Transform level, string zone, params string[] routes)

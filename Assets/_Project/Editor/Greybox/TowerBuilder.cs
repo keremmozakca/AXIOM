@@ -1,0 +1,124 @@
+// Zone 5 — the Clock Tower, entered from the capacitor hall (door at x = 4, z = 133.25). The finale.
+//   Interior x -4..12, z 133.5..149.5, an open atrium 12 m tall. Two galleries run round the walls:
+//     First gallery (y 4)  : north band and east band. The HELIOS plans lie on a table on the north band.
+//     Clock gallery (y 8)  : north band, under the backlit clock face; the radio console stands here.
+//   Stairs (kit flights of 2 m with a landing, 2.5 m wide): A ground -> first gallery along the west wall,
+//   B first -> clock gallery along the east wall, C clock gallery -> roof along the west wall (going south).
+//   Roof (y 12): parapet railings, a small belfry, the escape point in the north-east corner.
+// The capacitor hall's north wall is the tower's south wall. Positions are local to the zone root (= world).
+using Unity.AI.Navigation;
+using UnityEngine;
+using static Axiom.EditorTools.GreyboxKit;
+using static Axiom.EditorTools.KitPlacer;
+
+namespace Axiom.EditorTools
+{
+    public static class TowerBuilder
+    {
+        public const string RootName = "Zone5_Tower";
+        public const float Gallery1 = 4f, Gallery2 = 8f, RoofHeight = 12f;
+        private const float StairWidth = 2.5f;
+
+        public static void Build(Transform level) => BuildGeometry(Group(level, RootName));
+
+        public static void BuildGeometry(Transform zone)
+        {
+            Transform geo = Group(zone, "Geometry");
+            BuildShell(geo);
+            BuildGalleries(geo);
+            Flight(geo, "A", -2.5f, 0f, 134.5f, false);
+            Flight(geo, "B", 10.5f, Gallery1, 134.5f, false);
+            Flight(geo, "C", -2.5f, Gallery2, 144.5f, true);
+            BuildRoof(geo);
+            PlaceMarkers(Group(zone, "Markers")); // markers are moved in place, so routes keep their references
+        }
+
+        private static void BuildShell(Transform geo)
+        {
+            Floor(geo, "Floor_Tower", new Vector3(4f, -0.5f, 141.6f), new Vector3(16.5f, 1f, 16.5f), "Stone");
+            string[] courses = { "Wall_4m", "Wall_4m_Plaster", "Wall_Window_4m" };
+            for (int c = 0; c < 3; c++)
+            {
+                Vector3 up = Vector3.up * (4f * c);
+                WallRun(geo, $"Wall_W_{c}", new Vector3(-4.25f, 0f, 133.5f) + up, new Vector3(-4.25f, 0f, 149.5f) + up, All(courses[c]));
+                WallRun(geo, $"Wall_E_{c}", new Vector3(12.25f, 0f, 133.5f) + up, new Vector3(12.25f, 0f, 149.5f) + up, All(courses[c]));
+                WallRun(geo, $"Wall_N_{c}", new Vector3(-4f, 0f, 149.75f) + up, new Vector3(12f, 0f, 149.75f) + up, All(courses[c]));
+                foreach (float x in new[] { -4.25f, 12.25f })
+                    Module(geo, "Pillar_4m", new Vector3(x, 4f * c, 149.75f), 0f);
+            }
+        }
+
+        // First gallery: north band + east band (walkway beside flight B). Clock gallery: north band.
+        private static void BuildGalleries(Transform geo)
+        {
+            Floor(geo, "Gallery1_N", new Vector3(4f, Gallery1 - 0.25f, 147f), new Vector3(16f, 0.5f, 5f), "Planks");
+            Floor(geo, "Gallery1_E", new Vector3(9.5f, Gallery1 - 0.25f, 139f), new Vector3(5f, 0.5f, 11f), "Planks");
+            WallRun(geo, "Gallery1_Railing_N", new Vector3(-1.25f, Gallery1, 144.5f), new Vector3(7f, Gallery1, 144.5f), All("Railing_4m"));
+            WallRun(geo, "Gallery1_Railing_E", new Vector3(7f, Gallery1, 134f), new Vector3(7f, Gallery1, 144.5f), All("Railing_4m"));
+            foreach (Vector3 p in new[] { new Vector3(7f, 0f, 136.5f), new Vector3(7f, 0f, 140.5f), new Vector3(7f, 0f, 144.5f), new Vector3(2.5f, 0f, 144.5f) })
+                Module(geo, "Column_4m", p, 0f, null, $"Gallery1_Column_{p.x:0}_{p.z:0}");
+
+            Floor(geo, "Gallery2_N", new Vector3(4f, Gallery2 - 0.25f, 147f), new Vector3(16f, 0.5f, 5f), "Planks");
+            WallRun(geo, "Gallery2_Railing_N", new Vector3(-1.25f, Gallery2, 144.5f), new Vector3(9.25f, Gallery2, 144.5f), All("Railing_4m"));
+        }
+
+        // Two 2 m flights with a landing between them, rising 4 m. `south` = climbing towards -Z (yaw 180).
+        // The landing and the block under the upper flight are walkable (a not-walkable block whose top meets a
+        // flight would cut the NavMesh, see the Library stairs).
+        private static void Flight(Transform geo, string name, float x, float bottom, float startZ, bool south)
+        {
+            float dir = south ? -1f : 1f;
+            float yaw = south ? 180f : 0f;
+            var wide = new Vector3(StairWidth / 2f, 1f, 1f);
+            Walkable(Module(geo, "Stairs_2m_Stone", new Vector3(x, bottom, startZ), yaw, wide, $"Stairs_{name}_Lower"));
+            Floor(geo, $"Stairs_{name}_Landing", new Vector3(x, bottom + 1f, startZ + dir * 5f), new Vector3(StairWidth, 2f, 2f), "Stone");
+            Floor(geo, $"Stairs_{name}_Base", new Vector3(x, bottom + 1f, startZ + dir * 8f), new Vector3(StairWidth, 2f, 4f), "Stone");
+            Walkable(Module(geo, "Stairs_2m_Stone", new Vector3(x, bottom + 2f, startZ + dir * 6f), yaw, wide, $"Stairs_{name}_Upper"));
+        }
+
+        // The roof deck is also the atrium's ceiling; it leaves a hole over flight C, which arrives at its south end.
+        private static void BuildRoof(Transform geo)
+        {
+            float y = RoofHeight - 0.25f;
+            Floor(geo, "Roof_Deck", new Vector3(5.375f, y, 141.5f), new Vector3(13.25f, 0.5f, 16f), "Stone");
+            Floor(geo, "Roof_Deck_NW", new Vector3(-2.625f, y, 147f), new Vector3(2.75f, 0.5f, 5f), "Stone");
+            Floor(geo, "Roof_Deck_StairTop", new Vector3(-2.625f, y, 134f), new Vector3(2.75f, 0.5f, 1f), "Stone");
+            float r = RoofHeight;
+            WallRun(geo, "Parapet_W", new Vector3(-4.25f, r, 133.5f), new Vector3(-4.25f, r, 149.5f), All("Railing_4m"));
+            WallRun(geo, "Parapet_E", new Vector3(12.25f, r, 133.5f), new Vector3(12.25f, r, 149.5f), All("Railing_4m"));
+            WallRun(geo, "Parapet_N", new Vector3(-4f, r, 149.75f), new Vector3(12f, r, 149.75f), All("Railing_4m"));
+            WallRun(geo, "Parapet_S", new Vector3(-4f, r, 133.4f), new Vector3(12f, r, 133.4f), All("Railing_4m"));
+
+            // Belfry: four columns, a little slate roof and the alarm bell.
+            foreach (float bx in new[] { 1.5f, 6.5f })
+            foreach (float bz in new[] { 139f, 144f })
+                Module(geo, "Column_4m", new Vector3(bx, r, bz), 0f, null, $"Belfry_Column_{bx:0}_{bz:0}");
+            Box(geo, "Belfry_Roof", new Vector3(4f, r + 4.2f, 141.5f), new Vector3(6.4f, 0.4f, 6.4f), "Roof");
+            Box(geo, "Belfry_Bell", new Vector3(4f, r + 2.9f, 141.5f), new Vector3(1.4f, 1.6f, 1.4f), "Concordat");
+            Box(geo, "Belfry_Beam", new Vector3(4f, r + 3.85f, 141.5f), new Vector3(5.4f, 0.25f, 0.25f), "Wood");
+        }
+
+        private static void Walkable(GameObject module) => Object.DestroyImmediate(module.GetComponent<NavMeshModifier>());
+
+        private static void PlaceMarkers(Transform markers)
+        {
+            Marker(markers, "Checkpoint_Tower", new Vector3(4f, 0f, 136f), 0f, MarkerColor.Green);
+            Marker(markers, "EscapePoint", new Vector3(10.5f, RoofHeight, 147.8f), 45f, MarkerColor.Green);
+            // Ground guard: round the atrium, away from the entrance. Gallery guard: the first gallery.
+            Route(markers, "PatrolRoute_TowerGround", new Vector3(5.5f, 0f, 147.5f), new Vector3(0.5f, 0f, 147.5f),
+                new Vector3(0.5f, 0f, 141f), new Vector3(5.5f, 0f, 141f));
+            Route(markers, "PatrolRoute_TowerGallery", new Vector3(8f, Gallery1, 146.5f), new Vector3(0f, Gallery1, 147f),
+                new Vector3(8f, Gallery1, 146.5f), new Vector3(8f, Gallery1, 135.5f));
+            // Where the general alarm sends the guards: all over the tower, up to the roof.
+            Route(markers, "AlarmRallyPoints", new Vector3(4f, 0f, 139f), new Vector3(1f, 0f, 146f), new Vector3(6f, 0f, 146f),
+                new Vector3(4f, Gallery1, 147f), new Vector3(8f, Gallery1, 140f), new Vector3(4f, Gallery2, 146f),
+                new Vector3(0f, Gallery2, 147f), new Vector3(8f, RoofHeight, 137f));
+        }
+
+        private static void Route(Transform markers, string name, params Vector3[] points)
+        {
+            Transform route = Group(markers, name);
+            for (int i = 0; i < points.Length; i++) Marker(route, $"Waypoint_{i}", points[i], 0f, MarkerColor.Yellow);
+        }
+    }
+}

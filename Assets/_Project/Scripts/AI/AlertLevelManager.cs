@@ -5,6 +5,8 @@
 // It listens to every guard's StateChanged event, so nothing is polled. The level goes UP at once, but comes
 // DOWN only after it has stayed lower for a few seconds (calmDownDelay), so a guard that loses sight of the
 // player for a moment does not make the music jump back and forth. LevelChanged fires on every change.
+// RaiseGeneralAlarm(seconds) (the tower broadcast) holds the level at Alarm for that long, whatever the
+// guards are doing; afterwards the level follows the guards again.
 using System;
 using Axiom.AI.Guard;
 using Axiom.Core;
@@ -27,6 +29,7 @@ namespace Axiom.AI
 
         private AlertLevel pendingLevel = AlertLevel.Calm;
         private float dropTime = float.PositiveInfinity; // when the pending lower level takes over
+        private float forcedUntil = float.NegativeInfinity; // general alarm end time
 
         private void OnEnable()
         {
@@ -43,11 +46,19 @@ namespace Axiom.AI
         {
             if (Time.time < dropTime) return;
             dropTime = float.PositiveInfinity;
-            SetLevel(pendingLevel);
+            SetLevel(HighestGuardLevel()); // the guards' level right now (also when a general alarm runs out)
+        }
+
+        public void RaiseGeneralAlarm(float seconds)
+        {
+            forcedUntil = Time.time + seconds;
+            dropTime = forcedUntil; // look at the guards again when it ends
+            SetLevel(AlertLevel.Alarm);
         }
 
         private void OnGuardStateChanged(string stateName)
         {
+            if (Time.time < forcedUntil) return; // held at Alarm by the general alarm
             AlertLevel highest = HighestGuardLevel();
             if (highest >= Level)
             {

@@ -1,9 +1,9 @@
-// Edit-mode tool for the guard AI slice. Menu: AXIOM/Setup/4. Place Guards (Courtyard + Library + Lab).
+// Edit-mode tool for the guard AI slice. Menu: AXIOM/Setup/4. Place Guards (all zones).
 //   1. Creates the shared assets: GuardProfile, NoiseSettings, the Noise and GuardAlert event channels.
 //   2. Adds the stealth components to the Player (health, footstep noise, StealthTarget) and wires them.
 //   3. Turns each zone's route markers into PatrolRoute components (with wait times).
 //   4. Rebuilds the guard prefab and places one guard instance under "NPCs" per route (two in the Courtyard,
-//      two in the Library, three in the Laboratory; a zone that is not built yet is skipped)
+//      two in the Library, three in the Laboratory, two in the Clock Tower; a zone that is not built yet is skipped)
 //      (each instance's suspicion indicator is pointed at the Main Camera).
 // Then it saves Academy.unity. Safe to run again: existing objects are reused and re-wired.
 using Axiom.AI;
@@ -49,13 +49,15 @@ namespace Axiom.EditorTools
             new GuardSpec(LabWestName, LabBuilder.RootName, "PatrolRoute_LabWest", new[] { 3f, 2f, 0f, 3f }),
             new GuardSpec(LabEastName, LabBuilder.RootName, "PatrolRoute_LabEast", new[] { 2f, 3f, 2f, 0f }),
             new GuardSpec("Guard_Lab_Capacitor", LabBuilder.RootName, "PatrolRoute_Capacitor", new[] { 3f, 2f, 3f, 2f }),
+            new GuardSpec("Guard_Tower_Ground", TowerBuilder.RootName, "PatrolRoute_TowerGround", new[] { 3f, 2f, 3f, 2f }),
+            new GuardSpec("Guard_Tower_Gallery", TowerBuilder.RootName, "PatrolRoute_TowerGallery", new[] { 2f, 4f, 0f, 3f }),
         };
 
         public const string ArchivistName = "Guard_Library_Archivist"; // carries the archive key
         public const string LabWestName = "Guard_Lab_West"; // the two lab guards that answer the fuse box
         public const string LabEastName = "Guard_Lab_East";
 
-        [MenuItem("AXIOM/Setup/4. Place Guards (Courtyard + Library + Lab)")]
+        [MenuItem("AXIOM/Setup/4. Place Guards (all zones)")]
         public static void Run()
         {
             if (!UiKit.EnsureTmpEssentials()) return; // the suspicion indicator uses TextMeshPro
@@ -92,7 +94,7 @@ namespace Axiom.EditorTools
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[AXIOM] Guards placed in the Courtyard, the Library and the Laboratory.");
+            Debug.Log("[AXIOM] Guards placed in every zone.");
         }
 
         // Called by batch mode: Unity.exe -batchmode -executeMethod Axiom.EditorTools.GuardSetupTool.RunFromCommandLine

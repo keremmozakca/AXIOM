@@ -33,6 +33,7 @@ namespace Axiom.EditorTools
             BuildCourtyard(EditorAssetUtils.FindOrCreateChild(root, "Zone2_Courtyard_Lights"));
             BuildLibrary(EditorAssetUtils.FindOrCreateChild(root, "Zone3_Library_Lights"));
             LabLightsBuilder.Build(EditorAssetUtils.FindOrCreateChild(root, "Zone4_Lab_Lights"), warmGlow, redGlow);
+            TowerLightsBuilder.Build(EditorAssetUtils.FindOrCreateChild(root, "Zone5_Tower_Lights"), warmGlow, redGlow);
         }
 
         // Indoor, under a roof: three hanging lamps over the seats, two wall lamps by the stage, a spot on the

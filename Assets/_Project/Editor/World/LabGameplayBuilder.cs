@@ -6,8 +6,7 @@
 //                 completes the objective and the door slides into the wall (quiet).
 //   Capacitor   : the HELIOS capacitor's live glow and light, and its console (CapacitorOverload) under a gold
 //                 lamp. OVERLOAD CAPACITOR: 4 s later it blows (loud), which opens the Clock Tower door.
-//   Tower door  : sinks into the ground (loud). Trigger + pocket: entering the tower threshold completes the zone;
-//                 invisible walls stop the player there until the Clock Tower is built (ROADMAP 1.6).
+//   Tower door  : sinks into the ground (loud). Trigger: entering the tower threshold completes the zone.
 using Axiom.AI.Guard;
 using Axiom.Audio;
 using Axiom.Core.Events;
@@ -49,8 +48,6 @@ namespace Axiom.EditorTools
                 manager, o.Overload, noise);
             ObjectiveSetupTool.Trigger(gameplay, "ObjectiveTrigger_EnterTower", LabBuilder.TowerDoor + new Vector3(0f, 1.2f, 1.6f),
                 new Vector3(3f, 2.4f, 1.2f), manager, o.EnterTower);
-            WorldPropsBuilder.BuildPocket(gameplay, "TempBlocker_TowerNotBuilt", LabBuilder.TowerDoor + new Vector3(0f, 0f, 1.75f),
-                new Vector2(4.4f, 3.2f));
         }
 
         private static LabPowerGrid BuildGrid(Transform gameplay)

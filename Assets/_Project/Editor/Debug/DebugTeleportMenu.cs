@@ -53,7 +53,23 @@ namespace Axiom.EditorTools
         [MenuItem(Root + "Tower Door (inside)")]
         private static void TowerDoor() => Teleport(new Vector3(4f, 0.05f, 131.8f), 0f);
 
+        [MenuItem(Root + "Tower Entrance")]
+        private static void TowerEntrance() => Teleport(new Vector3(4f, 0.05f, 136f), 0f);
+
+        [MenuItem(Root + "Tower Plans Table")]
+        private static void TowerPlans() => Teleport(new Vector3(0.5f, 4.05f, 146.4f), 0f);
+
+        [MenuItem(Root + "Tower Radio Console")]
+        private static void TowerConsole() => Teleport(new Vector3(4f, 8.05f, 146.5f), 0f);
+
+        [MenuItem(Root + "Tower Roof (escape)")]
+        private static void TowerRoof() => Teleport(new Vector3(8f, 12.05f, 145f), 45f);
+
         [MenuItem(Root + "Amphitheatre Door (inside)", true)]
+        [MenuItem(Root + "Tower Entrance", true)]
+        [MenuItem(Root + "Tower Plans Table", true)]
+        [MenuItem(Root + "Tower Radio Console", true)]
+        [MenuItem(Root + "Tower Roof (escape)", true)]
         [MenuItem(Root + "Courtyard Gate Winch", true)]
         [MenuItem(Root + "Library Gate", true)]
         [MenuItem(Root + "Lab Entrance", true)]

@@ -242,3 +242,17 @@ Short dated log of what was done each session.
   the whole wing played stealthily in one go (steps were reached with debug teleports and objective skips),
   a guard actually walking to the fuse box, sounds by ear. Found: the capacitor keeper shot the player after
   the blast while standing at the console (intended pressure, maybe too harsh).
+- ROADMAP 1.6, the Clock Tower (zone 5, x -4..12, z 133.5..149.5, behind the capacitor hall). `TowerBuilder`: a
+  12 m atrium with two galleries (y 4: north + east bands; y 8: north band under the clock face), three kit
+  stair runs (A west, B east, C west going south to the roof), a roof deck with parapets, a belfry and the
+  escape point. `TowerLightsBuilder`: backlit gold clock face with hands and a light over the atrium, gold
+  lamps at the entrance, plans, console and escape flare, pulsing red Alarm lamps (saved inactive).
+  Two tower guards. Objectives 13-15: take the HELIOS plans, broadcast the manifesto, escape from the roof.
+- New: `GeneralAlarm` (on the broadcast: 60 s Alarm level, red lamps, belfry bell every 3 s, every guard sent
+  to 8 rally points in the tower every 8 s), `AlertLevelManager.RaiseGeneralAlarm`, `ObjectiveManager.AllCompleted`
+  and `GameStateManager` switching to Victory on it. Tower checkpoint. Path checks: tower routes, entrance to
+  plans, console, roof and every rally point (an old Courtyard-to-roof check was wrong: closed doors carve).
+- Play test: plans prompt and pickup; broadcast prompt -> "General alarm for 60 s", guards' labels turned to
+  Investigate; roof escape trigger -> all objectives done -> "[AXIOM] Victory". Console clean. Not tested: a
+  whole run without debug skips, whether every guard really reaches the tower in 60 s, the bell by ear, the
+  Victory state has no screen yet (1.7), so the game simply freezes there.

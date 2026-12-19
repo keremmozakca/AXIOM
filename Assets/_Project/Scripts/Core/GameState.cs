@@ -6,6 +6,6 @@ namespace Axiom.Core
         Playing,
         Paused,
         GameOver,
-        Victory, // reached at the roof escape point (final zone, comes later)
+        Victory, // the last objective is done: AXIOM escaped from the Clock Tower roof
     }
 }

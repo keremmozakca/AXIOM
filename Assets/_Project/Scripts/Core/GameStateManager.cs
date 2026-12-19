@@ -1,11 +1,13 @@
 // GAME STATE MANAGER — the one place that decides whether the game is Playing, Paused or Game Over.
 //   Esc / Start (Pause action) → toggles Playing ⇄ Paused.
 //   Player health reaches 0     → after a short delay, Game Over.
+//   Last objective done (escape) → Victory.
 // Every change goes through SetState, which applies the rules of that state in one place:
 // time scale (0 = frozen world), player input on/off, cursor locked/free. Then StateChanged fires,
 // and the menus show or hide themselves. Nothing polls the state every frame.
 using System;
 using System.Collections;
+using Axiom.Core.Objectives;
 using Axiom.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -20,6 +22,8 @@ namespace Axiom.Core
         [SerializeField] private PlayerInputReader playerInput;
         [SerializeField] private CursorLockController cursorLock;
         [SerializeField] private CheckpointManager checkpoints;
+        [Tooltip("When its last objective is done, the game is won.")]
+        [SerializeField] private ObjectiveManager objectives;
         [SerializeField] private string mainMenuScene = "MainMenu";
         [Tooltip("Seconds between the player's death and the Game Over screen (real time).")]
         [SerializeField, Min(0f)] private float gameOverDelay = 1.5f;
@@ -32,12 +36,14 @@ namespace Axiom.Core
             pauseAction.action.performed += OnPausePressed;
             pauseAction.action.Enable();
             playerHealth.Died += OnPlayerDied;
+            if (objectives != null) objectives.AllCompleted += OnAllObjectivesCompleted;
         }
 
         private void OnDisable()
         {
             pauseAction.action.performed -= OnPausePressed;
             playerHealth.Died -= OnPlayerDied;
+            if (objectives != null) objectives.AllCompleted -= OnAllObjectivesCompleted;
         }
 
         private void Start() => SetState(GameState.Playing);
@@ -74,6 +80,13 @@ namespace Axiom.Core
         {
             playerInput.enabled = false; // stop moving at once; the screen comes a moment later
             StartCoroutine(ShowGameOverAfterDelay());
+        }
+
+        private void OnAllObjectivesCompleted()
+        {
+            if (State != GameState.Playing) return;
+            Debug.Log("[AXIOM] Victory");
+            SetState(GameState.Victory);
         }
 
         private IEnumerator ShowGameOverAfterDelay()
