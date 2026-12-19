@@ -42,6 +42,14 @@ namespace Axiom.EditorTools
         public static readonly CharacterLook Guard = new CharacterLook("Guard", new Color32(0x5A, 0x60, 0x68, 0xFF), 1.85f,
             CharacterAnimatorBuilder.GuardControllerPath, AnimatorCullingMode.CullUpdateTransforms);
 
+        // Civilians use the player's controller (Speed + Crouch, for cowering): a student's academy navy and a
+        // janitor's brown apron colour.
+        public static readonly CharacterLook Student = new CharacterLook("Student", new Color32(0x2B, 0x3A, 0x67, 0xFF), 1.72f,
+            CharacterAnimatorBuilder.PlayerControllerPath, AnimatorCullingMode.CullUpdateTransforms);
+
+        public static readonly CharacterLook Janitor = new CharacterLook("Janitor", new Color32(0x6B, 0x4E, 0x2E, 0xFF), 1.76f,
+            CharacterAnimatorBuilder.PlayerControllerPath, AnimatorCullingMode.CullUpdateTransforms);
+
         public static bool IsAvailable(CharacterLook look) =>
             AssetDatabase.LoadAssetAtPath<GameObject>(CharacterAnimationImport.BaseModelPath) != null &&
             AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(look.ControllerPath) != null;

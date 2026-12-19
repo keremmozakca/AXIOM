@@ -124,7 +124,7 @@ namespace Axiom.EditorTools
             return target;
         }
 
-        private static PatrolRoute SetUpRoute(Transform routeTransform, float[] waitSeconds)
+        internal static PatrolRoute SetUpRoute(Transform routeTransform, float[] waitSeconds)
         {
             var route = EditorAssetUtils.GetOrAdd<PatrolRoute>(routeTransform.gameObject);
             var so = new SerializedObject(route);

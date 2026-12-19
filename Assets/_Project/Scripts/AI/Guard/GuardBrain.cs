@@ -1,11 +1,11 @@
 // GUARD BRAIN — runs the guard's state machine. Every frame:
 //   1. Sense:  GuardPerception (vision + suspicion; remembers where the player was seen).
-//   2. Act:    the current state's Tick moves or turns the guard (through GuardMovement).
+//   2. Act:    the current state's Tick moves or turns the guard (through NpcMovement).
 //   3. Decide: ChooseNextState() checks the transitions of the current state (the arrows of the GDD diagram).
 // Noises (HearingSensor) and radio calls (AlertBroadcaster) arrive as events; they only set the
 // PointOfInterest and a "new stimulus" flag in GuardPerception, which ChooseNextState reads.
 // A takedown (KnockOut) switches to the permanent Unconscious state: from then on the brain does nothing.
-// Walking and turning live in GuardMovement, what the guard knows in GuardPerception (both plain classes).
+// Walking and turning live in NpcMovement, what the guard knows in GuardPerception (both plain classes).
 using System;
 using Axiom.Core.Events;
 using Axiom.Player;
@@ -39,7 +39,7 @@ namespace Axiom.AI.Guard
         public SuspicionMeter Suspicion => suspicion;
         public StealthTarget Target => target;
         public PatrolRoute Route => patrolRoute;
-        public GuardMovement Movement { get; private set; }
+        public NpcMovement Movement { get; private set; }
         public string CurrentStateName => current?.Name ?? "-";
         public bool IsInCombat => current == chase || current == attack;
         public bool IsCalm => current == null || current == patrol;
@@ -64,7 +64,7 @@ namespace Axiom.AI.Guard
         {
             PostPosition = transform.position;
             PostRotation = transform.rotation;
-            Movement = new GuardMovement(agent, transform, profile);
+            Movement = new NpcMovement(agent, transform, profile.turnSpeed);
             perception = new GuardPerception(vision, suspicion, target);
             patrol = new GuardPatrolState(this);
             suspicious = new GuardSuspiciousState(this);

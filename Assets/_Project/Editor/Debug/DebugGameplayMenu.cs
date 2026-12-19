@@ -3,7 +3,10 @@
 //   Knock Out Archivist        : takes the key-carrying guard down as if the player did it from behind, to test
 //                                the key, door and objective chain without sneaking up on him.
 //   Teleport To Archivist      : puts the player 1.2 m behind the key-carrying guard (or his body).
+//   Log All NPC States         : ticks "Log Transitions" on every guard and civilian, so each state change is
+//                                written to the Console (for the demo).
 // Editor-only; never part of a build. Only works while in Play mode.
+using Axiom.AI.Civilian;
 using Axiom.AI.Guard;
 using Axiom.Core.Objectives;
 using UnityEditor;
@@ -38,6 +41,24 @@ namespace Axiom.EditorTools
             DebugTeleportMenu.Teleport(guard.position - guard.forward * 1.2f + Vector3.up * 0.05f, guard.eulerAngles.y);
         }
 
+        [MenuItem("AXIOM/Debug/Log All NPC States")]
+        private static void LogAllNpcStates()
+        {
+            int count = 0;
+            foreach (MonoBehaviour npc in Object.FindObjectsByType<GuardBrain>(FindObjectsSortMode.None)) count += SetLog(npc);
+            foreach (MonoBehaviour npc in Object.FindObjectsByType<CivilianBrain>(FindObjectsSortMode.None)) count += SetLog(npc);
+            Debug.Log($"[AXIOM] Debug: state logs on for {count} NPCs");
+        }
+
+        private static int SetLog(MonoBehaviour npc)
+        {
+            var so = new SerializedObject(npc);
+            so.FindProperty("logTransitions").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return 1;
+        }
+
+        [MenuItem("AXIOM/Debug/Log All NPC States", true)]
         [MenuItem("AXIOM/Debug/Teleport To Archivist", true)]
         [MenuItem("AXIOM/Debug/Complete Current Objective", true)]
         [MenuItem("AXIOM/Debug/Knock Out Archivist", true)]

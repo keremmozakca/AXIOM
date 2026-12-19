@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44f601b86da31cf43a6dbc1d7fa4136f, type: 3}
+  m_Name: CivilianProfile_Student
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Civilian.CivilianProfile
+  visionAngle: 120
+  visionRange: 12
+  crouchVisibility: 0.5
+  darkRangeMultiplier: 0.5
+  suspicionFillRate: 0.9
+  suspicionDrainRate: 0.3
+  distanceFillMultiplier: {x: 0.4, y: 2.5}
+  suspiciousThreshold: 0.3
+  chaseThreshold: 1
+  hearingMultiplier: 1
+  pathLengthFactor: 1.5
+  walkSpeed: 1.3
+  runSpeed: 4
+  turnSpeed: 300
+  noticeTime: 1
+  cowerDistance: 4
+  cowerReleaseDistance: 6
+  calmTime: 10
+  reportGuardRange: 30
+  reportDistance: 2.5
+  reportRadioRadius: 6
+  reportTimeout: 20

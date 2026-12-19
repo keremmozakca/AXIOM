@@ -277,3 +277,20 @@ Short dated log of what was done each session.
   No serialized field changed, so no scene rewiring. Play test: Courtyard guards patrolled, one investigated
   the resonator, another went to Attack and shot the player, Chase after teleporting away. Console clean.
   Not watched: a full Search -> Patrol return.
+- ROADMAP 2.2, civilian AI (GDD NPC type B, 6 states, one class each): Routine (activity points with waits),
+  Notice (freeze 1 s, "!" mark), Flee (nearest safe point away from the threat), Report (run to the nearest
+  awake guard who is not already fighting, report on the guards' radio channel -> the guard investigates),
+  Cower (crouch while AXIOM is within 4 m, flee once he is beyond 6 m), Calm (10 s, then Routine).
+  `CivilianBrain` senses with the guards' VisionSensor / SuspicionMeter / HearingSensor (scared when suspicion
+  is full, by gunshots and takedowns heard, by knocked-out guards seen); transitions in one ChooseNextState.
+  `CivilianProfile` (Data/Civilians) holds every number. `GuardMovement` became the shared `NpcMovement`.
+  Setup tool `17. Place Civilians`: student and janitor prefabs (player controller for Crouch), markers under
+  each zone, 6 students in the Amphitheatre (no guard: they flee), 3 students + a janitor in the Library
+  (they report to the two Library guards). All 22 route legs PathComplete. Debug menu `Log All NPC States`.
+- Found in play: with a guard already shooting, every gunshot sent the civilians back to report to him in a
+  loop; guards in combat are no longer report targets (they flee instead). Also: the Editor pauses the game
+  while it is not focused, so play tests need the Game view clicked.
+- Play test: janitor Routine -> Notice -> Report -> "reported to Guard_Library_Hall" -> guard Patrol ->
+  Investigate -> Chase; after the fix students reported to the archivist while the hall guard was fighting;
+  Amphitheatre students Notice -> Flee -> Calm -> Routine. Console clean. Not seen: Cower, a body or gunshot
+  scaring a civilian on its own, the crouch animation.

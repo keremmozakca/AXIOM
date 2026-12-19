@@ -2,6 +2,7 @@
 // Adding a zone touches several earlier steps, so this runs them in order, each saving Academy.unity:
 //   3  level geometry (Amphitheatre, Courtyard, Library, Laboratory, Clock Tower) and NavMesh bake
 //   4  guards (Courtyard 2, Library 2, Laboratory 3, Clock Tower 2)
+//   17 civilians (6 students in the Amphitheatre, 3 students and a janitor in the Library)
 //   5  checkpoints (one per zone), game state, HUD
 //   9  lighting (lamps, light zones, the Laboratory's powered and emergency lamps)
 //   13 music (the alert-level manager must know every guard)
@@ -21,12 +22,13 @@ namespace Axiom.EditorTools
         {
             AcademyGreyboxTool.Run();
             GuardSetupTool.Run();
+            CivilianSetupTool.Run();
             GameUiSetupTool.Run();
             LightingSetupTool.Run();
             MusicSetupTool.Run();
             ObjectiveSetupTool.Build(rebuildLevel: false);
             VictoryScreenBuilder.Run();
-            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 5, 9, 13, 14, 16).");
+            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 17, 5, 9, 13, 14, 16).");
         }
     }
 }

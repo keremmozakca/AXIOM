@@ -20,7 +20,7 @@ Bu belge **hangi işin hangi sırayla** yapılacağını söyler. Her oturum bur
 | --- | --- |
 | Oyuncu ve kamera | Bitti: yürüme, koşma, çömelme, zıplama, Cinemachine omuz kamerası, çarpışma |
 | Muhafız AI | 7 durum (Devriye, Şüphelenme, Araştırma, Kovalama, Saldırı, Arama, Baygın); görüş, duyma, telsiz, ceset bulma. Eksik: Sersemleme, Emir altında |
-| Sivil AI | **Yok** (rubrikte 25 puanlık AI'ın "Excellent" seviyesi için 2. NPC türü şart) |
+| Sivil AI | 6 durum (Rutin, Fark etme, Kaçış, İhbar, Siper alma, Sakinleşme); muhafızla aynı görüş/duyma; ihbar telsiz kanalından. Amfi'de 6, Kütüphane'de 4 sivil (2.2 bitti) |
 | Aletler | Akustik Rezonatör, takedown. Eksik: Volta Tuzağı, Mesmer Lensi, alet seçimi |
 | Bölgeler | Beş bölge de gotik kitle kuruldu: Amfi, Avlu, Büyük Kütüphane, Laboratuvar Kanadı, Saat Kulesi (1.1–1.6 bitti) |
 | Görev ve zafer | Görev sistemi, E ile etkileşim, bölge kapıları, genel alarm, çatıdan kaçış ve gazete manşetli zafer ekranı (süre, alarm sayısı, bayıltma, alet, Ghost / Strategist / Brute) — Faz 1 bitti |

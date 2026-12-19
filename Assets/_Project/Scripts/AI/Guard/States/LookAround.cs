@@ -20,7 +20,7 @@ namespace Axiom.AI.Guard
             timer = 0f;
         }
 
-        public void Tick(GuardMovement movement, float deltaTime)
+        public void Tick(NpcMovement movement, float deltaTime)
         {
             timer += deltaTime;
             float yaw = baseYaw + Mathf.Sin(timer * SweepSpeed) * SweepAngle;

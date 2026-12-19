@@ -1,5 +1,6 @@
-// GUARD MOVEMENT — how a guard walks and turns, shared by all guard states (brain.Movement).
-// A plain C# class, not a component: GuardBrain creates it in Awake with its NavMeshAgent, transform and profile.
+// NPC MOVEMENT — how an NPC walks and turns, shared by the guard and civilian states (brain.Movement).
+// A plain C# class, not a component: GuardBrain and CivilianBrain create it in Awake with their NavMeshAgent,
+// transform and turn speed (degrees per second, from their profile).
 //   MoveTo      : walk to a point at a speed (the point is snapped onto the NavMesh first).
 //   Stop        : stand still and forget the path.
 //   HasArrived  : the path is done (or there is none).
@@ -7,20 +8,20 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace Axiom.AI.Guard
+namespace Axiom.AI
 {
-    public class GuardMovement
+    public class NpcMovement
     {
         private readonly NavMeshAgent agent;
         private readonly Transform transform;
-        private readonly GuardProfile profile;
+        private readonly float turnSpeed;
 
-        public GuardMovement(NavMeshAgent agent, Transform transform, GuardProfile profile)
+        public NpcMovement(NavMeshAgent agent, Transform transform, float turnSpeed)
         {
             this.agent = agent;
             this.transform = transform;
-            this.profile = profile;
-            agent.angularSpeed = profile.turnSpeed;
+            this.turnSpeed = turnSpeed;
+            agent.angularSpeed = turnSpeed;
         }
 
         public void MoveTo(Vector3 destination, float speed, float stoppingDistance = 0.3f)
@@ -57,7 +58,7 @@ namespace Axiom.AI.Guard
 
         public void FaceRotation(Quaternion rotation, float deltaTime)
         {
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, rotation, profile.turnSpeed * deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, rotation, turnSpeed * deltaTime);
         }
     }
 }
