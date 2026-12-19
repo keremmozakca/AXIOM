@@ -158,3 +158,16 @@ Short dated log of what was done each session.
   Music_Calm at 0; after moving away the guard searched and the level went Alarm -> Tense (13:31:34) -> Calm
   (13:31:49), Music_Calm back at 0.8. Console clean. Not tested: the main menu music in Play, and how the
   crossfades sound by ear.
+- Wrote `docs/ROADMAP.md`: the ordered plan to the 21 Dec demo and the 28 Dec submission. Work follows it step by step.
+- ROADMAP 1.1, gothic architecture kit. `Tools/blender/build_architecture_kit.py` builds ten modules in Blender
+  on a 4 m grid (plain / pointed-arch door / lancet window walls, column, corner pier, floor, stairs with a hidden
+  `COL_` ramp, railing, 45 degree roof panel, gable) with 2 m world-scale box UVs, and exports one FBX each.
+  `Tools/prepare_pbr_textures.py` turns seven Poly Haven CC0 sets into URP inputs: colour (graded to a cold grey
+  palette), OpenGL normal, and one mask (R metal, G AO, A smoothness) used as both metallic and occlusion map.
+- `AXIOM/Art/Build Architecture Kit + Test Scene` makes the URP materials, prefabs on the Environment layer
+  (static, mesh colliders; stairs collide with the ramp) plus material variants, then builds
+  `Scenes/Dev/KitTest.unity`: an 8 x 16 m hall with forecourt, gallery, stairs and roof.
+- Check: every module measures as designed in Unity (walls 4 x 4 m, floor top at 0, stairs rise 2 m over 4 m);
+  NavMesh paths forecourt -> hall and hall -> up the stairs -> gallery are both PathComplete; Console clean.
+  Not tested: walking the player through the kit (the test scene has no player; that comes with the Academy
+  rebuild in 1.2) and how it looks from inside.

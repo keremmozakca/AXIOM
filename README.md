@@ -65,6 +65,7 @@ _TBD: Profiler screenshot._
 | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 | Guard footsteps |
 | Pistol shot (`Tools/synth_pistol.py`) | This project | Own work | Guard pistol |
 | "Long Note One", "Gloom Horizon", "Evil March" ([incompetech.com](https://incompetech.com)) | Kevin MacLeod | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Music layers: calm (and main menu), tense, alarm |
+| Medieval Blocks 02, Plastered Stone Wall, Worn Planks, Herringbone Parquet, Marble 01, Cobblestone Floor 08, Roof Slates 02 ([polyhaven.com](https://polyhaven.com/textures)) | Poly Haven | CC0 1.0 | Architecture kit surfaces (colour-graded, mask maps repacked for URP) |
 
 ### AI tools
 
