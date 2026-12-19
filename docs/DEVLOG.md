@@ -224,3 +224,21 @@ Short dated log of what was done each session.
   archivist (he was knocked out with the debug menu; teleporting behind him caught him turning), whether the
   hall guard's new start point plays well, sounds by ear. Found in play: the Courtyard gate noise brings the
   Courtyard guards into the Library; the hall guard used to start on the Library checkpoint (moved).
+- ROADMAP 1.5, the Laboratory wing (zone 4, z 97..135 behind the archive). `LabBuilder`: 8 m main lab and a
+  12 m capacitor hall; `LabFurnitureBuilder`: workbenches (crouch cover), machine cabinets, entrance crates,
+  two Tesla coils, the HELIOS capacitor body. `LabLightsBuilder`: a Powered group (flickering blue-violet coil
+  lights, bench work lamps, gold fuse box lamp, red panel door lamp and all their LightZones) and an Emergency
+  group (red, no LightZones, saved inactive). Three guards (west and east loops, capacitor keeper).
+- New scripts: `LabPowerGrid` (30 s blackout: Powered off, Emergency on, then restore), `FuseBox` (CUT POWER,
+  reusable; sends the nearest conscious lab guard to the box via ReceiveStimulus), `PanelDoorLock` (OPEN PANEL
+  DOOR only during a blackout), `CapacitorOverload` (4 s flicker build-up, then a loud blast, glow dies,
+  objective done -> tower door sinks), `LightFlicker`. Objectives 09-12, Lab checkpoint, tower pocket until 1.6.
+  Setup step 15 is now "Rebuild Academy Zones and Rewire".
+- Bug found in play: CapacitorOverload registered itself in Start, which never runs on a component disabled in
+  Awake, so the console had no prompt. It registers in Awake now.
+- Play test: fuse box -> blackout (dark, red emergency light, Guard_Lab_West sent, power back after 30 s);
+  panel door prompt only in the blackout, door slid open; capacitor prompt, flicker, blast, glow off, objective
+  12 started; walking through the tower door finished the list, the pocket held. Console clean. Not tested:
+  the whole wing played stealthily in one go (steps were reached with debug teleports and objective skips),
+  a guard actually walking to the fuse box, sounds by ear. Found: the capacitor keeper shot the player after
+  the blast while standing at the console (intended pressure, maybe too harsh).

@@ -65,7 +65,7 @@ AXIOM: Theorem of Rebellion projesine yeni bir oturumda devam ediyoruz. Önce ba
 9. Build Lighting and Atmosphere (Academy)
 13. Add Music (Academy + Main Menu) — muhafız listesini de günceller
 14. Add Objectives and Gates (Academy) — görevler, kapılar, notlar, anahtar, HUD görev metni
-15. Build Library (Zone 3) and Rewire Academy — 3, 4, 5, 9, 13, 14'ü sırayla çalıştırır
+15. Rebuild Academy Zones and Rewire — 3, 4, 5, 9, 13, 14'ü sırayla çalıştırır (tüm bölgeler)
 
 Debug (yalnızca Play'de): `AXIOM/Debug/Teleport/...`, `Complete Current Objective`, `Knock Out Archivist`,
 `Teleport To Archivist`.
