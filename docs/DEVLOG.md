@@ -148,3 +148,13 @@ Short dated log of what was done each session.
   the value survived a Play restart; Esc while in settings unpauses and closes the panel; Back returns to the
   pause / main menu. Effects set back to 100% afterwards. Console clean. Not tested: gamepad/keyboard slider
   navigation, and hearing the change by ear.
+- Layered music. `AlertLevelManager` (on Systems) listens to every guard's StateChanged and keeps the world
+  alert level: Alarm if a guard chases or attacks, Tense if one is suspicious / investigating / searching, else
+  Calm. It rises at once and drops only after 6 s at the lower level. `MusicLayerController` plays three looping
+  2D layers through the mixer's Music group and crossfades to the current level in 2.5 s (unscaled time).
+  Tracks: Kevin MacLeod, CC BY 4.0 (credited in README), MP3 kept as is (Unity re-encodes to Vorbis; no ffmpeg
+  here), streamed from disk. Main menu plays the calm track. Tool `13. Add Music (Academy + Main Menu)`.
+- Play test: player teleported in front of Guard B gave Calm -> Tense -> Alarm, with Music_Alarm at 0.8 and
+  Music_Calm at 0; after moving away the guard searched and the level went Alarm -> Tense (13:31:34) -> Calm
+  (13:31:49), Music_Calm back at 0.8. Console clean. Not tested: the main menu music in Play, and how the
+  crossfades sound by ear.

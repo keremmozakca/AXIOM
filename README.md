@@ -64,6 +64,7 @@ _TBD: Profiler screenshot._
 | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 1.0 | Footsteps, landing, resonator bell, takedown, hits, glass |
 | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 | Guard footsteps |
 | Pistol shot (`Tools/synth_pistol.py`) | This project | Own work | Guard pistol |
+| "Long Note One", "Gloom Horizon", "Evil March" ([incompetech.com](https://incompetech.com)) | Kevin MacLeod | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Music layers: calm (and main menu), tense, alarm |
 
 ### AI tools
 
