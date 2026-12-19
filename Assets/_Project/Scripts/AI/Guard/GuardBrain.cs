@@ -1,11 +1,11 @@
 // GUARD BRAIN — runs the guard's state machine. Every frame:
-//   1. Sense:  VisionSensor measures visibility, SuspicionMeter fills or drains.
-//   2. Act:    the current state's Tick moves or turns the guard.
+//   1. Sense:  GuardPerception (vision + suspicion; remembers where the player was seen).
+//   2. Act:    the current state's Tick moves or turns the guard (through GuardMovement).
 //   3. Decide: ChooseNextState() checks the transitions of the current state (the arrows of the GDD diagram).
 // Noises (HearingSensor) and radio calls (AlertBroadcaster) arrive as events; they only set the
-// PointOfInterest and a "new stimulus" flag, which ChooseNextState reads.
+// PointOfInterest and a "new stimulus" flag in GuardPerception, which ChooseNextState reads.
 // A takedown (KnockOut) switches to the permanent Unconscious state: from then on the brain does nothing.
-// The helpers at the bottom (MoveTo, Stop, FaceTowards...) are shared by all state classes.
+// Walking and turning live in GuardMovement, what the guard knows in GuardPerception (both plain classes).
 using System;
 using Axiom.Core.Events;
 using Axiom.Player;
@@ -39,13 +39,14 @@ namespace Axiom.AI.Guard
         public SuspicionMeter Suspicion => suspicion;
         public StealthTarget Target => target;
         public PatrolRoute Route => patrolRoute;
+        public GuardMovement Movement { get; private set; }
         public string CurrentStateName => current?.Name ?? "-";
         public bool IsInCombat => current == chase || current == attack;
         public bool IsCalm => current == null || current == patrol;
         public bool IsUnconscious => current == unconscious;
 
-        public Vector3 PointOfInterest { get; private set; }       // last thing seen or heard
-        public Vector3 LastKnownPlayerPosition { get; private set; }
+        public Vector3 PointOfInterest => perception.PointOfInterest;       // last thing seen or heard
+        public Vector3 LastKnownPlayerPosition => perception.LastKnownPlayerPosition;
         public Vector3 PostPosition { get; private set; }          // where the guard was placed
         public Quaternion PostRotation { get; private set; }
 
@@ -57,13 +58,14 @@ namespace Axiom.AI.Guard
         private GuardSearchState search;
         private GuardUnconsciousState unconscious;
         private IState current;
-        private bool hasNewStimulus;
+        private GuardPerception perception;
 
         private void Awake()
         {
             PostPosition = transform.position;
             PostRotation = transform.rotation;
-            agent.angularSpeed = profile.turnSpeed;
+            Movement = new GuardMovement(agent, transform, profile);
+            perception = new GuardPerception(vision, suspicion, target);
             patrol = new GuardPatrolState(this);
             suspicious = new GuardSuspiciousState(this);
             investigate = new GuardInvestigateState(this);
@@ -95,20 +97,14 @@ namespace Axiom.AI.Guard
             float dt = Time.deltaTime;
 
             // 1. Sense
-            vision.Sense();
-            suspicion.Tick(vision.Visibility, vision.DistanceToTarget, vision.CurrentRange, dt);
-            if (vision.CanSeeTarget)
-            {
-                LastKnownPlayerPosition = target.Position;
-                PointOfInterest = target.Position;
-            }
+            perception.Sense(dt);
 
             // 2. Act
             current.Tick(dt);
 
             // 3. Decide
             IState next = ChooseNextState();
-            hasNewStimulus = false;
+            perception.ClearStimulus();
             if (next != current) ChangeState(next);
         }
 
@@ -118,6 +114,7 @@ namespace Axiom.AI.Guard
             bool sees = vision.CanSeeTarget;
             float level = suspicion.Value;
             bool alertedSighting = sees && level >= profile.suspiciousThreshold;
+            bool hasNewStimulus = perception.HasNewStimulus;
 
             if (current == patrol)
             {
@@ -174,8 +171,7 @@ namespace Axiom.AI.Guard
         public void ReceiveStimulus(Vector3 point)
         {
             if (IsInCombat || IsUnconscious) return; // busy with the player, or knocked out
-            PointOfInterest = point;
-            hasNewStimulus = true;
+            perception.Receive(point);
         }
 
         // Called by GuardTakedownTarget. Permanent: there is no transition out of Unconscious.
@@ -188,41 +184,10 @@ namespace Axiom.AI.Guard
         {
             if (current == patrol) patrol.SkipToNextWaypoint();
             else if (current == search) search.GoToNextPoint();
-            else if (agent.hasPath) agent.SetDestination(agent.destination);
+            else Movement.Repath();
         }
 
-        // ---------- Helpers used by the states ----------
-
-        public void MoveTo(Vector3 destination, float speed, float stoppingDistance = 0.3f)
-        {
-            agent.isStopped = false;
-            agent.speed = speed;
-            agent.stoppingDistance = stoppingDistance;
-            if (NavMesh.SamplePosition(destination, out NavMeshHit hit, 2f, NavMesh.AllAreas))
-                agent.SetDestination(hit.position);
-        }
-
-        public void Stop()
-        {
-            agent.isStopped = true;
-            agent.ResetPath();
-        }
-
-        public bool HasArrived() =>
-            !agent.pathPending && (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance + 0.1f);
-
-        public void FaceTowards(Vector3 point, float deltaTime)
-        {
-            Vector3 direction = point - transform.position;
-            direction.y = 0f;
-            if (direction.sqrMagnitude < 0.01f) return;
-            FaceRotation(Quaternion.LookRotation(direction), deltaTime);
-        }
-
-        public void FaceRotation(Quaternion rotation, float deltaTime)
-        {
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, rotation, profile.turnSpeed * deltaTime);
-        }
+        // ---------- Voice, radio and noise (used by the states) ----------
 
         public void Bark(string line) => Barked?.Invoke(line);
 

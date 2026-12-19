@@ -37,7 +37,7 @@ namespace Axiom.AI.Guard
         private void RunToLastKnownPosition()
         {
             requestedTarget = brain.LastKnownPlayerPosition;
-            brain.MoveTo(requestedTarget, Profile.runSpeed, 0.5f);
+            Move.MoveTo(requestedTarget, Profile.runSpeed, 0.5f);
         }
     }
 }

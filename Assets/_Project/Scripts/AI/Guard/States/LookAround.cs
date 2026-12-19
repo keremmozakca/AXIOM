@@ -20,11 +20,11 @@ namespace Axiom.AI.Guard
             timer = 0f;
         }
 
-        public void Tick(GuardBrain brain, float deltaTime)
+        public void Tick(GuardMovement movement, float deltaTime)
         {
             timer += deltaTime;
             float yaw = baseYaw + Mathf.Sin(timer * SweepSpeed) * SweepAngle;
-            brain.FaceRotation(Quaternion.Euler(0f, yaw, 0f), deltaTime);
+            movement.FaceRotation(Quaternion.Euler(0f, yaw, 0f), deltaTime);
         }
     }
 }

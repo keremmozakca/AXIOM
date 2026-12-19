@@ -270,3 +270,10 @@ Short dated log of what was done each session.
   Victory", the front page showed 0:40, 0 alarms, 0 takedowns, 1 gadget, GHOST; Main Menu loaded the menu
   with Continue disabled. Console clean. Not tested: Play Again, a detected run (Strategist / Brute), the
   stamp after the last layout nudge (stats column moved left so the stamp no longer overlaps it).
+- ROADMAP 2.1: GuardBrain split (249 -> 214 lines), behaviour unchanged. `GuardMovement` (MoveTo, Stop,
+  HasArrived, Repath, FaceTowards, FaceRotation) and `GuardPerception` (Sense: vision + suspicion, last known
+  position, point of interest, new-stimulus flag) are plain classes the brain creates in Awake; the states call
+  `Move.*` (GuardState.Move) and LookAround takes the GuardMovement. The transitions stay in the brain.
+  No serialized field changed, so no scene rewiring. Play test: Courtyard guards patrolled, one investigated
+  the resonator, another went to Attack and shot the player, Chase after teleporting away. Console clean.
+  Not watched: a full Search -> Patrol return.

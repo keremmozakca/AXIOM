@@ -36,16 +36,16 @@ namespace Axiom.AI.Guard
 
             if (lookingAround)
             {
-                lookAround.Tick(brain, deltaTime);
+                lookAround.Tick(Move, deltaTime);
                 if (lookAround.Elapsed < LookTimePerPoint) return;
                 pointsChecked++;
                 if (!IsDone) GoToNextPoint();
                 return;
             }
 
-            if (!brain.HasArrived()) return;
+            if (!Move.HasArrived()) return;
             lookingAround = true;
-            brain.Stop();
+            Move.Stop();
             lookAround.Begin(Transform);
         }
 
@@ -60,7 +60,7 @@ namespace Axiom.AI.Guard
         public void GoToNextPoint()
         {
             lookingAround = false;
-            brain.MoveTo(RandomPointNear(brain.LastKnownPlayerPosition, Profile.searchRadius), Profile.investigateSpeed, 0.6f);
+            Move.MoveTo(RandomPointNear(brain.LastKnownPlayerPosition, Profile.searchRadius), Profile.investigateSpeed, 0.6f);
         }
 
         private static Vector3 RandomPointNear(Vector3 center, float radius)

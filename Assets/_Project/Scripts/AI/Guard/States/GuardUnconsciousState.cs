@@ -12,7 +12,7 @@ namespace Axiom.AI.Guard
 
         public override void Enter()
         {
-            brain.Stop();
+            Move.Stop();
             brain.Suspicion.Clear();
             brain.Bark("Ugh...");
         }

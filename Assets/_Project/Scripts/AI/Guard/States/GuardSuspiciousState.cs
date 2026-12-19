@@ -11,13 +11,13 @@ namespace Axiom.AI.Guard
 
         public override void Enter()
         {
-            brain.Stop();
+            Move.Stop();
             brain.Bark("Who's there?");
         }
 
         public override void Tick(float deltaTime)
         {
-            brain.FaceTowards(brain.PointOfInterest, deltaTime);
+            Move.FaceTowards(brain.PointOfInterest, deltaTime);
         }
     }
 }

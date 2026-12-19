@@ -33,13 +33,13 @@ namespace Axiom.AI.Guard
 
             if (lookingAround)
             {
-                lookAround.Tick(brain, deltaTime);
+                lookAround.Tick(Move, deltaTime);
                 return;
             }
 
-            if (!brain.HasArrived()) return;
+            if (!Move.HasArrived()) return;
             lookingAround = true;
-            brain.Stop();
+            Move.Stop();
             lookAround.Begin(Transform);
         }
 
@@ -47,7 +47,7 @@ namespace Axiom.AI.Guard
         {
             destination = point;
             lookingAround = false;
-            brain.MoveTo(point, Profile.investigateSpeed, 0.8f);
+            Move.MoveTo(point, Profile.investigateSpeed, 0.8f);
         }
     }
 }

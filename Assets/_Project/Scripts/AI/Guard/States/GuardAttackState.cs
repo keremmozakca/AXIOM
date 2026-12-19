@@ -22,7 +22,7 @@ namespace Axiom.AI.Guard
 
         public override void Enter()
         {
-            brain.Stop();
+            Move.Stop();
             // Aim first, but never shorten a cooldown that is still running from an earlier attack.
             nextAttackTime = Mathf.Max(nextAttackTime, Time.time + Profile.aimTime);
         }
@@ -30,7 +30,7 @@ namespace Axiom.AI.Guard
         public override void Tick(float deltaTime)
         {
             Vector3 targetPosition = brain.Target.Position;
-            brain.FaceTowards(targetPosition, deltaTime);
+            Move.FaceTowards(targetPosition, deltaTime);
             if (Time.time < nextAttackTime) return;
 
             float distance = Vector3.Distance(Transform.position, targetPosition);
