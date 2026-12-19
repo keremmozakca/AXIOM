@@ -70,6 +70,7 @@ AXIOM: Theorem of Rebellion projesine yeni bir oturumda devam ediyoruz. Önce ba
 17. Place Civilians (Amphitheatre + Library) — sivil profil, prefab, rotalar, güvenli noktalar
 18. Add Volta Trap (Academy) — Volta verisi, 2'lik havuz, oyuncu yerleştirici, muhafız Recover geçişi
 19. Add Gadget Selection (Academy) — 1–3 / tekerlek / D-pad eylemleri ve HUD alet çarkı
+20. Dress AXIOM (Costume) — Blender kostümünü (AXIOM_RawAssets/blender/AXIOM_Costume.blend) oyuncunun iskeletine bağlar
 
 Debug (yalnızca Play'de): `AXIOM/Debug/Teleport/...`, `Complete Current Objective`, `Knock Out Archivist`,
 `Teleport To Archivist`, `Stun Nearest Guard`, `Log All NPC States` (demo: her durum değişimi Console'a). Zafer: son görev (çatıdan kaçış) bitince GameStateManager Victory'ye geçer ve 16. adımın kurduğu gazete ön sayfası (VictoryView + RunStats) açılır.

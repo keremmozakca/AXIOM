@@ -56,6 +56,7 @@ namespace Axiom.EditorTools
             Animator animator = CharacterModelKit.AddModel(player.transform, CharacterModelKit.Player,
                 LayerMask.NameToLayer("Player"));
             if (animator == null) return false;
+            CostumeKit.DressAxiom(animator); // mask, cloak, collar, buttons (ROADMAP 3.1)
 
             Transform placeholder = player.transform.Find("PlaceholderBody");
             if (placeholder != null) Object.DestroyImmediate(placeholder.gameObject);

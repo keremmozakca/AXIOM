@@ -34,8 +34,8 @@ namespace Axiom.EditorTools
             public string MaterialPath => $"Assets/_Project/Art/Materials/M_Char_{Name}.mat";
         }
 
-        // Player: AXIOM's black-navy; always animated (the camera is always on them).
-        public static readonly CharacterLook Player = new CharacterLook("Player", new Color32(0x1E, 0x21, 0x30, 0xFF), 1.78f,
+        // Player: AXIOM's navy academy uniform (the costume pieces go on top); always animated (the camera follows him).
+        public static readonly CharacterLook Player = new CharacterLook("Player", new Color32(0x1F, 0x2D, 0x52, 0xFF), 1.78f,
             CharacterAnimatorBuilder.PlayerControllerPath, AnimatorCullingMode.AlwaysAnimate);
 
         // Guard: Concordat steel grey; skips bone updates while off screen to save CPU.
@@ -67,7 +67,8 @@ namespace Axiom.EditorTools
             var model = (GameObject)PrefabUtility.InstantiatePrefab(modelAsset, parent);
             model.name = ModelChildName;
             model.transform.localPosition = Vector3.zero;
-            model.transform.localRotation = Quaternion.identity;
+            // The base FBX faces -Z; turned round so the body faces the character's forward (+Z), the way it walks.
+            model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             model.transform.localScale = Vector3.one;
             float height = MeasureHeight(model);
             if (height > 0.01f) model.transform.localScale = Vector3.one * (look.Height / height);

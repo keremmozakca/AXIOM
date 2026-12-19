@@ -317,3 +317,18 @@ Short dated log of what was done each session.
   Lens). GadgetData got a shortName. Setup tool `19. Add Gadget Selection`; step 15 runs it.
 - Play test: 2 -> Volta (slot 2 gold, panel "VOLTA TRAP 2/2"), 3 -> nothing, 1 -> resonator, wheel up -> Volta,
   wheel down -> resonator. Console clean. Not tested: the gamepad D-pad.
+- ROADMAP 3.1, AXIOM's costume, modelled in Blender on the Quaternius body (AXIOM_RawAssets/blender/
+  AXIOM_Costume.blend, exported to Art/Models/Characters/Costume/AXIOM_Costume.fbx): porcelain mask shrink-
+  wrapped over the face with eye holes, a gold ∴ on the forehead, a high standing collar open at the throat,
+  a cape from the shoulders to mid-thigh with soft folds, silver buttons on the chest; the body material is now
+  uniform navy. Each piece is skinned in Blender (mask to Head, collar to neck/spine_03, cape blending
+  spine_03 -> pelvis, buttons to the spine). `CostumeKit` (setup step 20, also called when the player's body is
+  rebuilt) re-binds the pieces to the player's own skeleton: the two FBX files have different bone axes, so a
+  temporary copy of the costume is aligned to the body by pelvis/head/clavicles and new bind poses are computed
+  from the player's bones (meshes saved as Art/Models/Generated/Costume_*).
+- Found while checking the costume: the base body FBX faces -Z, so every character (player, guards, civilians)
+  had been walking backwards (invisible on the faceless mannequin). CharacterModelKit now turns the model 180°;
+  guards and civilians rebuilt (steps 4, 17), the player turned by step 20.
+- Checked: in Play, walking left shows the mask on the left of the head, walking towards the camera shows the
+  mask's face; front and back level shots (21, 22). Not checked: the cape and collar in motion (clipping
+  through the arms and legs while running and crouching), guards and civilians facing forward in Play.
