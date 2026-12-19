@@ -9,6 +9,7 @@
 //   14 objectives and gameplay objects (gates, notes, key, fuse box, panel door, capacitor, plans, radio,
 //      general alarm, escape), NavMesh re-bake
 //   16 victory screen and run stats (after 14, which wires the victory to the last objective)
+//   18 Volta trap (pool, placer, guard Recover transition)
 // Every step is safe to run again on its own too.
 using UnityEditor;
 using UnityEngine;
@@ -28,7 +29,8 @@ namespace Axiom.EditorTools
             MusicSetupTool.Run();
             ObjectiveSetupTool.Build(rebuildLevel: false);
             VictoryScreenBuilder.Run();
-            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 17, 5, 9, 13, 14, 16).");
+            VoltaSetupTool.Run();
+            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 17, 5, 9, 13, 14, 16, 18).");
         }
     }
 }

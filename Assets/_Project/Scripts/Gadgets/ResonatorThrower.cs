@@ -1,6 +1,7 @@
 // Aims and throws the Acoustic Resonator.
 //   Hold Aim (right mouse / LT): the throw arc is drawn (ThrowTrajectory).
 //   Use Gadget (left mouse / RT): spends one charge from the GadgetBelt and launches a resonator from the pool.
+// Only while the resonator is the belt's selected gadget.
 // Throw direction = where the camera looks, tilted up by Throw Up Angle; speed from GadgetData.
 // The resonators are pre-placed, disabled objects in the scene (Pools/ResonatorPool); nothing is instantiated.
 using Axiom.Player;
@@ -32,12 +33,13 @@ namespace Axiom.Gadgets
         // The arc follows the camera, so it has to be redrawn every frame while aiming (and only then).
         private void Update()
         {
-            if (input.AimHeld && belt.GetCharges(data) > 0) trajectory.Show(throwPoint.position, ThrowVelocity());
+            if (input.AimHeld && belt.Selected == data && belt.GetCharges(data) > 0) trajectory.Show(throwPoint.position, ThrowVelocity());
             else trajectory.Hide();
         }
 
         private void OnUsePressed()
         {
+            if (belt.Selected != data) return;
             AcousticResonator resonator = FreeResonator();
             if (resonator == null || !belt.TryUse(data)) return; // all in flight, or no charges left
             resonator.Launch(throwPoint.position, ThrowVelocity(), playerCollider);

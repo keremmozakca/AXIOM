@@ -1,6 +1,8 @@
 // The player's gadget belt: how many charges of each gadget are left.
 // Gadget scripts ask TryUse before using a charge; pickups call AddCharges. Every change fires ChargesChanged,
 // which the HUD listens to (nothing polls the charges).
+// Selected = the gadget in hand (the first one at the start). Only the selected gadget reacts to Use Gadget;
+// Select / SelectNext change it and fire SelectionChanged (HUD).
 using System;
 using UnityEngine;
 
@@ -11,6 +13,9 @@ namespace Axiom.Gadgets
         [SerializeField] private GadgetData[] gadgets = Array.Empty<GadgetData>();
 
         public event Action<GadgetData, int, int> ChargesChanged; // gadget, current, max
+        public event Action<GadgetData> SelectionChanged;
+
+        public GadgetData Selected { get; private set; }
 
         private int[] charges;
 
@@ -18,12 +23,27 @@ namespace Axiom.Gadgets
         {
             charges = new int[gadgets.Length];
             for (int i = 0; i < gadgets.Length; i++) charges[i] = Mathf.Min(gadgets[i].startCharges, gadgets[i].maxCharges);
+            Selected = gadgets.Length > 0 ? gadgets[0] : null;
         }
 
         // Lets the HUD show the starting values once everything has subscribed in OnEnable.
         private void Start()
         {
             for (int i = 0; i < gadgets.Length; i++) ChargesChanged?.Invoke(gadgets[i], charges[i], gadgets[i].maxCharges);
+            SelectionChanged?.Invoke(Selected);
+        }
+
+        public void Select(GadgetData gadget)
+        {
+            if (gadget == Selected || Array.IndexOf(gadgets, gadget) < 0) return;
+            Selected = gadget;
+            SelectionChanged?.Invoke(gadget);
+        }
+
+        public void SelectNext()
+        {
+            if (gadgets.Length == 0) return;
+            Select(gadgets[(Array.IndexOf(gadgets, Selected) + 1) % gadgets.Length]);
         }
 
         public int GetCharges(GadgetData gadget)

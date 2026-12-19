@@ -3,12 +3,15 @@
 //   Knock Out Archivist        : takes the key-carrying guard down as if the player did it from behind, to test
 //                                the key, door and objective chain without sneaking up on him.
 //   Teleport To Archivist      : puts the player 1.2 m behind the key-carrying guard (or his body).
+//   Stun Nearest Guard         : stuns the guard closest to the player for 5 s, as if he stepped on a Volta trap.
+//   Select Next Gadget         : switches the gadget in hand (until the gadget keys of ROADMAP 2.4 exist).
 //   Log All NPC States         : ticks "Log Transitions" on every guard and civilian, so each state change is
 //                                written to the Console (for the demo).
 // Editor-only; never part of a build. Only works while in Play mode.
 using Axiom.AI.Civilian;
 using Axiom.AI.Guard;
 using Axiom.Core.Objectives;
+using Axiom.Gadgets;
 using UnityEditor;
 using UnityEngine;
 
@@ -58,6 +61,33 @@ namespace Axiom.EditorTools
             return 1;
         }
 
+        [MenuItem("AXIOM/Debug/Stun Nearest Guard")]
+        private static void StunNearestGuard()
+        {
+            var player = Object.FindFirstObjectByType<CharacterController>();
+            GuardStunReceiver nearest = null;
+            float best = float.MaxValue;
+            foreach (GuardStunReceiver guard in Object.FindObjectsByType<GuardStunReceiver>(FindObjectsSortMode.None))
+            {
+                float distance = Vector3.Distance(guard.transform.position, player.transform.position);
+                if (distance >= best) continue;
+                best = distance;
+                nearest = guard;
+            }
+            if (nearest != null && nearest.TryStun(5f)) Debug.Log($"[AXIOM] Debug: stunned {nearest.name}");
+        }
+
+        [MenuItem("AXIOM/Debug/Select Next Gadget")]
+        private static void SelectNextGadget()
+        {
+            var belt = Object.FindFirstObjectByType<GadgetBelt>();
+            if (belt == null) return;
+            belt.SelectNext();
+            Debug.Log($"[AXIOM] Debug: gadget in hand = {belt.Selected.displayName}");
+        }
+
+        [MenuItem("AXIOM/Debug/Stun Nearest Guard", true)]
+        [MenuItem("AXIOM/Debug/Select Next Gadget", true)]
         [MenuItem("AXIOM/Debug/Log All NPC States", true)]
         [MenuItem("AXIOM/Debug/Teleport To Archivist", true)]
         [MenuItem("AXIOM/Debug/Complete Current Objective", true)]

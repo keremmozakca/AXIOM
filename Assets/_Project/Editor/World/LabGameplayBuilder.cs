@@ -3,7 +3,8 @@
 //   Fuse box    : on the west wall under a gold lamp. CUT POWER starts the 30 s blackout and sends the nearest
 //                 lab guard to fix it; the first use completes "cut the power".
 //   Panel door  : the capacitor hall door. Its keypad (PanelDoorLock) works only in a blackout; OPEN PANEL DOOR
-//                 completes the objective and the door slides into the wall (quiet).
+//                 completes the objective and the door slides into the wall (quiet). A Volta trap fixed to the
+//                 keypad opens it too, without the blackout.
 //   Capacitor   : the HELIOS capacitor's live glow and light, and its console (CapacitorOverload) under a gold
 //                 lamp. OVERLOAD CAPACITOR: 4 s later it blows (loud), which opens the Clock Tower door.
 //   Tower door  : sinks into the ground (loud). Trigger: entering the tower threshold completes the zone.
@@ -40,7 +41,7 @@ namespace Axiom.EditorTools
             LabPowerGrid grid = BuildGrid(gameplay);
             if (grid == null) return;
             BuildFuseBox(gameplay, grid, manager, o.CutPower);
-            BuildPanelDoor(gameplay, grid, manager, o.OpenPanel, noise);
+            BuildPanelDoor(gameplay, grid, manager, o.OpenPanel, o.CutPower, noise);
             BuildCapacitor(gameplay, manager, o.Overload, noise);
 
             WorldPropsBuilder.BuildDoor(gameplay, "TowerDoor", LabBuilder.TowerDoor,
@@ -106,7 +107,7 @@ namespace Axiom.EditorTools
         }
 
         private static void BuildPanelDoor(Transform gameplay, LabPowerGrid grid, ObjectiveManager manager,
-            ObjectiveData openPanel, NoiseEventChannel noise)
+            ObjectiveData openPanel, ObjectiveData cutPower, NoiseEventChannel noise)
         {
             GameObject door = WorldPropsBuilder.BuildDoor(gameplay, "PanelDoor", LabBuilder.PanelDoor,
                 new WorldPropsBuilder.DoorSpec(new Vector3(2.4f, 3.3f, 0.2f), "Concordat", new Vector3(-2.5f, 0f, 0f), 1.2f, 6f, false),
@@ -117,9 +118,16 @@ namespace Axiom.EditorTools
             var focus = new GameObject("KeypadFocus").transform;
             focus.SetParent(keypad.transform, false);
             focus.localPosition = new Vector3(0f, 0f, -0.2f);
+            // A Volta trap fixed to the keypad (shown only after the Volta shortcut): it overloads the maglock.
+            var volta = new GameObject("VoltaOnKeypad").transform;
+            volta.SetParent(keypad.transform, false);
+            volta.localPosition = new Vector3(0f, -0.05f, -0.09f);
+            KitPlacer.Prop(volta, "Clamp", Vector3.zero, new Vector3(0.22f, 0.22f, 0.08f), "Concordat");
+            ZoneLightsBuilder.Housing(volta, "Coil", new Vector3(0.1f, 0.1f, 0.06f), LabLightsBuilder.TeslaGlow()).localPosition =
+                new Vector3(0f, 0f, -0.06f);
             var lockComponent = door.AddComponent<PanelDoorLock>();
             EditorAssetUtils.Wire(lockComponent, ("grid", grid), ("objectives", manager), ("objective", openPanel),
-                ("focusPoint", focus));
+                ("focusPoint", focus), ("skippedByVolta", cutPower), ("voltaVisual", volta.gameObject));
         }
 
         private static void BuildCapacitor(Transform gameplay, ObjectiveManager manager, ObjectiveData overload,

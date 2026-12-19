@@ -70,6 +70,8 @@ namespace Axiom.EditorTools
 
                 var takedown = root.AddComponent<GuardTakedownTarget>();
                 EditorAssetUtils.Wire(takedown, ("brain", brain), ("bodyCollider", capsule), ("animator", animator));
+                var stun = root.AddComponent<GuardStunReceiver>();
+                EditorAssetUtils.Wire(stun, ("brain", brain), ("animator", animator), ("sparks", BuildStunSparks(root.transform, npcLayer)));
                 var bodyDetector = root.AddComponent<GuardBodyDetector>();
                 EditorAssetUtils.Wire(bodyDetector, ("brain", brain), ("vision", vision));
 
@@ -100,6 +102,25 @@ namespace Axiom.EditorTools
             {
                 Object.DestroyImmediate(root);
             }
+        }
+
+        // Flickering blue light around a stunned guard (shown by GuardStunReceiver).
+        private static GameObject BuildStunSparks(Transform parent, int layer)
+        {
+            var go = new GameObject("StunSparks") { layer = layer };
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, 0.5f, 0f);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = LabLightsBuilder.TeslaBlue;
+            light.intensity = 5f;
+            light.range = 3f;
+            light.shadows = LightShadows.None;
+            var flicker = go.AddComponent<Axiom.World.LightFlicker>();
+            EditorAssetUtils.Wire(flicker, ("target", light));
+            EditorAssetUtils.SetFloat(flicker, "speed", 30f);
+            go.SetActive(false);
+            return go;
         }
 
         // Fallback look before the animated body is set up: a navy capsule and a red visor facing forward.

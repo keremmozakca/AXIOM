@@ -84,7 +84,7 @@ namespace Axiom.EditorTools
             var belt = EditorAssetUtils.GetOrAdd<GadgetBelt>(player);
             var beltSo = new SerializedObject(belt);
             SerializedProperty gadgets = beltSo.FindProperty("gadgets");
-            gadgets.arraySize = 1;
+            if (gadgets.arraySize < 1) gadgets.arraySize = 1; // keeps the Volta trap (step 18) in slot 2
             gadgets.GetArrayElementAtIndex(0).objectReferenceValue = data;
             beltSo.ApplyModifiedPropertiesWithoutUndo();
 

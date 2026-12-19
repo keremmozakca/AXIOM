@@ -5,6 +5,7 @@
 // Noises (HearingSensor) and radio calls (AlertBroadcaster) arrive as events; they only set the
 // PointOfInterest and a "new stimulus" flag in GuardPerception, which ChooseNextState reads.
 // A takedown (KnockOut) switches to the permanent Unconscious state: from then on the brain does nothing.
+// A Volta trap (Stun, through GuardStunReceiver) switches to Stunned for a few seconds: no senses, then Investigate.
 // Walking and turning live in NpcMovement, what the guard knows in GuardPerception (both plain classes).
 using System;
 using Axiom.Core.Events;
@@ -44,6 +45,7 @@ namespace Axiom.AI.Guard
         public bool IsInCombat => current == chase || current == attack;
         public bool IsCalm => current == null || current == patrol;
         public bool IsUnconscious => current == unconscious;
+        public bool IsStunned => current == stunned;
 
         public Vector3 PointOfInterest => perception.PointOfInterest;       // last thing seen or heard
         public Vector3 LastKnownPlayerPosition => perception.LastKnownPlayerPosition;
@@ -57,6 +59,7 @@ namespace Axiom.AI.Guard
         private GuardAttackState attack;
         private GuardSearchState search;
         private GuardUnconsciousState unconscious;
+        private GuardStunnedState stunned;
         private IState current;
         private GuardPerception perception;
 
@@ -73,6 +76,7 @@ namespace Axiom.AI.Guard
             attack = new GuardAttackState(this);
             search = new GuardSearchState(this);
             unconscious = new GuardUnconsciousState(this);
+            stunned = new GuardStunnedState(this);
         }
 
         private void OnEnable()
@@ -96,8 +100,8 @@ namespace Axiom.AI.Guard
             if (IsUnconscious) return; // knocked out: no senses, no decisions
             float dt = Time.deltaTime;
 
-            // 1. Sense
-            perception.Sense(dt);
+            // 1. Sense (a stunned guard senses nothing)
+            if (!IsStunned) perception.Sense(dt);
 
             // 2. Act
             current.Tick(dt);
@@ -146,6 +150,10 @@ namespace Axiom.AI.Guard
                 if (hasNewStimulus) return investigate;
                 if (search.IsDone) return patrol;
             }
+            else if (current == stunned)
+            {
+                if (stunned.IsDone) return investigate; // gets up and looks around where it happened
+            }
             return current;
         }
 
@@ -172,6 +180,15 @@ namespace Axiom.AI.Guard
         {
             if (IsInCombat || IsUnconscious) return; // busy with the player, or knocked out
             perception.Receive(point);
+        }
+
+        // Called by GuardStunReceiver (Volta trap). The spot becomes the point of interest for Investigate.
+        public void Stun(float seconds)
+        {
+            if (IsUnconscious) return;
+            stunned.Duration = seconds;
+            perception.Receive(transform.position);
+            ChangeState(stunned);
         }
 
         // Called by GuardTakedownTarget. Permanent: there is no transition out of Unconscious.

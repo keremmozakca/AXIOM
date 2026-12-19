@@ -87,6 +87,7 @@ namespace Axiom.EditorTools
             AnimatorController controller = CreateController(GuardControllerPath);
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
             controller.AddParameter("KnockedOut", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Recover", AnimatorControllerParameterType.Trigger);
 
             AnimatorState locomotion = AddBlendState(controller, "Locomotion", guard.runSpeed,
                 ("Idle_Loop", 0f), ("Walk_Loop", WalkClipSpeed), ("Jog_Fwd_Loop", JogClipSpeed));
@@ -100,6 +101,8 @@ namespace Axiom.EditorTools
             fall.hasExitTime = false;
             fall.duration = 0.1f;
             fall.AddCondition(AnimatorConditionMode.If, 0f, "KnockedOut");
+            // A stunned guard (Volta trap) gets up again; a knocked-out one never gets Recover.
+            Connect(knockedOut, locomotion, 0.4f, (AnimatorConditionMode.If, "Recover"));
 
             Save(controller);
             return true;

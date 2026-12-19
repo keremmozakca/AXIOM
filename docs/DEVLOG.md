@@ -294,3 +294,18 @@ Short dated log of what was done each session.
   Investigate -> Chase; after the fix students reported to the archivist while the hall guard was fighting;
   Amphitheatre students Notice -> Flee -> Calm -> Routine. Console clean. Not seen: Cower, a body or gunshot
   scaring a civilian on its own, the crouch animation.
+- ROADMAP 2.3, Volta trap + Stunned. `VoltaTrap` (2 pre-placed, disabled traps in Pools/VoltaPool; armed after
+  0.6 s, 1.5 m trigger, kinematic Rigidbody; stuns an IStunnable on the NPC layer for 5 s, flash + crack + small
+  Machinery noise, back to the pool). `VoltaPlacer`: Use Gadget while the trap is in hand puts it on the floor
+  1.2 m ahead, or fixes it to a Volta socket in reach. `PanelDoorLock` is an `IVoltaSocket`: a trap on the keypad
+  opens the capacitor door without the blackout (and completes "cut the power" if still open).
+  `GuardStunnedState` (8th guard state: no senses, then Investigate the spot), `GuardStunReceiver` (IStunnable:
+  KnockedOut trigger + blue sparks, Recover trigger when it ends; the guard Animator got a KnockedOut ->
+  Locomotion transition, patched into the existing controller). `GadgetBelt` now has a selected gadget
+  (Select / SelectNext / SelectionChanged); the resonator and the trap only react while selected; the HUD panel
+  follows the selection. Civilians do not report to stunned guards. Setup tool `18. Add Volta Trap`; debug
+  menus `Select Next Gadget` (until 2.4's keys) and `Stun Nearest Guard`.
+- Play test: trap on the keypad -> 09 and 10 completed, door open, HUD 1/2; a trap in the doorway ->
+  "Guard_Lab_Capacitor: Chase -> Stunned" and the crack heard by the other guards; debug stun -> Stunned ->
+  Investigate -> Search. Console clean. Not seen: the fall and get-up animation and the sparks by eye (the lab
+  guards killed the player first), the trap visuals on the floor.

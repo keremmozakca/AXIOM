@@ -180,7 +180,7 @@ namespace Axiom.AI.Civilian
             float best = profile.reportGuardRange * profile.reportGuardRange;
             foreach (GuardBrain guard in guards)
             {
-                if (guard == null || guard.IsUnconscious || guard.IsInCombat) continue;
+                if (guard == null || guard.IsUnconscious || guard.IsStunned || guard.IsInCombat) continue;
                 float distance = (guard.transform.position - transform.position).sqrMagnitude;
                 if (distance > best) continue;
                 best = distance;
