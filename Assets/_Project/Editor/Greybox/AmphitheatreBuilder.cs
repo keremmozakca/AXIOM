@@ -1,10 +1,14 @@
-// Zone 1 — Amphitheatre (prologue, sunset). A lecture hall dug 2.5 m into the ground:
-//   stage and blackboard at the south end (y = -2.5), five seating tiers rising north (0.5 m each, too high
-//   to step up, so everyone uses the three aisle ramps), and a back walkway at ground level (y = 0) whose
-//   door opens straight into the Courtyard. Windows in the west wall let the sunset light in later.
-// Interior: x -12..12, z 0..20, ceiling at y = 6. All positions are local to the zone root.
+// Zone 1 — Amphitheatre (prologue, sunset). A gothic lecture hall dug 2.5 m into the ground:
+//   parquet stage and blackboard at the south end (y = -2.5), five wooden seating tiers rising north (0.5 m each,
+//   too high to step up, so everyone uses the three aisle ramps), and a stone back walkway at ground level
+//   (y = 0) whose pointed-arch door opens straight into the Courtyard. Plastered walls in two 4 m courses with
+//   lancet windows above, under a timber ceiling with beams.
+// Interior: x -12..12, z 0..20, ceiling at y = 5.5. All positions are local to the zone root.
+// Geometry and markers are separate: the level tool can rebuild the geometry and keep the markers (and with
+// them the guard routes and every reference to them).
 using UnityEngine;
 using static Axiom.EditorTools.GreyboxKit;
+using static Axiom.EditorTools.KitPlacer;
 
 namespace Axiom.EditorTools
 {
@@ -17,21 +21,28 @@ namespace Axiom.EditorTools
         private const float TierDepth = 2f;
         private const float TiersStartZ = 6f;
         private const int TierCount = 5;
+        private const float Ceiling = 5.5f;
 
         public static void Build(Transform level)
         {
             Transform zone = Group(level, RootName);
+            BuildGeometry(zone);
+            PlaceMarkers(Group(zone, "Markers"));
+        }
+
+        public static void BuildGeometry(Transform zone)
+        {
             Transform geo = Group(zone, "Geometry");
             BuildFloorsAndTiers(geo);
             BuildStage(geo);
             BuildWalls(geo);
-            PlaceMarkers(Group(zone, "Markers"));
+            BuildCeiling(geo);
         }
 
         private static void BuildFloorsAndTiers(Transform geo)
         {
-            Floor(geo, "PitFloor", new Vector3(0f, PitY - 0.5f, 8f), new Vector3(24f, 1f, 16f), Stone);
-            Floor(geo, "BackWalkway", new Vector3(0f, PitY * 0.5f, 18f), new Vector3(24f, -PitY, 4f), Stone);
+            Floor(geo, "PitFloor", new Vector3(0f, PitY - 0.5f, 8f), new Vector3(24f, 1f, 16f), "Parquet");
+            Floor(geo, "BackWalkway", new Vector3(0f, PitY * 0.5f, 18f), new Vector3(24f, -PitY, 4f), "Marble");
 
             for (int i = 0; i < TierCount; i++)
             {
@@ -42,10 +53,10 @@ namespace Axiom.EditorTools
                 {
                     string suffix = side < 0 ? "W" : "E";
                     Floor(geo, $"Tier{i}_{suffix}", new Vector3(5.5f * side, PitY + height * 0.5f, z),
-                        new Vector3(9f, height, TierDepth), Dark);
+                        new Vector3(9f, height, TierDepth), "Planks");
                     // Desk at the front edge of the tier; students sit behind it, facing the stage (south).
-                    Block(geo, $"Desk{i}_{suffix}", new Vector3(5.5f * side, top + 0.4f, TiersStartZ + TierDepth * i + 0.35f),
-                        new Vector3(8.6f, 0.8f, 0.5f), Wood);
+                    Box(geo, $"Desk{i}_{suffix}", new Vector3(5.5f * side, top + 0.4f, TiersStartZ + TierDepth * i + 0.35f),
+                        new Vector3(8.6f, 0.8f, 0.5f), "Wood");
                 }
             }
 
@@ -54,49 +65,60 @@ namespace Axiom.EditorTools
             float run = TierDepth * TierCount;
             float angle = Mathf.Atan2(rise, run) * Mathf.Rad2Deg;
             float length = Mathf.Sqrt(rise * rise + run * run);
-            Ramp(geo, "Aisle_W", new Vector3(-11f, PitY, TiersStartZ), angle, length, 2f, Stone);
-            Ramp(geo, "Aisle_Centre", new Vector3(0f, PitY, TiersStartZ), angle, length, 2f, Stone);
-            Ramp(geo, "Aisle_E", new Vector3(11f, PitY, TiersStartZ), angle, length, 2f, Stone);
+            Ramp(geo, "Aisle_W", new Vector3(-11f, PitY, TiersStartZ), angle, length, 2f, "Marble");
+            Ramp(geo, "Aisle_Centre", new Vector3(0f, PitY, TiersStartZ), angle, length, 2f, "Marble");
+            Ramp(geo, "Aisle_E", new Vector3(11f, PitY, TiersStartZ), angle, length, 2f, "Marble");
         }
 
         private static void BuildStage(Transform geo)
         {
-            Block(geo, "Lectern", new Vector3(0f, PitY + 0.55f, 3f), new Vector3(1.2f, 1.1f, 0.6f), Wood);
-            Block(geo, "DemoTable", new Vector3(-4f, PitY + 0.45f, 3.5f), new Vector3(4f, 0.9f, 1f), Wood);
-            Block(geo, "Blackboard", new Vector3(0f, 0.5f, 0.06f), new Vector3(8f, 2.5f, 0.12f), Board);
+            Box(geo, "Lectern", new Vector3(0f, PitY + 0.55f, 3f), new Vector3(1.2f, 1.1f, 0.6f), "Wood");
+            Box(geo, "DemoTable", new Vector3(-4f, PitY + 0.45f, 3.5f), new Vector3(4f, 0.9f, 1f), "Wood");
+            // Board in front of its frame, both in front of the wall's mouldings (they stick out 8 cm).
+            Box(geo, "Blackboard_Frame", new Vector3(0f, 0.5f, 0.05f), new Vector3(8.3f, 2.8f, 0.1f), "Wood");
+            Box(geo, "Blackboard", new Vector3(0f, 0.5f, 0.09f), new Vector3(8f, 2.5f, 0.06f), "Board");
         }
 
+        // Side and south walls stand on the pit floor in two courses (-2.5..1.5 plain, 1.5..5.5 with windows).
+        // The north wall stands on the walkway (y = 0) and rises 8 m, so from the Courtyard it reads as the
+        // academy's facade, as high as the Courtyard walls.
         private static void BuildWalls(Transform geo)
         {
-            const float wallBottom = PitY;
-            const float ceiling = 6f;
-            float fullHeight = ceiling - wallBottom;
-            float midY = (ceiling + wallBottom) * 0.5f;
-
-            Block(geo, "Wall_S", new Vector3(0f, midY, -0.25f), new Vector3(25f, fullHeight, 0.5f), Stone);
-            Block(geo, "Wall_E", new Vector3(12.25f, midY, 10f), new Vector3(0.5f, fullHeight, 21f), Stone);
-
-            // West wall with three tall windows (sill 1.5 m, head 4.5 m) at z = 4, 10 and 16.
-            Block(geo, "Wall_W_Lower", new Vector3(-12.25f, (wallBottom + 1.5f) * 0.5f, 10f), new Vector3(0.5f, 1.5f - wallBottom, 21f), Stone);
-            Block(geo, "Wall_W_Upper", new Vector3(-12.25f, 5.25f, 10f), new Vector3(0.5f, 1.5f, 21f), Stone);
-            float[] pierStart = { -0.5f, 5.25f, 11.25f, 17.25f };
-            float[] pierEnd = { 2.75f, 8.75f, 14.75f, 20.5f };
-            for (int i = 0; i < pierStart.Length; i++)
+            const float upper = PitY + 4f;
+            WallRun(geo, "Wall_S_Lower", new Vector3(-12f, PitY, -0.25f), new Vector3(12f, PitY, -0.25f), All("Wall_4m_Plaster"));
+            WallRun(geo, "Wall_S_Upper", new Vector3(-12f, upper, -0.25f), new Vector3(12f, upper, -0.25f), All("Wall_4m_Plaster"));
+            foreach (float x in new[] { -12.25f, 12.25f })
             {
-                float depth = pierEnd[i] - pierStart[i];
-                Block(geo, $"Wall_W_Pier{i}", new Vector3(-12.25f, 3f, pierStart[i] + depth * 0.5f), new Vector3(0.5f, 3f, depth), Stone);
+                string side = x < 0 ? "W" : "E";
+                WallRun(geo, $"Wall_{side}_Lower", new Vector3(x, PitY, 0f), new Vector3(x, PitY, 20f), All("Wall_4m_Plaster"));
+                WallRun(geo, $"Wall_{side}_Upper", new Vector3(x, upper, 0f), new Vector3(x, upper, 20f), All("Wall_Window_4m_Plaster"));
             }
-            foreach (float z in new[] { 4f, 10f, 16f })
-                InvisibleBlock(geo, $"WindowGlass_z{z:0}", new Vector3(-12.25f, 3f, z), new Vector3(0.3f, 3f, 2.5f));
 
-            // North wall at walkway level with the 2.5 m wide door to the Courtyard.
-            Block(geo, "Wall_N_Left", new Vector3(-6.875f, 3f, 20.25f), new Vector3(11.25f, 6f, 0.5f), Stone);
-            Block(geo, "Wall_N_Right", new Vector3(6.875f, 3f, 20.25f), new Vector3(11.25f, 6f, 0.5f), Stone);
-            Block(geo, "Wall_N_Lintel", new Vector3(0f, 4.5f, 20.25f), new Vector3(2.5f, 3f, 0.5f), Stone);
+            // North wall: pointed-arch door in the middle (2.4 m), plain stone either side, a second course above.
+            Module(geo, "Wall_Door_4m", new Vector3(0f, 0f, 20.25f), 0f, null, "Wall_N_Door");
+            WallRun(geo, "Wall_N_Left", new Vector3(-12f, 0f, 20.25f), new Vector3(-2f, 0f, 20.25f), All("Wall_4m"));
+            WallRun(geo, "Wall_N_Right", new Vector3(2f, 0f, 20.25f), new Vector3(12f, 0f, 20.25f), All("Wall_4m"));
+            WallRun(geo, "Wall_N_Upper", new Vector3(-12f, 4f, 20.25f), new Vector3(12f, 4f, 20.25f), All("Wall_4m"));
             // Threshold under the door: joins the walkway floor to the Courtyard floor (one connected NavMesh).
-            Floor(geo, "DoorThreshold", new Vector3(0f, -0.5f, 20.25f), new Vector3(2.5f, 1f, 0.5f), Stone);
+            Floor(geo, "DoorThreshold", new Vector3(0f, -0.5f, 20.25f), new Vector3(2.5f, 1f, 0.5f), "Stone");
 
-            Block(geo, "Roof", new Vector3(0f, ceiling + 0.25f, 10f), new Vector3(25f, 0.5f, 21f), Dark);
+            // Corner piers hide the joints where the walls meet.
+            foreach (float x in new[] { -12.25f, 12.25f })
+            {
+                Module(geo, "Pillar_4m", new Vector3(x, PitY, -0.25f), 0f);
+                Module(geo, "Pillar_4m", new Vector3(x, upper, -0.25f), 0f);
+                Module(geo, "Pillar_4m", new Vector3(x, PitY, 20.25f), 0f);
+                Module(geo, "Pillar_4m", new Vector3(x, upper, 20.25f), 0f);
+                Module(geo, "Pillar_4m", new Vector3(x, 4f, 20.25f), 0f);
+            }
+        }
+
+        // Timber ceiling resting on the wall tops, with five cross beams (clear of the hanging lamps at z 8 and 15).
+        private static void BuildCeiling(Transform geo)
+        {
+            Box(geo, "Ceiling", new Vector3(0f, Ceiling + 0.15f, 10f), new Vector3(25f, 0.3f, 21f), "Wood");
+            foreach (float z in new[] { 2f, 6f, 10f, 14f, 18f })
+                Box(geo, $"Beam_z{z:0}", new Vector3(0f, Ceiling - 0.2f, z), new Vector3(24f, 0.4f, 0.35f), "Wood");
         }
 
         private static void PlaceMarkers(Transform markers)

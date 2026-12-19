@@ -72,7 +72,7 @@ namespace Axiom.EditorTools
                 Transform routeTransform = level.Find(MarkersPath + spec.RouteName);
                 if (routeTransform == null)
                 {
-                    Debug.LogError($"[AXIOM] {spec.RouteName} not found. Run 'AXIOM/Setup/3. Build Academy Greybox' first.");
+                    Debug.LogError($"[AXIOM] {spec.RouteName} not found. Run 'AXIOM/Setup/3. Build Academy Level' first.");
                     return;
                 }
                 PatrolRoute route = SetUpRoute(routeTransform, spec.WaitSeconds);

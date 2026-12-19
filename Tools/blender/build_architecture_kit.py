@@ -194,9 +194,27 @@ def wall_window():
     boolean(wall, prism("cut", arch_outline(w, spring), -1, 1, sill))
     frame = arch_frame("frame", w, spring, sill, WALL_T / 2 + 0.07)
     sill_ledge = box("sill", (w + 0.5, WALL_T + 0.24, 0.12), (0, 0, sill - 0.06))
-    glass = prism("glass", arch_outline(w, spring), -0.02, 0.02, sill, mat="Glass")
     mullion = box("mullion", (0.1, 0.14, spring + 0.75), (0, 0, sill + (spring + 0.75) / 2))
-    return join("Wall_Window_4m", [wall, frame, sill_ledge, glass, mullion])
+    obj = join("Wall_Window_4m", [wall, frame, sill_ledge, mullion])
+    # The pane is its own child object: Unity gives it no shadow, an invisible blocker collider and a layer
+    # that guards see through (GLASS_ prefix).
+    glass = prism("GLASS_Window", arch_outline(w, spring), -0.02, 0.02, sill, mat="Glass")
+    glass.parent = obj
+    return obj
+
+
+def wall_gate():
+    """8 m tall gate module (two storeys) with a monumental pointed arch 3.2 m wide and ~5.4 m high.
+    Its string course at 4 m lines up with the cornice / plinth of the stacked 4 m walls beside it."""
+    w, spring = 3.2, 3.0
+    body = box("Wall_Gate_4m", (4.0, WALL_T, 2 * H), (0, 0, H))
+    for name, height, size_z, extra in (("plinth", 0.175, 0.35, 0.12), ("cornice_lo", H - 0.11, 0.22, 0.16),
+                                         ("plinth_hi", H + 0.175, 0.35, 0.12), ("cornice", 2 * H - 0.11, 0.22, 0.16)):
+        boolean(body, box(name, (4.0, WALL_T + extra, size_z), (0, 0, height)), "UNION")
+    boolean(body, prism("cut", arch_outline(w, spring), -1, 1, -0.05))
+    frame = arch_frame("frame", w, spring, 0.0, WALL_T / 2 + 0.1)
+    boolean(frame, box("frame_floor", (6, 2, 1), (0, 0, -0.5)))
+    return join("Wall_Gate_4m", [body, frame])
 
 
 def column():
@@ -279,7 +297,7 @@ def gable():
     return obj
 
 
-MODULES = [wall_plain, wall_door, wall_window, column, pillar, floor_slab, stairs, railing, roof_slope, gable]
+MODULES = [wall_plain, wall_door, wall_window, wall_gate, column, pillar, floor_slab, stairs, railing, roof_slope, gable]
 
 
 def export(obj, out_dir):
@@ -306,6 +324,7 @@ def build(out_dir):
         box_uv(obj)
         for child in obj.children:
             clean(child)
+            box_uv(child)
         built.append(obj)
     for obj in built:
         export(obj, out_dir)

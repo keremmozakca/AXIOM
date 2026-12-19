@@ -17,7 +17,7 @@ from PIL import Image, ImageEnhance
 # Colour grading per texture so the set reads as one cold gothic palette: (brightness, saturation).
 GRADING = {
     "medieval_blocks_02": (0.95, 0.45),   # warm sandstone -> weathered grey stone
-    "plastered_stone_wall": (2.1, 0.7),   # very dark source (mean 68/255) -> pale lime plaster
+    "plastered_stone_wall": (2.6, 0.7),   # very dark source (mean 68/255) -> pale lime plaster
     "roof_slates_02": (0.9, 0.6),
 }
 

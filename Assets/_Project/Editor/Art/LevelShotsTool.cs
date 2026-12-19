@@ -1,0 +1,67 @@
+// Edit-mode tool. Menu: AXIOM/Art/Capture Level Shots.
+// Renders the open Academy scene from a few fixed viewpoints (the places a player will look at) into PNG files
+// in <project>/Screenshots/LevelShots, with the scene's lights and post-processing. Used to review the level art
+// without entering Play mode; the scene itself is not changed (the camera is temporary and never saved).
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace Axiom.EditorTools
+{
+    public static class LevelShotsTool
+    {
+        private const int Width = 1280;
+        private const int Height = 720;
+
+        private static readonly (string name, Vector3 eye, Vector3 target)[] Shots =
+        {
+            ("01_Amphi_StageToTiers", new Vector3(0f, -0.8f, 1.5f), new Vector3(0f, -0.5f, 14f)),
+            ("02_Amphi_WalkwayToStage", new Vector3(8f, 1.7f, 18.5f), new Vector3(0f, -2f, 3f)),
+            ("03_Courtyard_FromDoor", new Vector3(0f, 1.7f, 22f), new Vector3(0f, 2f, 50f)),
+            ("04_Courtyard_Overview", new Vector3(16f, 9f, 24f), new Vector3(-2f, 0f, 44f)),
+            ("05_Courtyard_WestArcade", new Vector3(-18f, 1.6f, 22.5f), new Vector3(-17f, 1.5f, 50f)),
+            ("06_Courtyard_LibraryGate", new Vector3(4f, 1.7f, 44f), new Vector3(0f, 3f, 56f)),
+            ("07_Courtyard_AmphiFacade", new Vector3(6f, 2f, 34f), new Vector3(0f, 4f, 20f)),
+        };
+
+        [MenuItem("AXIOM/Art/Capture Level Shots")]
+        public static void Run()
+        {
+            Camera source = Camera.main;
+            string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Screenshots", "LevelShots"));
+            Directory.CreateDirectory(folder);
+
+            var go = new GameObject("LevelShotCamera") { hideFlags = HideFlags.HideAndDontSave };
+            var camera = go.AddComponent<Camera>();
+            if (source != null) camera.CopyFrom(source);
+            camera.fieldOfView = 60f;
+            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            var target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+            camera.targetTexture = target;
+
+            try
+            {
+                foreach (var (name, eye, look) in Shots)
+                {
+                    go.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye));
+                    camera.Render();
+                    RenderTexture.active = target;
+                    image.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+                    image.Apply();
+                    File.WriteAllBytes(Path.Combine(folder, name + ".png"), image.EncodeToPNG());
+                }
+            }
+            finally
+            {
+                RenderTexture.active = null;
+                camera.targetTexture = null;
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(image);
+            }
+            Debug.Log($"[AXIOM] {Shots.Length} level shots saved to {folder}");
+        }
+    }
+}

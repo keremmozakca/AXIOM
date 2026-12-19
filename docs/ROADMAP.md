@@ -22,9 +22,9 @@ Bu belge **hangi işin hangi sırayla** yapılacağını söyler. Her oturum bur
 | Muhafız AI | 7 durum (Devriye, Şüphelenme, Araştırma, Kovalama, Saldırı, Arama, Baygın); görüş, duyma, telsiz, ceset bulma. Eksik: Sersemleme, Emir altında |
 | Sivil AI | **Yok** (rubrikte 25 puanlık AI'ın "Excellent" seviyesi için 2. NPC türü şart) |
 | Aletler | Akustik Rezonatör, takedown. Eksik: Volta Tuzağı, Mesmer Lensi, alet seçimi |
-| Bölgeler | Amfi ve Avlu (gri kutu). Eksik: Kütüphane, Laboratuvar, Saat Kulesi |
+| Bölgeler | Amfi ve Avlu gotik kitle kuruldu (1.1, 1.2 bitti). Eksik: Kütüphane, Laboratuvar, Saat Kulesi |
 | Görev ve zafer | **Yok:** görev sistemi, kapılar, etkileşimli nesneler, zafer ekranı. Oyunun sonu yok |
-| Görsel | Gece ışığı, sis, post-processing, ışık gizlilik ilişkisi. Mimari gri kutu, karakterler kıyafetsiz manken |
+| Görsel | Gece ışığı, sis, post-processing, ışık gizlilik ilişkisi. Gotik mimari kit (PBR taş, sıva, ahşap, vitray). Proplar geçici dokulu kutu, karakterler kıyafetsiz manken |
 | Ses | Efektler, mixer, ayarlar, alarm seviyesine bağlı müzik. Eksik: ortam sesi, replikler |
 | Menü ve HUD | Ana menü, duraklatma, ayarlar, game over, can, şarj, takedown istemi, şüphe göstergesi |
 | Build | Hiç alınmadı |

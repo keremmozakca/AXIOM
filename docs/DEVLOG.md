@@ -171,3 +171,19 @@ Short dated log of what was done each session.
   NavMesh paths forecourt -> hall and hall -> up the stairs -> gallery are both PathComplete; Console clean.
   Not tested: walking the player through the kit (the test scene has no player; that comes with the Academy
   rebuild in 1.2) and how it looks from inside.
+- ROADMAP 1.2, Amphitheatre and Courtyard rebuilt with the kit. `AXIOM/Setup/3. Build Academy Level` now replaces
+  each zone's `Geometry` (and the ground) and keeps its `Markers`, so spawn, checkpoint, patrol routes, pickups
+  and every reference to them stay as they were. `KitPlacer` places modules, fills wall spans with the module
+  count closest to 4 m (stretched to fit, e.g. 9 x 3.94 m), and builds textured boxes (generated meshes with
+  2 m UVs, shared assets in Art/Models/Generated) for tiers, ramps, desks, fountain and stand-in props.
+- Kit additions: an 8 m `Wall_Gate_4m` with a monumental pointed arch (Library gate); window panes are now
+  `GLASS_` children on Ignore Raycast with an invisible box (block the player, not guard vision or light, no
+  shadow). Amphitheatre: plaster walls with lancet windows on both sides, timber ceiling with beams, marble
+  walkway and aisles, two new stage wall lamps so the tiers are readable. Courtyard: two-storey walls with lit
+  windows, kit columns in the arcades, cobbles, hedge / sandbag / crate stand-ins with tinted textures.
+- `AXIOM/Art/Capture Level Shots` renders seven fixed viewpoints to `Screenshots/LevelShots` (git-ignored) to
+  review the art without Play mode.
+- Check: the level tool's NavMesh checks are PathComplete for every leg of both patrol routes and for the player
+  spawn -> Library gate. In Play the player walked from the seat up the west aisle to the walkway; guards' debug
+  labels moved along their routes; Console clean (no NavMeshAgent warnings). Not tested: walking through the
+  door into the Courtyard by hand (editor clicks stopped reaching Unity during Play), and a full stealth run.

@@ -55,7 +55,7 @@ AXIOM: Theorem of Rebellion projesine yeni bir oturumda devam ediyoruz. Önce ba
 ## Editor menü araçları (AXIOM > Setup)
 1. Run Full Project Setup
 2. Build Player and Camera (Academy) — animasyonlu gövde hazırsa onu kullanır
-3. Build Academy Greybox (Amphitheatre + Courtyard)
+3. Build Academy Level (Amphitheatre + Courtyard)
 4. Place Guards (Courtyard) — muhafız prefab'ını animasyonlu gövdeyle kurar
 5. Build Game State, HUD and Menus (Academy)
 6. Build Main Menu Scene

@@ -1,6 +1,7 @@
-// Edit-mode tool: builds the Amphitheatre and Courtyard grey-box under a "Level" root in Academy.unity,
-// bakes one NavMesh for the whole level, moves the player to the Amphitheatre spawn and saves the scene.
-// Zones that already exist are skipped (delete a zone root to rebuild it); the NavMesh is always re-baked.
+// Edit-mode tool: builds the Amphitheatre and Courtyard from the gothic architecture kit under a "Level" root
+// in Academy.unity, bakes one NavMesh for the whole level, moves the player to the Amphitheatre spawn and saves.
+// Re-running it rebuilds the ground and each zone's Geometry but keeps its Markers, so guard routes, pickups,
+// checkpoints and every reference to a marker survive. The NavMesh is always re-baked.
 // The old player test yard is moved aside, switched off and tagged EditorOnly so it never ships.
 using System.IO;
 using Unity.AI.Navigation;
@@ -24,38 +25,45 @@ namespace Axiom.EditorTools
         private const float AgentClimb = 0.35f;
         private const float AgentSlope = 45f;
 
-        [MenuItem("AXIOM/Setup/3. Build Academy Greybox (Amphitheatre + Courtyard)")]
+        [MenuItem("AXIOM/Setup/3. Build Academy Level (Amphitheatre + Courtyard)")]
         public static void Run()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             Scene scene = SceneManager.GetActiveScene();
             if (scene.path != AcademyScenePath) scene = EditorSceneManager.OpenScene(AcademyScenePath, OpenSceneMode.Single);
 
-            GreyboxKit.Init();
+            KitPlacer.Init();
             Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
 
             BuildGround(level);
-            BuildZone(level, AmphitheatreBuilder.RootName, AmphitheatreBuilder.Build);
-            BuildZone(level, CourtyardBuilder.RootName, CourtyardBuilder.Build);
+            BuildZone(level, AmphitheatreBuilder.RootName, AmphitheatreBuilder.Build, AmphitheatreBuilder.BuildGeometry);
+            BuildZone(level, CourtyardBuilder.RootName, CourtyardBuilder.Build, CourtyardBuilder.BuildGeometry);
 
             ParkTestArea();
             MovePlayerToSpawn(level);
             ConfigureAgentType();
             BakeNavMesh(level);
+            CheckPaths(level);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[AXIOM] Academy grey-box built and NavMesh baked.");
+            Debug.Log("[AXIOM] Academy level built from the gothic kit and NavMesh baked.");
         }
 
-        private static void BuildZone(Transform level, string rootName, System.Action<Transform> build)
+        // New zone: geometry and markers. Existing zone: only the Geometry child is replaced.
+        private static void BuildZone(Transform level, string rootName, System.Action<Transform> build,
+            System.Action<Transform> buildGeometry)
         {
-            if (level.Find(rootName) != null)
+            Transform zone = level.Find(rootName);
+            if (zone == null)
             {
-                Debug.Log($"[AXIOM] {rootName} already exists, skipped. Delete it to rebuild.");
+                build(level);
                 return;
             }
-            build(level);
+            Transform oldGeometry = zone.Find("Geometry");
+            if (oldGeometry != null) Object.DestroyImmediate(oldGeometry.gameObject);
+            buildGeometry(zone);
+            zone.Find("Geometry").SetAsFirstSibling();
         }
 
         // Ground at y = 0. Only the Courtyard floor is walkable; the strips outside the walls (seen through the
@@ -63,16 +71,17 @@ namespace Axiom.EditorTools
         // The sunken Amphitheatre (x -12.5..12.5, z -0.5..20.5) is left open.
         private static void BuildGround(Transform level)
         {
-            if (level.Find("Ground") != null) return;
+            Transform old = level.Find("Ground");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
             Transform ground = GreyboxKit.Group(level, "Ground");
-            Material dark = GreyboxKit.Dark;
-            GreyboxKit.Floor(ground, "Ground_Courtyard", new Vector3(0f, -0.5f, 38.25f), new Vector3(40f, 1f, 35.5f), dark);
-            GreyboxKit.Block(ground, "Outside_W", new Vector3(-23f, -0.5f, 28f), new Vector3(6f, 1f, 68f), dark);
-            GreyboxKit.Block(ground, "Outside_E", new Vector3(23f, -0.5f, 28f), new Vector3(6f, 1f, 68f), dark);
-            GreyboxKit.Block(ground, "Outside_N", new Vector3(0f, -0.5f, 59f), new Vector3(40f, 1f, 6f), dark);
-            GreyboxKit.Block(ground, "Outside_SW", new Vector3(-16.25f, -0.5f, 7.25f), new Vector3(7.5f, 1f, 26.5f), dark);
-            GreyboxKit.Block(ground, "Outside_SE", new Vector3(16.25f, -0.5f, 7.25f), new Vector3(7.5f, 1f, 26.5f), dark);
-            GreyboxKit.Block(ground, "Outside_S", new Vector3(0f, -0.5f, -3.25f), new Vector3(25f, 1f, 5.5f), dark);
+            KitPlacer.Floor(ground, "Ground_Courtyard", new Vector3(0f, -0.5f, 38.25f), new Vector3(40f, 1f, 35.5f), "Cobble");
+            KitPlacer.Box(ground, "Outside_W", new Vector3(-23f, -0.5f, 28f), new Vector3(6f, 1f, 68f), "Cobble");
+            KitPlacer.Box(ground, "Outside_E", new Vector3(23f, -0.5f, 28f), new Vector3(6f, 1f, 68f), "Cobble");
+            KitPlacer.Box(ground, "Outside_N", new Vector3(0f, -0.5f, 59f), new Vector3(40f, 1f, 6f), "Cobble");
+            KitPlacer.Box(ground, "Outside_SW", new Vector3(-16.25f, -0.5f, 7.25f), new Vector3(7.5f, 1f, 26.5f), "Cobble");
+            KitPlacer.Box(ground, "Outside_SE", new Vector3(16.25f, -0.5f, 7.25f), new Vector3(7.5f, 1f, 26.5f), "Cobble");
+            KitPlacer.Box(ground, "Outside_S", new Vector3(0f, -0.5f, -3.25f), new Vector3(25f, 1f, 5.5f), "Cobble");
+            ground.SetAsFirstSibling();
         }
 
         private static void ParkTestArea()
@@ -97,6 +106,32 @@ namespace Axiom.EditorTools
             // Put the virtual camera behind the shoulder already, so the first frame does not sweep across the hall.
             Vector3 behindShoulder = spawn.position + spawn.rotation * new Vector3(0.55f, 1.8f, -3.2f);
             followCamera.transform.SetPositionAndRotation(behindShoulder, spawn.rotation);
+        }
+
+        // Logs whether NPCs can walk every leg of each patrol route, and whether the player spawn connects to the
+        // Courtyard gate. Any result other than PathComplete means the new geometry blocks the old gameplay.
+        private static void CheckPaths(Transform level)
+        {
+            string markers = CourtyardBuilder.RootName + "/Markers/";
+            foreach (string route in new[] { "PatrolRoute_A_West", "PatrolRoute_B_East" })
+            {
+                Transform r = level.Find(markers + route);
+                for (int i = 0; i < r.childCount; i++)
+                    CheckPath($"{route} {i}->{(i + 1) % r.childCount}", r.GetChild(i).position, r.GetChild((i + 1) % r.childCount).position);
+            }
+            Transform spawn = level.Find(AmphitheatreBuilder.RootName + "/Markers/PlayerSpawn");
+            CheckPath("PlayerSpawn -> Library gate", spawn.position, new Vector3(0f, 0f, 54.5f));
+        }
+
+        private static void CheckPath(string label, Vector3 from, Vector3 to)
+        {
+            var path = new NavMeshPath();
+            bool onMesh = NavMesh.SamplePosition(from, out NavMeshHit a, 1f, NavMesh.AllAreas) &
+                          NavMesh.SamplePosition(to, out NavMeshHit b, 1f, NavMesh.AllAreas);
+            if (onMesh) NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path);
+            string result = onMesh ? path.status.ToString() : "point not on NavMesh";
+            if (result == "PathComplete") Debug.Log($"[AXIOM] NavMesh {label}: PathComplete");
+            else Debug.LogError($"[AXIOM] NavMesh {label}: {result}");
         }
 
         // Writes the Humanoid agent size into ProjectSettings/NavMeshAreas.asset (same as the Navigation window).

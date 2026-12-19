@@ -108,3 +108,6 @@ InitTestScene*.unity*
 
 # Machine-specific MCP server config (absolute tool paths)
 .mcp.json
+
+# Review renders from AXIOM/Art/Capture Level Shots
+/[Ss]creenshots/

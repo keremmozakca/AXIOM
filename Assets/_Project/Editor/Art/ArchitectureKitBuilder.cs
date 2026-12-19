@@ -4,7 +4,9 @@
 //      tiled to the texture's real size (the kit's UVs repeat every 2 m).
 //   3. FBX import: lightmap UVs, no animation, the Blender material slots remapped to those materials.
 //   4. Prefabs in Prefabs/Architecture: Environment layer, static (lightmaps, occlusion, batching), mesh colliders
-//      (the stairs use their hidden COL_ ramp instead, so walking up is smooth), plus material variants
+//      (the stairs use their hidden COL_ ramp instead, so walking up is smooth), window panes (GLASS_ children)
+//      on "Ignore Raycast" with an invisible box: they block the player but not guard vision, light or the
+//      NavMesh, and cast no shadow. Plus material variants
 //      (plaster walls, parquet / marble / cobble floors, stone stairs).
 using System.Collections.Generic;
 using System.IO;
@@ -22,24 +24,32 @@ namespace Axiom.EditorTools
 
         public static readonly string[] Modules =
         {
-            "Wall_4m", "Wall_Door_4m", "Wall_Window_4m", "Column_4m", "Pillar_4m", "Floor_4x4",
+            "Wall_4m", "Wall_Door_4m", "Wall_Window_4m", "Wall_Gate_4m", "Column_4m", "Pillar_4m", "Floor_4x4",
             "Stairs_2m", "Railing_4m", "Roof_Slope_4m", "Wall_Gable_8m",
         };
 
         // material name -> (texture set, metres one texture covers, colour tint)
         private static readonly Dictionary<string, (string texture, float size, Color tint)> Surfaces = new()
         {
-            { "Stone", ("medieval_blocks_02", 1.5f, Color.white) },
+            { "Stone", ("medieval_blocks_02", 3f, Color.white) },
             { "Plaster", ("plastered_stone_wall", 2.5f, new Color(0.96f, 0.94f, 0.9f)) },
             { "Planks", ("worn_planks", 1.4f, Color.white) },
-            { "Wood", ("worn_planks", 1.4f, new Color(0.55f, 0.42f, 0.34f)) },
+            { "Wood", ("worn_planks", 1.4f, new Color(0.82f, 0.7f, 0.6f)) },
             { "Parquet", ("herringbone_parquet", 3.4f, Color.white) },
             { "Marble", ("marble_01", 1.5f, Color.white) },
             { "Cobble", ("cobblestone_floor_08", 2f, Color.white) },
             { "Roof", ("roof_slates_02", 2f, new Color(0.8f, 0.82f, 0.88f)) },
+            // Stand-ins until the props pass (Phase 3): tinted kit textures, not flat grey boxes.
+            { "Hedge", ("plastered_stone_wall", 1.2f, new Color(0.45f, 0.62f, 0.33f)) },
+            { "Sandbag", ("plastered_stone_wall", 1.5f, new Color(0.9f, 0.82f, 0.62f)) },
+            { "Concordat", ("roof_slates_02", 2f, new Color(0.42f, 0.45f, 0.5f)) },
+            { "Board", ("plastered_stone_wall", 3f, new Color(0.13f, 0.19f, 0.15f)) },
         };
 
         private const float KitTile = 2f; // metres per UV repeat in the kit meshes
+
+        // Normal map strength where 1 looks too rough on large, grazing-lit walls.
+        private static readonly Dictionary<string, float> BumpScales = new() { { "Stone", 0.5f }, { "Plaster", 0.7f } };
 
         public static Dictionary<string, Material> BuildMaterials()
         {
@@ -91,7 +101,7 @@ namespace Axiom.EditorTools
             material.SetTexture("_BaseMap", baseMap);
             material.SetColor("_BaseColor", tint);
             material.SetTexture("_BumpMap", normal);
-            material.SetFloat("_BumpScale", 1f);
+            material.SetFloat("_BumpScale", BumpScales.TryGetValue(name, out float bump) ? bump : 1f);
             material.EnableKeyword("_NORMALMAP");
             material.SetTexture("_MetallicGlossMap", mask);    // R metallic, A smoothness
             material.SetFloat("_Smoothness", 0.85f);            // multiplier on the mask's smoothness
@@ -173,6 +183,16 @@ namespace Axiom.EditorTools
                 t.gameObject.layer = environment;
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, flags);
                 if (!t.TryGetComponent(out MeshFilter filter)) continue;
+                if (filter.name.StartsWith("GLASS_"))
+                {
+                    t.gameObject.layer = LayerMask.NameToLayer("Ignore Raycast");
+                    t.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    Bounds pane = filter.sharedMesh.bounds;
+                    BoxCollider blocker = EditorAssetUtils.GetOrAdd<BoxCollider>(t.gameObject);
+                    blocker.center = pane.center;
+                    blocker.size = new Vector3(pane.size.x, pane.size.y, 0.3f);
+                    continue;
+                }
                 bool isCollision = filter.name.StartsWith("COL_");
                 if (isCollision) t.GetComponent<MeshRenderer>().enabled = false; // invisible ramp
                 if (isCollision || !hasCollisionMesh)

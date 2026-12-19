@@ -33,14 +33,17 @@ namespace Axiom.EditorTools
             BuildCourtyard(EditorAssetUtils.FindOrCreateChild(root, "Zone2_Courtyard_Lights"));
         }
 
-        // Indoor, under a roof: three hanging lamps over the seats, a spot on the blackboard (the lesson) and a
-        // gold lamp over the north door, the only exit. Moonlight still falls through the west windows.
+        // Indoor, under a roof: three hanging lamps over the seats, two wall lamps by the stage, a spot on the
+        // blackboard (the lesson) and a gold lamp over the north door, the only exit. Moonlight still falls through the west windows.
         private static void BuildAmphitheatre(Transform group)
         {
             Lamp(group, "HangingLamp_W", new Vector3(-6f, 5.2f, 8f), Candle, 30f, 14f, warmGlow, LightShadows.None);
             Lamp(group, "HangingLamp_E", new Vector3(6f, 5.2f, 8f), Candle, 30f, 14f, warmGlow, LightShadows.None);
             Lamp(group, "HangingLamp_Back", new Vector3(0f, 5.2f, 15f), Candle, 24f, 12f, warmGlow, LightShadows.None);
             Lamp(group, "ExitLamp_N", new Vector3(0f, 3.4f, 19.6f), Gold, 15f, 8f, warmGlow, LightShadows.None);
+            // Wall lamps either side of the blackboard light the faces of the tiers and desks (they face the stage).
+            Lamp(group, "StageLamp_W", new Vector3(-8f, 1.6f, 0.6f), Candle, 22f, 16f, warmGlow, LightShadows.None);
+            Lamp(group, "StageLamp_E", new Vector3(8f, 1.6f, 0.6f), Candle, 22f, 16f, warmGlow, LightShadows.None);
 
             Light board = Spot(group, "BlackboardSpot", new Vector3(0f, 5.5f, 6f), new Vector3(0f, 0.5f, 0.1f),
                 Candle, 60f, 14f, 70f, LightShadows.None);
