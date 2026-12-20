@@ -4,6 +4,9 @@
 //                                the key, door and objective chain without sneaking up on him.
 //   Teleport To Archivist      : puts the player 1.2 m behind the key-carrying guard (or his body).
 //   Stun Nearest Guard         : stuns the guard closest to the player for 5 s, as if he stepped on a Volta trap.
+//   Drop Volta Under Nearest Guard : places a free trap from the pool at the nearest guard's feet; it arms and
+//                                fires through its own trigger (tests the arc, sparks and camera shake).
+//   Damage Player (20)         : hurts the player as a guard's bullet would (tests the hurt shake and sound).
 //   Select Next Gadget         : switches the gadget in hand (until the gadget keys of ROADMAP 2.4 exist).
 //   Log All NPC States         : ticks "Log Transitions" on every guard and civilian, so each state change is
 //                                written to the Console (for the demo).
@@ -12,6 +15,7 @@ using Axiom.AI.Civilian;
 using Axiom.AI.Guard;
 using Axiom.Core.Objectives;
 using Axiom.Gadgets;
+using Axiom.Player;
 using UnityEditor;
 using UnityEngine;
 
@@ -64,6 +68,33 @@ namespace Axiom.EditorTools
         [MenuItem("AXIOM/Debug/Stun Nearest Guard")]
         private static void StunNearestGuard()
         {
+            GuardStunReceiver nearest = NearestGuard();
+            if (nearest != null && nearest.TryStun(5f)) Debug.Log($"[AXIOM] Debug: stunned {nearest.name}");
+        }
+
+        [MenuItem("AXIOM/Debug/Drop Volta Under Nearest Guard")]
+        private static void DropVolta()
+        {
+            GuardStunReceiver nearest = NearestGuard();
+            if (nearest == null) return;
+            foreach (VoltaTrap trap in Object.FindObjectsByType<VoltaTrap>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!trap.IsAvailable) continue;
+                trap.Place(nearest.transform.position, Quaternion.identity);
+                Debug.Log($"[AXIOM] Debug: Volta trap dropped under {nearest.name}");
+                return;
+            }
+        }
+
+        [MenuItem("AXIOM/Debug/Damage Player (20)")]
+        private static void DamagePlayer()
+        {
+            var health = Object.FindFirstObjectByType<PlayerHealth>();
+            health.TakeDamage(20f, health.transform.position + health.transform.forward * 5f);
+        }
+
+        private static GuardStunReceiver NearestGuard()
+        {
             var player = Object.FindFirstObjectByType<CharacterController>();
             GuardStunReceiver nearest = null;
             float best = float.MaxValue;
@@ -74,7 +105,7 @@ namespace Axiom.EditorTools
                 best = distance;
                 nearest = guard;
             }
-            if (nearest != null && nearest.TryStun(5f)) Debug.Log($"[AXIOM] Debug: stunned {nearest.name}");
+            return nearest;
         }
 
         [MenuItem("AXIOM/Debug/Select Next Gadget")]
@@ -87,6 +118,8 @@ namespace Axiom.EditorTools
         }
 
         [MenuItem("AXIOM/Debug/Stun Nearest Guard", true)]
+        [MenuItem("AXIOM/Debug/Drop Volta Under Nearest Guard", true)]
+        [MenuItem("AXIOM/Debug/Damage Player (20)", true)]
         [MenuItem("AXIOM/Debug/Select Next Gadget", true)]
         [MenuItem("AXIOM/Debug/Log All NPC States", true)]
         [MenuItem("AXIOM/Debug/Teleport To Archivist", true)]

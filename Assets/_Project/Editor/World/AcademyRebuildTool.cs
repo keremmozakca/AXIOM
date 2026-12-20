@@ -11,6 +11,7 @@
 //   16 victory screen and run stats (after 14, which wires the victory to the last objective)
 //   18 Volta trap (pool, placer, guard Recover transition)
 //   19 gadget selection (keys 1-3, wheel, D-pad, HUD gadget wheel)
+//   21 VFX and camera shake (pooled effects, Volta arc, impulses; after 14 and 18, which rebuild what it dresses)
 // Every step is safe to run again on its own too.
 using UnityEditor;
 using UnityEngine;
@@ -32,7 +33,8 @@ namespace Axiom.EditorTools
             VictoryScreenBuilder.Run();
             VoltaSetupTool.Run();
             GadgetSelectionSetupTool.Run();
-            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 17, 5, 9, 13, 14, 16, 18, 19).");
+            VfxSetupTool.Run();
+            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 17, 5, 9, 13, 14, 16, 18, 19, 21).");
         }
     }
 }

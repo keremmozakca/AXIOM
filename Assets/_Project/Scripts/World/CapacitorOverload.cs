@@ -4,10 +4,12 @@
 // and the light die for good (liveVisuals off), and the objective is completed, which opens the tower door.
 // The player has those seconds to get away from the console.
 // After a checkpoint reload (objective reported with instant = true) the capacitor is simply shown dead.
+// The blast shakes the camera (a Cinemachine impulse that fades with distance).
 using Axiom.Audio;
 using Axiom.Core;
 using Axiom.Core.Events;
 using Axiom.Core.Objectives;
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace Axiom.World
@@ -21,6 +23,7 @@ namespace Axiom.World
         [Tooltip("Glowing bands and lights of the live capacitor (switched off when it blows).")]
         [SerializeField] private GameObject liveVisuals;
         [SerializeField] private Light capacitorLight;
+        [SerializeField] private CinemachineImpulseSource blastImpulse;
         [SerializeField, Min(0.5f)] private float overloadSeconds = 4f;
         [Tooltip("How much brighter the light gets at the peak of the overload.")]
         [SerializeField, Min(1f)] private float peakBrightness = 4f;
@@ -80,6 +83,7 @@ namespace Axiom.World
         {
             liveVisuals.SetActive(false);
             if (blastSound != null) blastSound.PlayOn(audioSource);
+            if (blastImpulse != null) blastImpulse.GenerateImpulse();
             if (noiseChannel != null)
                 noiseChannel.Raise(new NoiseEvent(transform.position, noiseRadius, NoiseType.Machinery, gameObject));
             Interactables.Unregister(this);

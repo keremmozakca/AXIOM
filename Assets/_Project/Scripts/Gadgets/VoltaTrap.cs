@@ -3,10 +3,13 @@
 // A guard (IStunnable, on the NPC layers) inside the trigger (GadgetData Effect Radius, 1.5 m) is stunned for
 // Effect Duration (5 s); the trap discharges with a flash and a crack (a short Machinery noise, so guards nearby
 // hear it) and goes back to the pool. Trigger messages need a Rigidbody on one side: the trap has a kinematic one.
+// The discharge draws a crackling arc to the guard (VoltaArc) and sends a camera impulse that fades with distance.
 using System.Collections;
 using Axiom.Audio;
 using Axiom.Core;
 using Axiom.Core.Events;
+using Axiom.VFX;
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace Axiom.Gadgets
@@ -21,6 +24,9 @@ namespace Axiom.Gadgets
         [SerializeField, Min(0f)] private float armDelay = 0.6f;
         [SerializeField] private Light coilLight;
         [SerializeField] private Light flashLight;
+        [SerializeField] private VoltaArc arc;
+        [Tooltip("Camera shake of the discharge (dissipates with distance from the trap).")]
+        [SerializeField] private CinemachineImpulseSource impulse;
 
         [Header("Noise and sound")]
         [SerializeField] private NoiseEventChannel noiseChannel;
@@ -51,11 +57,13 @@ namespace Axiom.Gadgets
             if (discharged || Time.time < armedAt || (targetLayers.value & (1 << other.gameObject.layer)) == 0) return;
             if (!other.TryGetComponent(out IStunnable target) || !target.TryStun(data.effectDuration)) return;
             discharged = true;
-            StartCoroutine(Discharge());
+            StartCoroutine(Discharge(other.bounds.center));
         }
 
-        private IEnumerator Discharge()
+        private IEnumerator Discharge(Vector3 target)
         {
+            if (arc != null) arc.Strike(target);
+            if (impulse != null) impulse.GenerateImpulse();
             if (zapSound != null) zapSound.PlayOn(audioSource);
             if (noiseChannel != null)
                 noiseChannel.Raise(new NoiseEvent(transform.position, noiseRadius, NoiseType.Machinery, gameObject));
