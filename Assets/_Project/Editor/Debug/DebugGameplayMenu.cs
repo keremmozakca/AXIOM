@@ -7,6 +7,7 @@
 //   Drop Volta Under Nearest Guard : places a free trap from the pool at the nearest guard's feet; it arms and
 //                                fires through its own trigger (tests the arc, sparks and camera shake).
 //   Damage Player (20)         : hurts the player as a guard's bullet would (tests the hurt shake and sound).
+//   Teleport In Front Of Archivist : 5 m in front of him, facing him (tests the Mesmer Lens's eye contact).
 //   Select Next Gadget         : switches the gadget in hand (until the gadget keys of ROADMAP 2.4 exist).
 //   Log All NPC States         : ticks "Log Transitions" on every guard and civilian, so each state change is
 //                                written to the Console (for the demo).
@@ -46,6 +47,16 @@ namespace Axiom.EditorTools
             if (carrier == null) return;
             Transform guard = carrier.transform;
             DebugTeleportMenu.Teleport(guard.position - guard.forward * 1.2f + Vector3.up * 0.05f, guard.eulerAngles.y);
+        }
+
+        // Face to face with the archivist, 5 m in front of him: for testing the Mesmer Lens's eye contact.
+        [MenuItem("AXIOM/Debug/Teleport In Front Of Archivist")]
+        private static void TeleportInFrontOfArchivist()
+        {
+            var carrier = Object.FindFirstObjectByType<GuardKeyCarrier>();
+            if (carrier == null) return;
+            Transform guard = carrier.transform;
+            DebugTeleportMenu.Teleport(guard.position + guard.forward * 5f + Vector3.up * 0.05f, guard.eulerAngles.y + 180f);
         }
 
         [MenuItem("AXIOM/Debug/Log All NPC States")]
@@ -123,6 +134,7 @@ namespace Axiom.EditorTools
         [MenuItem("AXIOM/Debug/Select Next Gadget", true)]
         [MenuItem("AXIOM/Debug/Log All NPC States", true)]
         [MenuItem("AXIOM/Debug/Teleport To Archivist", true)]
+        [MenuItem("AXIOM/Debug/Teleport In Front Of Archivist", true)]
         [MenuItem("AXIOM/Debug/Complete Current Objective", true)]
         [MenuItem("AXIOM/Debug/Knock Out Archivist", true)]
         private static bool InPlayMode() => EditorApplication.isPlaying;

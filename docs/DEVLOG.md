@@ -400,3 +400,22 @@ Short dated log of what was done each session.
   under the archivist and the hall guard (blue flash, guard stunned), hurt and Volta shake measured. Console clean.
   Not checked by eye: the arc itself (hidden behind the railing and HUD each time), the dust puffs, the coil
   sparks and Library motes, the capacitor blast shake.
+- ROADMAP 3.6, Mesmer Lens + Commanded state (setup step 22, also run at the end of step 15). New Mesmer action
+  (Q / RB) in the Input Actions asset; GadgetData_MesmerLens (3 uses, 15 m, 20 s sleep) sits in belt slot 3, so
+  the gadget wheel shows its charges. MesmerLens picks, every frame, the registered ICommandable closest to the
+  screen centre (20 degrees) within range with a clear line of sight, and raises TargetChanged only when it
+  changes. Eligible = eye contact before the alarm: the guard sees the player, is not chasing or shooting, his
+  suspicion is under the chase threshold, and he was never commanded (once per NPC). Orders: OpenDoor for the
+  archivist while the key objective is current (GuardDoorOrder walks him to the archive door and completes the
+  key and unlock objectives), SearchThere at the aim point while aiming, ForgetAndSleep otherwise.
+  GuardCommandedState: no senses, carries out the order, forgets it (suspicion cleared), back to Patrol.
+  Visuals: a gold ring with the ∴ under the target (grey and crossed out once used), a gold ∴ and flare light on
+  AXIOM's left eye, and a HUD prompt "[Q] MESMER: <order>". Debug: Teleport In Front Of Archivist.
+- Bug found in Play: the archivist obeyed but never reached the door; the 30 s walk timeout was shorter than the
+  walk from the gallery down to the hall. Timeout raised to 90 s.
+- Checked in Play: face to face with the archivist the HUD showed "[Q] MESMER: OPEN THE DOOR"; Q switched him
+  Patrol/Suspicious -> Commanded (at suspicion 0.79 once, before the chase threshold), the prompt turned to
+  "ALREADY COMMANDED", the wheel went to Mesmer 2/3, he walked to the archive door, the objectives went
+  05 -> 06 -> 07 and the door opened, then he went back to Patrol. When the camera was not on him, he raised the
+  alarm as designed. Console clean. Not checked: SearchThere and ForgetAndSleep (sleep animation and wake-up),
+  the target ring and the eye glyph by eye, civilians (they cannot be commanded yet).

@@ -201,7 +201,7 @@ namespace Axiom.EditorTools
             collision.lifetimeLoss = 0.2f;
         }
 
-        private static Material Mat(string name, Texture2D texture, bool additive)
+        internal static Material Mat(string name, Texture2D texture, bool additive)
         {
             string path = $"{Folder}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -227,7 +227,7 @@ namespace Axiom.EditorTools
         }
 
         // Generates a 64x64 white texture whose alpha comes from `alpha(u, v)` (u, v in -1..1), once.
-        private static Texture2D Tex(string name, System.Func<float, float, float> alpha)
+        internal static Texture2D Tex(string name, System.Func<float, float, float> alpha)
         {
             string path = $"{TextureFolder}/{name}.png";
             var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(path);

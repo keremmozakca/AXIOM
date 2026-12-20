@@ -6,8 +6,10 @@
 // PointOfInterest and a "new stimulus" flag in GuardPerception, which ChooseNextState reads.
 // A takedown (KnockOut) switches to the permanent Unconscious state: from then on the brain does nothing.
 // A Volta trap (Stun, through GuardStunReceiver) switches to Stunned for a few seconds: no senses, then Investigate.
+// A Mesmer order (Command, through GuardCommandReceiver) switches to Commanded: no senses, then Patrol.
 // Walking and turning live in NpcMovement, what the guard knows in GuardPerception (both plain classes).
 using System;
+using Axiom.Core;
 using Axiom.Core.Events;
 using Axiom.Player;
 using UnityEngine;
@@ -46,6 +48,7 @@ namespace Axiom.AI.Guard
         public bool IsCalm => current == null || current == patrol;
         public bool IsUnconscious => current == unconscious;
         public bool IsStunned => current == stunned;
+        public bool IsCommanded => current == commanded;
 
         public Vector3 PointOfInterest => perception.PointOfInterest;       // last thing seen or heard
         public Vector3 LastKnownPlayerPosition => perception.LastKnownPlayerPosition;
@@ -60,6 +63,7 @@ namespace Axiom.AI.Guard
         private GuardSearchState search;
         private GuardUnconsciousState unconscious;
         private GuardStunnedState stunned;
+        private GuardCommandedState commanded;
         private IState current;
         private GuardPerception perception;
 
@@ -77,6 +81,7 @@ namespace Axiom.AI.Guard
             search = new GuardSearchState(this);
             unconscious = new GuardUnconsciousState(this);
             stunned = new GuardStunnedState(this);
+            commanded = new GuardCommandedState(this);
         }
 
         private void OnEnable()
@@ -100,8 +105,8 @@ namespace Axiom.AI.Guard
             if (IsUnconscious) return; // knocked out: no senses, no decisions
             float dt = Time.deltaTime;
 
-            // 1. Sense (a stunned guard senses nothing)
-            if (!IsStunned) perception.Sense(dt);
+            // 1. Sense (a stunned or commanded guard senses nothing)
+            if (!IsStunned && !IsCommanded) perception.Sense(dt);
 
             // 2. Act
             current.Tick(dt);
@@ -154,6 +159,10 @@ namespace Axiom.AI.Guard
             {
                 if (stunned.IsDone) return investigate; // gets up and looks around where it happened
             }
+            else if (current == commanded)
+            {
+                if (commanded.IsDone) return patrol; // the order is carried out and forgotten
+            }
             return current;
         }
 
@@ -189,6 +198,17 @@ namespace Axiom.AI.Guard
             stunned.Duration = seconds;
             perception.Receive(transform.position);
             ChangeState(stunned);
+        }
+
+        // Called by GuardCommandReceiver (Mesmer Lens). atPoint runs when an OpenDoor order reaches the door.
+        public void Command(MesmerOrder order, Vector3 point, float sleepSeconds, Action atPoint)
+        {
+            if (IsUnconscious) return;
+            commanded.Order = order;
+            commanded.Point = point;
+            commanded.SleepSeconds = sleepSeconds;
+            commanded.AtPoint = atPoint;
+            ChangeState(commanded);
         }
 
         // Called by GuardTakedownTarget. Permanent: there is no transition out of Unconscious.

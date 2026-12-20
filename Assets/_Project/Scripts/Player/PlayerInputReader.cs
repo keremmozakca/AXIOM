@@ -1,7 +1,7 @@
 // The only player script that talks to the New Input System.
 // It turns the "Player" action map into simple properties (Move, Look, SprintHeld, AimHeld) and C# events
 // (JumpPressed, CrouchPressed, CrouchReleased, UseGadgetPressed, InteractPerformed, GadgetSlotPressed,
-// NextGadgetPressed, PreviousGadgetPressed). Other player scripts listen
+// NextGadgetPressed, PreviousGadgetPressed, MesmerPressed). Other player scripts listen
 // to this class, so bindings can change in the Input Actions asset without touching gameplay code.
 // Disabling this component (GameStateManager does it while paused or dead) switches the gameplay actions off.
 using System;
@@ -29,6 +29,8 @@ namespace Axiom.Player
         [SerializeField] private InputActionReference nextGadget;
         [Tooltip("Mouse wheel down / D-pad left.")]
         [SerializeField] private InputActionReference previousGadget;
+        [Tooltip("Q / RB: the Mesmer Lens.")]
+        [SerializeField] private InputActionReference mesmer;
 
         public event Action JumpPressed;
         public event Action CrouchPressed;
@@ -38,6 +40,7 @@ namespace Axiom.Player
         public event Action<int> GadgetSlotPressed; // 0-based slot
         public event Action NextGadgetPressed;
         public event Action PreviousGadgetPressed;
+        public event Action MesmerPressed;
 
         public Vector2 Move => move.action.ReadValue<Vector2>();
         public Vector2 Look => look.action.ReadValue<Vector2>();
@@ -66,6 +69,7 @@ namespace Axiom.Player
 
             if (nextGadget != null) Hook(nextGadget, OnNextGadget, true);
             if (previousGadget != null) Hook(previousGadget, OnPreviousGadget, true);
+            if (mesmer != null) Hook(mesmer, OnMesmer, true);
             foreach (InputActionReference slot in gadgetSlots) Hook(slot, OnGadgetSlot, true);
         }
 
@@ -88,6 +92,7 @@ namespace Axiom.Player
 
             if (nextGadget != null) Hook(nextGadget, OnNextGadget, false);
             if (previousGadget != null) Hook(previousGadget, OnPreviousGadget, false);
+            if (mesmer != null) Hook(mesmer, OnMesmer, false);
             foreach (InputActionReference slot in gadgetSlots) Hook(slot, OnGadgetSlot, false);
         }
 
@@ -114,6 +119,7 @@ namespace Axiom.Player
 
         private void OnNextGadget(InputAction.CallbackContext context) => NextGadgetPressed?.Invoke();
         private void OnPreviousGadget(InputAction.CallbackContext context) => PreviousGadgetPressed?.Invoke();
+        private void OnMesmer(InputAction.CallbackContext context) => MesmerPressed?.Invoke();
 
         private void OnJumpPerformed(InputAction.CallbackContext context) => JumpPressed?.Invoke();
         private void OnCrouchStarted(InputAction.CallbackContext context) => CrouchPressed?.Invoke();

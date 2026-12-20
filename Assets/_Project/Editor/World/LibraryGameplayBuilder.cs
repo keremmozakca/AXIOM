@@ -3,7 +3,8 @@
 //                      each under a gold lamp; READ NOTES picks the sheet up. All three name one objective
 //                      with Count 3, so the HUD counts "(1/3)".
 //   Archive key      : GuardKeyCarrier on the archivist guard, a small glowing key on his hip. It can be taken
-//                      only from his unconscious body.
+//                      only from his unconscious body. Or (Mesmer, "Open the door") GuardDoorOrder sends him to
+//                      unlock the archive himself; he stands at ArchiveDoor_StandPoint in the hall.
 //   Archive door     : a wooden door under the north gallery; UNLOCK ARCHIVE (with the key) slides it into the
 //                      wall, quietly.
 //   Bolt release     : a lever at the back of the archive that opens the Laboratory wing door (loud, it sinks).
@@ -44,7 +45,7 @@ namespace Axiom.EditorTools
             PropKit.Dress(KitPlacer.Box(gameplay, "Lectern_GalleryN", new Vector3(8f, gallery + 0.55f, 84.1f), new Vector3(0.6f, 1.1f, 0.5f), "Wood"), "PROP_ReadingLectern", 180f);
             Note(gameplay, "LenzNote_3_GalleryN", new Vector3(8f, gallery + 1.11f, 84.1f), manager, o.Notes);
 
-            GiveKey(manager, o.Key);
+            GiveKey(gameplay, manager, o.Key, o.Unlock);
 
             GameObject archive = WorldPropsBuilder.BuildDoor(gameplay, "ArchiveDoor", new Vector3(-10f, 0f, 84.75f),
                 new WorldPropsBuilder.DoorSpec(new Vector3(2.4f, 3.3f, 0.2f), "Wood", new Vector3(2.5f, 0f, 0f), 1.5f, 5f, false),
@@ -78,7 +79,7 @@ namespace Axiom.EditorTools
             WorldPropsBuilder.SetString(note, "prompt", "READ NOTES");
         }
 
-        private static void GiveKey(ObjectiveManager manager, ObjectiveData keyObjective)
+        private static void GiveKey(Transform gameplay, ObjectiveManager manager, ObjectiveData keyObjective, ObjectiveData unlockObjective)
         {
             Transform guard = EditorAssetUtils.FindOrCreateRoot("NPCs").transform.Find(GuardSetupTool.ArchivistName);
             if (guard == null)
@@ -101,6 +102,12 @@ namespace Axiom.EditorTools
             var carrier = EditorAssetUtils.GetOrAdd<GuardKeyCarrier>(guard.gameObject);
             EditorAssetUtils.Wire(carrier, ("brain", guard.GetComponent<GuardBrain>()), ("objectives", manager),
                 ("objective", keyObjective), ("keyVisual", key));
+
+            Transform stand = EditorAssetUtils.FindOrCreateChild(gameplay, "ArchiveDoor_StandPoint");
+            stand.position = new Vector3(-10f, 0f, 83.6f); // hall side of the archive door
+            var order = EditorAssetUtils.GetOrAdd<GuardDoorOrder>(guard.gameObject);
+            EditorAssetUtils.Wire(order, ("objectives", manager), ("keyObjective", keyObjective),
+                ("unlockObjective", unlockObjective), ("standPoint", stand));
         }
     }
 }
