@@ -32,6 +32,7 @@ namespace Axiom.EditorTools
                 // The animated body once "8. Build Animated Characters" has set up the art, otherwise a capsule.
                 Animator animator = CharacterModelKit.AddModel(root.transform, CharacterModelKit.Guard, npcLayer);
                 if (animator == null) AddPlaceholderBody(root.transform, npcLayer);
+                else CostumeKit.DressGuard(animator); // helmet, boots, belt, armband, baton, pistol (ROADMAP 3.2)
                 Transform eye = new GameObject("Eye").transform;
                 eye.SetParent(root.transform, false);
                 eye.localPosition = new Vector3(0f, EyeHeight, 0.12f);

@@ -24,7 +24,7 @@ Bu belge **hangi işin hangi sırayla** yapılacağını söyler. Her oturum bur
 | Aletler | Akustik Rezonatör, Volta Tuzağı (yere kurulur, panelli kapıyı açar), takedown; alet seçimi 1–3 / tekerlek / D-pad ve HUD alet çarkı (2.4). Eksik: Mesmer Lensi |
 | Bölgeler | Beş bölge de gotik kitle kuruldu: Amfi, Avlu, Büyük Kütüphane, Laboratuvar Kanadı, Saat Kulesi (1.1–1.6 bitti) |
 | Görev ve zafer | Görev sistemi, E ile etkileşim, bölge kapıları, genel alarm, çatıdan kaçış ve gazete manşetli zafer ekranı (süre, alarm sayısı, bayıltma, alet, Ghost / Strategist / Brute) — Faz 1 bitti |
-| Görsel | Gece ışığı, sis, post-processing, ışık gizlilik ilişkisi. Gotik mimari kit (PBR taş, sıva, ahşap, vitray). AXIOM kostümü (maske, ∴, yaka, pelerin, lacivert üniforma; 3.1). Proplar geçici dokulu kutu, muhafız ve siviller hâlâ manken |
+| Görsel | Gece ışığı, sis, post-processing, ışık gizlilik ilişkisi. Gotik mimari kit (PBR taş, sıva, ahşap, vitray). AXIOM kostümü (maske, ∴, yaka, pelerin, lacivert üniforma; 3.1), Konkordato muhafızı (yün üniforma, miğfer, kol bandı, cop, tabanca; 3.2). Proplar geçici dokulu kutu, siviller hâlâ manken |
 | Ses | Efektler, mixer, ayarlar, alarm seviyesine bağlı müzik. Eksik: ortam sesi, replikler |
 | Menü ve HUD | Ana menü, duraklatma, ayarlar, game over, can, şarj, takedown istemi, şüphe göstergesi |
 | Build | Hiç alınmadı |

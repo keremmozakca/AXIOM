@@ -38,8 +38,9 @@ namespace Axiom.EditorTools
         public static readonly CharacterLook Player = new CharacterLook("Player", new Color32(0x1F, 0x2D, 0x52, 0xFF), 1.78f,
             CharacterAnimatorBuilder.PlayerControllerPath, AnimatorCullingMode.AlwaysAnimate);
 
-        // Guard: Concordat steel grey; skips bone updates while off screen to save CPU.
-        public static readonly CharacterLook Guard = new CharacterLook("Guard", new Color32(0x5A, 0x60, 0x68, 0xFF), 1.85f,
+        // Guard: skin (the grey wool uniform is a costume piece, CostumeKit.DressGuard); skips bone updates while off
+        // screen to save CPU.
+        public static readonly CharacterLook Guard = new CharacterLook("Guard", new Color32(0xB8, 0x92, 0x7A, 0xFF), 1.85f,
             CharacterAnimatorBuilder.GuardControllerPath, AnimatorCullingMode.CullUpdateTransforms);
 
         // Civilians use the player's controller (Speed + Crouch, for cowering): a student's academy navy and a

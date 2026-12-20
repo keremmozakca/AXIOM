@@ -334,3 +334,17 @@ Short dated log of what was done each session.
   stays behind, the arms swing in front of it, no clipping visible at Game view size. The guard and civilian
   prefabs carry the same 180° model turn as the player. Not checked: close-up clipping during the takedown and
   jump animations; guards and civilians watched walking in Play (faceless mannequins, hard to read by eye).
+- ROADMAP 3.2, the Concordat guard, modelled on the same body (AXIOM_RawAssets/blender/AXIOM_GuardCostume.blend ->
+  Costume/GUARD_Costume.fbx). Pieces cut from the body itself keep its bone weights and deform exactly like it:
+  a field-grey wool uniform (body from the neck to below the knees, muscles smoothed away, kept outside the
+  skin), leather boots, gloves and belt, a red armband. Rigid pieces: a steel helmet low over the brow and flared
+  at the nape with a red crest, a red chest badge (Head / spine_03), a baton and a holstered pistol on the hips
+  (pelvis). The guard's body material is now skin (only face and neck show). GuardPrefabBuilder dresses the
+  prefab through CostumeKit.DressGuard (step 4).
+- Bug found: costume renderers saved in a prefab had empty bounds (a prefab is never rendered before it is
+  saved), so the pieces were culled and the guard looked naked. CostumeKit now sets each renderer's bounds in its
+  root bone's space with 0.4 m of slack (AXIOM re-dressed too). Level shots 23 and 24 are guard portraits (front
+  and back) with a temporary fill light; AXIOM's portraits get it too.
+- Checked: guard portraits front and back after every change (uniform reads as cloth, no skin at knees or hips,
+  red details visible), the archivist's key still on the hip bone after the prefab rebuild. Console clean.
+  Not checked: a dressed guard walking up close in Play (only seen far away in the dark Library).

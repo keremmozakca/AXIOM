@@ -4,6 +4,9 @@
 // name: it then follows every animation (the mask on the head, the cape on the spine and pelvis).
 // Pieces go under the model in a "Costume" group that is rebuilt on every run.
 // Menu: AXIOM/Setup/20. Dress AXIOM (Costume) — dresses the player in Academy without rebuilding the body.
+// The Concordat guard's costume (AXIOM_RawAssets/blender/AXIOM_GuardCostume.blend) is put on by GuardPrefabBuilder
+// (step 4): a grey wool uniform (the body with its muscles smoothed away), steel helmet with a red crest, leather
+// boots, gloves and belt, red armband and chest badge, a baton and a holstered pistol.
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
@@ -15,6 +18,7 @@ namespace Axiom.EditorTools
     public static class CostumeKit
     {
         public const string AxiomCostumePath = "Assets/_Project/Art/Models/Characters/Costume/AXIOM_Costume.fbx";
+        public const string GuardCostumePath = "Assets/_Project/Art/Models/Characters/Costume/GUARD_Costume.fbx";
         private const string MaterialFolder = "Assets/_Project/Art/Materials";
         private const string AcademyScenePath = "Assets/_Project/Scenes/Academy.unity";
         private const string GroupName = "Costume";
@@ -71,6 +75,31 @@ namespace Axiom.EditorTools
         // rest pose; the copy is aligned by the pelvis, head and clavicle positions), each piece's vertices are taken
         // into the model's space and new bind poses are computed from the model's bones. The re-bound meshes are
         // saved in Art/Models/Generated.
+        // The uniform is its own piece now, so the guard's body material is only his face, neck and the gaps: skin.
+        public static readonly Color GuardSkin = new Color32(0xB8, 0x92, 0x7A, 0xFF);
+
+        public static int DressGuard(Animator model)
+        {
+            var body = AssetDatabase.LoadAssetAtPath<Material>(CharacterModelKit.Guard.MaterialPath);
+            if (body != null)
+            {
+                body.SetColor("_BaseColor", GuardSkin);
+                EditorUtility.SetDirty(body);
+            }
+            Material leather = Lit("M_GUARD_Leather", new Color(0.05f, 0.04f, 0.035f), 0f, 0.45f);
+            Material red = Lit("M_GUARD_Red", new Color(0.62f, 0.07f, 0.05f), 0f, 0.25f);
+            Material steel = Lit("M_GUARD_Steel", new Color(0.22f, 0.24f, 0.26f), 0.75f, 0.55f);
+            Material wool = Lit("M_GUARD_Wool", new Color(0.24f, 0.26f, 0.25f), 0f, 0.05f); // Concordat field grey
+            var materials = new Dictionary<string, Material>
+            {
+                { "GUARD_Boots", leather }, { "GUARD_Gloves", leather }, { "GUARD_Belt", leather },
+                { "GUARD_Holster", leather }, { "GUARD_Baton", leather },
+                { "GUARD_Armband", red }, { "GUARD_Crest", red }, { "GUARD_Emblem", red },
+                { "GUARD_Helmet", steel }, { "GUARD_Pistol", steel }, { "GUARD_Tunic", wool },
+            };
+            return Dress(model, GuardCostumePath, materials);
+        }
+
         public static int Dress(Animator model, string costumePath, Dictionary<string, Material> materials)
         {
             ConfigureImporter(costumePath);
@@ -109,6 +138,7 @@ namespace Axiom.EditorTools
                     renderer.sharedMesh = Rebind(source, align * source.transform.localToWorldMatrix, piece.transform, pieceBones);
                     renderer.bones = pieceBones;
                     renderer.rootBone = bones.TryGetValue("pelvis", out Transform pelvis) ? pelvis : root;
+                    renderer.localBounds = BoundsIn(renderer.sharedMesh, piece.transform, renderer.rootBone);
                     materials.TryGetValue(source.name, out Material material);
                     renderer.sharedMaterials = Enumerable.Repeat(material, source.sharedMaterials.Length).ToArray();
                     count++;
@@ -148,6 +178,19 @@ namespace Axiom.EditorTools
             if (AssetDatabase.LoadAssetAtPath<Mesh>(path) != null) AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(mesh, path);
             return mesh;
+        }
+
+        // The renderer's bounds are kept in its root bone's space. Saved prefabs are never rendered before they are
+        // used, so the bounds must be set here, or they stay empty and the piece is culled. 0.4 m of slack covers the
+        // limbs moving away from the rest pose.
+        private static Bounds BoundsIn(Mesh mesh, Transform piece, Transform rootBone)
+        {
+            Matrix4x4 toRoot = rootBone.worldToLocalMatrix * piece.localToWorldMatrix;
+            Vector3[] vertices = mesh.vertices;
+            var bounds = new Bounds(toRoot.MultiplyPoint3x4(vertices[0]), Vector3.zero);
+            foreach (Vector3 v in vertices) bounds.Encapsulate(toRoot.MultiplyPoint3x4(v));
+            bounds.Expand(0.4f);
+            return bounds;
         }
 
         private static Dictionary<string, Transform> BoneMap(Transform root)

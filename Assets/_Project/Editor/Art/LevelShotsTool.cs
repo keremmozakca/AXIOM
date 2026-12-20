@@ -2,7 +2,9 @@
 // Renders the open Academy scene from a few fixed viewpoints (the places a player will look at) into PNG files
 // in <project>/Screenshots/LevelShots, with the scene's lights and post-processing. Used to review the level art
 // without entering Play mode; the scene itself is not changed (the camera is temporary and never saved).
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -40,6 +42,16 @@ namespace Axiom.EditorTools
             ("22_AXIOM_Back", new Vector3(-4.6f, 1.1f, 12.9f), new Vector3(-5.5f, 0.3f, 11.2f)),
         };
 
+        // Portraits of a guard where he stands in the level (his position depends on his route): front and back.
+        private static IEnumerable<(string, Vector3, Vector3)> CharacterShots()
+        {
+            Transform guard = EditorAssetUtils.FindOrCreateRoot("NPCs").transform.Find("Guard_Library_Hall");
+            if (guard == null) yield break;
+            Vector3 chest = guard.position + Vector3.up * 1.3f;
+            yield return ("23_Guard_Front", chest + guard.forward * 1.9f + Vector3.up * 0.2f, chest);
+            yield return ("24_Guard_Back", chest - guard.forward * 1.9f + guard.right * 0.8f + Vector3.up * 0.3f, chest);
+        }
+
         [MenuItem("AXIOM/Art/Capture Level Shots")]
         public static void Run()
         {
@@ -58,9 +70,16 @@ namespace Axiom.EditorTools
 
             try
             {
-                foreach (var (name, eye, look) in Shots)
+                // A soft light next to the camera, only for character portraits, so costumes read in the dark.
+                var fill = go.AddComponent<Light>();
+                fill.type = LightType.Point;
+                fill.range = 6f;
+                fill.intensity = 3f;
+                fill.shadows = LightShadows.None;
+                foreach (var (name, eye, look) in Shots.Concat(CharacterShots()))
                 {
                     go.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye));
+                    fill.enabled = name.Contains("_Guard_") || name.Contains("_AXIOM_");
                     camera.Render();
                     RenderTexture.active = target;
                     image.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
