@@ -330,5 +330,7 @@ Short dated log of what was done each session.
   had been walking backwards (invisible on the faceless mannequin). CharacterModelKit now turns the model 180°;
   guards and civilians rebuilt (steps 4, 17), the player turned by step 20.
 - Checked: in Play, walking left shows the mask on the left of the head, walking towards the camera shows the
-  mask's face; front and back level shots (21, 22). Not checked: the cape and collar in motion (clipping
-  through the arms and legs while running and crouching), guards and civilians facing forward in Play.
+  mask's face; front and back level shots (21, 22). Running (forward and sideways) and crouch-walking: the cape
+  stays behind, the arms swing in front of it, no clipping visible at Game view size. The guard and civilian
+  prefabs carry the same 180° model turn as the player. Not checked: close-up clipping during the takedown and
+  jump animations; guards and civilians watched walking in Play (faceless mannequins, hard to read by eye).
