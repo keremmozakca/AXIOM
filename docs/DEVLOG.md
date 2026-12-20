@@ -361,3 +361,21 @@ Short dated log of what was done each session.
   stale (hair invisible), the Mesh API refill works.
 - Checked: front and back portraits of both students and the janitor (level shots 25-27). Console clean.
   Not checked: civilians walking and cowering in Play with their clothes.
+
+## 2026-12-20
+
+- ROADMAP 3.4, prop set, modelled in Blender (AXIOM_RawAssets/blender/AXIOM_Props.blend) by four agents working
+  side by side in one scene (Library, Military, Lab, Lecture collections), sharing 23 M_PROP_* materials. 22 props,
+  one mesh each, origin at the bottom centre, 800-6000 triangles: Bookshelf (double-sided, gothic valances, varied
+  books), ArchiveShelf, ReadingDesk, BankerLamp, ReadingLectern, SandbagWall, Crate, SearchlightBase/Drum, Poster
+  (Concordat gear-and-sword), Barrel, Fountain, TeslaCoil, Capacitor, Workbench, MachineCabinet, FuseBox, Lectern,
+  LectureDesk, Blackboard (chalk optics drawings), RadioConsole, Bell. Exported one FBX each to Art/Models/Props.
+- New editor helper PropKit: materials made by name (URP Lit, remapped on import), `Dress(box, prop, yaw)` swaps a
+  placeholder box's mesh for the model and keeps its collider (NavMesh unchanged), `Place` for props without a box,
+  `OnWall` for posters (ray to the wall). Footprint fitted to the box, height kept real. Every builder falls back to
+  the old box when a prop file is missing.
+- Bug found: props import facing Unity -Z (posters showed their backs). PropKit turns every model 180 degrees so the
+  builders' yaws mean "front faces +Z"; after the fix the blackboard drawings and poster faces show.
+- Checked: step 15 rebuild, 132 NavMesh path checks PathComplete, level shots of every zone (library shelves and
+  desks, courtyard fountain/sandbags/posters, lab coils/capacitor/benches/crates, amphitheatre desks/blackboard,
+  tower bell). Console clean. Not checked: walking past the props in Play, the radio console and fuse box up close.

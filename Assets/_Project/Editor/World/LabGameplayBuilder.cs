@@ -80,15 +80,16 @@ namespace Axiom.EditorTools
             var root = new GameObject("FuseBox");
             root.transform.SetParent(gameplay, false);
             root.transform.SetLocalPositionAndRotation(FuseBoxPosition, Quaternion.Euler(0f, 90f, 0f));
-            KitPlacer.Box(root.transform, "Housing", new Vector3(0f, 1.4f, 0f), new Vector3(0.8f, 1f, 0.3f), "Concordat");
-            KitPlacer.Box(root.transform, "Conduit", new Vector3(0f, 2.9f, 0f), new Vector3(0.12f, 2f, 0.12f), "Concordat");
+            PropKit.Dress(KitPlacer.Box(root.transform, "Housing", new Vector3(0f, 1.4f, 0f), new Vector3(0.8f, 1f, 0.3f), "Concordat"), "PROP_FuseBox");
+            bool model = PropKit.Exists("PROP_FuseBox"); // the model has its own conduit and warning plate
+            if (!model) KitPlacer.Box(root.transform, "Conduit", new Vector3(0f, 2.9f, 0f), new Vector3(0.12f, 2f, 0.12f), "Concordat");
 
             var pivot = new GameObject("HandlePivot").transform;
             pivot.SetParent(root.transform, false);
             pivot.localPosition = new Vector3(0.2f, 1.4f, 0.22f);
             KitPlacer.Prop(pivot, "Handle", new Vector3(0f, 0.18f, 0f), new Vector3(0.06f, 0.36f, 0.06f), "Concordat");
             KitPlacer.Prop(pivot, "Grip", new Vector3(0f, 0.36f, 0f), new Vector3(0.16f, 0.07f, 0.07f), "Wood");
-            KitPlacer.Prop(root.transform, "Label", new Vector3(-0.15f, 1.6f, 0.16f), new Vector3(0.3f, 0.2f, 0.02f), "Marble");
+            if (!model) KitPlacer.Prop(root.transform, "Label", new Vector3(-0.15f, 1.6f, 0.16f), new Vector3(0.3f, 0.2f, 0.02f), "Marble");
 
             var npcs = EditorAssetUtils.FindOrCreateRoot("NPCs").transform;
             var responders = new System.Collections.Generic.List<Object>();

@@ -94,7 +94,7 @@ namespace Axiom.EditorTools
             foreach (float bz in new[] { 139f, 144f })
                 Module(geo, "Column_4m", new Vector3(bx, r, bz), 0f, null, $"Belfry_Column_{bx:0}_{bz:0}");
             Box(geo, "Belfry_Roof", new Vector3(4f, r + 4.2f, 141.5f), new Vector3(6.4f, 0.4f, 6.4f), "Roof");
-            Box(geo, "Belfry_Bell", new Vector3(4f, r + 2.9f, 141.5f), new Vector3(1.4f, 1.6f, 1.4f), "Concordat");
+            PropKit.Dress(Box(geo, "Belfry_Bell", new Vector3(4f, r + 2.9f, 141.5f), new Vector3(1.4f, 1.6f, 1.4f), "Concordat"), "PROP_Bell");
             Box(geo, "Belfry_Beam", new Vector3(4f, r + 3.85f, 141.5f), new Vector3(5.4f, 0.25f, 0.25f), "Wood");
         }
 

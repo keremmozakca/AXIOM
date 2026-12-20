@@ -29,19 +29,33 @@ namespace Axiom.EditorTools
             foreach (float z in new[] { 104f, 116f }) Cabinet(group, $"Cabinet_W_{z:0}", new Vector3(-7.5f, 0f, z), 1f);
             foreach (float z in new[] { 104f, 108f, 112f }) Cabinet(group, $"Cabinet_E_{z:0}", new Vector3(15.5f, 0f, z), -1f);
 
-            Box(group, "Crates_Entrance", new Vector3(10f, 0.6f, 102.5f), new Vector3(2.6f, 1.2f, 1f), "Wood");
-            Box(group, "Crate_Entrance_Top", new Vector3(10.6f, 1.5f, 102.5f), new Vector3(0.8f, 0.6f, 0.8f), "Wood");
-            Box(group, "Crate_Capacitor_A", new Vector3(-2.8f, 0.6f, 124.5f), new Vector3(1.2f, 1.2f, 1.2f), "Wood");
-            Box(group, "Crate_Capacitor_B", new Vector3(-2.8f, 0.4f, 126.1f), new Vector3(0.8f, 0.8f, 0.8f), "Wood");
+            Crates(Box(group, "Crates_Entrance", new Vector3(10f, 0.6f, 102.5f), new Vector3(2.6f, 1.2f, 1f), "Wood"), 1f, -0.65f, 0.65f);
+            Crates(Box(group, "Crate_Entrance_Top", new Vector3(10.6f, 1.5f, 102.5f), new Vector3(0.8f, 0.6f, 0.8f), "Wood"), 0.55f, 0f);
+            Crates(Box(group, "Crate_Capacitor_A", new Vector3(-2.8f, 0.6f, 124.5f), new Vector3(1.2f, 1.2f, 1.2f), "Wood"), 1f, 0f);
+            Crates(Box(group, "Crate_Capacitor_B", new Vector3(-2.8f, 0.4f, 126.1f), new Vector3(0.8f, 0.8f, 0.8f), "Wood"), 0.66f, 0f);
 
             Coil(group, "TeslaCoil_W", CoilWest);
             Coil(group, "TeslaCoil_E", CoilEast);
             CapacitorBody(group);
         }
 
+        // Replaces a crate box with crate models (1.2 m cubes scaled evenly by `scale`), one at each local X offset.
+        private static void Crates(GameObject box, float scale, params float[] xs)
+        {
+            if (!PropKit.Exists("PROP_Crate")) return;
+            float half = box.GetComponent<BoxCollider>().size.y * 0.5f;
+            PropKit.Hide(box);
+            for (int i = 0; i < xs.Length; i++)
+            {
+                GameObject crate = PropKit.Place(box.transform, "PROP_Crate", new Vector3(xs[i], -half, 0f), i * 7f - 4f);
+                crate.transform.localScale = Vector3.one * scale;
+            }
+        }
+
         private static void Bench(Transform group, string name, Vector3 floor, Vector3 size)
         {
             GameObject bench = Box(group, name, floor + Vector3.up * size.y * 0.5f, size, "Wood");
+            if (PropKit.Dress(bench, "PROP_Workbench", size.x >= size.z ? 0f : 90f) != null) return; // the model has its own apparatus
             Transform t = bench.transform;
             float top = size.y * 0.5f;
             bool alongX = size.x >= size.z;
@@ -58,6 +72,7 @@ namespace Axiom.EditorTools
         private static void Cabinet(Transform group, string name, Vector3 floor, float facing)
         {
             GameObject cabinet = Box(group, name, floor + Vector3.up * 1.3f, new Vector3(1f, 2.6f, 1.2f), "Concordat");
+            if (PropKit.Dress(cabinet, "PROP_MachineCabinet", facing > 0 ? 90f : -90f) != null) return;
             Transform t = cabinet.transform;
             Prop(t, "Panel", new Vector3(0.51f * facing, 0.4f, 0f), new Vector3(0.04f, 0.7f, 0.9f), "Board");
             Prop(t, "Gauge_A", new Vector3(0.53f * facing, 0.55f, -0.22f), new Vector3(0.04f, 0.2f, 0.2f), "Marble");
@@ -69,23 +84,29 @@ namespace Axiom.EditorTools
         private static void Coil(Transform group, string name, Vector3 floor)
         {
             Transform coil = GreyboxKit.Group(group, name);
-            Box(coil, "Base", floor + new Vector3(0f, 0.3f, 0f), new Vector3(1.6f, 0.6f, 1.6f), "Concordat");
-            Box(coil, "Winding", floor + new Vector3(0f, 0.6f + (CoilHeight - 0.6f) * 0.5f, 0f),
+            bool model = PropKit.Dress(Box(coil, "Base", floor + new Vector3(0f, 0.3f, 0f), new Vector3(1.6f, 0.6f, 1.6f), "Concordat"), "PROP_TeslaCoil") != null;
+            GameObject winding = Box(coil, "Winding", floor + new Vector3(0f, 0.6f + (CoilHeight - 0.6f) * 0.5f, 0f),
                 new Vector3(0.6f, CoilHeight - 0.6f, 0.6f), "Wood");
+            var rings = new System.Collections.Generic.List<GameObject> { winding };
             foreach (float y in new[] { 1.3f, 2.1f, 2.9f })
-                Box(coil, $"Ring_{y:0.0}", floor + new Vector3(0f, y, 0f), new Vector3(1.1f, 0.1f, 1.1f), "Concordat");
+                rings.Add(Box(coil, $"Ring_{y:0.0}", floor + new Vector3(0f, y, 0f), new Vector3(1.1f, 0.1f, 1.1f), "Concordat"));
+            if (model) foreach (GameObject part in rings) PropKit.Hide(part); // the coil model shows them; colliders stay
         }
 
         private static void CapacitorBody(Transform group)
         {
             Transform cap = GreyboxKit.Group(group, "HELIOS_Capacitor");
             Vector3 c = Capacitor;
-            Box(cap, "Platform", c + new Vector3(0f, 0.2f, 0f), new Vector3(5f, 0.4f, 5f), "Concordat");
-            Box(cap, "Core", c + new Vector3(0f, 3f, 0f), new Vector3(2.2f, 5.2f, 2.2f), "Concordat");
-            Box(cap, "Cap", c + new Vector3(0f, 5.9f, 0f), new Vector3(1.4f, 0.6f, 1.4f), "Wood");
+            bool model = PropKit.Dress(Box(cap, "Platform", c + new Vector3(0f, 0.2f, 0f), new Vector3(5f, 0.4f, 5f), "Concordat"), "PROP_Capacitor") != null;
+            var parts = new System.Collections.Generic.List<GameObject>
+            {
+                Box(cap, "Core", c + new Vector3(0f, 3f, 0f), new Vector3(2.2f, 5.2f, 2.2f), "Concordat"),
+                Box(cap, "Cap", c + new Vector3(0f, 5.9f, 0f), new Vector3(1.4f, 0.6f, 1.4f), "Wood"),
+            };
             foreach (float dx in new[] { -2.1f, 2.1f })
             foreach (float dz in new[] { -2.1f, 2.1f })
-                Box(cap, $"Insulator_{dx:0}_{dz:0}", c + new Vector3(dx, 1.2f, dz), new Vector3(0.3f, 1.6f, 0.3f), "Marble");
+                parts.Add(Box(cap, $"Insulator_{dx:0}_{dz:0}", c + new Vector3(dx, 1.2f, dz), new Vector3(0.3f, 1.6f, 0.3f), "Marble"));
+            if (model) foreach (GameObject part in parts) PropKit.Hide(part); // the capacitor model shows them
             // Cables from the top of the core to the side walls (they feed the tower's mirror array).
             Box(cap, "Cable_W", new Vector3(0f, 6.2f, c.z), new Vector3(8f, 0.15f, 0.15f), "Board");
             Box(cap, "Cable_E", new Vector3(8f, 6.2f, c.z), new Vector3(8f, 0.15f, 0.15f), "Board");

@@ -76,8 +76,8 @@ namespace Axiom.EditorTools
             Lamp(group, "EntranceLamp", new Vector3(0f, 4.5f, 60f), Candle, 14f, 9f, warmGlow, LightShadows.None);
             foreach (float z in new[] { 62f, 72f })
             foreach (float x in new[] { -7f, 7f })
-                Lamp(group, $"DeskLamp_{x:0}_{z:0}", new Vector3(x, 1.05f, z), Candle, 5f, 4.5f, warmGlow, LightShadows.None);
-            Lamp(group, "NoteLamp_LenzDesk", new Vector3(0f, 1.05f, 72f), Gold, 6f, 4.5f, warmGlow, LightShadows.None);
+                BankerLamp(Lamp(group, $"DeskLamp_{x:0}_{z:0}", new Vector3(x, 1.05f, z), Candle, 5f, 4.5f, warmGlow, LightShadows.None));
+            BankerLamp(Lamp(group, "NoteLamp_LenzDesk", new Vector3(0f, 1.05f, 72f), Gold, 6f, 4.5f, warmGlow, LightShadows.None));
             float gallery = LibraryBuilder.GalleryHeight;
             Lamp(group, "NoteLamp_GalleryW", new Vector3(-15.2f, gallery + 1.8f, 74.75f), Gold, 6f, 4.5f, warmGlow, LightShadows.None);
             Lamp(group, "NoteLamp_GalleryN", new Vector3(8f, gallery + 1.8f, 84f), Gold, 6f, 4.5f, warmGlow, LightShadows.None);
@@ -85,6 +85,19 @@ namespace Axiom.EditorTools
             Lamp(group, "Chandelier_N", new Vector3(0f, 9f, 76f), Candle, 5f, 12f, warmGlow, LightShadows.None);
             Lamp(group, "ArchiveDoorLamp", new Vector3(-10f, 3.4f, 84.2f), ConcordatRed, 6f, 5f, redGlow, LightShadows.None);
             Lamp(group, "LabDoorLamp", new Vector3(10f, 3.4f, 96.2f), Gold, 10f, 6f, warmGlow, LightShadows.None);
+        }
+
+        // GDD: green desk lamps. The banker's lamp model stands on the desk (0.25 m below the light); the glowing bulb
+        // shrinks to sit under its green shade.
+        private static void BankerLamp(Light lamp)
+        {
+            if (!PropKit.Exists("PROP_BankerLamp")) return;
+            Transform old = lamp.transform.Find("PROP_BankerLamp");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            PropKit.Place(lamp.transform, "PROP_BankerLamp", new Vector3(0f, -0.25f, 0f));
+            Transform bulb = lamp.transform.Find("Bulb");
+            bulb.localScale = new Vector3(0.07f, 0.05f, 0.07f);
+            bulb.localPosition = new Vector3(0f, 0.095f, 0.03f); // at the model's bulb, under the shade
         }
 
         // Pivot on the searchlight housing (marker "SearchlightMount", facing 135° into the yard). The pivot
@@ -98,6 +111,14 @@ namespace Axiom.EditorTools
             Transform lens = Housing(pivot, "Lens", new Vector3(0.6f, 0.6f, 0.15f), searchlightGlow);
             lens.localPosition = new Vector3(0f, 0f, 0.45f);
             lens.localRotation = Quaternion.identity;
+            if (PropKit.Exists("PROP_SearchlightDrum")) // the drum model turns with the pivot; the glowing lens sits in its front ring
+            {
+                Transform oldDrum = pivot.Find("PROP_SearchlightDrum");
+                if (oldDrum != null) Object.DestroyImmediate(oldDrum.gameObject);
+                PropKit.Place(pivot, "PROP_SearchlightDrum", Vector3.zero);
+                lens.localScale = new Vector3(0.56f, 0.56f, 0.03f);
+                lens.localPosition = new Vector3(0f, 0f, 0.52f);
+            }
 
             Transform beam = EditorAssetUtils.FindOrCreateChild(pivot, "Beam");
             beam.localPosition = new Vector3(0f, 0f, 0.6f);

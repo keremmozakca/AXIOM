@@ -27,6 +27,17 @@ namespace Axiom.EditorTools
             BuildWalls(geo);
             BuildArcades(geo);
             BuildCover(geo);
+            BuildPosters(Group(geo, "Posters"));
+        }
+
+        // GDD: Concordat propaganda on the occupied courtyard. Posters on the north wall either side of the gate and on
+        // the south corners, facing into the courtyard. Decoration only: no collider.
+        private static void BuildPosters(Transform group)
+        {
+            foreach (float x in new[] { -12f, -7.5f, 7.5f, 12f })
+                PropKit.OnWall(group, "PROP_Poster", new Vector3(x, 1.3f, 50f), Vector3.forward, x * 0.4f);
+            foreach (float x in new[] { -16f, 16f })
+                PropKit.OnWall(group, "PROP_Poster", new Vector3(x, 1.3f, 26f), Vector3.back, -x * 0.3f);
         }
 
         // Every side is two 4 m courses: plain below (plaster where the arcade roof covers it), windows above.
@@ -83,10 +94,15 @@ namespace Axiom.EditorTools
 
         private static void BuildCover(Transform geo)
         {
-            Box(geo, "Fountain_Basin", new Vector3(0f, 0.4f, 38f), new Vector3(5f, 0.8f, 5f), "Stone");
-            Box(geo, "Fountain_Rim", new Vector3(0f, 0.85f, 38f), new Vector3(5.3f, 0.1f, 5.3f), "Marble");
-            Box(geo, "Fountain_Column", new Vector3(0f, 2f, 38f), new Vector3(0.8f, 2.4f, 0.8f), "Stone");
-            Box(geo, "Fountain_Bowl", new Vector3(0f, 3.25f, 38f), new Vector3(1.6f, 0.2f, 1.6f), "Marble");
+            // The fountain model (PROP_Fountain) stands on the basin box; the other boxes keep only their colliders.
+            bool fountain = PropKit.Dress(Box(geo, "Fountain_Basin", new Vector3(0f, 0.4f, 38f), new Vector3(5f, 0.8f, 5f), "Stone"), "PROP_Fountain") != null;
+            GameObject[] fountainParts =
+            {
+                Box(geo, "Fountain_Rim", new Vector3(0f, 0.85f, 38f), new Vector3(5.3f, 0.1f, 5.3f), "Marble"),
+                Box(geo, "Fountain_Column", new Vector3(0f, 2f, 38f), new Vector3(0.8f, 2.4f, 0.8f), "Stone"),
+                Box(geo, "Fountain_Bowl", new Vector3(0f, 3.25f, 38f), new Vector3(1.6f, 0.2f, 1.6f), "Marble"),
+            };
+            if (fountain) foreach (GameObject part in fountainParts) PropKit.Hide(part);
 
             // Hedges, 1.2 m high: a crouching player (1.1 m) is hidden behind them.
             Box(geo, "Hedge_Entry_W", new Vector3(-3.5f, 0.6f, 24f), new Vector3(3f, 1.2f, 1.2f), "Hedge");
@@ -97,13 +113,13 @@ namespace Axiom.EditorTools
             Box(geo, "Hedge_NE", new Vector3(9f, 0.6f, 46f), new Vector3(5f, 1.2f, 1.2f), "Hedge");
 
             // Concordat additions: sandbags guarding the gate, a stack of supply crates, searchlight platform.
-            Box(geo, "Sandbags_W", new Vector3(-5f, 0.45f, 51.5f), new Vector3(3.5f, 0.9f, 0.8f), "Sandbag");
-            Box(geo, "Sandbags_E", new Vector3(5f, 0.45f, 51.5f), new Vector3(3.5f, 0.9f, 0.8f), "Sandbag");
-            Box(geo, "Crate_0", new Vector3(13f, 0.6f, 50f), new Vector3(1.2f, 1.2f, 1.2f), "Planks");
-            Box(geo, "Crate_1", new Vector3(13.2f, 0.6f, 51.4f), new Vector3(1.2f, 1.2f, 1.2f), "Planks");
-            Box(geo, "Crate_2", new Vector3(13.1f, 1.8f, 50.6f), new Vector3(1.2f, 1.2f, 1.2f), "Planks");
+            PropKit.Dress(Box(geo, "Sandbags_W", new Vector3(-5f, 0.45f, 51.5f), new Vector3(3.5f, 0.9f, 0.8f), "Sandbag"), "PROP_SandbagWall", 180f);
+            PropKit.Dress(Box(geo, "Sandbags_E", new Vector3(5f, 0.45f, 51.5f), new Vector3(3.5f, 0.9f, 0.8f), "Sandbag"), "PROP_SandbagWall", 180f);
+            PropKit.Dress(Box(geo, "Crate_0", new Vector3(13f, 0.6f, 50f), new Vector3(1.2f, 1.2f, 1.2f), "Planks"), "PROP_Crate", 8f);
+            PropKit.Dress(Box(geo, "Crate_1", new Vector3(13.2f, 0.6f, 51.4f), new Vector3(1.2f, 1.2f, 1.2f), "Planks"), "PROP_Crate", -5f);
+            PropKit.Dress(Box(geo, "Crate_2", new Vector3(13.1f, 1.8f, 50.6f), new Vector3(1.2f, 1.2f, 1.2f), "Planks"), "PROP_Crate", 20f);
             Box(geo, "Searchlight_Platform", new Vector3(-12f, 1.5f, 52f), new Vector3(3f, 3f, 3f), "Concordat");
-            Box(geo, "Searchlight_Housing", new Vector3(-12f, 3.5f, 52f), new Vector3(0.8f, 1f, 0.8f), "Concordat");
+            PropKit.Dress(Box(geo, "Searchlight_Housing", new Vector3(-12f, 3.5f, 52f), new Vector3(0.8f, 1f, 0.8f), "Concordat"), "PROP_SearchlightBase", 135f);
         }
 
         private static void PlaceMarkers(Transform markers)

@@ -53,12 +53,16 @@ namespace Axiom.EditorTools
             var consoleRoot = new GameObject("RadioConsole");
             consoleRoot.transform.SetParent(gameplay, false);
             consoleRoot.transform.localPosition = new Vector3(4f, g2, 148.3f);
-            KitPlacer.Box(consoleRoot.transform, "Desk", new Vector3(0f, 0.6f, 0f), new Vector3(1.8f, 1.2f, 0.8f), "Concordat");
-            KitPlacer.Prop(consoleRoot.transform, "Panel", new Vector3(0f, 0.85f, -0.41f), new Vector3(1.4f, 0.4f, 0.03f), "Board");
-            foreach (float x in new[] { -0.45f, 0f, 0.45f })
-                KitPlacer.Prop(consoleRoot.transform, $"Dial_{x:0.00}", new Vector3(x, 0.88f, -0.44f), new Vector3(0.18f, 0.18f, 0.03f), "Marble");
-            KitPlacer.Prop(consoleRoot.transform, "Microphone", new Vector3(0.3f, 1.35f, -0.15f), new Vector3(0.08f, 0.3f, 0.08f), "Concordat");
-            KitPlacer.Prop(consoleRoot.transform, "Antenna", new Vector3(-0.7f, 2f, 0.2f), new Vector3(0.05f, 1.6f, 0.05f), "Concordat");
+            PropKit.Dress(KitPlacer.Box(consoleRoot.transform, "Desk", new Vector3(0f, 0.6f, 0f), new Vector3(1.8f, 1.2f, 0.8f), "Concordat"),
+                "PROP_RadioConsole", 180f);
+            if (!PropKit.Exists("PROP_RadioConsole")) // the model has its own dials, tubes and microphone
+            {
+                KitPlacer.Prop(consoleRoot.transform, "Panel", new Vector3(0f, 0.85f, -0.41f), new Vector3(1.4f, 0.4f, 0.03f), "Board");
+                foreach (float x in new[] { -0.45f, 0f, 0.45f })
+                    KitPlacer.Prop(consoleRoot.transform, $"Dial_{x:0.00}", new Vector3(x, 0.88f, -0.44f), new Vector3(0.18f, 0.18f, 0.03f), "Marble");
+                KitPlacer.Prop(consoleRoot.transform, "Microphone", new Vector3(0.3f, 1.35f, -0.15f), new Vector3(0.08f, 0.3f, 0.08f), "Concordat");
+                KitPlacer.Prop(consoleRoot.transform, "Antenna", new Vector3(-0.7f, 2f, 0.2f), new Vector3(0.05f, 1.6f, 0.05f), "Concordat");
+            }
             var consoleFocus = new GameObject("Focus").transform;
             consoleFocus.SetParent(consoleRoot.transform, false);
             consoleFocus.localPosition = new Vector3(0f, 1.2f, -0.6f);

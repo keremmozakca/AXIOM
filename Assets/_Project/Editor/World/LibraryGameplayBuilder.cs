@@ -39,9 +39,9 @@ namespace Axiom.EditorTools
         {
             float gallery = LibraryBuilder.GalleryHeight;
             Note(gameplay, "LenzNote_1_Desk", new Vector3(0f, 0.81f, 72f), manager, o.Notes);
-            KitPlacer.Box(gameplay, "Lectern_GalleryW", new Vector3(-15.4f, gallery + 0.55f, 74.75f), new Vector3(0.5f, 1.1f, 0.6f), "Wood");
+            PropKit.Dress(KitPlacer.Box(gameplay, "Lectern_GalleryW", new Vector3(-15.4f, gallery + 0.55f, 74.75f), new Vector3(0.5f, 1.1f, 0.6f), "Wood"), "PROP_ReadingLectern", 90f);
             Note(gameplay, "LenzNote_2_GalleryW", new Vector3(-15.4f, gallery + 1.11f, 74.75f), manager, o.Notes);
-            KitPlacer.Box(gameplay, "Lectern_GalleryN", new Vector3(8f, gallery + 0.55f, 84.1f), new Vector3(0.6f, 1.1f, 0.5f), "Wood");
+            PropKit.Dress(KitPlacer.Box(gameplay, "Lectern_GalleryN", new Vector3(8f, gallery + 0.55f, 84.1f), new Vector3(0.6f, 1.1f, 0.5f), "Wood"), "PROP_ReadingLectern", 180f);
             Note(gameplay, "LenzNote_3_GalleryN", new Vector3(8f, gallery + 1.11f, 84.1f), manager, o.Notes);
 
             GiveKey(manager, o.Key);

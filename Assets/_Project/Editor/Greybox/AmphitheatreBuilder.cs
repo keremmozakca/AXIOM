@@ -55,8 +55,8 @@ namespace Axiom.EditorTools
                     Floor(geo, $"Tier{i}_{suffix}", new Vector3(5.5f * side, PitY + height * 0.5f, z),
                         new Vector3(9f, height, TierDepth), "Planks");
                     // Desk at the front edge of the tier; students sit behind it, facing the stage (south).
-                    Box(geo, $"Desk{i}_{suffix}", new Vector3(5.5f * side, top + 0.4f, TiersStartZ + TierDepth * i + 0.35f),
-                        new Vector3(8.6f, 0.8f, 0.5f), "Wood");
+                    PropKit.Dress(Box(geo, $"Desk{i}_{suffix}", new Vector3(5.5f * side, top + 0.4f, TiersStartZ + TierDepth * i + 0.35f),
+                        new Vector3(8.6f, 0.8f, 0.5f), "Wood"), "PROP_LectureDesk", 180f); // panelled front towards the stage
                 }
             }
 
@@ -72,11 +72,12 @@ namespace Axiom.EditorTools
 
         private static void BuildStage(Transform geo)
         {
-            Box(geo, "Lectern", new Vector3(0f, PitY + 0.55f, 3f), new Vector3(1.2f, 1.1f, 0.6f), "Wood");
+            PropKit.Dress(Box(geo, "Lectern", new Vector3(0f, PitY + 0.55f, 3f), new Vector3(1.2f, 1.1f, 0.6f), "Wood"), "PROP_Lectern");
             Box(geo, "DemoTable", new Vector3(-4f, PitY + 0.45f, 3.5f), new Vector3(4f, 0.9f, 1f), "Wood");
             // Board in front of its frame, both in front of the wall's mouldings (they stick out 8 cm).
-            Box(geo, "Blackboard_Frame", new Vector3(0f, 0.5f, 0.05f), new Vector3(8.3f, 2.8f, 0.1f), "Wood");
-            Box(geo, "Blackboard", new Vector3(0f, 0.5f, 0.09f), new Vector3(8f, 2.5f, 0.06f), "Board");
+            bool board = PropKit.Dress(Box(geo, "Blackboard_Frame", new Vector3(0f, 0.5f, 0.05f), new Vector3(8.3f, 2.8f, 0.1f), "Wood"), "PROP_Blackboard") != null;
+            GameObject slate = Box(geo, "Blackboard", new Vector3(0f, 0.5f, 0.09f), new Vector3(8f, 2.5f, 0.06f), "Board");
+            if (board) PropKit.Hide(slate);
         }
 
         // Side and south walls stand on the pit floor in two courses (-2.5..1.5 plain, 1.5..5.5 with windows).
