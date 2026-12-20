@@ -1,5 +1,6 @@
 // Edit-mode tool for the civilian AI. Menu: AXIOM/Setup/17. Place Civilians (Amphitheatre + Library).
-//   1. Creates the shared CivilianProfile (Data/Civilians) and builds the student and janitor prefabs.
+//   1. Creates the shared CivilianProfile (Data/Civilians) and builds the prefabs: two student colour schemes
+//      (navy / burgundy jackets, given out in turn) and the janitor, each dressed by CostumeLooks.
 //   2. Writes each zone's civilian markers (activity routes with wait times, safe points) under its Markers
 //      group, so the level tool keeps them when it rebuilds the geometry.
 //   3. Places one civilian per spec under NPCs/Civilians: six students in the Amphitheatre (their seats and a
@@ -98,7 +99,9 @@ namespace Axiom.EditorTools
             var noise = AssetDatabase.LoadAssetAtPath<NoiseEventChannel>(NoiseChannelPath);
             var alert = AssetDatabase.LoadAssetAtPath<GuardAlertChannel>(AlertChannelPath);
             GameObject studentPrefab = CivilianPrefabBuilder.Build(CharacterModelKit.Student, profile, noise, alert);
+            GameObject studentPrefabB = CivilianPrefabBuilder.Build(CharacterModelKit.Student, profile, noise, alert, 1);
             GameObject janitorPrefab = CivilianPrefabBuilder.Build(CharacterModelKit.Janitor, profile, noise, alert);
+            int studentCount = 0;
 
             Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
             Transform npcs = EditorAssetUtils.FindOrCreateRoot("NPCs").transform;
@@ -113,7 +116,8 @@ namespace Axiom.EditorTools
                 PatrolRoute route = BuildRoute(civMarkers, spec);
                 Transform[] safe = BuildSafePoints(civMarkers, spec.Zone);
                 GuardBrain[] guards = FindGuards(npcs, spec.Zone);
-                Place(spec, spec.Janitor ? janitorPrefab : studentPrefab, group, route, safe, guards, target, cameraTransform);
+                GameObject prefab = spec.Janitor ? janitorPrefab : studentCount++ % 2 == 0 ? studentPrefab : studentPrefabB;
+                Place(spec, prefab, group, route, safe, guards, target, cameraTransform);
             }
 
             CheckRoutes(level);

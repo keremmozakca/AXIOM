@@ -20,15 +20,19 @@ namespace Axiom.EditorTools
         private const float Radius = 0.3f;
         private const float EyeHeight = 1.55f;
 
+        // variant 1 = the second student colour scheme (burgundy jacket, fair hair), saved as Civilian_StudentB.
         public static GameObject Build(CharacterModelKit.CharacterLook look, CivilianProfile profile,
-            NoiseEventChannel noiseChannel, GuardAlertChannel alertChannel)
+            NoiseEventChannel noiseChannel, GuardAlertChannel alertChannel, int variant = 0)
         {
             int npcLayer = LayerMask.NameToLayer("NPC");
-            var root = new GameObject($"Civilian_{look.Name}") { layer = npcLayer };
+            string prefabName = $"Civilian_{look.Name}{(variant == 1 ? "B" : string.Empty)}";
+            var root = new GameObject(prefabName) { layer = npcLayer };
             try
             {
                 Animator animator = CharacterModelKit.AddModel(root.transform, look, npcLayer);
                 if (animator == null) AddPlaceholderBody(root.transform, look, npcLayer);
+                else if (look.Name == CharacterModelKit.Janitor.Name) CostumeLooks.DressJanitor(animator);
+                else CostumeLooks.DressStudent(animator, variant); // ROADMAP 3.3
                 Transform eye = new GameObject("Eye").transform;
                 eye.SetParent(root.transform, false);
                 eye.localPosition = new Vector3(0f, EyeHeight, 0.1f);
@@ -69,7 +73,7 @@ namespace Axiom.EditorTools
                     EditorAssetUtils.Wire(root.AddComponent<NavAgentAnimator>(), ("agent", agent), ("animator", animator));
 
                 BuildAlertMark(root.transform, brain, npcLayer);
-                string path = $"Assets/_Project/Prefabs/Characters/Civilian_{look.Name}.prefab";
+                string path = $"Assets/_Project/Prefabs/Characters/{prefabName}.prefab";
                 return PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally

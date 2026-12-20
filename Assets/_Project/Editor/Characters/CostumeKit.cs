@@ -2,7 +2,8 @@
 // source file: AXIOM_RawAssets/blender/AXIOM_Costume.blend). Every piece in the costume FBX is a skinned mesh
 // weighted to the same skeleton as the base body (Quaternius), so it is re-bound to the model's own bones by
 // name: it then follows every animation (the mask on the head, the cape on the spine and pelvis).
-// Pieces go under the model in a "Costume" group that is rebuilt on every run.
+// Pieces go under the model in a "Costume" group that is rebuilt on every run. Which pieces and colours each
+// character wears is in CostumeLooks.
 // Menu: AXIOM/Setup/20. Dress AXIOM (Costume) — dresses the player in Academy without rebuilding the body.
 // The Concordat guard's costume (AXIOM_RawAssets/blender/AXIOM_GuardCostume.blend) is put on by GuardPrefabBuilder
 // (step 4): a grey wool uniform (the body with its muscles smoothed away), steel helmet with a red crest, leather
@@ -17,14 +18,9 @@ namespace Axiom.EditorTools
 {
     public static class CostumeKit
     {
-        public const string AxiomCostumePath = "Assets/_Project/Art/Models/Characters/Costume/AXIOM_Costume.fbx";
-        public const string GuardCostumePath = "Assets/_Project/Art/Models/Characters/Costume/GUARD_Costume.fbx";
         private const string MaterialFolder = "Assets/_Project/Art/Materials";
         private const string AcademyScenePath = "Assets/_Project/Scenes/Academy.unity";
         private const string GroupName = "Costume";
-
-        // GDD: navy academy uniform with silver buttons, black high-collared cloak, white porcelain mask, gold ∴.
-        public static readonly Color UniformNavy = new Color32(0x1F, 0x2D, 0x52, 0xFF);
 
         [MenuItem("AXIOM/Setup/20. Dress AXIOM (Costume)")]
         public static void Run()
@@ -43,30 +39,10 @@ namespace Axiom.EditorTools
                 return;
             }
             model.localRotation = Quaternion.Euler(0f, 180f, 0f); // face forward (see CharacterModelKit.AddModel)
-            int pieces = DressAxiom(animator);
+            int pieces = CostumeLooks.DressAxiom(animator);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log($"[AXIOM] AXIOM dressed: {pieces} costume pieces on the player.");
-        }
-
-        // Also called by CharacterSetupTool whenever the player's body is rebuilt.
-        public static int DressAxiom(Animator model)
-        {
-            var body = AssetDatabase.LoadAssetAtPath<Material>(CharacterModelKit.Player.MaterialPath);
-            if (body != null)
-            {
-                body.SetColor("_BaseColor", UniformNavy);
-                EditorUtility.SetDirty(body);
-            }
-            var materials = new Dictionary<string, Material>
-            {
-                { "AXIOM_Mask", Lit("M_AXIOM_Porcelain", new Color(0.93f, 0.92f, 0.88f), 0f, 0.75f) },
-                { "AXIOM_MaskMark", Glow(Lit("M_AXIOM_Gold", new Color(1f, 0.72f, 0.36f), 1f, 0.7f), new Color(1f, 0.72f, 0.36f) * 1.5f) },
-                { "AXIOM_Collar", Lit("M_AXIOM_Cloak", new Color(0.03f, 0.03f, 0.04f), 0f, 0.15f) },
-                { "AXIOM_Cape", Lit("M_AXIOM_Cloak", new Color(0.03f, 0.03f, 0.04f), 0f, 0.15f) },
-                { "AXIOM_Buttons", Lit("M_AXIOM_Silver", new Color(0.8f, 0.82f, 0.86f), 1f, 0.8f) },
-            };
-            return Dress(model, AxiomCostumePath, materials);
         }
 
         // Re-binds each costume piece to the model's own skeleton. The costume FBX and the body FBX come from
@@ -75,31 +51,6 @@ namespace Axiom.EditorTools
         // rest pose; the copy is aligned by the pelvis, head and clavicle positions), each piece's vertices are taken
         // into the model's space and new bind poses are computed from the model's bones. The re-bound meshes are
         // saved in Art/Models/Generated.
-        // The uniform is its own piece now, so the guard's body material is only his face, neck and the gaps: skin.
-        public static readonly Color GuardSkin = new Color32(0xB8, 0x92, 0x7A, 0xFF);
-
-        public static int DressGuard(Animator model)
-        {
-            var body = AssetDatabase.LoadAssetAtPath<Material>(CharacterModelKit.Guard.MaterialPath);
-            if (body != null)
-            {
-                body.SetColor("_BaseColor", GuardSkin);
-                EditorUtility.SetDirty(body);
-            }
-            Material leather = Lit("M_GUARD_Leather", new Color(0.05f, 0.04f, 0.035f), 0f, 0.45f);
-            Material red = Lit("M_GUARD_Red", new Color(0.62f, 0.07f, 0.05f), 0f, 0.25f);
-            Material steel = Lit("M_GUARD_Steel", new Color(0.22f, 0.24f, 0.26f), 0.75f, 0.55f);
-            Material wool = Lit("M_GUARD_Wool", new Color(0.24f, 0.26f, 0.25f), 0f, 0.05f); // Concordat field grey
-            var materials = new Dictionary<string, Material>
-            {
-                { "GUARD_Boots", leather }, { "GUARD_Gloves", leather }, { "GUARD_Belt", leather },
-                { "GUARD_Holster", leather }, { "GUARD_Baton", leather },
-                { "GUARD_Armband", red }, { "GUARD_Crest", red }, { "GUARD_Emblem", red },
-                { "GUARD_Helmet", steel }, { "GUARD_Pistol", steel }, { "GUARD_Tunic", wool },
-            };
-            return Dress(model, GuardCostumePath, materials);
-        }
-
         public static int Dress(Animator model, string costumePath, Dictionary<string, Material> materials)
         {
             ConfigureImporter(costumePath);
@@ -174,10 +125,28 @@ namespace Axiom.EditorTools
             mesh.bindposes = pieceBones.Select(b => b.worldToLocalMatrix * piece.localToWorldMatrix).ToArray();
             mesh.RecalculateBounds();
 
+            // Written over the existing asset (same GUID), so prefabs that already use it (another variant of the same
+            // costume, say) keep their reference.
             string path = $"Assets/_Project/Art/Models/Generated/{mesh.name}.asset";
-            if (AssetDatabase.LoadAssetAtPath<Mesh>(path) != null) AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(mesh, path);
-            return mesh;
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing == null)
+            {
+                AssetDatabase.CreateAsset(mesh, path);
+                return mesh;
+            }
+            existing.Clear();
+            existing.vertices = mesh.vertices;
+            existing.normals = mesh.normals;
+            existing.tangents = mesh.tangents;
+            existing.uv = mesh.uv;
+            existing.boneWeights = mesh.boneWeights;
+            existing.bindposes = mesh.bindposes;
+            existing.subMeshCount = mesh.subMeshCount;
+            for (int i = 0; i < mesh.subMeshCount; i++) existing.SetTriangles(mesh.GetTriangles(i), i);
+            existing.RecalculateBounds();
+            EditorUtility.SetDirty(existing);
+            Object.DestroyImmediate(mesh);
+            return existing;
         }
 
         // The renderer's bounds are kept in its root bone's space. Saved prefabs are never rendered before they are
@@ -228,7 +197,7 @@ namespace Axiom.EditorTools
             importer.SaveAndReimport();
         }
 
-        private static Material Lit(string name, Color colour, float metallic, float smoothness)
+        internal static Material Lit(string name, Color colour, float metallic, float smoothness)
         {
             Material material = EditorAssetUtils.LoadOrCreateLitMaterial($"{MaterialFolder}/{name}.mat", colour);
             material.SetColor("_BaseColor", colour);
@@ -238,7 +207,7 @@ namespace Axiom.EditorTools
             return material;
         }
 
-        private static Material Glow(Material material, Color emission)
+        internal static Material Glow(Material material, Color emission)
         {
             material.SetColor("_EmissionColor", emission);
             material.EnableKeyword("_EMISSION");

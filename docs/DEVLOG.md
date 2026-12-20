@@ -348,3 +348,16 @@ Short dated log of what was done each session.
 - Checked: guard portraits front and back after every change (uniform reads as cloth, no skin at knees or hips,
   red details visible), the archivist's key still on the hip bone after the prefab rebuild. Console clean.
   Not checked: a dressed guard walking up close in Play (only seen far away in the dark Library).
+- ROADMAP 3.3, civilians (AXIOM_RawAssets/blender/AXIOM_CivilianCostume.blend -> STUDENT_Costume.fbx and
+  JANITOR_Costume.fbx), cut from the body like the guard's uniform. Student: academy jacket to the hips, trousers,
+  shoes, a white collar, hair (hairline above the brow, over the ears) and a satchel on the right hip; two colour
+  schemes (navy jacket + dark hair, burgundy jacket + fair hair) as Civilian_Student and Civilian_StudentB,
+  given out in turn by step 17. Janitor: work shirt with rolled sleeves, brown trousers, canvas apron, flat cap
+  with a brim. Civilian body materials are skin now. Lenz and Kessler are left for the prologue (3.7): they
+  appear nowhere else, and the roadmap cuts them first if time runs short.
+- CostumeKit split: the recipes (pieces and colours per character) moved to CostumeLooks; CostumeKit keeps the
+  re-binding. Re-bound meshes are now refilled in place (same asset, same GUID) instead of deleted and
+  re-created, so the two student prefabs can share them; the first try with CopySerialized left the GPU copy
+  stale (hair invisible), the Mesh API refill works.
+- Checked: front and back portraits of both students and the janitor (level shots 25-27). Console clean.
+  Not checked: civilians walking and cowering in Play with their clothes.

@@ -42,14 +42,24 @@ namespace Axiom.EditorTools
             ("22_AXIOM_Back", new Vector3(-4.6f, 1.1f, 12.9f), new Vector3(-5.5f, 0.3f, 11.2f)),
         };
 
-        // Portraits of a guard where he stands in the level (his position depends on his route): front and back.
+        // Portraits of characters where they stand in the level (positions depend on their routes): front and back.
+        private static readonly (string npc, string label)[] Portraits =
+        {
+            ("Guard_Library_Hall", "23_Guard"), ("Civilians/Student_Library_Desk", "25_StudentA"),
+            ("Civilians/Student_Library_Shelves", "26_StudentB"), ("Civilians/Janitor_Library", "27_Janitor"),
+        };
+
         private static IEnumerable<(string, Vector3, Vector3)> CharacterShots()
         {
-            Transform guard = EditorAssetUtils.FindOrCreateRoot("NPCs").transform.Find("Guard_Library_Hall");
-            if (guard == null) yield break;
-            Vector3 chest = guard.position + Vector3.up * 1.3f;
-            yield return ("23_Guard_Front", chest + guard.forward * 1.9f + Vector3.up * 0.2f, chest);
-            yield return ("24_Guard_Back", chest - guard.forward * 1.9f + guard.right * 0.8f + Vector3.up * 0.3f, chest);
+            Transform npcs = EditorAssetUtils.FindOrCreateRoot("NPCs").transform;
+            foreach ((string npc, string label) in Portraits)
+            {
+                Transform t = npcs.Find(npc);
+                if (t == null) continue;
+                Vector3 chest = t.position + Vector3.up * 1.3f;
+                yield return ($"{label}_Front", chest + t.forward * 1.9f + Vector3.up * 0.2f, chest);
+                yield return ($"{label}_Back", chest - t.forward * 1.9f + t.right * 0.8f + Vector3.up * 0.3f, chest);
+            }
         }
 
         [MenuItem("AXIOM/Art/Capture Level Shots")]
@@ -79,7 +89,7 @@ namespace Axiom.EditorTools
                 foreach (var (name, eye, look) in Shots.Concat(CharacterShots()))
                 {
                     go.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye));
-                    fill.enabled = name.Contains("_Guard_") || name.Contains("_AXIOM_");
+                    fill.enabled = name.EndsWith("_Front") || name.EndsWith("_Back");
                     camera.Render();
                     RenderTexture.active = target;
                     image.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
