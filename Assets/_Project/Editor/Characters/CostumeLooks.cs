@@ -5,6 +5,8 @@
 //   Student   : academy jacket (navy, or burgundy for the second variant), charcoal trousers, white collar,
 //               black shoes, satchel, hair (dark brown, or fair for the second variant).
 //   Janitor   : grey-blue work shirt with rolled sleeves, brown trousers, canvas apron, flat cap.
+//   Lenz      : the student cut in a worn brown tweed jacket, grey trousers, white hair (prologue).
+//   Kessler   : the guard set in black leather with a black helmet, red crest and armband, no baton or pistol.
 // Source files: AXIOM_RawAssets/blender/AXIOM_Costume, AXIOM_GuardCostume, AXIOM_CivilianCostume (.blend).
 // Body materials become skin where clothes are separate pieces (only face, neck and hands show).
 using System.Collections.Generic;
@@ -103,6 +105,41 @@ namespace Axiom.EditorTools
                 { "JANITOR_Shoes", CostumeKit.Lit("M_CIV_Shoes", new Color(0.03f, 0.03f, 0.03f), 0f, 0.5f) },
             };
             return CostumeKit.Dress(model, JanitorCostumePath, materials);
+        }
+
+        // GDD: worn tweed jacket, wild white hair (Einstein-like physicist). Student body and costume, older colours.
+        public static int DressLenz(Animator model)
+        {
+            SetBody(CharacterModelKit.Student, StudentSkin);
+            var materials = new Dictionary<string, Material>
+            {
+                { "STUDENT_Jacket", CostumeKit.Lit("M_LENZ_Tweed", new Color(0.33f, 0.24f, 0.15f), 0f, 0.05f) },
+                { "STUDENT_Hair", CostumeKit.Lit("M_LENZ_Hair", new Color(0.86f, 0.85f, 0.82f), 0f, 0.25f) },
+                { "STUDENT_Trousers", CostumeKit.Lit("M_LENZ_Trousers", new Color(0.30f, 0.29f, 0.27f), 0f, 0.08f) },
+                { "STUDENT_Collar", CostumeKit.Lit("M_STUDENT_Shirt", new Color(0.9f, 0.9f, 0.88f), 0f, 0.2f) },
+                { "STUDENT_Shoes", CostumeKit.Lit("M_LENZ_Shoes", new Color(0.18f, 0.10f, 0.05f), 0f, 0.4f) },
+            };
+            return CostumeKit.Dress(model, StudentCostumePath, materials, true);
+        }
+
+        // GDD: long black leather coat, red armband. The guard cut in black leather; an officer's black helmet.
+        public static int DressKessler(Animator model)
+        {
+            var body = AssetDatabase.LoadAssetAtPath<Material>(CharacterModelKit.Guard.MaterialPath);
+            if (body != null)
+            {
+                body.SetColor("_BaseColor", GuardSkin);
+                EditorUtility.SetDirty(body);
+            }
+            Material leather = CostumeKit.Lit("M_KESSLER_Leather", new Color(0.02f, 0.02f, 0.025f), 0f, 0.6f);
+            Material red = CostumeKit.Lit("M_GUARD_Red", new Color(0.62f, 0.07f, 0.05f), 0f, 0.25f);
+            var materials = new Dictionary<string, Material>
+            {
+                { "GUARD_Tunic", leather }, { "GUARD_Boots", leather }, { "GUARD_Gloves", leather }, { "GUARD_Belt", leather },
+                { "GUARD_Helmet", CostumeKit.Lit("M_KESSLER_Helmet", new Color(0.04f, 0.04f, 0.045f), 0.6f, 0.7f) },
+                { "GUARD_Armband", red }, { "GUARD_Crest", red }, { "GUARD_Emblem", red },
+            };
+            return CostumeKit.Dress(model, GuardCostumePath, materials, true);
         }
 
         private static void SetBody(CharacterModelKit.CharacterLook look, Color skin)

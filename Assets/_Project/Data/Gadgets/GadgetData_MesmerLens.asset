@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Gadgets.GadgetData
   displayName: Mesmer Lens
   shortName: Mesmer
-  startCharges: 3
+  startCharges: 0
   maxCharges: 3
   effectRadius: 15
   effectDuration: 20

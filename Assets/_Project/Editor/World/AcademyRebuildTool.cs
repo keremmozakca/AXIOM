@@ -12,6 +12,7 @@
 //   18 Volta trap (pool, placer, guard Recover transition)
 //   19 gadget selection (keys 1-3, wheel, D-pad, HUD gadget wheel)
 //   22 Mesmer Lens (gadget slot 3, Q / RB, a command receiver on every guard; after 14, which makes the door order)
+//   23 prologue (Timeline, Lenz, Kessler, dialogue, chalk controls; after 14 and 22: the book and the lens)
 //   21 VFX and camera shake (pooled effects, Volta arc, impulses; after 14 and 18, which rebuild what it dresses)
 // Every step is safe to run again on its own too.
 using UnityEditor;
@@ -36,7 +37,8 @@ namespace Axiom.EditorTools
             GadgetSelectionSetupTool.Run();
             VfxSetupTool.Run();
             MesmerSetupTool.Run();
-            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 17, 5, 9, 13, 14, 16, 18, 19, 21, 22).");
+            PrologueSetupTool.Run();
+            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 17, 5, 9, 13, 14, 16, 18, 19, 21, 22, 23).");
         }
     }
 }

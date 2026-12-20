@@ -41,6 +41,8 @@ namespace Axiom.EditorTools
             var scene = EditorSceneManager.GetActiveScene();
             SoundLibraryBuilder.Build(); // import settings for the new clips
 
+            ObjectiveData book = Objective(PrologueSetupTool.BookObjectiveName,
+                "Professor Lenz slipped something into your book. Take it from your desk.");
             ObjectiveData leave = Objective("01_LeaveAmphitheatre", "Slip out of the amphitheatre into the courtyard.");
             ObjectiveData winch = Objective("02_ReleaseGateWinch",
                 "The Library gate is barred. Release the gate winch in the east arcade.");
@@ -76,7 +78,7 @@ namespace Axiom.EditorTools
             EditorAssetUtils.Wire(manager, ("checkpoints", checkpoints));
             EditorAssetUtils.WireArray(manager, "sequence", new Object[]
                 {
-                    leave, winch, enter, library.Notes, library.Key, library.Unlock, library.Bolt, library.EnterLab,
+                    book, leave, winch, enter, library.Notes, library.Key, library.Unlock, library.Bolt, library.EnterLab,
                     lab.CutPower, lab.OpenPanel, lab.Overload, lab.EnterTower, tower.Plans, tower.Broadcast, tower.Escape
                 });
             var noise = AssetDatabase.LoadAssetAtPath<NoiseEventChannel>(NoiseChannelPath);
@@ -84,6 +86,7 @@ namespace Axiom.EditorTools
             Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
             Transform amphi = Gameplay(level, AmphitheatreBuilder.RootName);
             Transform yard = Gameplay(level, CourtyardBuilder.RootName);
+            PrologueSetupTool.BuildBook(amphi, manager, book);
             Trigger(amphi, "ObjectiveTrigger_LeaveAmphitheatre", new Vector3(0f, 1.2f, 19.4f), new Vector3(3f, 2.4f, 1.2f), manager, leave);
             WorldPropsBuilder.BuildLever(yard, "GateWinch", new Vector3(18.9f, 0f, 55.35f), 180f, manager, winch, "RELEASE WINCH", Gold);
             WorldPropsBuilder.BuildDoor(yard, "LibraryGate", new Vector3(0f, 0f, 56.25f),

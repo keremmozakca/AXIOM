@@ -419,3 +419,22 @@ Short dated log of what was done each session.
   05 -> 06 -> 07 and the door opened, then he went back to Patrol. When the camera was not on him, he raised the
   alarm as designed. Console clean. Not checked: SearchThere and ForgetAndSleep (sleep animation and wake-up),
   the target ring and the eye glyph by eye, civilians (they cannot be commanded yet).
+- ROADMAP 3.7, the prologue (setup step 23, also run at the end of step 15). Lenz wears the student cut in brown
+  tweed with white hair; Kessler the guard set in black leather with a black helmet, red crest and armband (no
+  baton or pistol; CostumeKit.Dress can now leave unlisted pieces off). A 40 s Timeline (Data/Story/Prologue):
+  activation tracks switch four fixed CinemachineCameras and show the actors; a custom ActorWalkTrack sends the
+  PrologueActors (NavMeshAgent + NavAgentAnimator, no AI) walking; a custom DialogueTrack drives the dialogue box
+  (the mixer only redraws when the line changes). Lenz lectures, the controls are chalked on the blackboard,
+  Kessler and an escort come in, Lenz is led away and on his way slips the lens onto Lucian's book. New first
+  objective 00_TakeLenzBook: TAKE LENZ'S LENS gives the Mesmer Lens its 3 charges (it now starts empty;
+  GadgetGrantOnObjective also grants them when a checkpoint replays the objective). PrologueDirector plays the
+  scene only while objective 00 is current (runs after the ObjectiveManager restores a checkpoint), switches the
+  player's input and the HUD off, and Enter / Space / A skips it.
+- Bugs found in Play: the book could not be used (the player's line of sight ended inside the desk's collider;
+  the book now has a focus point 10 cm higher), and the activation tracks' "inactive after playback" did not
+  hide Kessler and the escort after the scene; PrologueDirector now hides the actors and shows the lens itself.
+- Checked in Play: the whole scene once (lecture, chalk controls readable, Kessler's entrance and line, Lenz at
+  Lucian's desk, Clara's line, back to the follow camera); Restart from Checkpoint replays it; Enter skipped it
+  at 20 s, the actors were gone, TAKE LENZ'S LENS showed, Mesmer went 0/3 -> 3/3 and the objective moved on to
+  01. Console clean. Not checked: every dialogue line on screen (the captures fell between some of them), the
+  gamepad skip, a reload from a later checkpoint (prologue must not play, lens must be granted).

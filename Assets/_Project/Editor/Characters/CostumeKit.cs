@@ -51,7 +51,8 @@ namespace Axiom.EditorTools
         // rest pose; the copy is aligned by the pelvis, head and clavicle positions), each piece's vertices are taken
         // into the model's space and new bind poses are computed from the model's bones. The re-bound meshes are
         // saved in Art/Models/Generated.
-        public static int Dress(Animator model, string costumePath, Dictionary<string, Material> materials)
+        // skipUnlisted: pieces with no entry in materials are left off (Kessler wears the guard set without the baton).
+        public static int Dress(Animator model, string costumePath, Dictionary<string, Material> materials, bool skipUnlisted = false)
         {
             ConfigureImporter(costumePath);
             var costume = AssetDatabase.LoadAssetAtPath<GameObject>(costumePath);
@@ -76,6 +77,7 @@ namespace Axiom.EditorTools
                 Matrix4x4 align = Frame(bones) * Frame(costumeBones).inverse; // costume world -> model world
                 foreach (SkinnedMeshRenderer source in temp.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {
+                    if (skipUnlisted && !materials.ContainsKey(source.name)) continue;
                     var piece = new GameObject(source.name) { layer = root.gameObject.layer };
                     piece.transform.SetParent(group.transform, false);
                     var renderer = piece.AddComponent<SkinnedMeshRenderer>();
