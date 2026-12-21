@@ -457,3 +457,15 @@ Short dated log of what was done each session.
   arriving there, roof wind 0.55, coil / capacitor hum and clock tick playing. Console clean. Not checked: hearing
   any of it (no audio output to me), a zone fading out when walking out through a door (debug teleports switch
   the player's collider off and on, so they skip the exit), the hum stopping when the power is cut.
+- Faz 4, guard voices and the menu music (setup step 25, also run at the end of step 15; step 13 for the menu).
+  Downloaded (with permission) Piper 2023.11.14-2 for Windows and the en_GB-vctk-medium voice, kept outside the
+  project in AXIOM_RawAssets/downloads. That old piper.exe rejects the voice file's diphthong phonemes ("aɪ is not
+  a single codepoint"); removing the five multi-codepoint keys from the .onnx.json phoneme map fixed it. Lines
+  made with: echo "<line>" | piper.exe --model en_GB-vctk-medium.onnx --speaker <95|60|76> --length_scale 0.95
+  --output_file VO_<key>_<speaker>.wav (VCTK p226, p232, p254). The 10 lines the guard AI already barks (Who's
+  there?, Intruder! Stop right there!, Man down!...) x 3 voices -> Data/Audio/GuardVoiceSet. GuardVoice on each
+  guard listens to GuardBrain.Barked and plays his voice's recording from a 3D source at his head (Voice mixer
+  group); a newer line cuts the older one, the same line waits 8 s. "Lament" (peastman, CC-BY 3.0) now plays in
+  the main menu. Credits added to the README.
+- Checked in Play: face to face with the archivist, the log showed "Guard_Library_Archivist says VO_Chase_95".
+  Console clean. Not checked: hearing the voices, the main menu music in Play.

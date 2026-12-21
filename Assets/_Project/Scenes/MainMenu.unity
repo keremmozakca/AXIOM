@@ -2340,7 +2340,7 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
---- !u!1 &643206023
+--- !u!1 &646409604
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2348,8 +2348,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 643206024}
-  - component: {fileID: 643206025}
+  - component: {fileID: 646409605}
+  - component: {fileID: 646409606}
   m_Layer: 0
   m_Name: Music_Menu
   m_TagString: Untagged
@@ -2357,13 +2357,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &643206024
+--- !u!4 &646409605
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 643206023}
+  m_GameObject: {fileID: 646409604}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -2372,18 +2372,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 917247701}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!82 &643206025
+--- !u!82 &646409606
 AudioSource:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 643206023}
+  m_GameObject: {fileID: 646409604}
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 6568786906852521410, guid: f2226f28d3d194f4eaa5528dc98e5648, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 9249687aabf918a4ba8081578a8c2c42, type: 3}
+  m_Resource: {fileID: 8300000, guid: e4bc48030768c474f9a327b7a202599a, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0
   m_Pitch: 1
@@ -2985,7 +2985,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 643206024}
+  - {fileID: 646409605}
   m_Father: {fileID: 1117865909}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &917247702
@@ -3002,7 +3002,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Audio.MusicLayerController
   alertLevel: {fileID: 0}
   layers:
-  - {fileID: 643206025}
+  - {fileID: 646409606}
   layerVolumes:
   - 0.8
   - 0.8

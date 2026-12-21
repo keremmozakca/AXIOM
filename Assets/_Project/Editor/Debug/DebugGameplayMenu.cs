@@ -8,7 +8,7 @@
 //                                fires through its own trigger (tests the arc, sparks and camera shake).
 //   Damage Player (20)         : hurts the player as a guard's bullet would (tests the hurt shake and sound).
 //   Teleport In Front Of Archivist : 5 m in front of him, facing him (tests the Mesmer Lens's eye contact).
-//   Log Ambient Sound          : every ambient loop with its volume and whether it plays (zones fade as you walk).
+//   Log Ambient Sound          : every ambient loop with its volume and whether it plays, and any guard speaking.
 //   Select Next Gadget         : switches the gadget in hand (until the gadget keys of ROADMAP 2.4 exist).
 //   Log All NPC States         : ticks "Log Transitions" on every guard and civilian, so each state change is
 //                                written to the Console (for the demo).
@@ -67,8 +67,11 @@ namespace Axiom.EditorTools
             var lines = new System.Text.StringBuilder($"[AXIOM] Ambient sound (player at {player.transform.position}):");
             foreach (AudioSource source in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
             {
-                if (!source.loop || source.clip == null || !source.clip.name.StartsWith("AMB_")) continue;
-                lines.Append($"\n  {source.name}: {(source.isPlaying ? "playing" : "silent")} volume {source.volume:0.00}");
+                if (source.clip == null) continue;
+                if (source.loop && source.clip.name.StartsWith("AMB_"))
+                    lines.Append($"\n  {source.name}: {(source.isPlaying ? "playing" : "silent")} volume {source.volume:0.00}");
+                else if (source.isPlaying && source.clip.name.StartsWith("VO_")) // a guard speaking right now
+                    lines.Append($"\n  {source.transform.parent.name} says {source.clip.name}");
             }
             Debug.Log(lines.ToString());
         }
