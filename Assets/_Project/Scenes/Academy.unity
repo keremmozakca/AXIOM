@@ -5,11 +5,11 @@ OcclusionCullingSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_OcclusionBakeSettings:
-    smallestOccluder: 5
+    smallestOccluder: 2
     smallestHole: 0.25
     backfaceThreshold: 100
-  m_SceneGUID: 00000000000000000000000000000000
-  m_OcclusionCullingData: {fileID: 0}
+  m_SceneGUID: 5e9149d0aaa6dc840984f95e64c2fba5
+  m_OcclusionCullingData: {fileID: 36300000, guid: d79863186e822884394128af2977660b, type: 2}
 --- !u!104 &2
 RenderSettings:
   m_ObjectHideFlags: 0
@@ -5472,6 +5472,10 @@ PrefabInstance:
     - target: {fileID: 275942488605391727, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4878052991550729088, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 5961568492058302955, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
       propertyPath: m_Name
@@ -22253,6 +22257,10 @@ PrefabInstance:
       propertyPath: cameraTransform
       value: 
       objectReference: {fileID: 1091503219}
+    - target: {fileID: 8989605086904637313, guid: 70d5e96193b177b4da6d29e8d51a2be8, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -22506,6 +22514,10 @@ PrefabInstance:
     - target: {fileID: 275942488605391727, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4878052991550729088, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 5961568492058302955, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
       propertyPath: m_Name
@@ -53406,6 +53418,10 @@ PrefabInstance:
       propertyPath: cameraTransform
       value: 
       objectReference: {fileID: 1091503219}
+    - target: {fileID: 8989605086904637313, guid: 70d5e96193b177b4da6d29e8d51a2be8, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -60284,6 +60300,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4878052991550729088, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 5961568492058302955, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
       propertyPath: m_Name
       value: Student_Amphi_1
@@ -61412,6 +61432,10 @@ PrefabInstance:
       propertyPath: cameraTransform
       value: 
       objectReference: {fileID: 1091503219}
+    - target: {fileID: 8989605086904637313, guid: 70d5e96193b177b4da6d29e8d51a2be8, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -75269,6 +75293,10 @@ PrefabInstance:
       propertyPath: cameraTransform
       value: 
       objectReference: {fileID: 1091503219}
+    - target: {fileID: 8989605086904637313, guid: 70d5e96193b177b4da6d29e8d51a2be8, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -87344,6 +87372,10 @@ PrefabInstance:
       propertyPath: cameraTransform
       value: 
       objectReference: {fileID: 1091503219}
+    - target: {fileID: 8989605086904637313, guid: 70d5e96193b177b4da6d29e8d51a2be8, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -95791,6 +95823,10 @@ PrefabInstance:
     - target: {fileID: 275942488605391727, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4878052991550729088, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 5961568492058302955, guid: 02291c5ed94d9a94f934d54bcb992f8d, type: 3}
       propertyPath: m_Name
@@ -151751,6 +151787,10 @@ PrefabInstance:
       propertyPath: 'safePoints.Array.data[4]'
       value: 
       objectReference: {fileID: 1472724267}
+    - target: {fileID: 7136856983499290974, guid: 288cf173e7613024894261f80848de2c, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 7871861430605090046, guid: 288cf173e7613024894261f80848de2c, type: 3}
       propertyPath: m_Name
       value: Janitor_Library

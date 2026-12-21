@@ -497,3 +497,15 @@ Short dated log of what was done each session.
   Checked: 12 s at the desk after the prologue, no student changed state.
 - Not done yet: the three full playthroughs from start to escape (needs a human player; my input is too
   unreliable for a whole run).
+- Faz 4, performance. New debug tool Measure Frame Rate (5 s): average FPS, 1 % low, worst frame, plus the CPU
+  main thread and GPU frame times from ProfilerRecorder (the work of a frame without the wait for the screen; the
+  frame rate itself sits at ~60 because of a display / driver cap, not the game). Game view at 1920x1080, High:
+  every zone needs 4.8-6.0 ms CPU and 3.1-5.3 ms GPU per frame, against a 16.7 ms budget for 60 FPS (Editor
+  overhead included). The 20-35 ms worst frames line up with my own menu clicks and teleports.
+- Occlusion culling baked (setup step 26, also the last part of step 15): smallest occluder 2 m, smallest hole
+  0.25 m, ~290 KB of data, 4 s. Courtyard CPU 6.0 -> 4.8 ms and 1 % low 44 -> 53 FPS, Library 5.6 -> 5.1 ms and
+  41 -> 51 FPS; nothing visible went missing in the shots.
+- Baked lighting deliberately not done: the Laboratory blackout turns its lamps off and on at runtime (baked light
+  cannot), the frame budget is already met, and this machine's memory is too tight for lightmap baking.
+- The quality Low level (added with the settings) is there for weaker laptops. Not checked: a Windows build
+  (postponed earlier), the Unity Profiler window itself (for the README screenshot in Faz 5).
