@@ -484,3 +484,16 @@ Short dated log of what was done each session.
   Controls page opens and Back returns to the pause menu. Console clean. Not checked: the camera actually turning
   faster / inverted in play, the gamepad, the main menu's settings panel. Note for testing: my synthetic key
   presses often lose every second press, so navigation looked broken before it turned out to be the tool.
+- Faz 4, balance (first pass). Guard log lines now carry Time.time, so detection can be measured.
+  Measured (archivist, 4.4 m, dark, standing): Suspicious -> Chase in 0.96 s, exactly the formula
+  fill/s = fillRate x visibility x lerp(0.4, 2.5, 1 - distance / range). Too short to react or to use the Mesmer
+  Lens before the alarm, so GuardProfile_Concordat suspicionFillRate 0.6 -> 0.45 and suspicionDrainRate
+  0.15 -> 0.2 (a glimpse is forgotten faster). Now, standing, from 0.3 to chase: 4.4 m dark 1.28 s, 4.5 m lit
+  0.84 s (measured 0.83 s), 7 m lit 1.6 s, 12 m lit 3.0 s; crouching doubles all of them. Damage left at the GDD
+  values (pistol 10, baton 20, 0.8 s aim; player 100 HP, regen after 6 s).
+- Bug found playing: right after the prologue three Amphitheatre students noticed Lucian at his own desk and fled.
+  They are his classmates: step 17 gives the six Amphitheatre students CivilianProfile_Classmate (a copy of the
+  student profile with no suspicion fill) on their SuspicionMeter; they still hear noises and react to them.
+  Checked: 12 s at the desk after the prologue, no student changed state.
+- Not done yet: the three full playthroughs from start to escape (needs a human player; my input is too
+  unreliable for a whole run).

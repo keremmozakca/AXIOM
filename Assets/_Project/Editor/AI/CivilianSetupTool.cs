@@ -25,6 +25,7 @@ namespace Axiom.EditorTools
     {
         private const string AcademyScenePath = "Assets/_Project/Scenes/Academy.unity";
         private const string ProfilePath = "Assets/_Project/Data/Civilians/CivilianProfile_Student.asset";
+        private const string ClassmatePath = "Assets/_Project/Data/Civilians/CivilianProfile_Classmate.asset";
         private const string NoiseChannelPath = "Assets/_Project/Data/Events/NoiseChannel.asset";
         private const string AlertChannelPath = "Assets/_Project/Data/Events/GuardAlertChannel.asset";
 
@@ -96,6 +97,7 @@ namespace Axiom.EditorTools
             }
 
             CivilianProfile profile = LoadOrCreateProfile();
+            CivilianProfile classmate = ClassmateProfile(profile);
             var noise = AssetDatabase.LoadAssetAtPath<NoiseEventChannel>(NoiseChannelPath);
             var alert = AssetDatabase.LoadAssetAtPath<GuardAlertChannel>(AlertChannelPath);
             GameObject studentPrefab = CivilianPrefabBuilder.Build(CharacterModelKit.Student, profile, noise, alert);
@@ -118,6 +120,9 @@ namespace Axiom.EditorTools
                 GuardBrain[] guards = FindGuards(npcs, spec.Zone);
                 GameObject prefab = spec.Janitor ? janitorPrefab : studentCount++ % 2 == 0 ? studentPrefab : studentPrefabB;
                 Place(spec, prefab, group, route, safe, guards, target, cameraTransform);
+                // Lucian's own class: they know him, so seeing him fills no suspicion (they still hear noises).
+                if (spec.Zone == Amphi)
+                    EditorAssetUtils.Wire(group.Find(spec.Name).GetComponent<SuspicionMeter>(), ("profile", classmate));
             }
 
             CheckRoutes(level);
@@ -127,6 +132,19 @@ namespace Axiom.EditorTools
         }
 
         // GDD numbers; a civilian's suspicion fills faster than a guard's (they are jumpy), so "full" = scared.
+        // A copy of the student profile with no suspicion fill: found playing at the very start, the Amphitheatre
+        // students fled from Lucian standing at his own desk right after the prologue.
+        private static CivilianProfile ClassmateProfile(CivilianProfile student)
+        {
+            var classmate = EditorAssetUtils.LoadOrCreate<CivilianProfile>(ClassmatePath);
+            EditorUtility.CopySerialized(student, classmate);
+            classmate.name = "CivilianProfile_Classmate";
+            classmate.suspicionFillRate = 0f;
+            EditorUtility.SetDirty(classmate);
+            AssetDatabase.SaveAssets();
+            return classmate;
+        }
+
         private static CivilianProfile LoadOrCreateProfile()
         {
             bool isNew = AssetDatabase.LoadAssetAtPath<CivilianProfile>(ProfilePath) == null;

@@ -231,7 +231,7 @@ namespace Axiom.AI.Guard
         // Debug output for the demo, only when "Log Transitions" is ticked on this guard.
         public void Log(string message)
         {
-            if (logTransitions) Debug.Log($"[AXIOM] {name}: {message}", this);
+            if (logTransitions) Debug.Log($"[AXIOM] {Time.time:0.00}s {name}: {message}", this);
         }
 
         public void BroadcastAlert(Vector3 point) => radio.Broadcast(point, profile.radioRadius);
