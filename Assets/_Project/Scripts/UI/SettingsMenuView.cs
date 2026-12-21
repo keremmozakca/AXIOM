@@ -1,4 +1,5 @@
-// Settings panel: one slider per VolumeSettings channel (Master, Music, Effects, Voice) and a Back button.
+// Settings panel: one slider per VolumeSettings channel (Master, Music, Effects, Voice), the control and graphics
+// rows (PlayerOptionsRows: look sensitivity, invert Y, quality) and a Back button.
 // Opened from the pause menu and the main menu; whoever opens it listens to Closed to show itself again.
 // Moving a slider changes the mixer at once and saves the value. In the Academy it also closes itself when
 // the game is unpaused (Esc), so it never stays on screen during play.
@@ -16,6 +17,8 @@ namespace Axiom.UI
         [Tooltip("One slider per volume channel, in the same order.")]
         [SerializeField] private UnityEngine.UI.Slider[] sliders;
         [SerializeField] private TextMeshProUGUI[] valueLabels;
+        [Tooltip("Optional. Look sensitivity, invert Y and quality.")]
+        [SerializeField] private PlayerOptionsRows optionRows;
         [SerializeField] private UnityEngine.UI.Button backButton;
         [Tooltip("Optional (Academy only): closes the panel when the game stops being paused.")]
         [SerializeField] private GameStateManager gameState;
@@ -53,6 +56,7 @@ namespace Axiom.UI
                 sliders[i].SetValueWithoutNotify(value);
                 valueLabels[i].text = Percent(value);
             }
+            if (optionRows != null) optionRows.Refresh();
             isOpen = true;
             Show(true);
         }

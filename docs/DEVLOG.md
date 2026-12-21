@@ -469,3 +469,18 @@ Short dated log of what was done each session.
   the main menu. Credits added to the README.
 - Checked in Play: face to face with the archivist, the log showed "Guard_Library_Archivist says VO_Chase_95".
   Console clean. Not checked: hearing the voices, the main menu music in Play.
+- Faz 4, settings and the Controls page (setup step 12 rebuilds the pause menu, settings and main menu).
+  PlayerOptions (Data/Player): look sensitivity 0.25x..3x, invert Y and the quality level, saved in PlayerPrefs,
+  loaded by VolumeStartup in Awake; PlayerCameraLook multiplies its sensitivity and flips Y with them. The
+  settings panel has a Look slider and Invert Y / Quality buttons under the volumes (PlayerOptionsRows), in the
+  pause menu and the main menu. The pause menu now reads Resume, Settings, Controls, Restart from Checkpoint, Main
+  Menu; the Controls page (ControlsMenuView, table written by ControlsMenuBuilder from the real bindings) lists
+  every action for keys + mouse and gamepad.
+- Bug found: the Quality button could not change anything. The URP template's "Mobile" level was excluded from
+  desktop, so only one level existed there. Step 12 now allows both levels everywhere and names them Low and High
+  (High stays the default). Also the sensitivity read "1,0x" on a Turkish system; it is formatted invariantly now.
+- Checked in Play: the settings rows (keyboard: Master 100 -> 90 %, Look 1.0x -> 1.3x, Invert Y on / off,
+  Quality Low -> High with a visibly sharper image), values kept when the panel is opened again, Back, the
+  Controls page opens and Back returns to the pause menu. Console clean. Not checked: the camera actually turning
+  faster / inverted in play, the gamepad, the main menu's settings panel. Note for testing: my synthetic key
+  presses often lose every second press, so navigation looked broken before it turned out to be the tool.

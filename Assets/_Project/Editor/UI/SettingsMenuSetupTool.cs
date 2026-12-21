@@ -1,7 +1,8 @@
 // Edit-mode tool. Menu: AXIOM/Setup/12. Add Settings Menu (Academy + Main Menu).
 // For scenes built before the settings menu existed:
-//   Academy:   rebuilds UI/Menu_Canvas/PauseMenu with a Settings button and adds the SettingsMenu panel.
-//              The HUD and Game Over menu are left alone.
+//   Academy:   rebuilds UI/Menu_Canvas/PauseMenu (Resume, Settings, Controls, Restart, Main Menu), the SettingsMenu
+//              panel (volumes, look sensitivity, invert Y, quality) and the ControlsMenu page. The HUD and Game
+//              Over menu are left alone. The player's camera and the scene's VolumeStartup get PlayerOptions.
 //   Main menu: rebuilds MainMenu_Canvas (now with Settings) and adds the "Audio" object with VolumeStartup.
 // Saves both scenes and ends in Academy.unity. Safe to run again.
 using Axiom.Core;
@@ -35,18 +36,49 @@ namespace Axiom.EditorTools
                 return;
             }
 
-            foreach (string old in new[] { "PauseMenu", "SettingsMenu" })
+            foreach (string old in new[] { "PauseMenu", "SettingsMenu", "ControlsMenu" })
             {
                 Transform panel = menus.Find(old);
                 if (panel != null) Object.DestroyImmediate(panel.gameObject);
             }
             var eventSystem = UiKit.EventSystem(AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
+            SetUpQualityLevels();
             GameUiSetupTool.BuildPauseAndSettings(menus, gameState, eventSystem);
+            WireOptions();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             MainMenuSetupTool.Run(rebuild: true); // saves MainMenu.unity and reopens the Academy
-            Debug.Log("[AXIOM] Settings menu added to the pause menu and the main menu.");
+            Debug.Log("[AXIOM] Settings (volumes, look, invert Y, quality) and Controls page added; main menu rebuilt.");
+        }
+
+        // The URP template's "Mobile" level was excluded from desktop builds, so the Quality button had nothing to
+        // switch to. Both levels are allowed on every platform and named for the player: 0 Low (the lighter URP
+        // asset), 1 High (the full one, still the default).
+        public static void SetUpQualityLevels()
+        {
+            var asset = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0];
+            var so = new SerializedObject(asset);
+            SerializedProperty levels = so.FindProperty("m_QualitySettings");
+            string[] names = { "Low", "High" };
+            for (int i = 0; i < levels.arraySize && i < names.Length; i++)
+            {
+                SerializedProperty level = levels.GetArrayElementAtIndex(i);
+                level.FindPropertyRelative("name").stringValue = names[i];
+                level.FindPropertyRelative("excludedTargetPlatforms").ClearArray();
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+        }
+
+        // The camera reads the look options; VolumeStartup loads them when a scene starts (both scenes).
+        public static void WireOptions()
+        {
+            var options = SettingsMenuBuilder.LoadOrCreateOptions();
+            var look = Object.FindFirstObjectByType<Axiom.Player.PlayerCameraLook>(FindObjectsInactive.Include);
+            if (look != null) EditorAssetUtils.Wire(look, ("options", options));
+            foreach (var startup in Object.FindObjectsByType<Axiom.Audio.VolumeStartup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                EditorAssetUtils.Wire(startup, ("options", options));
         }
     }
 }

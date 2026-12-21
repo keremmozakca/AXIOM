@@ -140,20 +140,22 @@ namespace Axiom.EditorTools
             overPanel.Group.alpha = 0f;
         }
 
-        // Pause menu plus the settings panel it opens. Also used by "12. Add Settings Menu" to rebuild both.
+        // Pause menu plus the settings panel and Controls page it opens. Also used by "12. Add Settings Menu" to rebuild both.
         public static void BuildPauseAndSettings(Transform menus, GameStateManager gameState, EventSystem eventSystem)
         {
             var volume = AudioMixerBuilder.LoadOrCreateVolumeSettings(AudioMixerBuilder.LoadOrCreateMixer());
             MenuBuilder.Panel pausePanel = MenuBuilder.Build(menus, "PauseMenu", "PAUSED", UiKit.Ink, UiKit.Paper,
-                new Color(0f, 0f, 0f, 0.6f), "Resume", "Settings", "Restart from Checkpoint", "Main Menu");
+                new Color(0f, 0f, 0f, 0.6f), "Resume", "Settings", "Controls", "Restart from Checkpoint", "Main Menu");
             SettingsMenuView settings = SettingsMenuBuilder.Build(menus, volume, eventSystem, gameState,
                 new Color(0f, 0f, 0f, 0.6f));
+            ControlsMenuView controls = ControlsMenuBuilder.Build(menus, eventSystem, gameState, new Color(0f, 0f, 0f, 0.6f));
 
             var pause = pausePanel.Root.AddComponent<PauseMenuView>();
             WirePanel(pause, pausePanel, eventSystem);
             EditorAssetUtils.Wire(pause, ("gameState", gameState), ("resumeButton", pausePanel.Buttons[0]),
                 ("settingsButton", pausePanel.Buttons[1]), ("settings", settings),
-                ("checkpointButton", pausePanel.Buttons[2]), ("mainMenuButton", pausePanel.Buttons[3]));
+                ("controlsButton", pausePanel.Buttons[2]), ("controls", controls),
+                ("checkpointButton", pausePanel.Buttons[3]), ("mainMenuButton", pausePanel.Buttons[4]));
             pausePanel.Group.alpha = 0f; // hidden in edit mode too, so the Game view is clear
         }
 

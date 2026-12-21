@@ -39,7 +39,7 @@ namespace Axiom.EditorTools
             EventSystem eventSystem = UiKit.EventSystem(AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
             VolumeSettings volume = AudioMixerBuilder.LoadOrCreateVolumeSettings(AudioMixerBuilder.LoadOrCreateMixer());
             EditorAssetUtils.Wire(EditorAssetUtils.GetOrAdd<VolumeStartup>(EditorAssetUtils.FindOrCreateRoot("Audio")),
-                ("settings", volume));
+                ("settings", volume), ("options", SettingsMenuBuilder.LoadOrCreateOptions())); // the saved quality level
 
             GameObject existing = null;
             foreach (GameObject root in scene.GetRootGameObjects())
