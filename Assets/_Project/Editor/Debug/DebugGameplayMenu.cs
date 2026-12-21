@@ -8,6 +8,7 @@
 //                                fires through its own trigger (tests the arc, sparks and camera shake).
 //   Damage Player (20)         : hurts the player as a guard's bullet would (tests the hurt shake and sound).
 //   Teleport In Front Of Archivist : 5 m in front of him, facing him (tests the Mesmer Lens's eye contact).
+//   Log Ambient Sound          : every ambient loop with its volume and whether it plays (zones fade as you walk).
 //   Select Next Gadget         : switches the gadget in hand (until the gadget keys of ROADMAP 2.4 exist).
 //   Log All NPC States         : ticks "Log Transitions" on every guard and civilian, so each state change is
 //                                written to the Console (for the demo).
@@ -57,6 +58,19 @@ namespace Axiom.EditorTools
             if (carrier == null) return;
             Transform guard = carrier.transform;
             DebugTeleportMenu.Teleport(guard.position + guard.forward * 5f + Vector3.up * 0.05f, guard.eulerAngles.y + 180f);
+        }
+
+        [MenuItem("AXIOM/Debug/Log Ambient Sound")]
+        private static void LogAmbientSound()
+        {
+            var player = Object.FindFirstObjectByType<CharacterController>();
+            var lines = new System.Text.StringBuilder($"[AXIOM] Ambient sound (player at {player.transform.position}):");
+            foreach (AudioSource source in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+            {
+                if (!source.loop || source.clip == null || !source.clip.name.StartsWith("AMB_")) continue;
+                lines.Append($"\n  {source.name}: {(source.isPlaying ? "playing" : "silent")} volume {source.volume:0.00}");
+            }
+            Debug.Log(lines.ToString());
         }
 
         [MenuItem("AXIOM/Debug/Log All NPC States")]
@@ -134,6 +148,7 @@ namespace Axiom.EditorTools
         [MenuItem("AXIOM/Debug/Select Next Gadget", true)]
         [MenuItem("AXIOM/Debug/Log All NPC States", true)]
         [MenuItem("AXIOM/Debug/Teleport To Archivist", true)]
+        [MenuItem("AXIOM/Debug/Log Ambient Sound", true)]
         [MenuItem("AXIOM/Debug/Teleport In Front Of Archivist", true)]
         [MenuItem("AXIOM/Debug/Complete Current Objective", true)]
         [MenuItem("AXIOM/Debug/Knock Out Archivist", true)]

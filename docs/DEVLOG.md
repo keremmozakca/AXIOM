@@ -438,3 +438,22 @@ Short dated log of what was done each session.
   at 20 s, the actors were gone, TAKE LENZ'S LENS showed, Mesmer went 0/3 -> 3/3 and the objective moved on to
   01. Console clean. Not checked: every dialogue line on screen (the captures fell between some of them), the
   gamepad skip, a reload from a later checkpoint (prologue must not play, lens must be granted).
+
+## 2026-12-22
+
+- Faz 4, ambient sound (setup step 24, also run at the end of step 15). The five loops are synthesised by
+  Tools/Audio/synth_ambience.py (numpy; noise shaped in the frequency domain, so every loop is seamless; fixed
+  seed): night wind, stone-hall room tone, Tesla hum (50 Hz harmonics + crackle), the tower clock's tick-tock,
+  crickets. Original sounds, nothing to credit (the Freesound recordings in ASSET_PLAN need a login to download).
+  AmbientZone: a trigger box per area fades its 2D loop in and out as the player enters and leaves (room tone in
+  the Amphitheatre, Library, Laboratory; wind + crickets in the Courtyard; muffled wind in the tower, open wind on
+  the roof). 3D loops: a hum on each Tesla coil under the lab's Powered lights (silent while the power is cut), a
+  deeper one on the capacitor under its live visuals (silent once it blows), the clock tick under the clock face.
+  Debug: Log Ambient Sound (each loop, its volume, the player's position).
+- Bug found: the Amphitheatre bed never started, because the player starts inside the zone and stands still;
+  the zones now have a kinematic Rigidbody. Learned: with the Editor in the background the game does not tick, so
+  audio checks must be done with Unity in front.
+- Checked in Play (logged volumes): Amphitheatre 0.35 at the start, Courtyard wind 0.35 + crickets 0.25 after
+  arriving there, roof wind 0.55, coil / capacitor hum and clock tick playing. Console clean. Not checked: hearing
+  any of it (no audio output to me), a zone fading out when walking out through a door (debug teleports switch
+  the player's collider off and on, so they skip the exit), the hum stopping when the power is cut.
