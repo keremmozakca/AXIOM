@@ -30,34 +30,37 @@ namespace Axiom.EditorTools
             public readonly string Zone;
             public readonly string RouteName;
             public readonly float[] WaitSeconds;
+            public readonly GuardPrefabBuilder.Look Look;
 
-            public GuardSpec(string name, string zone, string routeName, float[] waitSeconds)
+            public GuardSpec(string name, string zone, string routeName, float[] waitSeconds,
+                GuardPrefabBuilder.Look look = GuardPrefabBuilder.Look.Helmet)
             {
                 Name = name;
                 Zone = zone;
                 RouteName = routeName;
                 WaitSeconds = waitSeconds;
+                Look = look;
             }
         }
 
         private static readonly GuardSpec[] Guards =
         {
-            new GuardSpec("Guard_Courtyard_A", CourtyardBuilder.RootName, "PatrolRoute_A_West", new[] { 2f, 3f, 0f, 2f }),
-            new GuardSpec("Guard_Courtyard_B", CourtyardBuilder.RootName, "PatrolRoute_B_East", new[] { 3f, 2f, 0f, 2f }),
+            new GuardSpec("Guard_Courtyard_A", CourtyardBuilder.RootName, "PatrolRoute_A_West", new[] { 2f, 3f, 0f, 2f }, GuardPrefabBuilder.Look.Greatcoat),
+            new GuardSpec("Guard_Courtyard_B", CourtyardBuilder.RootName, "PatrolRoute_B_East", new[] { 3f, 2f, 0f, 2f }, GuardPrefabBuilder.Look.Greatcoat),
             // REDESIGN_PLAN §8.3: the main block, the theatre, the tower's yard and the Service Walk.
             new GuardSpec("Guard_EastCorridor", MainBlockBuilder.RootName, "PatrolRoute_EastCorridor", new[] { 4f, 4f }),
-            new GuardSpec("Guard_GrandCorridor", MainBlockBuilder.RootName, "PatrolRoute_GrandCorridor", new[] { 3f, 3f }),
-            new GuardSpec(MeetingOfficerName, MainBlockBuilder.RootName, "PatrolRoute_Meeting", new[] { 8f, 8f }),
-            new GuardSpec("Guard_Theatre", TheatreBuilder.RootName, "PatrolRoute_Theatre", new[] { 3f, 2f, 4f, 0f }),
-            new GuardSpec("Guard_Courtyard_Tower", CourtyardBuilder.RootName, "PatrolRoute_C_Tower", new[] { 2f, 2f, 2f, 2f }),
-            new GuardSpec("Guard_ServiceWalk", ServiceWalkBuilder.RootName, "PatrolRoute_ServiceWalk", new[] { 4f, 4f }),
+            new GuardSpec("Guard_GrandCorridor", MainBlockBuilder.RootName, "PatrolRoute_GrandCorridor", new[] { 3f, 3f }, GuardPrefabBuilder.Look.Lantern),
+            new GuardSpec(MeetingOfficerName, MainBlockBuilder.RootName, "PatrolRoute_Meeting", new[] { 8f, 8f }, GuardPrefabBuilder.Look.Officer),
+            new GuardSpec("Guard_Theatre", TheatreBuilder.RootName, "PatrolRoute_Theatre", new[] { 3f, 2f, 4f, 0f }, GuardPrefabBuilder.Look.Lantern),
+            new GuardSpec("Guard_Courtyard_Tower", CourtyardBuilder.RootName, "PatrolRoute_C_Tower", new[] { 2f, 2f, 2f, 2f }, GuardPrefabBuilder.Look.Greatcoat),
+            new GuardSpec("Guard_ServiceWalk", ServiceWalkBuilder.RootName, "PatrolRoute_ServiceWalk", new[] { 4f, 4f }, GuardPrefabBuilder.Look.Greatcoat),
             new GuardSpec("Guard_Library_Hall", LibraryBuilder.RootName, "PatrolRoute_Hall", new[] { 3f, 2f, 3f, 2f }),
             new GuardSpec(ArchivistName, LibraryBuilder.RootName, "PatrolRoute_Gallery", new[] { 3f, 0f, 3f, 0f }),
             new GuardSpec(LabWestName, LabBuilder.RootName, "PatrolRoute_LabWest", new[] { 3f, 2f, 0f, 3f }),
             new GuardSpec(LabEastName, LabBuilder.RootName, "PatrolRoute_LabEast", new[] { 2f, 3f, 2f, 0f }),
             new GuardSpec("Guard_Lab_Capacitor", LabBuilder.RootName, "PatrolRoute_Capacitor", new[] { 3f, 2f, 3f, 2f }),
             new GuardSpec("Guard_Tower_Ground", TowerBuilder.RootName, "PatrolRoute_TowerGround", new[] { 3f, 2f, 3f, 2f }),
-            new GuardSpec("Guard_Tower_Gallery", TowerBuilder.RootName, "PatrolRoute_TowerGallery", new[] { 2f, 4f, 0f, 3f }),
+            new GuardSpec("Guard_Tower_Gallery", TowerBuilder.RootName, "PatrolRoute_TowerGallery", new[] { 2f, 4f, 0f, 3f }, GuardPrefabBuilder.Look.Officer),
         };
 
         public const string ArchivistName = "Guard_Library_Archivist"; // carries the archive key
@@ -85,7 +88,9 @@ namespace Axiom.EditorTools
             if (target == null) return;
 
             Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
-            GameObject prefab = GuardPrefabBuilder.Build(profile, noiseChannel, alertChannel);
+            var prefabs = new System.Collections.Generic.Dictionary<GuardPrefabBuilder.Look, GameObject>();
+            foreach (GuardPrefabBuilder.Look look in System.Enum.GetValues(typeof(GuardPrefabBuilder.Look)))
+                prefabs[look] = GuardPrefabBuilder.Build(look, profile, noiseChannel, alertChannel);
             Transform npcs = EditorAssetUtils.FindOrCreateRoot("NPCs").transform;
 
             foreach (GuardSpec spec in Guards)
@@ -97,7 +102,7 @@ namespace Axiom.EditorTools
                     continue;
                 }
                 PatrolRoute route = SetUpRoute(routeTransform, spec.WaitSeconds);
-                PlaceGuard(spec.Name, prefab, npcs, route, target);
+                PlaceGuard(spec.Name, prefabs[spec.Look], npcs, route, target);
             }
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -151,6 +156,12 @@ namespace Axiom.EditorTools
         private static void PlaceGuard(string name, GameObject prefab, Transform parent, PatrolRoute route, StealthTarget target)
         {
             Transform existing = parent.Find(name);
+            // A guard who changed clothes comes from another prefab: replace him (the later setup steps wire him again).
+            if (existing != null && PrefabUtility.GetCorrespondingObjectFromSource(existing.gameObject) != prefab)
+            {
+                Object.DestroyImmediate(existing.gameObject);
+                existing = null;
+            }
             GameObject guard = existing != null
                 ? existing.gameObject
                 : (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);

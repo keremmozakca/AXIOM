@@ -55,8 +55,9 @@ namespace Axiom.EditorTools
         // saved in Art/Models/Generated.
         // skipUnlisted: pieces with no entry in materials are left off (Kessler wears the guard set without the baton).
         // groupName: the child that holds the pieces (the player has two: "Costume" for AXIOM, "Costume_Student").
+        // append: keeps the pieces already on the character (a suit from one file, trousers from another).
         public static int Dress(Animator model, string costumePath, Dictionary<string, Material> materials, bool skipUnlisted = false,
-            string groupName = GroupName)
+            string groupName = GroupName, bool append = false)
         {
             ConfigureImporter(costumePath);
             var costume = AssetDatabase.LoadAssetAtPath<GameObject>(costumePath);
@@ -68,9 +69,9 @@ namespace Axiom.EditorTools
 
             Transform root = model.transform;
             Transform old = root.Find(groupName);
-            if (old != null) Object.DestroyImmediate(old.gameObject);
+            if (old != null && !append) Object.DestroyImmediate(old.gameObject);
             Dictionary<string, Transform> bones = BoneMap(root);
-            var group = new GameObject(groupName) { layer = root.gameObject.layer };
+            GameObject group = append && old != null ? old.gameObject : new GameObject(groupName) { layer = root.gameObject.layer };
             group.transform.SetParent(root, false);
 
             var temp = (GameObject)Object.Instantiate(costume);
@@ -108,6 +109,15 @@ namespace Axiom.EditorTools
             }
             AssetDatabase.SaveAssets();
             return count;
+        }
+
+        // Dressed characters show only the skin that their clothes leave free (the SKIN_ piece: head, hands, shins), so the
+        // whole body is switched off: nothing can poke through the cloth.
+        public static void HideBody(Animator model)
+        {
+            foreach (SkinnedMeshRenderer body in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (body.transform.parent == model.transform && body.name.StartsWith("Super", System.StringComparison.OrdinalIgnoreCase))
+                    body.enabled = false;
         }
 
         // A copy of the piece's mesh with its vertices in the new renderer's space and bind poses from the model's bones.
@@ -214,6 +224,15 @@ namespace Axiom.EditorTools
             material.SetFloat("_Metallic", metallic);
             material.SetFloat("_Smoothness", smoothness);
             EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        // Cloth that is one layer thick (open jackets, skirts, coat tails): drawn from both sides.
+        internal static Material Cloth(string name, Color colour, float smoothness = 0.08f)
+        {
+            Material material = Lit(name, colour, 0f, smoothness);
+            material.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            material.doubleSidedGI = true;
             return material;
         }
 

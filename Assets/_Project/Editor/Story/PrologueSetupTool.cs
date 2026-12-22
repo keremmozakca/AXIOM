@@ -84,9 +84,9 @@ namespace Axiom.EditorTools
             int npc = LayerMask.NameToLayer("NPC");
             var cast = new PrologueTimelineBuilder.Cast
             {
-                lenz = Actor(root, "Lenz", CharacterModelKit.Student, CostumeLooks.DressLenz, new Vector3(0f, -2.5f, 2f), 0f, npc, true),
-                kessler = Actor(root, "Kessler", CharacterModelKit.Guard, CostumeLooks.DressKessler, new Vector3(0f, 0f, 22.5f), 180f, npc, false),
-                escort = Actor(root, "Escort", CharacterModelKit.Guard, CostumeLooks.DressGuard, new Vector3(0.8f, 0f, 23.3f), 180f, npc, false),
+                lenz = Actor(root, "Lenz", CharacterModelKit.Professor, FacultyLooks.DressLenz, new Vector3(0f, -2.5f, 2f), 0f, npc, true),
+                kessler = Actor(root, "Kessler", CharacterModelKit.Guard, OfficerLooks.DressKessler, new Vector3(0f, 0f, 22.5f), 180f, npc, false),
+                escort = Actor(root, "Escort", CharacterModelKit.Guard, OfficerLooks.DressGreatcoat, new Vector3(0.8f, 0f, 23.3f), 180f, npc, false),
                 camLecture = CutCamera(root, "Cam_Lecture", new Vector3(0f, 0.6f, 13f), new Vector3(0f, -1.3f, 2f)),
                 camBoard = CutCamera(root, "Cam_Board", new Vector3(0f, -0.6f, 6.5f), new Vector3(0f, 0.4f, 0.1f)),
                 camDoor = CutCamera(root, "Cam_Door", new Vector3(0f, -1.0f, 5f), new Vector3(0f, 1.0f, 19.5f)),
@@ -126,7 +126,7 @@ namespace Axiom.EditorTools
         }
 
         private static GameObject Actor(Transform parent, string name, CharacterModelKit.CharacterLook look,
-            System.Func<Animator, int> dress, Vector3 position, float yaw, int layer, bool active)
+            System.Action<Animator> dress, Vector3 position, float yaw, int layer, bool active)
         {
             var root = new GameObject(name) { layer = layer };
             root.transform.SetParent(parent, false);

@@ -32,7 +32,7 @@ namespace Axiom.EditorTools
         {
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Art/Animations/Controllers"))
                 AssetDatabase.CreateFolder("Assets/_Project/Art/Animations", "Controllers");
-            return BuildPlayer(movement) && BuildGuard(guard);
+            return BuildPlayer(movement) && BuildGuard(guard, GuardControllerPath);
         }
 
         private static bool BuildPlayer(PlayerMovementSettings movement)
@@ -82,9 +82,9 @@ namespace Axiom.EditorTools
             return true;
         }
 
-        private static bool BuildGuard(GuardProfile guard)
+        internal static bool BuildGuard(GuardProfile guard, string path)
         {
-            AnimatorController controller = CreateController(GuardControllerPath);
+            AnimatorController controller = CreateController(path);
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
             controller.AddParameter("KnockedOut", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("Recover", AnimatorControllerParameterType.Trigger);
@@ -108,13 +108,13 @@ namespace Axiom.EditorTools
             return true;
         }
 
-        private static AnimatorController CreateController(string path)
+        internal static AnimatorController CreateController(string path)
         {
             if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path) != null) AssetDatabase.DeleteAsset(path);
             return AnimatorController.CreateAnimatorControllerAtPath(path);
         }
 
-        private static AnimatorState AddBlendState(AnimatorController controller, string name, float maxGameplaySpeed,
+        internal static AnimatorState AddBlendState(AnimatorController controller, string name, float maxGameplaySpeed,
             params (string clip, float speed)[] motions)
         {
             AnimatorState state = controller.CreateBlendTreeInController(name, out BlendTree tree, 0);
@@ -140,7 +140,7 @@ namespace Axiom.EditorTools
             return state;
         }
 
-        private static AnimatorState AddClipState(AnimatorController controller, string name, string clipName)
+        internal static AnimatorState AddClipState(AnimatorController controller, string name, string clipName)
         {
             AnimationClip clip = CharacterAnimationImport.LoadClip(clipName);
             if (clip == null) return null;
@@ -149,7 +149,7 @@ namespace Axiom.EditorTools
             return state;
         }
 
-        private static void Connect(AnimatorState from, AnimatorState to, float duration,
+        internal static void Connect(AnimatorState from, AnimatorState to, float duration,
             params (AnimatorConditionMode mode, string parameter)[] conditions)
         {
             AnimatorStateTransition transition = from.AddTransition(to);
@@ -159,7 +159,7 @@ namespace Axiom.EditorTools
                 transition.AddCondition(mode, 0f, parameter);
         }
 
-        private static void Save(AnimatorController controller)
+        internal static void Save(AnimatorController controller)
         {
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();

@@ -69,7 +69,7 @@ namespace Axiom.EditorTools
             AgainstWall(g, "PROP_Bookshelf", Shelf, new Vector3(19.6f, 0.8f, 8f), Vector3.back, fit: true);
             AgainstWall(g, "PROP_Bookshelf", Shelf, new Vector3(22.6f, 0.8f, 8f), Vector3.back, fit: true);
             Stand(g, "PROP_ProfessorDesk", Desk, new Vector3(22.6f, 0f, 8f), -90f);
-            Stand(g, "PROP_Chair_Wood", Chair, new Vector3(23.75f, 0f, 8f), -90f);
+            PropKit.Place(g, "PROP_Chair_Wood", new Vector3(23.8f, 0f, 8f), -90f); // Prof. Vale sits here: no collider
             Stand(g, "PROP_Chair_Wood", Chair, new Vector3(21f, 0f, 8.7f), 100f);
             PropKit.OnWall(g, "PROP_Chalkboard_Small", new Vector3(21.5f, 1.2f, 9.5f), Vector3.forward);
             AgainstWall(g, "PROP_Radiator", Radiator, new Vector3(18.8f, 0.8f, 9.5f), Vector3.forward);

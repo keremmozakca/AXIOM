@@ -15,7 +15,13 @@ namespace Axiom.EditorTools
 {
     public static class GuardPrefabBuilder
     {
-        public const string PrefabPath = "Assets/_Project/Prefabs/Characters/Guard_Concordat.prefab";
+        // The looks of R5 (REDESIGN_PLAN §7, OfficerLooks). Same AI, same body, different clothes; the lantern bearers also
+        // carry a light. Each look is its own prefab: Guard_Concordat (Helmet), Guard_Concordat_Greatcoat, ...
+        public enum Look { Helmet, Greatcoat, Officer, Lantern }
+
+        private static string PrefabPath(Look look) =>
+            $"Assets/_Project/Prefabs/Characters/Guard_Concordat{(look == Look.Helmet ? "" : "_" + look)}.prefab";
+
         private const string BodyMaterialPath = "Assets/_Project/Art/Materials/M_Placeholder_Guard.mat";
         private const string VisorMaterialPath = "Assets/_Project/Art/Materials/M_Placeholder_GuardVisor.mat";
 
@@ -23,7 +29,7 @@ namespace Axiom.EditorTools
         private const float Radius = 0.35f;
         private const float EyeHeight = 1.65f;
 
-        public static GameObject Build(GuardProfile profile, NoiseEventChannel noiseChannel, GuardAlertChannel alertChannel)
+        public static GameObject Build(Look look, GuardProfile profile, NoiseEventChannel noiseChannel, GuardAlertChannel alertChannel)
         {
             int npcLayer = LayerMask.NameToLayer("NPC");
             var root = new GameObject("Guard_Concordat") { layer = npcLayer };
@@ -32,7 +38,9 @@ namespace Axiom.EditorTools
                 // The animated body once "8. Build Animated Characters" has set up the art, otherwise a capsule.
                 Animator animator = CharacterModelKit.AddModel(root.transform, CharacterModelKit.Guard, npcLayer);
                 if (animator == null) AddPlaceholderBody(root.transform, npcLayer);
-                else CostumeLooks.DressGuard(animator); // helmet, boots, belt, armband, baton, pistol (ROADMAP 3.2)
+                else if (look == Look.Helmet) CostumeLooks.DressGuard(animator); // helmet, boots, belt, armband, baton, pistol
+                else if (look == Look.Officer) OfficerLooks.DressOfficer(animator);
+                else OfficerLooks.DressGreatcoat(animator);
                 Transform eye = new GameObject("Eye").transform;
                 eye.SetParent(root.transform, false);
                 eye.localPosition = new Vector3(0f, EyeHeight, 0.12f);
@@ -96,8 +104,9 @@ namespace Axiom.EditorTools
                     EditorAssetUtils.Wire(navAnimator, ("agent", agent), ("animator", animator));
                 }
 
+                if (look == Look.Lantern && animator != null) OfficerLooks.GiveLantern(animator, brain, profile);
                 SuspicionIndicatorBuilder.Build(root.transform, suspicion, brain);
-                return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+                return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath(look));
             }
             finally
             {

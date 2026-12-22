@@ -17,6 +17,8 @@ namespace Axiom.EditorTools
     {
         public const string BaseModelPath = "Assets/_Project/Art/Models/Characters/Base/Superhero_Male_FullBody.fbx";
         public const string BodyNormalMapPath = "Assets/_Project/Art/Models/Characters/Base/Textures/T_Superhero_Male_Normal.png";
+        public const string FemaleModelPath = "Assets/_Project/Art/Models/Characters/Base/Superhero_Female_FullBody.fbx";
+        public const string FemaleNormalMapPath = "Assets/_Project/Art/Models/Characters/Base/Textures/T_Superhero_Female_Normal.png";
         private const string Ual1Path = "Assets/_Project/Art/Animations/Quaternius/UAL1_Standard.fbx";
         private const string Ual2Path = "Assets/_Project/Art/Animations/Quaternius/UAL2_Standard.fbx";
 
@@ -35,9 +37,18 @@ namespace Axiom.EditorTools
 
         public static bool Run()
         {
-            if (!ConfigureBaseModel()) return false;
+            if (!ConfigureBaseModel(BaseModelPath) || !ConfigureBaseModel(FemaleModelPath)) return false;
             ConfigureNormalMap(BodyNormalMapPath);
+            ConfigureNormalMap(FemaleNormalMapPath);
             return ConfigureClipLibrary(Ual1Path, Ual1Clips) && ConfigureClipLibrary(Ual2Path, Ual2Clips);
+        }
+
+        // The female body (R5) came later than the rest: set it up the first time a character needs it.
+        public static void EnsureFemaleBody()
+        {
+            if (AssetImporter.GetAtPath(FemaleModelPath) is ModelImporter importer && importer.animationType != ModelImporterAnimationType.Human)
+                ConfigureBaseModel(FemaleModelPath);
+            ConfigureNormalMap(FemaleNormalMapPath);
         }
 
         // Finds an imported clip by name in either library. Returns null (and logs) if it is missing.
@@ -53,16 +64,16 @@ namespace Axiom.EditorTools
             return null;
         }
 
-        private static bool ConfigureBaseModel()
+        private static bool ConfigureBaseModel(string path)
         {
-            ModelImporter importer = GetModelImporter(BaseModelPath);
+            ModelImporter importer = GetModelImporter(path);
             if (importer == null) return false;
             importer.animationType = ModelImporterAnimationType.Human;
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             importer.importAnimation = false;
             importer.materialImportMode = ModelImporterMaterialImportMode.None; // our own URP materials are assigned
             importer.SaveAndReimport();
-            return CheckAvatar(BaseModelPath);
+            return CheckAvatar(path);
         }
 
         private static bool ConfigureClipLibrary(string path, string[] wanted)

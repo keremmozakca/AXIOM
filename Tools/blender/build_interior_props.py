@@ -817,7 +817,21 @@ def loose_papers():
     return p.done()
 
 
-MODULES = [wall_gas_lamp, chandelier, chandelier_rod, street_gas_lamp, torch_stand, notice_board, banner, wall_map, chalkboard,
+def hand_lantern():
+    """The guards' gas lantern (R5). Origin = the grip in the hand; it hangs 0.42 m below, the light is 0.3 m down."""
+    p = Prop("HandLantern")
+    p.tube([(-0.075, 0, -0.17), (-0.08, 0, -0.08), (-0.045, 0, -0.012), (0.045, 0, -0.012), (0.08, 0, -0.08), (0.075, 0, -0.17)], 0.005, "Iron", 5)
+    p.lathe([(0.012, -0.05), (0.013, 0.05)], (0, 0, -0.012), "DarkWood", 8, (0, 90, 0))
+    p.lathe([(0.012, 0), (0.05, -0.02), (0.075, -0.045), (0.08, -0.065), (0.06, -0.066)], (0, 0, -0.14), "Iron", 10)
+    p.lathe([(0.052, 0), (0.062, 0.07), (0.052, 0.14)], (0, 0, -0.35), "LampGlass", 10)
+    for i in range(4):
+        a = math.radians(45 + 90 * i)
+        p.tube([(math.cos(a) * 0.07, math.sin(a) * 0.07, -0.205), (math.cos(a) * 0.07, math.sin(a) * 0.07, -0.36)], 0.004, "Iron", 4)
+    p.lathe([(0.0, 0), (0.078, 0), (0.078, 0.04), (0.055, 0.055)], (0, 0, -0.405), "Brass", 10)
+    return p.done()
+
+
+MODULES = [hand_lantern, wall_gas_lamp, chandelier, chandelier_rod, street_gas_lamp, torch_stand, notice_board, banner, wall_map, chalkboard,
            radiator, fireplace, bust_plinth, display_case_instruments, vitrine_radium, bench, chair, professor_desk,
            globe_stand, filing_cabinet, meeting_table, bunk_bed, wardrobe, wardrobe_cloak, trunk, carpet_runner,
            loose_papers] + [(lambda i=i: portrait(i)) for i in range(8)]
