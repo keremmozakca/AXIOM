@@ -562,6 +562,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Guard.HangingLantern
   brain: {fileID: 1187713861993552528}
   flame: {fileID: 3426212406681898919}
+  tipHeight: 0.4
 --- !u!1 &2769477011029753445
 GameObject:
   m_ObjectHideFlags: 0

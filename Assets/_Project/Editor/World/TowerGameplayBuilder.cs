@@ -42,7 +42,7 @@ namespace Axiom.EditorTools
                 new WorldPropsBuilder.DoorSpec(new Vector3(2.4f, 3.3f, 0.3f), "Concordat", new Vector3(0f, -3.5f, 0f), 3f, 16f, true),
                 manager, o.OpensDoor, noise);
             ObjectiveSetupTool.Trigger(gameplay, "ObjectiveTrigger_EnterTower", TowerBuilder.EntranceLocal + new Vector3(0f, 1.2f, 1.6f),
-                new Vector3(3f, 2.4f, 1.2f), manager, o.EnterTower);
+                new Vector3(10f, 2.4f, 1.2f), manager, o.EnterTower);
 
             // Plans table (first gallery, north band).
             var plansRoot = new GameObject("HeliosPlans");

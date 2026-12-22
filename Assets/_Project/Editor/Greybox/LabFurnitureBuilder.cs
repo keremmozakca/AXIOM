@@ -24,7 +24,7 @@ namespace Axiom.EditorTools
             Bench(group, "Bench_Centre", new Vector3(4f, 0f, 113f), new Vector3(3.2f, 0.9f, 1.2f));
             Bench(group, "Bench_NW", new Vector3(-4f, 0f, 117.6f), new Vector3(3.2f, 0.9f, 1f));
             Bench(group, "Bench_NE", new Vector3(12f, 0f, 117.6f), new Vector3(3.2f, 0.9f, 1f));
-            Bench(group, "Bench_Capacitor", new Vector3(11.2f, 0f, 125f), new Vector3(1.2f, 0.9f, 3f));
+            Bench(group, "Bench_Capacitor", new Vector3(11.2f, 0f, 122f), new Vector3(1.2f, 0.9f, 3f));
 
             foreach (float z in new[] { 104f, 116f }) Cabinet(group, $"Cabinet_W_{z:0}", new Vector3(-7.5f, 0f, z), 1f);
             foreach (float z in new[] { 104f, 108f, 112f }) Cabinet(group, $"Cabinet_E_{z:0}", new Vector3(15.5f, 0f, z), -1f);
