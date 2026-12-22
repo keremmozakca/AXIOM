@@ -4,7 +4,7 @@ Tarih: 22 Aralık 2026. Teslim: 28 Aralık 2026.
 Yeri: `REDESIGN_PLAN.md` R1–R5 bitti → **bu plan (I1–I12, P1–P4)** → R6 (dondurma, build, README, video) → teslim.
 
 Bu belge, istenen geliştirmelerin sırasını ve her birinin ayrıntısını tutar. Bulgular **kod okunarak** çıkarıldı;
-oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
+I1 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
 
 ---
 
@@ -16,7 +16,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 
 | # | Konu | Boy | Ana rubrik maddesi |
 | --- | --- | --- | --- |
-| **I1** [Z] | Baştan sona ilk tam oynanış ve bulunan hataların düzeltilmesi | M | Core loop, Stability |
+| **I1** [Z] ✔ | Baştan sona ilk tam oynanış ve bulunan hataların düzeltilmesi | M | Core loop, Stability |
 | **I2** [Z] | Muhafız algısı: yeni görüş formülü, yakın çevre, ışık | M | NPC AI (25) |
 | **I3** [Z] | Muhafız davranışı: nöbet yerleri, anlamlı bakış, toplantı salonu, tepki | L | NPC AI (25) |
 | **I4** [Z] | Görünen silahlar ve inandırıcı çatışma | L | Animation (8), NPC AI |
@@ -85,6 +85,31 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 
 **Bitti sayılır:** Ana menüden zafer ekranına kesintisiz bir tur; 7 checkpoint'ten dönüş çalışıyor; Console temiz.
 **Sen:** En az bir turu kendin oyna. Benim göremeyeceğim his sorunlarını en iyi sen fark edersin.
+
+**Sonuç (22 Aralık): bitti.** Oyunu insan değil, sanal gamepad kullanan bir test pilotu oynadı (`AXIOM/Debug/Autoplay`).
+Pilot haritayı bilir, prologu atlar ve panik yapmaz; süreler bir oyuncunun süresi değildir.
+
+| Test | Sonuç |
+| --- | --- |
+| Ana menü → Start → zafer, tek seferde | 261 sn, 0 ölüm, 80 hasar, istisna ve hata yok |
+| 7 checkpoint'te ölüp dönme, kulede ana menüden Continue | 7 / 7, doğma noktasına en çok 1,5 m |
+| Yedi kapıdan geçiş (`Check Paths Through Doors`) | 7 / 7 (öncesinde servis kapısı kapalıydı) |
+| Arama, hoca sinmesi, sahne içinde duraklatma (`Check Search, Cowering And Pause`) | 10 / 10 |
+
+Oynarken bulunup düzeltilenler (yukarıdaki dört bulguya ek):
+
+- Kondansatör salonundaki tezgâh servis kapısının önünü kapatıyordu; görevin istediği yol yürünemiyordu.
+- Kule ve kütüphane checkpoint kutuları dardı; merdivene yandan giden oyuncu kaydı kaçırıyordu.
+- Prolog ya da maske anında duraklatıp devam etmek kontrolü erken geri veriyordu.
+- Prolog sırasında sahneden çıkmak Console'a hata yazıyordu.
+
+Durdurmayan bulgular, düzeltileceği madde:
+
+- **I3:** Temiz turda servis yolu muhafızı kütüphane görevi sırasında pilotun karşısına çıktı; nedeni (telsiz?) incelenmedi.
+- **I7:** Arşivci oyunun en zor yeri; koşarak oynayan pilot kütüphaneyi geçemedi.
+- **P4:** Merdiven rampalarının yan kenarına sürtünen oyuncu ~2 sn takılıyor (kütüphane batı, kule alt merdivenleri).
+- **P4:** AXIOM'un lacivert bedeni uyluklarda pantolondan taşıyor.
+- **I9:** Zafer sayfasında damganın altındaki açıklama yazısı damgayla üst üste biniyor.
 
 ### I2 — Muhafız algısı
 

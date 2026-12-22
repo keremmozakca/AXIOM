@@ -643,3 +643,13 @@ Short dated log of what was done each session.
   (Perfection Cycle), before R6. Found by reading the code, still to be confirmed in Play: a search after a noise uses
   (0, 0, 0) when the guard never saw the player; the professors' cower thresholds are reversed (15 m in, 6 m out);
   crouching (1.4 m/s) is slower than a patrolling guard (1.6 m/s); no Volta pickups; no alert level on the HUD.
+- I1, first complete playthrough. New Editor test tool `AXIOM/Debug/Autoplay`: a virtual gamepad plays the real game
+  (walking, stealth, gadgets, interaction, menus) and logs time, sightings, damage and deaths per objective.
+- Fixed: guards search around the last thing they saw or heard (it was the world origin if they never saw the player) and
+  only at points a short walk away (`NavPaths`); professors keep cowering until AXIOM is 18 m away; crouching is 2 m/s, so
+  a walking guard can be caught from behind; pausing in the prologue or the mask moment no longer returns the controls
+  early; no error when the scene is left during the prologue; the workbench that blocked the service door moved; the
+  Library and Clock Tower checkpoints are as wide as their halls.
+- Checked in Play: main menu to victory in one run (261 s, no death, no errors); restart at all seven checkpoints plus
+  Continue from the main menu; paths through all seven doors; search, cowering and pausing (10 of 10 checks).
+- Not checked: a person playing. The pilot knows the map and skips the prologue, so its times say nothing about difficulty.
