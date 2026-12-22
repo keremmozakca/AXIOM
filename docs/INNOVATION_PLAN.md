@@ -4,7 +4,7 @@ Tarih: 22 Aralık 2026. Teslim: 28 Aralık 2026.
 Yeri: `REDESIGN_PLAN.md` R1–R5 bitti → **bu plan (I1–I12, P1–P4)** → R6 (dondurma, build, README, video) → teslim.
 
 Bu belge, istenen geliştirmelerin sırasını ve her birinin ayrıntısını tutar. Bulgular **kod okunarak** çıkarıldı;
-I1–I4 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
+I1–I5 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
 
 ---
 
@@ -20,7 +20,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **I2** [Z] ✔ | Muhafız algısı: yeni görüş formülü, yakın çevre, ışık | M | NPC AI (25) |
 | **I3** [Z] ✔ | Muhafız davranışı: nöbet yerleri, anlamlı bakış, toplantı salonu, tepki | L | NPC AI (25) |
 | **I4** [Z] ✔ | Görünen silahlar ve inandırıcı çatışma | L | Animation (8), NPC AI |
-| **I5** [Z] | Bayıltma ve aletler: Rezonatör, Volta, Mesmer | L | 3D physics (8), Animation |
+| **I5** [Z] ✔ | Bayıltma ve aletler: Rezonatör, Volta, Mesmer | L | 3D physics (8), Animation |
 | **I6** [Z] | Sivil mantığı: ihbar, kaçış, panik, çevreye tepki | M | NPC AI (25) |
 | **I7** [Z] | Zorluk seviyeleri: Easy / Normal / Hard + denge | M | Core loop (10) |
 | **I8** [Z] | Dil altyapısı: bütün metinler tek tabloda | M | Code architecture (7), UI |
@@ -293,6 +293,36 @@ hizalanmıyor; sersemlemiş ya da uyuyan muhafız yerdeyken bile "arkasında" du
 
 **Bitti sayılır:** Her alet için bir oynanış testi: o alet kullanılarak geçilen, kullanılmadan belirgin şekilde zor olan
 bir an vardır. Yürüyen muhafız arkadan yakalanabilir.
+
+**Sonuç (23 Aralık): bitti.** Modeller: `Tools/blender/build_gadgets.py` (diyapazon, cam ve bobinli tuzak, taşıma çantası).
+Ölçümler Play'de, gerçek gamepad girdisiyle yapıldı.
+
+| Test | Alet olmadan | Aletle |
+| --- | --- | --- |
+| Rezonatör, avlu, vinç nöbetçisi | saat kulesine giden yolun %44'ünü görüyor | atıştan sonraki 10 sn'de %5; 32 sn sonra postasında |
+| Volta, laboratuvar, doğu muhafızı | önden bayıltılamaz | tuzağa basar, 6 m uzaktan **yürüyerek** 3 sn'de ulaşılıp önden bayıltılır |
+| Mesmer, büyük koridor, fenerli muhafız 8 m önde | 5,7 sn sonra kovalıyor | 20 sn uyuyor, AXIOM yanından ayakta geçiyor |
+
+| Denetim | Sonuç |
+| --- | --- |
+| Bayıltma (`Check Takedown`): yürüyen muhafız arkadan, darbe 0,35 sn, yerdeki muhafız önden, duvar arkasından yok | 6 / 6 |
+| Mesmer (`Check Mesmer`): yavaşlama, neden yazıları, uyuyan yolu kapatmıyor, arkadaşı uyandırıyor | 6 / 6 |
+| Sivile "Unut" (`Check Mesmer on Students`), kütüphanede üç öğrenci | 3 / 3 |
+| İpuçları ve 6 yedek çanta (`Check Gadget Hints and Spares`) | 7 / 7 |
+| I2 davranış, I3 ekip, I4 silah denetimleri | 13 / 13, 5 / 5, 20 / 20 |
+| Tam tur | zafer 328 sn, uyarı ve hata yok, **1 ölüm** (kütüphane, arşiv anahtarı); önceki turda 365 sn, 2 ölüm |
+
+Plandan farklar:
+
+- Volta en çok 3 taşınır (başlangıç 2). Yedekler: rezonatör avluda 2, kütüphanede 1, kulede 1; Volta laboratuvardan önce 1, kulede 1.
+- Bayıltılan muhafız darbeyle 0,6 m öne itilir; yoksa düşme klibi onu oyuncunun üstüne düşürüyordu.
+- Ne bayıltma ne de Volta yerleştirme artık duvarın arkasından çalışıyor (okurken bulundu).
+- Yüksek bir kasanın üstüne düşen rezonatörü kimse duymuyordu (testte bulundu). Ses artık yanındaki zeminden sayılıyor.
+- Yatan muhafızın görünmez, ayakta duran çarpışma kapsülü yolu kapatıyordu (I3'te merdivende görülmüştü). Yatarken kapanıyor.
+- Mesmer dar yerde işlemiyordu: kamera sıkışınca hedef ekranın kenarında kalıyor. 4 m'den yakındakiler için sınır 20° yerine 50°.
+
+Açık kalan: sıkışık kamera durumu düzeltildi ama o an yeniden üretilip ölçülmedi. İpucu yazıları yalnızca klavye ve fare tuşlarını gösteriyor (**I9**). Uyandıran muhafızın "Hey! On your feet!" sözü
+henüz seslendirilmedi (**P1**).
 
 ### I6 — Sivil mantığı
 

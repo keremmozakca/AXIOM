@@ -135,9 +135,9 @@ Kontroller oyun içinde iki yerde anlatılır: prologdaki derste kara tahta üze
 
 | Alet | Öğrenildiği ders | Nasıl çalışır | Başlangıç değerleri | Rubrikteki karşılığı |
 | --- | --- | --- | --- | --- |
-| **Akustik Rezonatör** | Fizik: ses ve rezonans | Nişan alınır, fırlatma yayı çizilir, Rigidbody olarak atılır. Çarptığında çınlar ve bir ses olayı yayar. | 3 şarj, 12 m ses yarıçapı, 2 sn çınlama | Duyma algısı, fırlatılabilir nesne, Rigidbody |
-| **Volta Tuzağı** | Elektromanyetizma | Yere kurulur. Tetikleyiciye giren muhafızı sersemletir. Kilitli bir kapı paneline takılırsa kapıyı açar. | 2 şarj, 5 sn sersemletme, 1,5 m tetik yarıçapı | Trigger, Stunned durumu, switch etkileşimi |
-| **Mesmer Lensi** (Geass karşılığı) | Optik + “nöral rezonans” | Hedefle göz teması gerekir: muhafız seni görüyor olmalı ama henüz alarm vermemiş olmalı. Tek bir emir verilir: *Şurada ara*, *Kapıyı aç*, *Unut ve uyu*. **Her NPC’ye yalnızca bir kez işler.** | 3 kullanım, 15 m menzil, görüş hattı Raycast’i | Commanded durumu, Raycast, risk-ödül kararı |
+| **Akustik Rezonatör** | Fizik: ses ve rezonans | Nişan alınır, fırlatma yayı çizilir, Rigidbody olarak atılır. Çarptığında çınlar ve bir ses olayı yayar. Nişan alırken sesin duyulacağı alan yerde halka olarak görünür. | 3 şarj, 12 m ses yarıçapı, 2 sn çınlama | Duyma algısı, fırlatılabilir nesne, Rigidbody |
+| **Volta Tuzağı** | Elektromanyetizma | Yere kurulur; nişan alırken yeri ve tetik alanı önceden görünür. Tetikleyiciye giren muhafızı sersemletir. Kilitli bir kapı paneline takılırsa kapıyı açar. | 2 şarj (en çok 3), 7 sn sersemletme, 1,5 m tetik yarıçapı | Trigger, Stunned durumu, switch etkileşimi |
+| **Mesmer Lensi** (Geass karşılığı) | Optik + “nöral rezonans” | Hedefle göz teması gerekir: muhafız seni görüyor olmalı ama henüz alarm vermemiş olmalı. Tek bir emir verilir: *Şurada ara*, *Kapıyı aç*, *Unut ve uyu* (20 sn); korkmuş sivile *Unut*. **Her NPC’ye yalnızca bir kez işler.** | 3 kullanım, 15 m menzil, görüş hattı Raycast’i | Commanded durumu, Raycast, risk-ödül kararı |
 | *Duman Şişesi* (opsiyonel) | Kimya | Kırılınca 6 sn duman bulutu oluşur, içinden geçen görüş Raycast’leri engellenir. | 2 şarj, 4 m yarıçap | Görüş hattını kesen ortam |
 
 Mesmer’in tasarımı bilinçli olarak risklidir: kullanmak için muhafızın görüş konisine girmen ve şüphe göstergesi dolmadan emri vermen gerekir. Bu, Code Geass’taki “göz teması ve tek emir” kuralını kopyalamadan oynanışa çevirir. Görsel olarak Lucian’ın sol gözünde altın bir ∴ halkası belirir.
@@ -202,7 +202,7 @@ stateDiagram-v2
     note right of Kovalama: Kovalamaya geçince telsizle 25 m içindeki muhafızları Araştırma'ya çağırır
 ```
 
-Her durumdan girilen kesme durumları: **Sersemleme** (Volta Tuzağı, 5 sn → Araştırma), **Emir altında** (Mesmer, emir biter → Devriye), **Baygın** (takedown, kalıcı).
+Her durumdan girilen kesme durumları: **Sersemleme** (Volta Tuzağı, 7 sn → Araştırma), **Emir altında** (Mesmer, emir biter → Devriye), **Baygın** (takedown, kalıcı).
 
 Diyagram demoda kodu anlatırken de kullanılabilir: her kutu bir durum sınıfı, her ok tek bir geçiş koşuludur.
 
@@ -216,8 +216,8 @@ Diyagram demoda kodu anlatırken de kullanılabilir: her kutu bir durum sınıf�
 | Kovalama | Koşarak oyuncuyu takip eder, telsizle diğerlerini çağırır. | Menzilde → Saldırı; 4 sn görmez → Arama |
 | Saldırı | 2 m içinde cop, 2–12 m arası tabanca. | Menzil dışı → Kovalama |
 | Arama | Son bilinen noktanın 8 m çevresinde 3 rastgele NavMesh noktasını kontrol eder, toplam 15 sn. Sonrasında görüşü kalıcı olarak %20 artar. | Oyuncu görülür → Kovalama; süre biter → Devriye |
-| Sersemleme | Volta Tuzağı ile 5 sn yere çöker, algı kapalı. | Süre biter → Araştırma |
-| Emir altında | Mesmer emrini yerine getirir, sonra emir anını unutur. Bir daha etkilenmez. | Emir biter → Devriye |
+| Sersemleme | Volta Tuzağı ile 7 sn yere düşer, algı kapalı. Yerdeyken her yönden bayıltılabilir. | Süre biter → Araştırma |
+| Emir altında | Mesmer emrini yerine getirir, sonra emir anını unutur. Bir daha etkilenmez. Uyuyanı gören arkadaşı yanına gidip uyandırır. | Emir biter → Devriye |
 
 **Odaya giriş** (`RoomEntryAlert`): Maskeli AXIOM toplantı salonuna ya da Vale'in odasına ayakta girerse içeridekiler kapıya döner,
 muhafızın şüphesi 0,35'ten başlar. Çömelerek girerse kimse başını çevirmez.

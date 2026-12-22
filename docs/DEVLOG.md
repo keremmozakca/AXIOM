@@ -674,3 +674,19 @@ Short dated log of what was done each session.
   the new `ShotEventChannel`: muzzle flash, tracer and sparks come from the pool. Hit chances and damage are unchanged.
 - Checked in Play: 20 of 20 weapon checks on four guard looks with pictures, 13 of 13 behaviour checks, one full autoplay run
   (victory after 371 s, two deaths in the Library). The Library stays the hardest place; its balance belongs to I7.
+- I5, takedown and gadgets. The takedown is one timed move now (`PlayerTakedown.Strike`): the guard is held, AXIOM glides behind
+  him, the punch lands after 0.34 s and pushes him forward while he falls. A guard on the floor (Volta, Mesmer) can be taken down
+  from every side. Not through walls any more; neither does a Volta trap go through one.
+- Gadgets: brass tuning fork, glass-and-coil trap and carrying case modelled in Blender (`Tools/blender/build_gadgets.py`);
+  throw and place animations on a new player Animator layer; a ring shows who will hear the resonator, a ghost and a ring show
+  where the trap goes. Volta lies 7 s (was 5), three at most, and has spares for the first time. Six open cases: Courtyard 2,
+  Library 1, before the Laboratory 1, Clock Tower 2.
+- Mesmer: order "Forget" for frightened civilians, the prompt names the reason when the lens does not work, a short slow motion
+  during the order, and `GuardSleeperCheck`: a colleague who sees the sleeper walks over and wakes him. `GadgetHintView` shows how
+  the selected gadget is used until it was used twice.
+- Fixed on the way: a resonator that landed on a tall crate was heard by nobody (its noise now counts from the floor beside it);
+  a guard who lies no longer blocks the way with his standing collider.
+- New Editor checks with real gamepad input: `Check Takedown`, `Check Gadgets`, `Check Mesmer` (and `... on Students`), `Check Gadget Hints and Spares`.
+- Checked in Play: takedown 6 of 6, resonator and Volta 4 of 4, Mesmer 6 of 6, students 3 of 3, hints and spares 7 of 7, the older
+  checks 13 of 13, 5 of 5 and 20 of 20, two full autoplay runs (victory after 365 s with two deaths and 328 s with one, all in the Library).
+  Not checked: mouse and keyboard, a person playing, the lens with the camera squeezed into a corner after its fix.
