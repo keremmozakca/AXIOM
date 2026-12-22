@@ -160,7 +160,7 @@ namespace Axiom.EditorTools.Autoplay
                 return;
             }
             bool chased = AnyGuard(position, float.PositiveInfinity, fighting: true);
-            if (!rush && !chased && Time.time >= nextMesmer && lens.Target != null && !lens.Target.WasCommanded && MesmerCharges() > 0)
+            if (!rush && !chased && Time.time >= nextMesmer && lens.IsReady && MesmerCharges() > 0)
             {
                 nextMesmer = Time.time + 1f;
                 log.Write($"Mesmer: {lens.PendingOrder} on {lens.Target.Body.name}");

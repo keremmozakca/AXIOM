@@ -2,6 +2,7 @@
 // real controller would, so the whole chain is tested: Input Actions, PlayerInputReader, motor, camera, interaction.
 //   Steer(direction, sprint) : left stick towards a world direction; the right stick turns the camera that way.
 //   Tap / Hold               : presses a button for a moment (Hold is long enough for the Interact action).
+//   Aim, Fire                : the left trigger while true, a pull of the right one (the gadget checks).
 //   Send()                   : queues the state; called once per editor frame.
 // While it runs, input also reaches the Game view when the Editor is not the front window.
 using UnityEngine;
@@ -23,7 +24,7 @@ namespace Axiom.EditorTools.Autoplay
         private Vector2 leftStick, rightStick;
         private bool sprint;
         private GamepadButton button;
-        private float buttonUntil = float.NegativeInfinity;
+        private float buttonUntil = float.NegativeInfinity, fireUntil = float.NegativeInfinity;
 
         public AutoplayPad()
         {
@@ -36,6 +37,10 @@ namespace Axiom.EditorTools.Autoplay
             Application.runInBackground = true;
             pad = InputSystem.AddDevice<Gamepad>("AutoplayPad");
         }
+
+        public bool Aim { get; set; }
+
+        public void Fire() => fireUntil = Time.realtimeSinceStartup + TapSeconds;
 
         public bool IsPressing => Time.realtimeSinceStartup < buttonUntil;
 
@@ -74,7 +79,8 @@ namespace Axiom.EditorTools.Autoplay
 
         public void Send()
         {
-            var state = new GamepadState { leftStick = leftStick, rightStick = rightStick };
+            var state = new GamepadState { leftStick = leftStick, rightStick = rightStick,
+                leftTrigger = Aim ? 1f : 0f, rightTrigger = Time.realtimeSinceStartup < fireUntil ? 1f : 0f };
             if (sprint) state = state.WithButton(GamepadButton.LeftStick);
             if (IsPressing) state = state.WithButton(button);
             InputSystem.QueueStateEvent(pad, state);
