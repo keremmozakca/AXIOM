@@ -140,11 +140,6 @@ namespace Axiom.EditorTools
         {
             Marker(markers, "Checkpoint_Tower", new Vector3(4f, 0f, 136f), 0f, MarkerColor.Green);
             Marker(markers, "EscapePoint", new Vector3(10.5f, RoofHeight, 147.8f), 45f, MarkerColor.Green);
-            // Ground guard: round the atrium, away from the entrance. Gallery guard: the first gallery.
-            Route(markers, "PatrolRoute_TowerGround", new Vector3(5.5f, 0f, 147.5f), new Vector3(0.5f, 0f, 147.5f),
-                new Vector3(0.5f, 0f, 141f), new Vector3(5.5f, 0f, 141f));
-            Route(markers, "PatrolRoute_TowerGallery", new Vector3(8f, Gallery1, 146.5f), new Vector3(0f, Gallery1, 147f),
-                new Vector3(8f, Gallery1, 146.5f), new Vector3(8f, Gallery1, 135.5f));
             // Where the general alarm sends the guards: all over the tower, up to the roof.
             Route(markers, "AlarmRallyPoints", new Vector3(4f, 0f, 139f), new Vector3(1f, 0f, 146f), new Vector3(6f, 0f, 146f),
                 new Vector3(4f, Gallery1, 147f), new Vector3(8f, Gallery1, 140f), new Vector3(4f, Gallery2, 146f),

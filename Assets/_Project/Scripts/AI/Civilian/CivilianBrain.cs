@@ -164,6 +164,12 @@ namespace Axiom.AI.Civilian
             if (noise.Type == NoiseType.Gunshot || noise.Type == NoiseType.Takedown) SetThreat(noise.Position, false);
         }
 
+        // The masked AXIOM walked into the room (RoomEntryAlert): no need to look twice.
+        public void Notice(Vector3 point)
+        {
+            if (current == routine || current == calm) SetThreat(point, true);
+        }
+
         private void SetThreat(Vector3 point, bool isPlayer)
         {
             ThreatPoint = point;

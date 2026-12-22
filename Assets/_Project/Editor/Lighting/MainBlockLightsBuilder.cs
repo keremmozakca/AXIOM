@@ -43,7 +43,7 @@ namespace Axiom.EditorTools
             Glow(Lamp(group, "LenzFire", new Vector3(25.2f, 0.5f, 16f), Fire, 5f, 5f, warmGlow));
             Glow(Lamp(group, "MeetingFire", new Vector3(28.6f, 0.5f, 3f), Fire, 5f, 5f, warmGlow));
             Glow(Lamp(group, "RadiumGlow", new Vector3(25.1f, 1.35f, 10.3f), Radium, 1.6f, 3.5f, warmGlow));
-            LightGameplayBuilder.Zone(zones, "Zone_MeetingTable", new Vector3(24.5f, 1.5f, -4f), new Vector3(10f, 3f, 5f));
+            LightGameplayBuilder.Zone(zones, "Zone_MeetingTable", new Vector3(23.5f, 1.5f, -4.25f), new Vector3(13.4f, 3f, 6.5f)); // from the door on
 
             Vector3 c = TheatreBuilder.Centre;
             foreach (Vector3 offset in new[] { new Vector3(-8f, TheatreBuilder.FloorY + 3.4f, -7f), new Vector3(-8f, TheatreBuilder.FloorY + 3.4f, 7f),

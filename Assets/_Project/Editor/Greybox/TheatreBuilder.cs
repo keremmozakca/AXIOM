@@ -24,7 +24,7 @@ namespace Axiom.EditorTools
         public static void BuildGeometry(Transform zone)
         {
             Transform geo = Group(zone, "Geometry");
-            PlaceMarkers(Group(zone, "Markers")); // moved in place on every run, so references survive
+            Group(zone, "Markers"); // the guard's route goes here (GuardCast)
             Vector3 c = Centre;
             Floor(geo, "Orchestra", new Vector3(c.x, FloorY - 0.5f, c.z), new Vector3(Half * 2f, 1f, Half * 2f), "Marble");
             BuildTiers(geo);
@@ -126,16 +126,6 @@ namespace Axiom.EditorTools
                 Module(geo, "Entablature_8m", new Vector3(x - 2.5f, FloorY + 4f, Centre.z + dz), 90f, null, $"Screen_Entablature_{dz:0}");
             Module(geo, "Column_Broken", new Vector3(x - 2.5f, FloorY, Centre.z - 9.1f), 200f, null, "Screen_BrokenColumn_S");
             Module(geo, "Column_Broken", new Vector3(x - 2.5f, FloorY, Centre.z + 9.1f), 20f, null, "Screen_BrokenColumn_N");
-        }
-
-        private static void PlaceMarkers(Transform markers)
-        {
-            Transform route = Group(markers, "PatrolRoute_Theatre");
-            Vector3[] points =
-            {
-                new Vector3(-40f, 0f, 30f), new Vector3(-42f, 0f, 13f), new Vector3(-54f, FloorY, 13f), new Vector3(-42f, 0f, 13f),
-            };
-            for (int i = 0; i < points.Length; i++) Marker(route, $"Waypoint_{i}", points[i], 0f, MarkerColor.Yellow);
         }
     }
 }

@@ -20,6 +20,18 @@ namespace Axiom.AI.Guard
         [Tooltip("Vision range multiplier gained for good after a search ends empty-handed (GDD: +20 %).")]
         [Min(1f)] public float visionBonusAfterSearch = 1.2f;
 
+        [Header("Team")]
+        [Tooltip("How many guards, the nearest first, go and look when several hear the same noise. The others look that way.")]
+        [Min(1)] public int noiseResponders = 2;
+        [Tooltip("How long (s) the others watch in the direction of the noise.")]
+        [Min(0f)] public float listenSeconds = 4f;
+
+        [Tooltip("Longest walk (m) to a radio call for a guard on patrol. Farther away he only looks that way: without this, " +
+                 "guards who come call others in turn, until half the Academy is there.")]
+        [Min(0f)] public float radioWalkDistance = 40f;
+        [Tooltip("The same for a guard at a post: he does not leave it for a call farther away than this walk (m).")]
+        [Min(0f)] public float postRadioWalkDistance = 15f;
+
         [Header("Investigate and Search")]
         [Min(0f)] public float investigateLookTime = 3f;
         [Min(0f)] public float searchRadius = 8f;

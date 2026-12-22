@@ -134,11 +134,7 @@ namespace Axiom.EditorTools
         // in edit mode (NavMeshObstacle), so no check crosses a door. Anything but PathComplete is an error.
         private static void CheckPaths(Transform level)
         {
-            CheckRoutes(level, MainBlockBuilder.RootName, "PatrolRoute_EastCorridor", "PatrolRoute_GrandCorridor");
-            CheckRoutes(level, TheatreBuilder.RootName, "PatrolRoute_Theatre");
-            CheckRoutes(level, CourtyardBuilder.RootName, "PatrolRoute_A_West", "PatrolRoute_B_East", "PatrolRoute_C_Tower");
-            CheckRoutes(level, LibraryBuilder.RootName, "PatrolRoute_Hall", "PatrolRoute_Gallery");
-            CheckRoutes(level, ServiceWalkBuilder.RootName, "PatrolRoute_ServiceWalk");
+            foreach (GuardCast.Spec guard in GuardCast.All) CheckRoute(level, guard.Zone, guard.RouteName);
             Transform spawn = level.Find(AmphitheatreBuilder.RootName + "/Markers/PlayerSpawn");
             Vector3 corridor = new Vector3(14.5f, 0f, 22.5f);
             CheckPath("PlayerSpawn -> Grand Corridor", spawn.position, corridor);
@@ -155,14 +151,12 @@ namespace Axiom.EditorTools
             CheckPath("Library entrance -> east gallery", libraryEntrance, new Vector3(14f, LibraryBuilder.GalleryHeight, 74f));
             CheckPath("Library entrance -> archive door", libraryEntrance, new Vector3(-10f, 0f, 83.4f));
             CheckPath("Archive door -> Laboratory door", new Vector3(-10f, 0f, 86.2f), new Vector3(10f, 0f, 95.6f));
-            CheckRoutes(level, LabBuilder.RootName, "PatrolRoute_LabWest", "PatrolRoute_LabEast", "PatrolRoute_Capacitor");
             Vector3 labEntrance = new Vector3(10f, 0f, 98.2f);
             CheckPath("Lab entrance -> fuse box", labEntrance, new Vector3(-6.6f, 0f, 110f));
             CheckPath("Lab entrance -> panel door", labEntrance, LabBuilder.PanelDoor + new Vector3(0f, 0f, -1.2f));
             CheckPath("Panel door -> capacitor console", LabBuilder.PanelDoor + new Vector3(0f, 0f, 1.2f), new Vector3(4f, 0f, 123.2f));
             CheckPath("Capacitor console -> service door", new Vector3(4f, 0f, 123.2f), LabBuilder.ServiceDoor + new Vector3(-1.2f, 0f, 0f));
             CheckPath("Service door -> tower door", LabBuilder.ServiceDoor + new Vector3(1.8f, 0f, 0f), TowerBuilder.Entrance + new Vector3(0f, 0f, -1.5f));
-            CheckRoutes(level, TowerBuilder.RootName, "PatrolRoute_TowerGround", "PatrolRoute_TowerGallery");
             Vector3 towerEntrance = TowerBuilder.Entrance + new Vector3(0f, 0f, 1.5f);
             CheckPath("Tower entrance -> plans table", towerEntrance, TowerBuilder.W(new Vector3(0.5f, TowerBuilder.Gallery1, 146.6f)));
             CheckPath("Tower entrance -> radio console", towerEntrance, TowerBuilder.W(new Vector3(4f, TowerBuilder.Gallery2, 146.8f)));
@@ -173,15 +167,13 @@ namespace Axiom.EditorTools
                     CheckPath($"Tower entrance -> alarm rally point {i}", towerEntrance, rally.GetChild(i).position);
         }
 
-        private static void CheckRoutes(Transform level, string zone, params string[] routes)
+        // A post has one stop: then this only checks that the stop is on the NavMesh.
+        private static void CheckRoute(Transform level, string zone, string route)
         {
-            foreach (string route in routes)
-            {
-                Transform r = level.Find($"{zone}/Markers/{route}");
-                if (r == null) continue;
-                for (int i = 0; i < r.childCount; i++)
-                    CheckPath($"{route} {i}->{(i + 1) % r.childCount}", r.GetChild(i).position, r.GetChild((i + 1) % r.childCount).position);
-            }
+            Transform r = level.Find($"{zone}/Markers/{route}");
+            if (r == null) return; // a new scene: step 4 places the guards later, step 14 checks again
+            for (int i = 0; i < r.childCount; i++)
+                CheckPath($"{route} {i}->{(i + 1) % r.childCount}", r.GetChild(i).position, r.GetChild((i + 1) % r.childCount).position);
         }
 
         private static void CheckPath(string label, Vector3 from, Vector3 to)

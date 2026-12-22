@@ -102,22 +102,6 @@ namespace Axiom.EditorTools
         private static void PlaceMarkers(Transform markers)
         {
             Marker(markers, "Checkpoint_Lab", new Vector3(10f, 0f, 99.5f), 0f, MarkerColor.Green);
-
-            // West loop: past the fuse box and the west coil. East loop: along the machine cabinets and the east
-            // coil. Both start at the far (north) end, away from the entrance checkpoint.
-            Route(markers, "PatrolRoute_LabWest", new Vector3(-5f, 0f, 113.5f), new Vector3(-5f, 0f, 106.5f),
-                new Vector3(1.5f, 0f, 104f), new Vector3(1f, 0f, 116f));
-            Route(markers, "PatrolRoute_LabEast", new Vector3(13f, 0f, 114f), new Vector3(13f, 0f, 105.5f),
-                new Vector3(6.5f, 0f, 105.5f), new Vector3(6.5f, 0f, 115.5f));
-            // Capacitor keeper: around the capacitor platform.
-            Route(markers, "PatrolRoute_Capacitor", new Vector3(9.5f, 0f, 131.5f), new Vector3(-1.5f, 0f, 131.5f),
-                new Vector3(-1.5f, 0f, 122f), new Vector3(9.5f, 0f, 122f));
-        }
-
-        private static void Route(Transform markers, string name, params Vector3[] points)
-        {
-            Transform route = Group(markers, name);
-            for (int i = 0; i < points.Length; i++) Marker(route, $"Waypoint_{i}", points[i], 0f, MarkerColor.Yellow);
         }
     }
 }

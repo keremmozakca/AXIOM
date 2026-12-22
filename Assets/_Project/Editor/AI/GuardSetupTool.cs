@@ -1,9 +1,8 @@
 // Edit-mode tool for the guard AI slice. Menu: AXIOM/Setup/4. Place Guards (all zones).
 //   1. Creates the shared assets: GuardProfile, NoiseSettings, the Noise and GuardAlert event channels.
 //   2. Adds the stealth components to the Player (health, footstep noise, StealthTarget) and wires them.
-//   3. Turns each zone's route markers into PatrolRoute components (with wait times).
-//   4. Rebuilds the guard prefab and places one guard instance under "NPCs" per route (two in the Courtyard,
-//      two in the Library, three in the Laboratory, two in the Clock Tower; a zone that is not built yet is skipped)
+//   3. Builds the route markers of every guard in GuardCast (stops, wait times, look points) with their PatrolRoute.
+//   4. Rebuilds the guard prefabs and places one guard instance under "NPCs" per entry (a zone that is not built is skipped)
 //      (each instance's suspicion indicator is pointed at the Main Camera).
 // Then it saves Academy.unity. Safe to run again: existing objects are reused and re-wired.
 using Axiom.AI;
@@ -23,50 +22,13 @@ namespace Axiom.EditorTools
         private const string NoiseSettingsPath = "Assets/_Project/Data/Player/NoiseSettings.asset";
         private const string NoiseChannelPath = "Assets/_Project/Data/Events/NoiseChannel.asset";
         private const string AlertChannelPath = "Assets/_Project/Data/Events/GuardAlertChannel.asset";
+        private const string LookAtName = "LookAt";
 
-        private readonly struct GuardSpec
-        {
-            public readonly string Name;
-            public readonly string Zone;
-            public readonly string RouteName;
-            public readonly float[] WaitSeconds;
-            public readonly GuardPrefabBuilder.Look Look;
-
-            public GuardSpec(string name, string zone, string routeName, float[] waitSeconds,
-                GuardPrefabBuilder.Look look = GuardPrefabBuilder.Look.Helmet)
-            {
-                Name = name;
-                Zone = zone;
-                RouteName = routeName;
-                WaitSeconds = waitSeconds;
-                Look = look;
-            }
-        }
-
-        private static readonly GuardSpec[] Guards =
-        {
-            new GuardSpec("Guard_Courtyard_A", CourtyardBuilder.RootName, "PatrolRoute_A_West", new[] { 2f, 3f, 0f, 2f }, GuardPrefabBuilder.Look.Greatcoat),
-            new GuardSpec("Guard_Courtyard_B", CourtyardBuilder.RootName, "PatrolRoute_B_East", new[] { 3f, 2f, 0f, 2f }, GuardPrefabBuilder.Look.Greatcoat),
-            // REDESIGN_PLAN §8.3: the main block, the theatre, the tower's yard and the Service Walk.
-            new GuardSpec("Guard_EastCorridor", MainBlockBuilder.RootName, "PatrolRoute_EastCorridor", new[] { 4f, 4f }),
-            new GuardSpec("Guard_GrandCorridor", MainBlockBuilder.RootName, "PatrolRoute_GrandCorridor", new[] { 3f, 3f }, GuardPrefabBuilder.Look.Lantern),
-            new GuardSpec(MeetingOfficerName, MainBlockBuilder.RootName, "PatrolRoute_Meeting", new[] { 8f, 8f }, GuardPrefabBuilder.Look.Officer),
-            new GuardSpec("Guard_Theatre", TheatreBuilder.RootName, "PatrolRoute_Theatre", new[] { 3f, 2f, 4f, 0f }, GuardPrefabBuilder.Look.Lantern),
-            new GuardSpec("Guard_Courtyard_Tower", CourtyardBuilder.RootName, "PatrolRoute_C_Tower", new[] { 2f, 2f, 2f, 2f }, GuardPrefabBuilder.Look.Greatcoat),
-            new GuardSpec("Guard_ServiceWalk", ServiceWalkBuilder.RootName, "PatrolRoute_ServiceWalk", new[] { 4f, 4f }, GuardPrefabBuilder.Look.Greatcoat),
-            new GuardSpec("Guard_Library_Hall", LibraryBuilder.RootName, "PatrolRoute_Hall", new[] { 3f, 2f, 3f, 2f }),
-            new GuardSpec(ArchivistName, LibraryBuilder.RootName, "PatrolRoute_Gallery", new[] { 3f, 0f, 3f, 0f }),
-            new GuardSpec(LabWestName, LabBuilder.RootName, "PatrolRoute_LabWest", new[] { 3f, 2f, 0f, 3f }),
-            new GuardSpec(LabEastName, LabBuilder.RootName, "PatrolRoute_LabEast", new[] { 2f, 3f, 2f, 0f }),
-            new GuardSpec("Guard_Lab_Capacitor", LabBuilder.RootName, "PatrolRoute_Capacitor", new[] { 3f, 2f, 3f, 2f }),
-            new GuardSpec("Guard_Tower_Ground", TowerBuilder.RootName, "PatrolRoute_TowerGround", new[] { 3f, 2f, 3f, 2f }),
-            new GuardSpec("Guard_Tower_Gallery", TowerBuilder.RootName, "PatrolRoute_TowerGallery", new[] { 2f, 4f, 0f, 3f }, GuardPrefabBuilder.Look.Officer),
-        };
-
-        public const string ArchivistName = "Guard_Library_Archivist"; // carries the archive key
-        public const string LabWestName = "Guard_Lab_West"; // the two lab guards that answer the fuse box
-        public const string LabEastName = "Guard_Lab_East";
-        public const string MeetingOfficerName = "Guard_MeetingOfficer"; // paces at the head of the meeting table
+        // Names other setup tools ask for (the table itself is GuardCast).
+        public const string ArchivistName = GuardCast.ArchivistName;
+        public const string LabWestName = GuardCast.LabWestName;
+        public const string LabEastName = GuardCast.LabEastName;
+        public const string MeetingOfficerName = GuardCast.MeetingOfficerName;
 
         [MenuItem("AXIOM/Setup/4. Place Guards (all zones)")]
         public static void Run()
@@ -93,16 +55,15 @@ namespace Axiom.EditorTools
                 prefabs[look] = GuardPrefabBuilder.Build(look, profile, noiseChannel, alertChannel);
             Transform npcs = EditorAssetUtils.FindOrCreateRoot("NPCs").transform;
 
-            foreach (GuardSpec spec in Guards)
+            foreach (GuardCast.Spec spec in GuardCast.All)
             {
-                Transform routeTransform = level.Find($"{spec.Zone}/Markers/{spec.RouteName}");
-                if (routeTransform == null)
+                Transform markers = level.Find($"{spec.Zone}/Markers");
+                if (markers == null)
                 {
-                    Debug.LogWarning($"[AXIOM] {spec.RouteName} not found, {spec.Name} skipped. Run 'AXIOM/Setup/3. Build Academy Level'.");
+                    Debug.LogWarning($"[AXIOM] {spec.Zone} not found, {spec.Name} skipped. Run 'AXIOM/Setup/3. Build Academy Level'.");
                     continue;
                 }
-                PatrolRoute route = SetUpRoute(routeTransform, spec.WaitSeconds);
-                PlaceGuard(spec.Name, prefabs[spec.Look], npcs, route, target);
+                PlaceGuard(spec.Name, prefabs[spec.Look], npcs, BuildRoute(markers, spec), target);
             }
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -137,6 +98,25 @@ namespace Axiom.EditorTools
             return target;
         }
 
+        // One marker per stop (yellow), and under it the point he looks at (blue). Existing markers are moved, extra ones removed.
+        private static PatrolRoute BuildRoute(Transform markers, GuardCast.Spec spec)
+        {
+            Transform group = GreyboxKit.Group(markers, spec.RouteName);
+            var waits = new float[spec.Stops.Length];
+            for (int i = 0; i < spec.Stops.Length; i++)
+            {
+                GuardCast.Stop stop = spec.Stops[i];
+                waits[i] = stop.WaitSeconds;
+                Transform marker = GreyboxKit.Marker(group, $"Waypoint_{i}", stop.Position, 0f, GreyboxKit.MarkerColor.Yellow);
+                Transform look = marker.Find(LookAtName);
+                if (stop.LookAt.HasValue)
+                    GreyboxKit.Marker(marker, LookAtName, stop.LookAt.Value - stop.Position, 0f, GreyboxKit.MarkerColor.Blue);
+                else if (look != null) Object.DestroyImmediate(look.gameObject);
+            }
+            for (int i = group.childCount - 1; i >= spec.Stops.Length; i--) Object.DestroyImmediate(group.GetChild(i).gameObject);
+            return SetUpRoute(group, waits);
+        }
+
         internal static PatrolRoute SetUpRoute(Transform routeTransform, float[] waitSeconds)
         {
             var route = EditorAssetUtils.GetOrAdd<PatrolRoute>(routeTransform.gameObject);
@@ -148,6 +128,7 @@ namespace Axiom.EditorTools
                 SerializedProperty element = waypoints.GetArrayElementAtIndex(i);
                 element.FindPropertyRelative("point").objectReferenceValue = routeTransform.GetChild(i);
                 element.FindPropertyRelative("waitSeconds").floatValue = i < waitSeconds.Length ? waitSeconds[i] : 0f;
+                element.FindPropertyRelative("lookAt").objectReferenceValue = routeTransform.GetChild(i).Find(LookAtName);
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             return route;
@@ -167,11 +148,14 @@ namespace Axiom.EditorTools
                 : (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             guard.name = name;
 
-            // Start on the first waypoint, facing the second one.
+            // Start on the first stop, looking where he will look there (or towards the second stop).
             Vector3 start = route.GetPosition(0);
-            Vector3 toNext = route.GetPosition(1) - start;
-            toNext.y = 0f;
-            guard.transform.SetPositionAndRotation(start, Quaternion.LookRotation(toNext));
+            if (!route.TryGetFacing(0, start, out float yaw) && route.Count > 1)
+            {
+                Vector3 toNext = route.GetPosition(1) - start;
+                yaw = Mathf.Atan2(toNext.x, toNext.z) * Mathf.Rad2Deg;
+            }
+            guard.transform.SetPositionAndRotation(start, Quaternion.Euler(0f, yaw, 0f));
 
             EditorAssetUtils.Wire(guard.GetComponent<GuardBrain>(), ("target", target), ("patrolRoute", route));
             EditorAssetUtils.Wire(guard.GetComponent<VisionSensor>(), ("target", target));

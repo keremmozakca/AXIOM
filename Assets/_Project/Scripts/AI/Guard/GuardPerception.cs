@@ -4,7 +4,9 @@
 //                      while the player is in sight, their position becomes the last known position and the
 //                      point of interest.
 //   Receive(point)   : a noise, radio call or found body: "go and look at this point" (sets HasNewStimulus).
-//   ClearStimulus()  : the brain has read the flag this frame.
+//   Hear(point)      : a noise that other guards answer: only worth a look in that direction (sets HasDistantNoise).
+//   Notice(point, s) : somebody comes in: look there with a first suspicion s (RoomEntryAlert).
+//   ClearStimulus()  : the brain has read the flags this frame.
 using Axiom.Player;
 using UnityEngine;
 
@@ -19,6 +21,8 @@ namespace Axiom.AI.Guard
         public Vector3 PointOfInterest { get; private set; }       // last thing seen or heard
         public Vector3 LastKnownPlayerPosition { get; private set; }
         public bool HasNewStimulus { get; private set; }
+        public Vector3 HeardPoint { get; private set; }            // a noise that others look after
+        public bool HasDistantNoise { get; private set; }
 
         public GuardPerception(VisionSensor vision, SuspicionMeter suspicion, StealthTarget target)
         {
@@ -42,6 +46,18 @@ namespace Axiom.AI.Guard
             HasNewStimulus = true;
         }
 
-        public void ClearStimulus() => HasNewStimulus = false;
+        public void Hear(Vector3 point)
+        {
+            HeardPoint = point;
+            HasDistantNoise = true;
+        }
+
+        public void Notice(Vector3 point, float startSuspicion)
+        {
+            PointOfInterest = point;
+            suspicion.RaiseTo(startSuspicion);
+        }
+
+        public void ClearStimulus() => HasNewStimulus = HasDistantNoise = false;
     }
 }

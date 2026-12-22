@@ -92,6 +92,16 @@ namespace Axiom.AI
             return !Physics.Linecast(eye.position, point, occlusionMask, QueryTriggerInteraction.Ignore);
         }
 
+        // How far he could see in a direction (yaw in degrees) before a wall. Used to find a sensible way to look (LookAround).
+        public float FreeDistance(float yaw)
+        {
+            const float max = 10f;
+            Vector3 origin = transform.position;
+            origin.y = eye.position.y;
+            Vector3 direction = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            return Physics.Raycast(origin, direction, out RaycastHit hit, max, occlusionMask, QueryTriggerInteraction.Ignore) ? hit.distance : max;
+        }
+
         // White/red = clear cone, blue = side vision, orange = near sense.
         private void OnDrawGizmos()
         {

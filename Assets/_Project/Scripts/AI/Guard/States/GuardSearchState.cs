@@ -1,9 +1,10 @@
 // SEARCH — the guard lost the player, or found nothing where it investigated. It checks 3 random NavMesh points
 // within 8 m of the point of interest (the last thing it saw or heard), looking around at each, for at most 15 s.
 // A point only counts if it is a short walk from there, so nobody wanders off into the room behind a wall.
+// Two searching guards never take the same point (GuardSquad.IsTaken).
 // A search that ends empty-handed makes the guard more careful for good: its vision range grows by 20 %.
 // Leaves when: it sees the player with suspicion ≥ 0.3 → Chase; a new noise → Investigate;
-// all points checked or time is up → Patrol.
+// all points checked or time is up → back to Patrol or Post.
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -49,7 +50,7 @@ namespace Axiom.AI.Guard
             if (!Move.HasArrived()) return;
             lookingAround = true;
             Move.Stop();
-            lookAround.Begin(Transform);
+            lookAround.Begin(brain.Vision, Transform.eulerAngles.y, 0.4f, 0.7f); // short, nervous looks
         }
 
         public override void Exit()
@@ -74,7 +75,8 @@ namespace Axiom.AI.Guard
                 Vector2 offset = Random.insideUnitCircle * radius;
                 Vector3 candidate = center + new Vector3(offset.x, 0f, offset.y);
                 if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 1.5f, NavMesh.AllAreas)) continue;
-                if (NavPaths.TryWalkingDistance(center, hit.position, path, out float walk) && walk <= radius * MaxDetour)
+                if (NavPaths.TryWalkingDistance(center, hit.position, path, out float walk) && walk <= radius * MaxDetour &&
+                    !GuardSquad.IsTaken(brain, hit.position))
                     return hit.position;
             }
             return center;

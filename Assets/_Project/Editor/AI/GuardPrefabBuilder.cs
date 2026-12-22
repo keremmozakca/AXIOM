@@ -104,6 +104,10 @@ namespace Axiom.EditorTools
                     EditorAssetUtils.Wire(navAnimator, ("agent", agent), ("animator", animator));
                 }
 
+                EditorAssetUtils.Wire(root.AddComponent<GuardStateLabel>(), ("brain", brain));
+                if (animator != null)
+                    EditorAssetUtils.Wire(root.AddComponent<GuardIdlePose>(), ("brain", brain), ("animator", animator));
+
                 if (look == Look.Lantern && animator != null) OfficerLooks.GiveLantern(animator, brain, profile);
                 SuspicionIndicatorBuilder.Build(root.transform, suspicion, brain);
                 return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath(look));

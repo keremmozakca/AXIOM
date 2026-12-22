@@ -1,11 +1,13 @@
-// PATROL — the guard's calm routine. Walks between the PatrolRoute waypoints in a loop and, at waypoints
-// with a wait time, stops and looks around. A guard without a route walks back to its post and faces
-// the direction it was placed in.
-// Leaves when: suspicion reaches 0.3 → Suspicious; a noise or radio call → Investigate (see GuardBrain).
+// PATROL — the calm routine of a guard with a round to walk (a guard with a single point stands at it: GuardPostState).
+// Walks between the PatrolRoute waypoints in a loop and, at waypoints with a wait time, stops and looks at what is worth
+// watching there (the waypoint's "Look At": a door, a window, down a corridor), with a glance to each side.
+// Leaves when: suspicion reaches 0.3 → Suspicious; a noise or radio call → Investigate; a noise that others answer → Listen.
 namespace Axiom.AI.Guard
 {
     public class GuardPatrolState : GuardState
     {
+        private const float StraightSeconds = 1.8f, GlanceSeconds = 1.3f;
+
         private readonly LookAround lookAround = new LookAround();
         private int waypointIndex;
         private bool waiting;
@@ -17,11 +19,6 @@ namespace Axiom.AI.Guard
         public override void Enter()
         {
             waiting = false;
-            if (brain.Route == null || brain.Route.Count == 0)
-            {
-                Move.MoveTo(brain.PostPosition, Profile.walkSpeed);
-                return;
-            }
             // Continue from the closest waypoint (after a chase the guard may be far from where it left).
             waypointIndex = brain.Route.Closest(Transform.position);
             Move.MoveTo(brain.Route.GetPosition(waypointIndex), Profile.walkSpeed);
@@ -29,12 +26,6 @@ namespace Axiom.AI.Guard
 
         public override void Tick(float deltaTime)
         {
-            if (brain.Route == null || brain.Route.Count == 0)
-            {
-                if (Move.HasArrived()) Move.FaceRotation(brain.PostRotation, deltaTime);
-                return;
-            }
-
             if (waiting)
             {
                 lookAround.Tick(Move, deltaTime);
@@ -47,7 +38,8 @@ namespace Axiom.AI.Guard
             {
                 waiting = true;
                 Move.Stop();
-                lookAround.Begin(Transform);
+                if (!brain.Route.TryGetFacing(waypointIndex, Transform.position, out float yaw)) yaw = Transform.eulerAngles.y;
+                lookAround.Begin(brain.Vision, yaw, StraightSeconds, GlanceSeconds);
             }
             else
             {
@@ -58,7 +50,6 @@ namespace Axiom.AI.Guard
         // Also called by the StuckDetector when the guard cannot reach the current waypoint.
         public void SkipToNextWaypoint()
         {
-            if (brain.Route == null || brain.Route.Count == 0) return;
             waiting = false;
             waypointIndex = brain.Route.Next(waypointIndex);
             Move.MoveTo(brain.Route.GetPosition(waypointIndex), Profile.walkSpeed);

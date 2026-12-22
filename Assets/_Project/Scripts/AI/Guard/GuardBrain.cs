@@ -2,11 +2,13 @@
 //   1. Sense:  GuardPerception (vision + suspicion; remembers where the player was seen).
 //   2. Act:    the current state's Tick moves or turns the guard (through NpcMovement).
 //   3. Decide: ChooseNextState() checks the transitions of the current state (the arrows of the GDD diagram).
+// The calm routine is Patrol for a guard with a round, or Post for one with a single place (`routine`, chosen in Awake).
 // Noises (HearingSensor) and radio calls (AlertBroadcaster) arrive as events; they only set the
-// PointOfInterest and a "new stimulus" flag in GuardPerception, which ChooseNextState reads.
+// PointOfInterest and a "new stimulus" flag in GuardPerception, which ChooseNextState reads. When several guards hear the same
+// noise, GuardSquad picks the nearest two; the others only Listen.
 // A takedown (KnockOut) switches to the permanent Unconscious state: from then on the brain does nothing.
 // A Volta trap (Stun, through GuardStunReceiver) switches to Stunned for a few seconds: no senses, then Investigate.
-// A Mesmer order (Command, through GuardCommandReceiver) switches to Commanded: no senses, then Patrol.
+// A Mesmer order (Command, through GuardCommandReceiver) switches to Commanded: no senses, then his routine.
 // Walking and turning live in NpcMovement, what the guard knows in GuardPerception (both plain classes).
 using System;
 using Axiom.Core;
@@ -28,7 +30,7 @@ namespace Axiom.AI.Guard
         [SerializeField] private StuckDetector stuckDetector;
         [SerializeField] private NoiseEventChannel noiseChannel;
         [SerializeField] private StealthTarget target;
-        [Tooltip("Leave empty for a stationary guard: it stands at the spot where it was placed.")]
+        [Tooltip("Several points = a round (Patrol), one point = a post (Post). Empty: he stays where he was placed.")]
         [SerializeField] private PatrolRoute patrolRoute;
         [Tooltip("Write every state change and attack to the Console (off by default; handy in the demo).")]
         [SerializeField] private bool logTransitions;
@@ -45,17 +47,22 @@ namespace Axiom.AI.Guard
         public NpcMovement Movement { get; private set; }
         public string CurrentStateName => current?.Name ?? "-";
         public bool IsInCombat => current == chase || current == attack;
-        public bool IsCalm => current == null || current == patrol;
+        public bool IsCalm => current == null || current == routine || current == listen;
         public bool IsUnconscious => current == unconscious;
         public bool IsStunned => current == stunned;
         public bool IsCommanded => current == commanded;
+        public bool IsSearching => current == search;
+        public bool CanAnswer => !IsInCombat && !IsUnconscious && !IsStunned && !IsCommanded; // free to look after a noise
 
         public Vector3 PointOfInterest => perception.PointOfInterest;       // last thing seen or heard
+        public Vector3 HeardPoint => perception.HeardPoint;                 // a noise that others answer
         public Vector3 LastKnownPlayerPosition => perception.LastKnownPlayerPosition;
         public Vector3 PostPosition { get; private set; }          // where the guard was placed
         public Quaternion PostRotation { get; private set; }
 
+        private IState routine; // patrol or post
         private GuardPatrolState patrol;
+        private GuardListenState listen;
         private GuardSuspiciousState suspicious;
         private GuardInvestigateState investigate;
         private GuardChaseState chase;
@@ -74,6 +81,8 @@ namespace Axiom.AI.Guard
             Movement = new NpcMovement(agent, transform, profile.turnSpeed);
             perception = new GuardPerception(vision, suspicion, target);
             patrol = new GuardPatrolState(this);
+            routine = patrolRoute != null && patrolRoute.Count > 1 ? patrol : new GuardPostState(this);
+            listen = new GuardListenState(this);
             suspicious = new GuardSuspiciousState(this);
             investigate = new GuardInvestigateState(this);
             chase = new GuardChaseState(this);
@@ -89,6 +98,7 @@ namespace Axiom.AI.Guard
             hearing.NoiseHeard += OnNoiseHeard;
             radio.AlertReceived += OnAlertReceived;
             stuckDetector.Stuck += OnStuck;
+            GuardSquad.Join(this);
         }
 
         private void OnDisable()
@@ -96,9 +106,10 @@ namespace Axiom.AI.Guard
             hearing.NoiseHeard -= OnNoiseHeard;
             radio.AlertReceived -= OnAlertReceived;
             stuckDetector.Stuck -= OnStuck;
+            GuardSquad.Leave(this);
         }
 
-        private void Start() => ChangeState(patrol);
+        private void Start() => ChangeState(routine);
 
         private void Update()
         {
@@ -125,10 +136,12 @@ namespace Axiom.AI.Guard
             bool alertedSighting = sees && level >= profile.suspiciousThreshold;
             bool hasNewStimulus = perception.HasNewStimulus;
 
-            if (current == patrol)
+            if (current == routine || current == listen)
             {
                 if (level >= profile.suspiciousThreshold) return suspicious;
                 if (hasNewStimulus) return investigate;
+                if (perception.HasDistantNoise) return listen;
+                if (current == listen && listen.IsDone) return routine;
             }
             else if (current == suspicious)
             {
@@ -153,7 +166,7 @@ namespace Axiom.AI.Guard
             {
                 if (alertedSighting) return chase;
                 if (hasNewStimulus) return investigate;
-                if (search.IsDone) return patrol;
+                if (search.IsDone) return routine;
             }
             else if (current == stunned)
             {
@@ -161,7 +174,7 @@ namespace Axiom.AI.Guard
             }
             else if (current == commanded)
             {
-                if (commanded.IsDone) return patrol; // the order is carried out and forgotten
+                if (commanded.IsDone) return routine; // the order is carried out and forgotten
             }
             return current;
         }
@@ -179,10 +192,25 @@ namespace Axiom.AI.Guard
         private void OnNoiseHeard(NoiseEvent noise)
         {
             Log($"heard {noise.Type} {Vector3.Distance(transform.position, noise.Position):0.0} m away");
-            ReceiveStimulus(noise.Position);
+            if (GuardSquad.ShouldAnswer(this, noise)) ReceiveStimulus(noise.Position);
+            else perception.Hear(noise.Position);
         }
 
-        private void OnAlertReceived(Vector3 reportedPoint) => ReceiveStimulus(reportedPoint);
+        public bool Hears(NoiseEvent noise) => hearing.CanHear(noise);
+
+        // Somebody comes through the door (RoomEntryAlert): a calm guard turns to him, already a little suspicious.
+        public void Notice(Vector3 point, float startSuspicion)
+        {
+            if (IsCalm) perception.Notice(point, startSuspicion);
+        }
+
+        // A radio call: he comes when it is a short walk, otherwise he only looks that way (the general alarm moves everybody).
+        private void OnAlertReceived(Vector3 reportedPoint)
+        {
+            float longestWalk = routine == patrol ? profile.radioWalkDistance : profile.postRadioWalkDistance;
+            if (GuardSquad.IsWithinWalk(this, reportedPoint, longestWalk)) ReceiveStimulus(reportedPoint);
+            else perception.Hear(reportedPoint);
+        }
 
         // Noises, radio calls and found bodies all end here: "go and look at this point".
         public void ReceiveStimulus(Vector3 point)
@@ -238,14 +266,5 @@ namespace Axiom.AI.Guard
 
         public void EmitNoise(NoiseType type, float radius) =>
             noiseChannel.Raise(new NoiseEvent(transform.position, radius, type, gameObject));
-
-#if UNITY_EDITOR
-        // Shows the current state and suspicion above the guard in the Scene view (handy during the live demo).
-        private void OnDrawGizmos()
-        {
-            string suspicionText = suspicion != null ? $" {suspicion.Value:P0}" : string.Empty;
-            UnityEditor.Handles.Label(transform.position + Vector3.up * 2.4f, CurrentStateName + suspicionText);
-        }
-#endif
     }
 }

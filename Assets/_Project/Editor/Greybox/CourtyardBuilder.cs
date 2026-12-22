@@ -122,18 +122,6 @@ namespace Axiom.EditorTools
             Marker(markers, "SearchlightMount", new Vector3(-12f, 4.1f, 52f), 135f, MarkerColor.Orange);
             Marker(markers, "PickupSpot_Resonator_0", new Vector3(-18f, 0f, 30f), 0f, MarkerColor.Purple);
             Marker(markers, "PickupSpot_Resonator_1", new Vector3(18f, 0f, 42f), 0f, MarkerColor.Purple);
-
-            Transform routeA = Group(markers, "PatrolRoute_A_West");
-            Vector3[] a = { new Vector3(-14f, 0f, 30f), new Vector3(-14f, 0f, 46f), new Vector3(-6f, 0f, 48f), new Vector3(-6f, 0f, 36f) };
-            for (int i = 0; i < a.Length; i++) Marker(routeA, $"Waypoint_{i}", a[i], 0f, MarkerColor.Yellow);
-
-            Transform routeC = Group(markers, "PatrolRoute_C_Tower"); // round the Clock Tower in the east extension
-            Vector3[] c = { new Vector3(22f, 0f, 30f), new Vector3(42f, 0f, 30f), new Vector3(42f, 0f, 54f), new Vector3(22f, 0f, 54f) };
-            for (int i = 0; i < c.Length; i++) Marker(routeC, $"Waypoint_{i}", c[i], 0f, MarkerColor.Yellow);
-
-            Transform routeB = Group(markers, "PatrolRoute_B_East");
-            Vector3[] b = { new Vector3(13f, 0f, 30f), new Vector3(13f, 0f, 44f), new Vector3(6f, 0f, 48f), new Vector3(6f, 0f, 36f) };
-            for (int i = 0; i < b.Length; i++) Marker(routeB, $"Waypoint_{i}", b[i], 0f, MarkerColor.Yellow);
         }
     }
 }

@@ -3,7 +3,7 @@
 //   SearchThere    : walks to the point and looks around it.
 //   OpenDoor       : walks to the door, works the lock for a moment, then the door order runs (AtPoint).
 //   ForgetAndSleep : forgets the player and falls asleep on the spot for the given seconds.
-// Then he forgets the order itself (suspicion cleared) and the brain sends him back to Patrol.
+// Then he forgets the order itself (suspicion cleared) and the brain sends him back to his routine (Patrol or Post).
 // A safety timeout ends a walk that never arrives (a point off the NavMesh).
 using System;
 using Axiom.Core;
@@ -56,7 +56,7 @@ namespace Axiom.AI.Guard
                 arrived = true;
                 timer = 0f;
                 Move.Stop();
-                lookAround.Begin(Transform);
+                lookAround.Begin(brain.Vision, Transform.eulerAngles.y, 0.8f, 0.9f);
                 return;
             }
 

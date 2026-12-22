@@ -5,9 +5,14 @@
 //                MaskMoment on the wardrobe: a close-up camera in the room (looks at the player's head), the ∴ flare
 //                on the mask's mark and the music's Tense hold.
 //   Trigger    : just outside the west door, completes "leave the main block".
+//   Room entries: RoomEntryAlert boxes behind the doors of the meeting room and Prof. Vale's office.
 //   Meeting    : an OverheardConversation box across the east corridor at the meeting room door (§9.4): walking to
 //                the dormitory, the player hears the officer and the two professors. Its dialogue box is the
 //                prologue's (step 23 wires it again when it rebuilds that box).
+using System.Linq;
+using Axiom.AI;
+using Axiom.AI.Civilian;
+using Axiom.AI.Guard;
 using Axiom.Audio;
 using Axiom.Core.Events;
 using Axiom.Core.Objectives;
@@ -27,6 +32,7 @@ namespace Axiom.EditorTools
         {
             GameObject wardrobe = BuildWardrobe(gameplay, manager, mask);
             BuildMeetingTalk(gameplay);
+            BuildRoomEntries(gameplay);
 
             WorldPropsBuilder.BuildDoor(gameplay, "WestDoor", MainBlockBuilder.WestDoor,
                 new WorldPropsBuilder.DoorSpec(new Vector3(2.4f, 3.3f, 0.2f), "Wood", new Vector3(2.5f, 0f, 0f), 1.5f, 5f, false),
@@ -83,6 +89,33 @@ namespace Axiom.EditorTools
                 ("music", Object.FindFirstObjectByType<MusicLayerController>(FindObjectsInactive.Include)));
             Transform cloak = wardrobe.transform.Find("Body/" + CloakName);
             if (cloak != null) EditorAssetUtils.Wire(moment, ("hideWhenMasked", cloak.gameObject));
+        }
+
+        // Whoever comes upright through these doors is noticed by the people inside (RoomEntryAlert). The boxes lie inside the
+        // room, 0.6 m behind the west wall, and point east into it.
+        private static void BuildRoomEntries(Transform gameplay)
+        {
+            Transform npcs = EditorAssetUtils.FindOrCreateRoot("NPCs").transform;
+            RoomEntry(gameplay, npcs, "RoomEntry_Meeting", MainBlockBuilder.MeetingDoor,
+                new[] { GuardSetupTool.MeetingOfficerName }, new[] { "Prof_Hale", "Prof_Marsh" });
+            RoomEntry(gameplay, npcs, "RoomEntry_ValeOffice", MainBlockBuilder.ValeOfficeDoor, new string[0], new[] { "Prof_Vale" });
+        }
+
+        private static void RoomEntry(Transform gameplay, Transform npcs, string name, Vector3 door, string[] guards, string[] civilians)
+        {
+            var go = new GameObject(name) { layer = LayerMask.NameToLayer("Ignore Raycast") };
+            go.transform.SetParent(gameplay, false);
+            go.transform.SetPositionAndRotation(door + new Vector3(1.1f, 1.2f, 0f), Quaternion.Euler(0f, 90f, 0f));
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(3f, 2.4f, 1f);
+            var player = Object.FindFirstObjectByType<PlayerCostumeSwitch>(FindObjectsInactive.Include);
+            if (player == null) return; // Build warns about it
+            var alert = go.AddComponent<RoomEntryAlert>();
+            EditorAssetUtils.Wire(alert, ("costume", player), ("stance", player.GetComponent<PlayerStance>()));
+            EditorAssetUtils.WireArray(alert, "guards", guards.Select(n => (Object)npcs.Find(n).GetComponent<GuardBrain>()).ToArray());
+            EditorAssetUtils.WireArray(alert, "civilians",
+                civilians.Select(n => (Object)npcs.Find("Civilians/" + n).GetComponent<CivilianBrain>()).ToArray());
         }
 
         private static void BuildMeetingTalk(Transform gameplay)

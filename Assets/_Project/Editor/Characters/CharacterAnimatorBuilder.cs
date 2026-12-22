@@ -2,7 +2,7 @@
 //   AC_Player: Locomotion (1D blend on Speed: idle / walk / jog / sprint) <-> Crouch (crouch idle / crouch walk),
 //              JumpStart -> Airborne -> back to the ground, Takedown (a hook punch, then back to Locomotion).
 //              Parameters: Speed, Crouch, Grounded, Jump, Takedown.
-//   AC_Guard:  Locomotion (idle / walk / jog), KnockedOut from any state (falls and stays down).
+//   AC_Guard:  Locomotion (idle / walk / jog), FoldedArms at a post, KnockedOut from any state (falls and stays down).
 //              Parameters: Speed, KnockedOut. Combat clips come later.
 // Blend thresholds are the clips' own root speeds in m/s, measured once from the root-motion versions of the
 // Quaternius clips (distance / duration). So when PlayerAnimator or NavAgentAnimator sends the real speed,
@@ -32,6 +32,7 @@ namespace Axiom.EditorTools
         {
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Art/Animations/Controllers"))
                 AssetDatabase.CreateFolder("Assets/_Project/Art/Animations", "Controllers");
+            AssetDatabase.DeleteAsset(NpcAnimatorBuilder.LanternControllerPath); // a copy of the guard's: built again with its prefab
             return BuildPlayer(movement) && BuildGuard(guard, GuardControllerPath);
         }
 
@@ -88,12 +89,30 @@ namespace Axiom.EditorTools
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
             controller.AddParameter("KnockedOut", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("Recover", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Pose", AnimatorControllerParameterType.Int);
 
             AnimatorState locomotion = AddBlendState(controller, "Locomotion", guard.runSpeed,
                 ("Idle_Loop", 0f), ("Walk_Loop", WalkClipSpeed), ("Jog_Fwd_Loop", JogClipSpeed));
             AnimatorState knockedOut = AddClipState(controller, "KnockedOut", "Death01");
             if (locomotion == null || knockedOut == null) return false;
             controller.layers[0].stateMachine.defaultState = locomotion;
+
+            // At his post he folds his arms for a while (GuardIdlePose sets Pose); a step or a cleared Pose ends it.
+            AnimatorState folded = AddClipState(controller, "FoldedArms", "Idle_FoldArms_Loop");
+            if (folded == null) return false;
+            AnimatorStateTransition fold = locomotion.AddTransition(folded);
+            fold.hasExitTime = false;
+            fold.duration = 0.5f;
+            fold.AddCondition(AnimatorConditionMode.Equals, 1f, "Pose");
+            fold.AddCondition(AnimatorConditionMode.Less, 0.12f, "Speed");
+            foreach ((AnimatorConditionMode mode, float value, string parameter) in new[]
+                     { (AnimatorConditionMode.NotEqual, 1f, "Pose"), (AnimatorConditionMode.Greater, 0.2f, "Speed") })
+            {
+                AnimatorStateTransition unfold = folded.AddTransition(locomotion);
+                unfold.hasExitTime = false;
+                unfold.duration = 0.35f;
+                unfold.AddCondition(mode, value, parameter);
+            }
 
             // From any state, once. The clip does not loop and the state has no way out, so the guard stays down.
             AnimatorStateTransition fall = controller.layers[0].stateMachine.AddAnyStateTransition(knockedOut);

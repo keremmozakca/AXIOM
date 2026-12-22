@@ -40,7 +40,7 @@ namespace Axiom.AI.Guard
             if (!Move.HasArrived()) return;
             lookingAround = true;
             Move.Stop();
-            lookAround.Begin(Transform);
+            lookAround.Begin(brain.Vision, Transform.eulerAngles.y, 0.6f, 0.9f); // short, nervous looks
         }
 
         private void GoTo(Vector3 point)

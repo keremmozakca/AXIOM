@@ -2607,6 +2607,8 @@ GameObject:
   - component: {fileID: 1945274535798927286}
   - component: {fileID: 2843460863959363594}
   - component: {fileID: 5413078094037208786}
+  - component: {fileID: 2851143178431471980}
+  - component: {fileID: 3713624012935695453}
   m_Layer: 9
   m_Name: Guard_Concordat_Greatcoat
   m_TagString: Untagged
@@ -2855,6 +2857,35 @@ MonoBehaviour:
   agent: {fileID: 2122929012606556838}
   animator: {fileID: 2377796810077703416}
   speedDampTime: 0.15
+--- !u!114 &2851143178431471980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8482818216496728517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fdcfdd6f4f7100469060492e95dfb21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Guard.GuardStateLabel
+  brain: {fileID: 6449421100518706911}
+--- !u!114 &3713624012935695453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8482818216496728517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 572e69004f6a700418abd11d702327b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Guard.GuardIdlePose
+  brain: {fileID: 6449421100518706911}
+  animator: {fileID: 2377796810077703416}
+  plainSeconds: {x: 4, y: 9}
+  foldedSeconds: {x: 10, y: 20}
 --- !u!1001 &8184505279644021097
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -22,6 +22,9 @@ namespace Axiom.AI
 
         public void SetFull() => Set(1f);
 
+        // Something made him look up: at least this suspicious, never less than he already was.
+        public void RaiseTo(float value) => Set(Mathf.Max(Value, value));
+
         // MaskRecognition swaps the fill rules when Lucian puts on the mask (a known student becomes a stranger).
         public void SetProfile(PerceptionProfile newProfile) => profile = newProfile;
 

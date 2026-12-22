@@ -121,21 +121,6 @@ namespace Axiom.EditorTools
         private static void PlaceMarkers(Transform markers)
         {
             Marker(markers, "Checkpoint_Library", new Vector3(0f, 0f, 61f), 0f, MarkerColor.Green);
-
-            // Hall guard: a loop through the desk islands and along the shelf lanes on the ground floor. It starts at
-            // the far end, so a player respawning at the checkpoint is not standing next to him.
-            Route(markers, "PatrolRoute_Hall", new Vector3(0f, 0f, 79.5f), new Vector3(10.5f, 0f, 69.5f),
-                new Vector3(2.5f, 0f, 64f), new Vector3(-10.5f, 0f, 74.5f));
-            // Archivist (carries the archive key): up and down the west and north galleries.
-            float y = GalleryHeight;
-            Route(markers, "PatrolRoute_Gallery", new Vector3(-14f, y, 69f), new Vector3(-14f, y, 82.5f),
-                new Vector3(10f, y, 82.5f), new Vector3(-14f, y, 82.5f));
-        }
-
-        private static void Route(Transform markers, string name, params Vector3[] points)
-        {
-            Transform route = Group(markers, name);
-            for (int i = 0; i < points.Length; i++) Marker(route, $"Waypoint_{i}", points[i], 0f, MarkerColor.Yellow);
         }
     }
 }

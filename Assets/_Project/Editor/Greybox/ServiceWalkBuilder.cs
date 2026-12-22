@@ -68,9 +68,6 @@ namespace Axiom.EditorTools
         private static void PlaceMarkers(Transform markers)
         {
             Marker(markers, "Checkpoint_ServiceWalk", LabBuilder.ServiceDoor + new Vector3(2.5f, 0f, 0f), 180f, MarkerColor.Green);
-            Transform route = Group(markers, "PatrolRoute_ServiceWalk");
-            Vector3[] points = { new Vector3(22f, 0f, 112f), new Vector3(22f, 0f, 70f) };
-            for (int i = 0; i < points.Length; i++) Marker(route, $"Waypoint_{i}", points[i], 0f, MarkerColor.Yellow);
         }
     }
 }

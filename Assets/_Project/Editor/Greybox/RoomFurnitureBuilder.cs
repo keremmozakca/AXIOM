@@ -76,7 +76,7 @@ namespace Axiom.EditorTools
             Flat(g, "PROP_Carpet_Runner", new Vector3(20f, 0f, 8f), 90f);
         }
 
-        // x 16.75..32.25, z -12.25..4; door in the west wall at z -6. The officer paces at x 30, z -5.5..-2.5.
+        // x 16.75..32.25, z -12.25..4; door in the west wall at z -6. The officer stands at x 24, z -7.2 (GuardCast).
         private static void BuildMeetingRoom(Transform g)
         {
             const float tableZ = -4.25f;

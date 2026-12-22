@@ -29,18 +29,22 @@ namespace Axiom.AI
 
         public void OnNoise(NoiseEvent noise)
         {
-            if (noise.Source == gameObject) return; // ignore our own gunshots
+            if (CanHear(noise)) NoiseHeard?.Invoke(noise);
+        }
+
+        // The rule itself, without telling the brain. GuardSquad asks it to find out who else heard the noise.
+        public bool CanHear(NoiseEvent noise)
+        {
+            if (noise.Source == gameObject) return false; // ignore our own gunshots
             float radius = noise.Radius * profile.hearingMultiplier;
 
             // 1. Straight-line distance
-            if ((noise.Position - transform.position).sqrMagnitude > radius * radius) return;
+            if ((noise.Position - transform.position).sqrMagnitude > radius * radius) return false;
 
             // 2. Path length on the NavMesh
-            if (!NavMesh.SamplePosition(noise.Position, out NavMeshHit hit, 2f, NavMesh.AllAreas)) return;
-            if (!NavPaths.TryWalkingDistance(transform.position, hit.position, path, out float distance)) return;
-            if (distance > radius * profile.pathLengthFactor) return;
-
-            NoiseHeard?.Invoke(noise);
+            if (!NavMesh.SamplePosition(noise.Position, out NavMeshHit hit, 2f, NavMesh.AllAreas)) return false;
+            if (!NavPaths.TryWalkingDistance(transform.position, hit.position, path, out float distance)) return false;
+            return distance <= radius * profile.pathLengthFactor;
         }
     }
 }
