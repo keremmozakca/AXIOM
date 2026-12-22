@@ -2,7 +2,8 @@
 // A plain C# class, not a component: GuardBrain and CivilianBrain create it in Awake with their NavMeshAgent,
 // transform and turn speed (degrees per second, from their profile).
 //   MoveTo      : walk to a point at a speed (the point is snapped onto the NavMesh first).
-//   Stop        : stand still and forget the path.
+//   Stop        : stand still and forget the path (he still brakes over a step).
+//   Halt        : the same, but dead on the spot.
 //   HasArrived  : the path is done (or there is none).
 //   FaceTowards / FaceRotation : turn on the spot at the profile's turn speed.
 using UnityEngine;
@@ -37,6 +38,12 @@ namespace Axiom.AI
         {
             agent.isStopped = true;
             agent.ResetPath();
+        }
+
+        public void Halt()
+        {
+            Stop();
+            agent.velocity = Vector3.zero;
         }
 
         public bool HasArrived() =>

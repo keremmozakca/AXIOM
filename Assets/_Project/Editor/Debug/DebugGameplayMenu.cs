@@ -37,7 +37,7 @@ namespace Axiom.EditorTools
         {
             var carrier = Object.FindFirstObjectByType<GuardKeyCarrier>();
             if (carrier == null || !carrier.TryGetComponent(out GuardTakedownTarget takedown)) return;
-            takedown.TakeDown(carrier.transform.position - carrier.transform.forward);
+            takedown.TakeDown();
             Debug.Log("[AXIOM] Debug: archivist knocked out");
         }
 

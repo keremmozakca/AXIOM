@@ -1,7 +1,7 @@
 // Builds the Animator Controllers in edit mode (Art/Animations/Controllers):
 //   AC_Player: Locomotion (1D blend on Speed: idle / walk / jog / sprint) <-> Crouch (crouch idle / crouch walk),
 //              JumpStart -> Airborne -> back to the ground, Takedown (a hook punch, then back to Locomotion).
-//              Parameters: Speed, Crouch, Grounded, Jump, Takedown.
+//              Parameters: Speed, Crouch, Grounded, Jump, Takedown. Gadgets are a second layer (GadgetLayerBuilder).
 //   AC_Guard:  Locomotion (idle / walk / jog), FoldedArms at a post, KnockedOut from any state (falls and stays down).
 //              Parameters: Speed, KnockedOut, Recover, Pose. Weapons are a second layer (WeaponLayerBuilder).
 // Blend thresholds are the clips' own root speeds in m/s, measured once from the root-motion versions of the
@@ -54,6 +54,7 @@ namespace Axiom.EditorTools
             AnimatorState airborne = AddClipState(controller, "Airborne", "Jump_Loop");
             AnimatorState takedown = AddClipState(controller, "Takedown", "Melee_Hook");
             if (locomotion == null || crouch == null || jumpStart == null || airborne == null || takedown == null) return false;
+            takedown.speed = 0.8f; // the fist arrives at 0.27 s of the clip: 0.34 s in the game (PlayerTakedown.hitDelay)
             controller.layers[0].stateMachine.defaultState = locomotion;
 
             // Every transition is one line: from, to, blend seconds, conditions.
@@ -79,6 +80,7 @@ namespace Axiom.EditorTools
             recover.exitTime = 0.85f;
             recover.duration = 0.2f;
 
+            if (!GadgetLayerBuilder.Add(controller)) return false;
             Save(controller);
             return true;
         }

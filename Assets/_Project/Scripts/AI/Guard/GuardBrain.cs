@@ -53,8 +53,10 @@ namespace Axiom.AI.Guard
         public bool IsUnconscious => current == unconscious;
         public bool IsStunned => current == stunned;
         public bool IsCommanded => current == commanded;
+        public bool IsAsleep => IsCommanded && commanded.Order == MesmerOrder.ForgetAndSleep;
+        public bool IsSeized { get; private set; } // grabbed from behind: the punch is about to land
         public bool IsSearching => current == search;
-        public bool CanAnswer => !IsInCombat && !IsUnconscious && !IsStunned && !IsCommanded; // free to look after a noise
+        public bool CanAnswer => !IsInCombat && !IsUnconscious && !IsStunned && !IsCommanded && !IsSeized; // free to look after a noise
 
         public Vector3 PointOfInterest => perception.PointOfInterest;       // last thing seen or heard
         public Vector3 HeardPoint => perception.HeardPoint;                 // a noise that others answer
@@ -115,7 +117,7 @@ namespace Axiom.AI.Guard
 
         private void Update()
         {
-            if (IsUnconscious) return; // knocked out: no senses, no decisions
+            if (IsUnconscious || IsSeized) return; // knocked out, or about to be: no senses, no decisions
             float dt = Time.deltaTime;
 
             // 1. Sense (a stunned or commanded guard senses nothing)
@@ -214,6 +216,9 @@ namespace Axiom.AI.Guard
             else perception.Hear(reportedPoint);
         }
 
+        // On his way to look at this point already? (Then he does not have to be told again.)
+        public bool IsHeadingTo(Vector3 point) => current == investigate && (PointOfInterest - point).sqrMagnitude < 1f;
+
         // Noises, radio calls and found bodies all end here: "go and look at this point".
         public void ReceiveStimulus(Vector3 point)
         {
@@ -239,6 +244,20 @@ namespace Axiom.AI.Guard
             commanded.SleepSeconds = sleepSeconds;
             commanded.AtPoint = atPoint;
             ChangeState(commanded);
+        }
+
+        // A colleague shakes him awake (GuardSleeperCheck).
+        public void WakeUp()
+        {
+            if (IsAsleep) commanded.SleepSeconds = 0f;
+        }
+
+        // Called by GuardTakedownTarget: the player has hold of him, KnockOut follows a moment later.
+        public void Seize()
+        {
+            IsSeized = true;
+            Movement.Halt();
+            suspicion.Clear();
         }
 
         // Called by GuardTakedownTarget. Permanent: there is no transition out of Unconscious.

@@ -27,6 +27,7 @@ namespace Axiom.Player
         // Set by actions that root the player for a moment (takedown): no walking, no jumping, gravity still works.
         public bool MovementLocked { get; set; }
 
+        private Vector3 push;
         private Vector3 horizontalVelocity;
         private float verticalVelocity;
         private float rotationVelocity;
@@ -45,6 +46,9 @@ namespace Axiom.Player
 
         private void OnJumpPressed() => lastJumpPressedTime = Time.time;
 
+        // An extra step for the next Move, in metres (the takedown glides the player into place). Walls still stop it.
+        public void Push(Vector3 step) => push += step;
+
         private void ApplyControllerSettings()
         {
             controller.slopeLimit = settings.slopeLimit;
@@ -62,7 +66,8 @@ namespace Axiom.Player
 
             Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity + GetSteepSlopeSlide();
             groundNormal = Vector3.up; // refreshed by OnControllerColliderHit during Move
-            controller.Move(velocity * dt);
+            controller.Move(velocity * dt + push);
+            push = Vector3.zero;
 
             RotateTowards(moveDirection, dt);
         }
