@@ -20,18 +20,20 @@ namespace Axiom.EditorTools
         private const float Radius = 0.3f;
         private const float EyeHeight = 1.55f;
 
-        // variant 1 = the second student colour scheme (burgundy jacket, fair hair), saved as Civilian_StudentB.
+        // variant 1 = the second student colour scheme (burgundy jacket, fair hair), saved as Civilian_StudentB;
+        // variant 2 = a professor (charcoal coat, grey hair), saved as Civilian_StudentProfessor.
         public static GameObject Build(CharacterModelKit.CharacterLook look, CivilianProfile profile,
             NoiseEventChannel noiseChannel, GuardAlertChannel alertChannel, int variant = 0)
         {
             int npcLayer = LayerMask.NameToLayer("NPC");
-            string prefabName = $"Civilian_{look.Name}{(variant == 1 ? "B" : string.Empty)}";
+            string prefabName = $"Civilian_{look.Name}{(variant == 1 ? "B" : variant == 2 ? "Professor" : string.Empty)}";
             var root = new GameObject(prefabName) { layer = npcLayer };
             try
             {
                 Animator animator = CharacterModelKit.AddModel(root.transform, look, npcLayer);
                 if (animator == null) AddPlaceholderBody(root.transform, look, npcLayer);
                 else if (look.Name == CharacterModelKit.Janitor.Name) CostumeLooks.DressJanitor(animator);
+                else if (variant == 2) CostumeLooks.DressProfessor(animator);
                 else CostumeLooks.DressStudent(animator, variant); // ROADMAP 3.3
                 Transform eye = new GameObject("Eye").transform;
                 eye.SetParent(root.transform, false);

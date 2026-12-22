@@ -29,7 +29,7 @@ namespace Axiom.EditorTools
             ("07c_GrandCorridor", new Vector3(28f, 1.7f, 23.5f), new Vector3(-30f, 1.7f, 23.5f)),
             ("07d_EastCorridor", new Vector3(14.5f, 1.7f, 19f), new Vector3(14.5f, 1.5f, -12f)),
             ("07e_Dormitory", new Vector3(11.5f, 1.7f, -1.5f), new Vector3(5f, 1f, -7f)),
-            ("07f_MeetingRoom", new Vector3(17.5f, 2.5f, 3f), new Vector3(30f, 0.5f, -10f)),
+            ("07f_MeetingRoom", new Vector3(17.8f, 2.2f, 2.5f), new Vector3(27f, 1f, -5f)),
             ("07g_Theatre_FromRim", new Vector3(-40f, 2.2f, 20f), new Vector3(-64f, -3f, 12f)),
             ("07h_Theatre_FromStage", new Vector3(-64f, -1.5f, 13f), new Vector3(-46f, -1f, 13f)),
             ("07i_ServiceWalk", new Vector3(20f, 1.7f, 124f), new Vector3(24f, 1.5f, 70f)),

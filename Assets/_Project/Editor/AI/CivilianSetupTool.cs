@@ -32,21 +32,22 @@ namespace Axiom.EditorTools
         private readonly struct Spec
         {
             public readonly string Name, Zone;
-            public readonly bool Janitor;
+            public readonly int Look; // 0 student, 1 janitor, 2 professor
             public readonly Vector3[] Points;
             public readonly float[] Waits;
 
-            public Spec(string name, string zone, bool janitor, Vector3[] points, float[] waits)
+            public Spec(string name, string zone, int look, Vector3[] points, float[] waits)
             {
                 Name = name;
                 Zone = zone;
-                Janitor = janitor;
+                Look = look;
                 Points = points;
                 Waits = waits;
             }
         }
 
-        private static readonly string Amphi = AmphitheatreBuilder.RootName, Library = LibraryBuilder.RootName;
+        private static readonly string Amphi = AmphitheatreBuilder.RootName, Library = LibraryBuilder.RootName,
+            MainBlock = MainBlockBuilder.RootName;
 
         private static readonly Spec[] Civilians =
         {
@@ -59,9 +60,12 @@ namespace Axiom.EditorTools
             Student("Student_Library_Desk", Library, new Vector3(-7f, 0f, 63.5f), new Vector3(-7f, 0f, 67.5f), 8f, 5f),
             Student("Student_Library_Shelves", Library, new Vector3(7f, 0f, 73.5f), new Vector3(7f, 0f, 77.5f), 8f, 5f),
             Student("Student_Library_Gallery", Library, new Vector3(13.3f, 4f, 72.7f), new Vector3(13.3f, 4f, 76.8f), 7f, 6f),
-            new Spec("Janitor_Library", Library, true,
+            new Spec("Janitor_Library", Library, 1,
                 new[] { new Vector3(3f, 0f, 64.5f), new Vector3(3f, 0f, 79f), new Vector3(-3f, 0f, 79f), new Vector3(-3f, 0f, 64.5f) },
                 new[] { 3f, 3f, 3f, 3f }),
+            // REDESIGN_PLAN §8.3/§9.4: two professors at the meeting table with the officer (long waits = they stand and talk).
+            new Spec("Prof_Hale", MainBlock, 2, new[] { new Vector3(22f, 0f, -7f), new Vector3(23f, 0f, -7f) }, new[] { 25f, 25f }),
+            new Spec("Prof_Marsh", MainBlock, 2, new[] { new Vector3(26f, 0f, -1.5f), new Vector3(25f, 0f, -1.5f) }, new[] { 25f, 25f }),
         };
 
         private static readonly Dictionary<string, Vector3[]> SafePoints = new Dictionary<string, Vector3[]>
@@ -69,16 +73,18 @@ namespace Axiom.EditorTools
             { Amphi, new[] { new Vector3(-10.5f, -2.5f, 1.5f), new Vector3(10.5f, -2.5f, 1.5f), new Vector3(-11f, 0f, 19f), new Vector3(11f, 0f, 19f) } },
             { Library, new[] { new Vector3(-11f, 0f, 58.5f), new Vector3(11f, 0f, 58.5f), new Vector3(-13.5f, 0f, 72.5f),
                 new Vector3(13.5f, 0f, 76.5f), new Vector3(-14f, LibraryBuilder.GalleryHeight, 80f) } },
+            { MainBlock, new[] { new Vector3(31f, 0f, -11f), new Vector3(31f, 0f, 3f), new Vector3(18f, 0f, 3f) } },
         };
 
         private static readonly Dictionary<string, string[]> ZoneGuards = new Dictionary<string, string[]>
         {
             { Amphi, new string[0] },
             { Library, new[] { "Guard_Library_Hall", GuardSetupTool.ArchivistName } },
+            { MainBlock, new[] { GuardSetupTool.MeetingOfficerName, "Guard_EastCorridor" } },
         };
 
         private static Spec Student(string name, string zone, Vector3 a, Vector3 b, float waitA, float waitB) =>
-            new Spec(name, zone, false, new[] { a, b }, new[] { waitA, waitB });
+            new Spec(name, zone, 0, new[] { a, b }, new[] { waitA, waitB });
 
         [MenuItem("AXIOM/Setup/17. Place Civilians (Amphitheatre + Library)")]
         public static void Run()
@@ -103,6 +109,8 @@ namespace Axiom.EditorTools
             GameObject studentPrefab = CivilianPrefabBuilder.Build(CharacterModelKit.Student, profile, noise, alert);
             GameObject studentPrefabB = CivilianPrefabBuilder.Build(CharacterModelKit.Student, profile, noise, alert, 1);
             GameObject janitorPrefab = CivilianPrefabBuilder.Build(CharacterModelKit.Janitor, profile, noise, alert);
+            CivilianProfile professor = CivilianRecognitionSetup.ProfessorProfile(profile);
+            GameObject professorPrefab = CivilianPrefabBuilder.Build(CharacterModelKit.Student, professor, noise, alert, 2);
             int studentCount = 0;
 
             Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
@@ -118,17 +126,16 @@ namespace Axiom.EditorTools
                 PatrolRoute route = BuildRoute(civMarkers, spec);
                 Transform[] safe = BuildSafePoints(civMarkers, spec.Zone);
                 GuardBrain[] guards = FindGuards(npcs, spec.Zone);
-                GameObject prefab = spec.Janitor ? janitorPrefab : studentCount++ % 2 == 0 ? studentPrefab : studentPrefabB;
+                GameObject prefab = spec.Look == 1 ? janitorPrefab : spec.Look == 2 ? professorPrefab
+                    : studentCount++ % 2 == 0 ? studentPrefab : studentPrefabB;
                 Place(spec, prefab, group, route, safe, guards, target, cameraTransform);
-                // Lucian's own class: they know him, so seeing him fills no suspicion (they still hear noises).
-                if (spec.Zone == Amphi)
-                    EditorAssetUtils.Wire(group.Find(spec.Name).GetComponent<SuspicionMeter>(), ("profile", classmate));
             }
 
+            CivilianRecognitionSetup.Wire(group, classmate);
             CheckRoutes(level);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log($"[AXIOM] {Civilians.Length} civilians placed in the Amphitheatre and the Library.");
+            Debug.Log($"[AXIOM] {Civilians.Length} civilians placed in the Amphitheatre, the Library and the meeting room.");
         }
 
         // GDD numbers; a civilian's suspicion fills faster than a guard's (they are jumpy), so "full" = scared.

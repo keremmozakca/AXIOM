@@ -17,6 +17,9 @@ namespace Axiom.EditorTools
         [MenuItem(Root + "Dormitory (wardrobe)")]
         private static void Dormitory() => Teleport(new Vector3(8f, 0.05f, -3.5f), 270f);
 
+        [MenuItem(Root + "East Corridor (meeting room)")]
+        private static void EastCorridor() => Teleport(new Vector3(14.5f, 0.05f, 0f), 180f);
+
         [MenuItem(Root + "Grand Corridor (west door)")]
         private static void GrandCorridorWest() => Teleport(MainBlockBuilder.WestDoor + new Vector3(2.5f, 0.05f, 0f), 270f);
 
@@ -82,6 +85,7 @@ namespace Axiom.EditorTools
 
         [MenuItem(Root + "Amphitheatre Door (inside)", true)]
         [MenuItem(Root + "Dormitory (wardrobe)", true)]
+        [MenuItem(Root + "East Corridor (meeting room)", true)]
         [MenuItem(Root + "Grand Corridor (west door)", true)]
         [MenuItem(Root + "Theatre Rim", true)]
         [MenuItem(Root + "Courtyard West Gate", true)]

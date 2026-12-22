@@ -155,6 +155,22 @@ namespace Axiom.EditorTools
         }
 
         // GDD: long black leather coat, red armband. The guard cut in black leather; an officer's black helmet.
+        // The professors of the meeting room (REDESIGN_PLAN §8.3; R5 gives each his own look): the student cut in a
+        // charcoal frock coat, grey hair, a white shirt collar.
+        public static int DressProfessor(Animator model)
+        {
+            SetBody(CharacterModelKit.Student, StudentSkin);
+            var materials = new Dictionary<string, Material>
+            {
+                { "STUDENT_Jacket", CostumeKit.Lit("M_PROF_Coat", new Color(0.13f, 0.13f, 0.15f), 0f, 0.08f) },
+                { "STUDENT_Hair", CostumeKit.Lit("M_PROF_Hair", new Color(0.52f, 0.5f, 0.47f), 0f, 0.25f) },
+                { "STUDENT_Trousers", CostumeKit.Lit("M_PROF_Trousers", new Color(0.2f, 0.19f, 0.18f), 0f, 0.08f) },
+                { "STUDENT_Collar", CostumeKit.Lit("M_STUDENT_Shirt", new Color(0.9f, 0.9f, 0.88f), 0f, 0.2f) },
+                { "STUDENT_Shoes", CostumeKit.Lit("M_LENZ_Shoes", new Color(0.18f, 0.10f, 0.05f), 0f, 0.4f) },
+            };
+            return CostumeKit.Dress(model, StudentCostumePath, materials, true);
+        }
+
         public static int DressKessler(Animator model)
         {
             var body = AssetDatabase.LoadAssetAtPath<Material>(CharacterModelKit.Guard.MaterialPath);

@@ -149,6 +149,7 @@ namespace Axiom.EditorTools
             Marker(markers, "WardrobeSpot", new Vector3(4.9f, 0f, -3f), 90f, MarkerColor.Purple);
             Route(markers, "PatrolRoute_EastCorridor", new Vector3(14.5f, 0f, 18.5f), new Vector3(14.5f, 0f, -10.5f));
             Route(markers, "PatrolRoute_GrandCorridor", new Vector3(-28f, 0f, 23.5f), new Vector3(28f, 0f, 23.5f));
+            Route(markers, "PatrolRoute_Meeting", new Vector3(30f, 0f, -5.5f), new Vector3(30f, 0f, -2.5f));
         }
 
         private static void Route(Transform markers, string name, params Vector3[] points)

@@ -99,6 +99,9 @@ namespace Axiom.EditorTools
             if (oldCanvas != null) Object.DestroyImmediate(oldCanvas.gameObject);
             Canvas canvas = UiKit.ScreenCanvas(ui, "Prologue_Canvas", 5);
             cast.dialogue = BuildDialogueBox(canvas.transform, out GameObject skipHint);
+            // The overheard conversations (step 14) share this box: point them at the new one.
+            foreach (var talk in Object.FindObjectsByType<OverheardConversation>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                EditorAssetUtils.Wire(talk, ("view", cast.dialogue));
 
             var directorGo = new GameObject("Director");
             directorGo.transform.SetParent(root, false);
@@ -119,7 +122,7 @@ namespace Axiom.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            Debug.Log("[AXIOM] Prologue added: Lenz, Kessler and escort, 4 cut cameras, 40 s Timeline, dialogue box, chalk controls, lens in the book.");
+            Debug.Log($"[AXIOM] Prologue added: Lenz, Kessler and escort, 4 cut cameras, {PrologueTimelineBuilder.Duration:0} s Timeline, dialogue box, chalk controls, lens in the book.");
         }
 
         private static GameObject Actor(Transform parent, string name, CharacterModelKit.CharacterLook look,

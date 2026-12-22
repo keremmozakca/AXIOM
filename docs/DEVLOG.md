@@ -537,5 +537,17 @@ Short dated log of what was done each session.
   patrolling) -> trigger 03 at the west gate -> 04/05 by debug -> Lenz's desk note shows its text (1/3). Console
   clean. Fixed on the way: the wardrobe box was rotated wrong and hid its own focus point.
 - Not checked yet: the rest of the chain after 06 on the new map (Service Walk trigger 14, the tower's new door),
-  walking the whole route by hand. Still to do in R1: Lenz's new lecture lines (§9.2) and the meeting
-  dialogue (§9.4).
+  walking the whole route by hand.
+- Prologue: Lenz now gives a real lecture before the raid (§9.2, plain B2 English): light and lenses, the focal
+  point, the lens formula, resonance, "a small sound can travel very far". The Timeline is 62 s (was 40); the raid
+  and everything after it moved 22 s later (`PrologueTimelineBuilder.Raid`). Watched in Play: the lines, the
+  board camera, the raid and the hand-off to gameplay are on time.
+- Meeting room (§9.4): an officer (guard, paces at the head of the table) and Prof. Hale and Prof. Marsh (civilians
+  with a new professor look and `CivilianProfile_Professor`: slower suspicion, they cower instead of running).
+  `OverheardConversation` plays their four lines on the prologue's dialogue box when the player walks past the
+  door in the east corridor (on the way to the dormitory). Checked in Play: the lines play in order.
+- `MaskRecognition` on every civilian (§8.1): before the mask they know Lucian (Classmate profile, no suspicion
+  from seeing him); after `PlayerCostumeSwitch.Masked` their own profile counts. Not checked in Play yet: a
+  civilian growing suspicious of the masked AXIOM.
+- Still to do from §8.1: the 2 s close-up camera at the wardrobe, the ∴ glow on the mask and the music layer
+  switch.

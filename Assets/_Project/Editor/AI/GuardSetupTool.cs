@@ -47,6 +47,7 @@ namespace Axiom.EditorTools
             // REDESIGN_PLAN §8.3: the main block, the theatre, the tower's yard and the Service Walk.
             new GuardSpec("Guard_EastCorridor", MainBlockBuilder.RootName, "PatrolRoute_EastCorridor", new[] { 4f, 4f }),
             new GuardSpec("Guard_GrandCorridor", MainBlockBuilder.RootName, "PatrolRoute_GrandCorridor", new[] { 3f, 3f }),
+            new GuardSpec(MeetingOfficerName, MainBlockBuilder.RootName, "PatrolRoute_Meeting", new[] { 8f, 8f }),
             new GuardSpec("Guard_Theatre", TheatreBuilder.RootName, "PatrolRoute_Theatre", new[] { 3f, 2f, 4f, 0f }),
             new GuardSpec("Guard_Courtyard_Tower", CourtyardBuilder.RootName, "PatrolRoute_C_Tower", new[] { 2f, 2f, 2f, 2f }),
             new GuardSpec("Guard_ServiceWalk", ServiceWalkBuilder.RootName, "PatrolRoute_ServiceWalk", new[] { 4f, 4f }),
@@ -62,6 +63,7 @@ namespace Axiom.EditorTools
         public const string ArchivistName = "Guard_Library_Archivist"; // carries the archive key
         public const string LabWestName = "Guard_Lab_West"; // the two lab guards that answer the fuse box
         public const string LabEastName = "Guard_Lab_East";
+        public const string MeetingOfficerName = "Guard_MeetingOfficer"; // paces at the head of the meeting table
 
         [MenuItem("AXIOM/Setup/4. Place Guards (all zones)")]
         public static void Run()

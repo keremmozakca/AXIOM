@@ -32,6 +32,9 @@ namespace Axiom.AI
 
         public void SetFull() => Set(1f);
 
+        // MaskRecognition swaps the fill rules when Lucian puts on the mask (a known student becomes a stranger).
+        public void SetProfile(PerceptionProfile newProfile) => profile = newProfile;
+
         public void Clear() => Set(0f);
 
         private void Set(float value)
