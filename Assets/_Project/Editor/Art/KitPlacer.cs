@@ -57,19 +57,22 @@ namespace Axiom.EditorTools
         // A wall from `from` to `to` (local, bottom of the wall, along X or Z; both faces of a module look the
         // same, so direction does not matter). `modules` picks the prefab for each slot from (index, count).
         public static void WallRun(Transform parent, string name, Vector3 from, Vector3 to,
-            System.Func<int, int, string> modules)
+            System.Func<int, int, string> modules, float yawOffset = 0f)
         {
             Vector3 span = to - from;
             float length = span.magnitude;
             int count = Mathf.Max(1, BestCount(length));
             float stretch = length / (count * ModuleLength);
-            float yaw = Mathf.Abs(span.x) >= Mathf.Abs(span.z) ? 0f : 90f;
+            float yaw = (Mathf.Abs(span.x) >= Mathf.Abs(span.z) ? 0f : 90f) + yawOffset; // offset: one-sided modules
             Vector3 step = span / count;
             for (int i = 0; i < count; i++)
                 Module(parent, modules(i, count), from + step * (i + 0.5f), yaw, new Vector3(stretch, 1f, 1f), $"{name}_{i}");
         }
 
         public static System.Func<int, int, string> All(string prefab) => (_, _) => prefab;
+
+        // How many modules WallRun puts on a run of this length (for placing things at its joints).
+        public static int ModuleCount(float length) => Mathf.Max(1, BestCount(length));
 
         // Count whose module length is closest to 4 m on a log scale (3.33 m and 5 m are equally far).
         private static int BestCount(float length)

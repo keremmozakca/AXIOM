@@ -18,9 +18,9 @@ namespace Axiom.EditorTools
     public static class ArchitectureKitBuilder
     {
         public const string PrefabFolder = "Assets/_Project/Prefabs/Architecture";
-        private const string ModelFolder = "Assets/_Project/Art/Models/Architecture";
+        internal const string ModelFolder = "Assets/_Project/Art/Models/Architecture";
         private const string TextureFolder = "Assets/_Project/Art/Textures/Architecture";
-        private const string MaterialFolder = "Assets/_Project/Art/Materials/Architecture";
+        internal const string MaterialFolder = "Assets/_Project/Art/Materials/Architecture";
 
         public static readonly string[] Modules =
         {
@@ -38,6 +38,7 @@ namespace Axiom.EditorTools
             { "Parquet", ("herringbone_parquet", 3.4f, Color.white) },
             { "Marble", ("marble_01", 1.5f, Color.white) },
             { "Cobble", ("cobblestone_floor_08", 2f, Color.white) },
+            { "Brick", ("red_brick_03", 1.6f, Color.white) },     // REDESIGN_PLAN §3: Victorian red brick
             { "Roof", ("roof_slates_02", 2f, new Color(0.8f, 0.82f, 0.88f)) },
             // Stand-ins until the props pass (Phase 3): tinted kit textures, not flat grey boxes.
             { "Hedge", ("plastered_stone_wall", 1.2f, new Color(0.45f, 0.62f, 0.33f)) },
@@ -84,6 +85,7 @@ namespace Axiom.EditorTools
             Variant("Floor_4x4", "Floor_4x4_Cobble", materials["Planks"], materials["Cobble"]);
             Variant("Floor_4x4", "Floor_4x4_Stone", materials["Planks"], materials["Stone"]);
             Variant("Stairs_2m", "Stairs_2m_Stone", materials["Planks"], materials["Stone"]);
+            RedesignKitBuilder.BuildPrefabs(materials);
             AssetDatabase.SaveAssets();
         }
 
@@ -129,7 +131,7 @@ namespace Axiom.EditorTools
             return material;
         }
 
-        private static Material LoadOrCreate(string path)
+        internal static Material LoadOrCreate(string path)
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null) return material;
@@ -152,7 +154,7 @@ namespace Axiom.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        private static GameObject ImportModel(string path, Dictionary<string, Material> remap)
+        internal static GameObject ImportModel(string path, Dictionary<string, Material> remap)
         {
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
@@ -168,7 +170,7 @@ namespace Axiom.EditorTools
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
-        private static void SavePrefab(GameObject source, string name, System.Action<GameObject> edit)
+        internal static void SavePrefab(GameObject source, string name, System.Action<GameObject> edit)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(source);
             int environment = LayerMask.NameToLayer("Environment");

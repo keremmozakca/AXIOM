@@ -55,11 +55,14 @@ namespace Axiom.EditorTools
                         float rad = angle * Mathf.Deg2Rad;
                         var position = new Vector3(Centre.x + Mathf.Cos(rad) * mid, (FloorY + top) * 0.5f, Centre.z + Mathf.Sin(rad) * mid);
                         float length = 2f * mid * Mathf.Sin(step * 0.5f * Mathf.Deg2Rad) + 0.15f;
-                        Box(geo, $"Tier{i}_{(sign < 0 ? "S" : "N")}{p}", position, new Vector3(1f, top - FloorY, length), "Stone",
+                        GameObject tier = Box(geo, $"Tier{i}_{(sign < 0 ? "S" : "N")}{p}", position, new Vector3(1f, top - FloorY, length), "Stone",
                             Quaternion.Euler(0f, -angle, 0f));
+                        tier.GetComponent<MeshRenderer>().enabled = false; // collider only: Theatre_Tiers is the look
                     }
                 }
             }
+            // R2: the same tiers as smooth stone and marble arcs (one mesh, aisle slot on the east axis).
+            Module(geo, "Theatre_Tiers", new Vector3(Centre.x, FloorY, Centre.z), 0f, null, "Theatre_Tiers");
         }
 
         // The square's east corners outside the outer tier: solid ground up to y 0, in 2 m cells.
@@ -92,7 +95,11 @@ namespace Axiom.EditorTools
             Box(geo, "Stage", new Vector3(x, FloorY + 0.5f, Centre.z), new Vector3(4f, 1f, 16f), "Planks");
             for (int i = 0; i < 6; i++)
                 Module(geo, "Column_4m", new Vector3(x - 2.5f, FloorY, Centre.z - 6.5f + i * 2.6f), 0f, null, $"Screen_Column{i}");
-            Box(geo, "Screen_Lintel", new Vector3(x - 2.5f, FloorY + 4.4f, Centre.z), new Vector3(1f, 0.8f, 14.6f), "Stone");
+            // R2: a marble entablature over the six columns (two 8 m pieces) and two broken columns at the ends.
+            foreach (float dz in new[] { -4f, 4f })
+                Module(geo, "Entablature_8m", new Vector3(x - 2.5f, FloorY + 4f, Centre.z + dz), 90f, null, $"Screen_Entablature_{dz:0}");
+            Module(geo, "Column_Broken", new Vector3(x - 2.5f, FloorY, Centre.z - 9.1f), 200f, null, "Screen_BrokenColumn_S");
+            Module(geo, "Column_Broken", new Vector3(x - 2.5f, FloorY, Centre.z + 9.1f), 20f, null, "Screen_BrokenColumn_N");
         }
 
         private static void PlaceMarkers(Transform markers)

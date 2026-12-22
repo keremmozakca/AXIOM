@@ -558,3 +558,25 @@ Short dated log of what was done each session.
 - Fixed: running step 14 on its own rebuilt Lenz's book and left the prologue pointing at the old lens (skipping
   the prologue then threw UnassignedReferenceException). Step 14 from the menu now rebuilds the prologue too.
   The occlusion bake reports "0 KB" although it writes the data (510 KB on disk): only the log line is wrong.
+- **R2 – architecture.** 16 new modules from `tools/blender/build_redesign_kit.py` (reuses the kit script's helpers,
+  same 4 m grid; triangles 36-1212 each, all inside the plan's budgets): brick wall, two-storey lancet window with
+  tracery and glass, buttress, pinnacle, rose window, balustrade, pediment, cornice, central spire, groin vault,
+  wainscot wall, theatre entablature, broken column, the theatre's tiers as smooth arcs, clock face (separate
+  hands), belfry. New texture: Poly Haven red_brick_03 (CC0, 2k, prepared by `prepare_pbr_textures.py`, 7.4 MB).
+  `RedesignKitBuilder` turns them into prefabs (new materials Copper and Metal) during every level build.
+  - Main block (`MainBlockOrnaments`): Courtyard facade's two lower storeys are tall brick lancets; buttresses with
+    pinnacles at every second joint, moulded cornice, balustrade, corner pinnacles, a brick central tower over the
+    gate with the rose window and the copper spire (top ~34 m), pediments on the east and west ends; groin vaults
+    under the Grand Corridor and east corridor ceilings, oak wainscot on their walls.
+  - Clock Tower: brick body with a stone top course, a clock on each face (`ClockHands` turns the hands from 23:30
+    with game time), a small belfry with a copper spire on the roof (scaled 0.55 so the roof walkway and the
+    north-east escape stay free).
+  - Theatre: the tier boxes are invisible colliders now, the smooth tier mesh is the look; marble entablature on the
+    stage columns, two broken columns. Courtyard west edge: stone balustrade on a 0.4 m plinth.
+  - Skipped from the plan: A12 ornate double door (gameplay doors stay boxes), K1 as a single shell (the tower uses
+    brick wall modules instead).
+- Checked: step 15 clean (182 NavMesh checks complete, no warnings; one poster lost its wall behind a wider window
+  and now sits on a buttress), level shots of the facade, tower, corridor and theatre. Frame time in the Courtyard
+  (Play, 1080p High, two runs): CPU 6.2-7.2 ms, GPU 5.1-5.4 ms (budget 10 / 9 ms; it was 4.8 / ~4 ms before R2).
+  The Editor showed 45-48 FPS average there, below the earlier ~60: to check in a Windows build (R6).
+

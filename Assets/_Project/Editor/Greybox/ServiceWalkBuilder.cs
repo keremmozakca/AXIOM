@@ -29,14 +29,16 @@ namespace Axiom.EditorTools
         }
 
         // 1.2 m stone wall with an iron railing on top, plus an invisible 3 m collider so nobody climbs over it.
-        public static void LowWall(Transform geo, string name, Vector3 from, Vector3 to)
+        // topModule / height: the courtyard's west edge uses a 0.4 m plinth with the stone balustrade (R2) instead.
+        public static void LowWall(Transform geo, string name, Vector3 from, Vector3 to, string topModule = "Railing_4m",
+            float height = 1.2f)
         {
             Vector3 centre = (from + to) * 0.5f;
             Vector3 span = to - from;
             bool alongX = Mathf.Abs(span.x) > Mathf.Abs(span.z);
-            Vector3 size = alongX ? new Vector3(span.magnitude, 1.2f, 0.6f) : new Vector3(0.6f, 1.2f, span.magnitude);
-            Box(geo, name, centre + new Vector3(0f, 0.6f, 0f), size, "Stone");
-            WallRun(geo, name + "_Railing", from + Vector3.up * 1.2f, to + Vector3.up * 1.2f, All("Railing_4m"));
+            Vector3 size = alongX ? new Vector3(span.magnitude, height, 0.6f) : new Vector3(0.6f, height, span.magnitude);
+            Box(geo, name, centre + new Vector3(0f, height * 0.5f, 0f), size, "Stone");
+            WallRun(geo, name + "_Railing", from + Vector3.up * height, to + Vector3.up * height, All(topModule));
             GameObject blocker = Box(geo, name + "_Blocker", centre + new Vector3(0f, 2.7f, 0f),
                 new Vector3(size.x, 3f, size.z), "Stone");
             Object.DestroyImmediate(blocker.GetComponent<MeshRenderer>());

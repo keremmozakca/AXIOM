@@ -47,7 +47,7 @@ namespace Axiom.EditorTools
         private static void BuildShell(Transform geo)
         {
             Floor(geo, "Floor_Tower", new Vector3(4f, -0.5f, 141.6f), new Vector3(16.5f, 1f, 16.5f), "Stone");
-            string[] courses = { "Wall_4m", "Wall_4m_Plaster", "Wall_Window_4m" };
+            string[] courses = { "Wall_Brick_4m", "Wall_Brick_4m", "Wall_Window_4m" }; // R2: brick body, stone top course
             for (int c = 0; c < 3; c++)
             {
                 Vector3 up = Vector3.up * (4f * c);
@@ -59,10 +59,11 @@ namespace Axiom.EditorTools
                     Module(geo, "Pillar_4m", new Vector3(x, 4f * c, z), 0f);
             }
             // South wall with the entrance (the door itself is a ZoneGate, built by the gameplay step).
-            WallRun(geo, "Wall_S_0_W", new Vector3(-4f, 0f, EntranceLocal.z), new Vector3(2f, 0f, EntranceLocal.z), All("Wall_4m"));
+            WallRun(geo, "Wall_S_0_W", new Vector3(-4f, 0f, EntranceLocal.z), new Vector3(2f, 0f, EntranceLocal.z), All("Wall_Brick_4m"));
             Module(geo, "Wall_Door_4m", EntranceLocal, 0f, null, "Wall_S_0_Door");
-            WallRun(geo, "Wall_S_0_E", new Vector3(6f, 0f, EntranceLocal.z), new Vector3(12f, 0f, EntranceLocal.z), All("Wall_4m"));
-            WallRun(geo, "Wall_S_1", new Vector3(-4f, 4f, EntranceLocal.z), new Vector3(12f, 4f, EntranceLocal.z), All("Wall_4m_Plaster"));
+            WallRun(geo, "Wall_S_0_E", new Vector3(6f, 0f, EntranceLocal.z), new Vector3(12f, 0f, EntranceLocal.z), All("Wall_Brick_4m"));
+            WallRun(geo, "Wall_S_1", new Vector3(-4f, 4f, EntranceLocal.z), new Vector3(12f, 4f, EntranceLocal.z), All("Wall_Brick_4m"));
+            BuildClockFaces(geo);
             WallRun(geo, "Wall_S_2", new Vector3(-4f, 8f, EntranceLocal.z), new Vector3(12f, 8f, EntranceLocal.z), All("Wall_Window_4m"));
         }
 
@@ -107,13 +108,30 @@ namespace Axiom.EditorTools
             WallRun(geo, "Parapet_N", new Vector3(-4f, r, 149.75f), new Vector3(12f, r, 149.75f), All("Railing_4m"));
             WallRun(geo, "Parapet_S", new Vector3(-4f, r, 133.4f), new Vector3(12f, r, 133.4f), All("Railing_4m"));
 
-            // Belfry: four columns, a little slate roof and the alarm bell.
-            foreach (float bx in new[] { 1.5f, 6.5f })
-            foreach (float bz in new[] { 139f, 144f })
-                Module(geo, "Column_4m", new Vector3(bx, r, bz), 0f, null, $"Belfry_Column_{bx:0}_{bz:0}");
-            Box(geo, "Belfry_Roof", new Vector3(4f, r + 4.2f, 141.5f), new Vector3(6.4f, 0.4f, 6.4f), "Roof");
-            PropKit.Dress(Box(geo, "Belfry_Bell", new Vector3(4f, r + 2.9f, 141.5f), new Vector3(1.4f, 1.6f, 1.4f), "Concordat"), "PROP_Bell");
-            Box(geo, "Belfry_Beam", new Vector3(4f, r + 3.85f, 141.5f), new Vector3(5.4f, 0.25f, 0.25f), "Wood");
+            // Belfry (R2): a small brick belfry with open arches and a copper spire, the alarm bell inside. Scaled to
+            // 0.55 so the roof keeps a walkway all round (the escape is in the north-east corner).
+            const float belfry = 0.55f;
+            Module(geo, "Belfry_Spire", new Vector3(4f, r, 141.5f), 0f, Vector3.one * belfry, "Belfry");
+            PropKit.Dress(Box(geo, "Belfry_Bell", new Vector3(4f, r + 1.3f, 141.5f), new Vector3(1.2f, 1.4f, 1.2f), "Concordat"), "PROP_Bell");
+            Box(geo, "Belfry_Beam", new Vector3(4f, r + 2.2f, 141.5f), new Vector3(4.6f, 0.2f, 0.2f), "Wood");
+        }
+
+        // A clock on each face of the top course (y 8..12), just proud of the wall; the hands turn (ClockHands).
+        private static void BuildClockFaces(Transform geo)
+        {
+            const float out_ = 0.45f, y = 8f, cx = 4f, cz = 141.5f;
+            (string side, Vector3 position, float yaw)[] faces =
+            {
+                ("S", new Vector3(cx, y, 133.25f - out_), 0f), ("N", new Vector3(cx, y, 149.75f + out_), 180f),
+                ("W", new Vector3(-4.25f - out_, y, cz), 90f), ("E", new Vector3(12.25f + out_, y, cz), -90f),
+            };
+            foreach (var (side, position, yaw) in faces)
+            {
+                GameObject clock = Module(geo, "ClockFace_4m", position, yaw, null, $"Clock_{side}");
+                Transform hour = clock.transform.Find("HAND_Hour"), minute = clock.transform.Find("HAND_Minute");
+                if (hour == null || minute == null) continue;
+                EditorAssetUtils.Wire(clock.AddComponent<Axiom.World.ClockHands>(), ("hourHand", hour), ("minuteHand", minute));
+            }
         }
 
         private static void Walkable(GameObject module) => Object.DestroyImmediate(module.GetComponent<NavMeshModifier>());

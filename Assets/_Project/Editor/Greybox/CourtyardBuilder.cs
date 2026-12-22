@@ -29,12 +29,13 @@ namespace Axiom.EditorTools
         }
 
         // GDD: Concordat propaganda on the occupied courtyard. Posters on the north wall either side of the gate and on
-        // the south corners, facing into the courtyard. Decoration only: no collider.
+        // the facade's buttresses, facing into the courtyard. Decoration only: no collider.
         private static void BuildPosters(Transform group)
         {
             foreach (float x in new[] { -12f, -7.5f, 7.5f, 12f })
                 PropKit.OnWall(group, "PROP_Poster", new Vector3(x, 1.3f, 50f), Vector3.forward, x * 0.4f);
-            foreach (float x in new[] { -16f, 16f })
+            // South side: pasted on the front of the facade's buttresses (x +-17.1, MainBlockOrnaments).
+            foreach (float x in new[] { -17.1f, 17.1f })
                 PropKit.OnWall(group, "PROP_Poster", new Vector3(x, 1.3f, 32f), Vector3.back, -x * 0.3f);
         }
 
@@ -46,8 +47,8 @@ namespace Axiom.EditorTools
         // then a low wall. East: the extension round the Clock Tower, closed by a low wall with railings over the city.
         private static void BuildWalls(Transform geo)
         {
-            ServiceWalkBuilder.LowWall(geo, "Balustrade_W_S", new Vector3(WestEdge, 0f, South), new Vector3(WestEdge, 0f, WestGate.z - 2f));
-            ServiceWalkBuilder.LowWall(geo, "Balustrade_W_N", new Vector3(WestEdge, 0f, WestGate.z + 2f), new Vector3(WestEdge, 0f, North));
+            ServiceWalkBuilder.LowWall(geo, "Balustrade_W_S", new Vector3(WestEdge, 0f, South), new Vector3(WestEdge, 0f, WestGate.z - 2f), "Balustrade_4m", 0.4f);
+            ServiceWalkBuilder.LowWall(geo, "Balustrade_W_N", new Vector3(WestEdge, 0f, WestGate.z + 2f), new Vector3(WestEdge, 0f, North), "Balustrade_4m", 0.4f);
             foreach (float z in new[] { WestGate.z - 2f, WestGate.z + 2f })
                 Module(geo, "Pillar_4m", new Vector3(WestEdge, 0f, z), 0f, null, $"WestGate_Pier_{z:0}");
 

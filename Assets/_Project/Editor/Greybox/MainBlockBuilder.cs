@@ -1,6 +1,7 @@
 // Zone 1b — the Academy's main block around Lecture Hall A (the Amphitheatre), REDESIGN_PLAN §4. Ground floor only
-// is walkable; the three storeys show on the outside (window courses, cornice, parapet). R1 greybox: kit modules,
-// the ornate modules of R2 replace them later.
+// is walkable; the three storeys show on the outside. R2: the Courtyard facade's two lower storeys are tall brick
+// lancet windows; buttresses, cornice, balustrade, the central tower with its rose window and spire, the end
+// pediments, the corridor vaults and wainscot come from MainBlockOrnaments.
 //   Grand Corridor (x -32..32, z 20.5..26.5): along the Courtyard. North wall = the 3-storey cathedral facade with a
 //     barred central gate; west end = the west door (opens once Lucian wears the mask) out to the open-air theatre.
 //   East corridor (x 12..16.5, z -12..20.5): south from the Grand Corridor, past Lenz's office, Prof. Vale's office
@@ -34,6 +35,8 @@ namespace Axiom.EditorTools
             BuildOuterShell(geo);
             BuildGrandCorridor(geo);
             BuildEastWing(geo);
+            MainBlockOrnaments.BuildFacade(geo);
+            MainBlockOrnaments.BuildInteriors(geo, CorridorCeiling);
         }
 
         // Three storeys on every side; the courtyard (north) side has the barred central gate on the ground floor.
@@ -44,11 +47,12 @@ namespace Axiom.EditorTools
                 Vector3 up = Vector3.up * (4f * c);
                 if (c == 0)
                 {
-                    WallRun(geo, "Facade_N_0_W", new Vector3(West, 0f, Facade), new Vector3(-2f, 0f, Facade), All("Wall_Window_4m"));
+                    // Two storeys at once: tall lancet windows, and the 8 m gate in the middle.
+                    WallRun(geo, "Facade_N_01_W", new Vector3(West, 0f, Facade), new Vector3(-2f, 0f, Facade), All("Wall_TallWindow_4x8"));
                     Module(geo, "Wall_Gate_4m", new Vector3(0f, 0f, Facade), 0f, null, "Facade_N_Gate");
-                    WallRun(geo, "Facade_N_0_E", new Vector3(2f, 0f, Facade), new Vector3(East, 0f, Facade), All("Wall_Window_4m"));
+                    WallRun(geo, "Facade_N_01_E", new Vector3(2f, 0f, Facade), new Vector3(East, 0f, Facade), All("Wall_TallWindow_4x8"));
                 }
-                else WallRun(geo, $"Facade_N_{c}", new Vector3(West, 0f, Facade) + up, new Vector3(East, 0f, Facade) + up, All("Wall_Window_4m"));
+                else if (c == 2) WallRun(geo, "Facade_N_2", new Vector3(West, 0f, Facade) + up, new Vector3(East, 0f, Facade) + up, All("Wall_Window_4m"));
                 WallRun(geo, $"Facade_S_{c}", new Vector3(West, 0f, South) + up, new Vector3(East, 0f, South) + up, All(c == 0 ? "Wall_4m" : "Wall_Window_4m"));
                 WallRun(geo, $"Facade_E_{c}", new Vector3(East, 0f, South) + up, new Vector3(East, 0f, Facade) + up, All(c == 0 ? "Wall_4m" : "Wall_Window_4m"));
                 if (c > 0) WallRun(geo, $"Facade_W_{c}", new Vector3(West, 0f, South) + up, new Vector3(West, 0f, Facade) + up, All("Wall_Window_4m"));
@@ -63,8 +67,6 @@ namespace Axiom.EditorTools
             Floor(geo, "WestDoor_Threshold", WestDoor + new Vector3(0f, -0.5f, 0f), new Vector3(1f, 1f, 2.5f), "Stone");
 
             Box(geo, "Gate_Barred", new Vector3(0f, 1.8f, Facade), new Vector3(3.8f, 3.6f, 0.3f), "Concordat"); // never opens
-            Box(geo, "Cornice_N", new Vector3(0f, 12.2f, Facade + 0.2f), new Vector3(65f, 0.4f, 1.2f), "Stone");
-            WallRun(geo, "Parapet_N", new Vector3(West, 12.4f, Facade + 0.3f), new Vector3(East, 12.4f, Facade + 0.3f), All("Railing_4m"));
             Box(geo, "Roof_Block", new Vector3(0f, 12.2f, (South + Facade) * 0.5f), new Vector3(64.5f, 0.4f, Facade - South), "Roof");
         }
 
@@ -74,8 +76,9 @@ namespace Axiom.EditorTools
             for (int c = 0; c < 2; c++)
             {
                 Vector3 up = Vector3.up * (4f * c);
-                WallRun(geo, $"GC_S_W_{c}", new Vector3(West, 0f, 20.25f) + up, new Vector3(-12.5f, 0f, 20.25f) + up, All("Wall_4m_Plaster"));
-                WallRun(geo, $"GC_S_E_{c}", new Vector3(16.5f, 0f, 20.25f) + up, new Vector3(East, 0f, 20.25f) + up, All("Wall_4m_Plaster"));
+                var walls = c == 0 ? MainBlockOrnaments.Wainscot : All("Wall_4m_Plaster");
+                WallRun(geo, $"GC_S_W_{c}", new Vector3(West, 0f, 20.25f) + up, new Vector3(-12.5f, 0f, 20.25f) + up, walls);
+                WallRun(geo, $"GC_S_E_{c}", new Vector3(16.5f, 0f, 20.25f) + up, new Vector3(East, 0f, 20.25f) + up, walls);
             }
             WallRun(geo, "GC_W_Upper", new Vector3(West, 4f, 20.5f), new Vector3(West, 4f, Facade), All("Wall_4m"));
             Box(geo, "Ceiling_GrandCorridor", new Vector3(0f, CorridorCeiling, 23.5f), new Vector3(64.5f, 0.3f, 6.5f), "Wood");
@@ -90,9 +93,9 @@ namespace Axiom.EditorTools
                 Vector3 up = Vector3.up * (4f * c);
                 if (c == 0)
                 {
-                    WallRun(geo, "EC_W_0_S", new Vector3(12.25f, 0f, South), new Vector3(12.25f, 0f, DormDoor.z - 2f), All("Wall_4m_Plaster"));
+                    WallRun(geo, "EC_W_0_S", new Vector3(12.25f, 0f, South), new Vector3(12.25f, 0f, DormDoor.z - 2f), MainBlockOrnaments.Wainscot);
                     Module(geo, "Wall_Door_4m_Plaster", DormDoor, 90f, null, "EC_W_DormDoor");
-                    WallRun(geo, "EC_W_0_N", new Vector3(12.25f, 0f, DormDoor.z + 2f), new Vector3(12.25f, 0f, -0.25f), All("Wall_4m_Plaster"));
+                    WallRun(geo, "EC_W_0_N", new Vector3(12.25f, 0f, DormDoor.z + 2f), new Vector3(12.25f, 0f, -0.25f), MainBlockOrnaments.Wainscot);
                     EastWallWithDoors(geo);
                 }
                 else
@@ -117,13 +120,13 @@ namespace Axiom.EditorTools
             float from = South;
             for (int i = 0; i < doors.Length; i++)
             {
-                WallRun(geo, $"EC_E_0_{i}", new Vector3(16.75f, 0f, from), new Vector3(16.75f, 0f, doors[i] - 2f), All("Wall_4m_Plaster"));
+                WallRun(geo, $"EC_E_0_{i}", new Vector3(16.75f, 0f, from), new Vector3(16.75f, 0f, doors[i] - 2f), MainBlockOrnaments.Wainscot);
                 Module(geo, "Wall_Door_4m_Plaster", new Vector3(16.75f, 0f, doors[i]), 90f, null, $"EC_E_Door_{i}");
                 // A walkable step through the door: the corridor floor ends at x 16.5, the rooms start at 16.75.
                 Floor(geo, $"EC_E_Threshold_{i}", new Vector3(16.75f, -0.5f, doors[i]), new Vector3(1f, 1f, 2.5f), "Parquet");
                 from = doors[i] + 2f;
             }
-            WallRun(geo, "EC_E_0_End", new Vector3(16.75f, 0f, from), new Vector3(16.75f, 0f, 20.25f), All("Wall_4m_Plaster"));
+            WallRun(geo, "EC_E_0_End", new Vector3(16.75f, 0f, from), new Vector3(16.75f, 0f, 20.25f), MainBlockOrnaments.Wainscot);
         }
 
         // A room between two corners (min x/z, max x/z): parquet floor, the walls asked for (one course plus a plaster
