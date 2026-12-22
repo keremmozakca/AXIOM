@@ -70,7 +70,7 @@ _TBD: Profiler screenshot._
 | Ambient loops (`Tools/Audio/synth_ambience.py`) | This project | Own work | Wind, room tone, Tesla hum, clock tick, crickets, the far city |
 | Medieval Blocks 02, Plastered Stone Wall, Worn Planks, Herringbone Parquet, Marble 01, Cobblestone Floor 08, Roof Slates 02, Red Brick 03 ([polyhaven.com](https://polyhaven.com/textures)) | Poly Haven | CC0 1.0 | Architecture kit surfaces (colour-graded, mask maps repacked for URP) |
 | Ground037, Bark012 ([ambientcg.com](https://ambientcg.com)) | ambientCG (Lennart Demes) | CC0 1.0 | Forest floor and tree bark |
-| Architecture kit, interior props, trees, city and character clothes (`Tools/blender/*.py`); portrait / map / carpet atlas and leaf cards (`Tools/make_interior_atlas.py`, `Tools/make_foliage_textures.py`) | This project (scripts written with Claude Code) | Own work | Academy buildings, furniture, lamps, paintings |
+| Architecture kit, interior props, trees, city, character clothes and guard weapons (`Tools/blender/*.py`); portrait / map / carpet atlas and leaf cards (`Tools/make_interior_atlas.py`, `Tools/make_foliage_textures.py`) | This project (scripts written with Claude Code) | Own work | Academy buildings, furniture, lamps, paintings |
 
 ### AI tools
 
