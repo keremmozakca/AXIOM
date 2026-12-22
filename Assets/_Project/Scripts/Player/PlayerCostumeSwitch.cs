@@ -3,7 +3,8 @@
 // Both costume groups are already on the player's body (dressed in edit mode by CostumeKit, step 20); this script
 // only shows one of them and swaps the body material (skin while the face is bare, navy under the AXIOM costume).
 // It listens to ObjectiveManager.ObjectiveCompleted for the mask objective, so it also works when a checkpoint
-// reload replays the objectives already done (instant = true). Masked fires once, for the moment's effects.
+// reload replays the objectives already done (instant = true). Masked fires once; its flag is that "instant", so
+// the moment's effects (MaskMoment) are skipped on a replay.
 using System;
 using Axiom.Core.Objectives;
 using UnityEngine;
@@ -23,7 +24,7 @@ namespace Axiom.Player
         [SerializeField] private Material uniformMaterial;
 
         public bool IsMasked { get; private set; }
-        public event Action Masked;
+        public event Action<bool> Masked; // true = replayed instantly from a checkpoint
 
         private void Awake() => Apply(false);
 
@@ -41,7 +42,7 @@ namespace Axiom.Player
         {
             if (done != maskObjective || IsMasked) return;
             Apply(true);
-            Masked?.Invoke();
+            Masked?.Invoke(instant);
         }
 
         private void Apply(bool masked)

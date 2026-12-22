@@ -549,5 +549,12 @@ Short dated log of what was done each session.
 - `MaskRecognition` on every civilian (§8.1): before the mask they know Lucian (Classmate profile, no suspicion
   from seeing him); after `PlayerCostumeSwitch.Masked` their own profile counts. Not checked in Play yet: a
   civilian growing suspicious of the masked AXIOM.
-- Still to do from §8.1: the 2 s close-up camera at the wardrobe, the ∴ glow on the mask and the music layer
-  switch.
+- Mask moment effects (§8.1, `MaskMoment` on the wardrobe, wired by step 14): for 2.5 s (Cinemachine's blend in
+  and out included) a close-up camera beside the wardrobe looks at the player's head, with a warm fill light and
+  the player's input off; the ∴ mark on the mask flares 6x and fades back (MaterialPropertyBlock, the material
+  asset is untouched); the music holds its Tense layer for 20 s (`MusicLayerController.Hold`). Skipped on a
+  checkpoint replay (`PlayerCostumeSwitch.Masked` now passes the replay flag). Checked in Play: the camera cut,
+  the flare and its fade. Not checked: hearing the Tense layer come in (no audio in my tests).
+- Fixed: running step 14 on its own rebuilt Lenz's book and left the prologue pointing at the old lens (skipping
+  the prologue then threw UnassignedReferenceException). Step 14 from the menu now rebuilds the prologue too.
+  The occlusion bake reports "0 KB" although it writes the data (510 KB on disk): only the log line is wrong.

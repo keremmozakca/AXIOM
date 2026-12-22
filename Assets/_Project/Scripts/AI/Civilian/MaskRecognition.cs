@@ -23,6 +23,6 @@ namespace Axiom.AI.Civilian
 
         private void Start() => meter.SetProfile(costume.IsMasked ? maskedProfile : unmaskedProfile);
 
-        private void OnMasked() => meter.SetProfile(maskedProfile);
+        private void OnMasked(bool instant) => meter.SetProfile(maskedProfile);
     }
 }

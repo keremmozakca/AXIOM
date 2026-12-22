@@ -12,7 +12,8 @@
 //      Library: see LibraryGameplayBuilder. Laboratory: see LabGameplayBuilder. Tower: see TowerGameplayBuilder.
 //      GameStateManager gets the ObjectiveManager: the last objective done = Victory.
 //   4. PlayerInteractor on the player; HUD objective text (top left) and interact prompt (lower middle).
-// Re-bakes the NavMesh and saves Academy.unity. Safe to run again (gameplay objects are rebuilt).
+// Re-bakes the NavMesh and saves Academy.unity. Safe to run again (gameplay objects are rebuilt). Run from the menu
+// it also rebuilds the prologue (step 23), whose Timeline binds the lens in the rebuilt book.
 using Axiom.Audio;
 using Axiom.Core;
 using Axiom.Core.Events;
@@ -34,7 +35,13 @@ namespace Axiom.EditorTools
         private static readonly Color Gold = new Color32(0xFF, 0xB8, 0x5C, 0xFF);
 
         [MenuItem("AXIOM/Setup/14. Add Objectives and Gates (Academy)")]
-        public static void Run() => Build(true);
+        public static void Run()
+        {
+            Build(true);
+            // The prologue's Timeline and director point at the lens in Lenz's book, which this step has just rebuilt:
+            // build the prologue again so they point at the new one (step 15 does this as its step 23).
+            if (GameObject.Find("Prologue") != null) PrologueSetupTool.Run();
+        }
 
         public static void Build(bool rebuildLevel)
         {

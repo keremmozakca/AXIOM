@@ -2,14 +2,18 @@
 //   Wardrobe   : in Lucian's dormitory room; PUT ON THE MASK completes the mask objective, and the player's
 //                PlayerCostumeSwitch (wired here to that objective) swaps the academy uniform for AXIOM's costume.
 //   West door  : the main block's west door (ZoneGate); it opens once the mask is on, out to the open-air theatre.
+//                MaskMoment on the wardrobe: a close-up camera in the room (looks at the player's head), the ∴ flare
+//                on the mask's mark and the music's Tense hold.
 //   Trigger    : just outside the west door, completes "leave the main block".
 //   Meeting    : an OverheardConversation box across the east corridor at the meeting room door (§9.4): walking to
 //                the dormitory, the player hears the officer and the two professors. Its dialogue box is the
 //                prologue's (step 23 wires it again when it rebuilds that box).
+using Axiom.Audio;
 using Axiom.Core.Events;
 using Axiom.Core.Objectives;
 using Axiom.Player;
 using Axiom.Story;
+using Unity.Cinemachine;
 using UnityEditor;
 using Axiom.World;
 using UnityEngine;
@@ -21,7 +25,7 @@ namespace Axiom.EditorTools
         public static void Build(Transform gameplay, ObjectiveManager manager, ObjectiveData mask, ObjectiveData leave,
             NoiseEventChannel noise)
         {
-            BuildWardrobe(gameplay, manager, mask);
+            GameObject wardrobe = BuildWardrobe(gameplay, manager, mask);
             BuildMeetingTalk(gameplay);
 
             WorldPropsBuilder.BuildDoor(gameplay, "WestDoor", MainBlockBuilder.WestDoor,
@@ -31,8 +35,52 @@ namespace Axiom.EditorTools
                 new Vector3(1.2f, 2.4f, 3.5f), manager, leave);
 
             var costume = Object.FindFirstObjectByType<PlayerCostumeSwitch>(FindObjectsInactive.Include);
-            if (costume != null) EditorAssetUtils.Wire(costume, ("objectives", manager), ("maskObjective", mask));
-            else Debug.LogWarning("[AXIOM] No PlayerCostumeSwitch on the player: run step 20 (Dress AXIOM).");
+            if (costume == null)
+            {
+                Debug.LogWarning("[AXIOM] No PlayerCostumeSwitch on the player: run step 20 (Dress AXIOM).");
+                return;
+            }
+            EditorAssetUtils.Wire(costume, ("objectives", manager), ("maskObjective", mask));
+            BuildMaskMoment(wardrobe, costume);
+        }
+
+        private static void BuildMaskMoment(GameObject wardrobe, PlayerCostumeSwitch costume)
+        {
+            Transform player = costume.transform;
+            Transform head = player.Find("CameraTarget");
+            var cam = new GameObject("Cam_MaskMoment");
+            cam.transform.SetParent(wardrobe.transform.parent, false);
+            // Against the wall beside the wardrobe, a little into the room: the player faces the wardrobe, so this
+            // sees his face and mask from the side-front while he dresses (behind him would show only the cape).
+            cam.transform.position = wardrobe.transform.TransformPoint(new Vector3(1.5f, 1.6f, 0.35f));
+            var cinemachine = cam.AddComponent<CinemachineCamera>();
+            cinemachine.Priority = 100;
+            cinemachine.LookAt = head;
+            LensSettings lens = cinemachine.Lens;
+            lens.FieldOfView = 40f;
+            lens.NearClipPlane = 0.1f;
+            cinemachine.Lens = lens;
+            cam.AddComponent<CinemachineHardLookAt>();
+            if (head != null) cam.transform.LookAt(head.position);
+            // A soft warm fill on the face, on only while the close-up camera is (the room is dark on this side).
+            var fill = new GameObject("FillLight").AddComponent<Light>();
+            fill.transform.SetParent(cam.transform, false);
+            fill.transform.localPosition = new Vector3(0.3f, 0.4f, 0.2f);
+            fill.type = LightType.Point;
+            fill.color = ZoneLightsBuilder.Candle;
+            fill.intensity = 2.5f;
+            fill.range = 3.5f;
+            fill.shadows = LightShadows.None;
+            cam.SetActive(false);
+
+            Renderer mark = null;
+            foreach (var r in player.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (r.sharedMesh != null && r.sharedMesh.name.Contains("MaskMark")) mark = r;
+            if (mark == null) Debug.LogWarning("[AXIOM] No AXIOM mask mark on the player: the ∴ flare is skipped.");
+            var moment = wardrobe.AddComponent<MaskMoment>();
+            EditorAssetUtils.Wire(moment, ("costume", costume),
+                ("input", player.GetComponent<PlayerInputReader>()), ("closeUpCamera", cam), ("maskMark", mark),
+                ("music", Object.FindFirstObjectByType<MusicLayerController>(FindObjectsInactive.Include)));
         }
 
         private static void BuildMeetingTalk(Transform gameplay)
@@ -66,7 +114,7 @@ namespace Axiom.EditorTools
         }
 
         // A tall wardrobe against the room's west wall, facing the door; AXIOM's cloak hangs inside (R3 model).
-        private static void BuildWardrobe(Transform gameplay, ObjectiveManager manager, ObjectiveData mask)
+        private static GameObject BuildWardrobe(Transform gameplay, ObjectiveManager manager, ObjectiveData mask)
         {
             Transform spot = EditorAssetUtils.FindOrCreateRoot("Level").transform.Find(MainBlockBuilder.RootName + "/Markers/WardrobeSpot");
             var root = new GameObject("Wardrobe") { layer = LayerMask.NameToLayer("Interactable") };
@@ -81,6 +129,7 @@ namespace Axiom.EditorTools
             var use = root.AddComponent<ObjectiveInteractable>();
             EditorAssetUtils.Wire(use, ("objectives", manager), ("objective", mask), ("focusPoint", focus));
             WorldPropsBuilder.SetString(use, "prompt", "PUT ON THE MASK");
+            return root;
         }
     }
 }
