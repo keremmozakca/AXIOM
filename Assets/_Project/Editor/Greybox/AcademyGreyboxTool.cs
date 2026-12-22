@@ -1,4 +1,6 @@
-// Edit-mode tool: builds the Amphitheatre, Courtyard, Great Library, Laboratory wing and Clock Tower from the gothic architecture kit under a "Level" root
+// Edit-mode tool: builds the Academy (REDESIGN_PLAN §2) from the gothic architecture kit under a "Level" root:
+// Lecture Hall A (Amphitheatre), the main block (corridors, dormitory, offices, meeting room), the open-air
+// theatre, the Courtyard, the Great Library, the Laboratory wing, the Service Walk and the free-standing Clock Tower,
 // in Academy.unity, bakes one NavMesh for the whole level, moves the player to the Amphitheatre spawn and saves.
 // Re-running it rebuilds the ground and each zone's Geometry but keeps its Markers, so guard routes, pickups,
 // checkpoints and every reference to a marker survive. The NavMesh is always re-baked.
@@ -37,9 +39,12 @@ namespace Axiom.EditorTools
 
             BuildGround(level);
             BuildZone(level, AmphitheatreBuilder.RootName, AmphitheatreBuilder.Build, AmphitheatreBuilder.BuildGeometry);
+            BuildZone(level, MainBlockBuilder.RootName, MainBlockBuilder.Build, MainBlockBuilder.BuildGeometry);
+            BuildZone(level, TheatreBuilder.RootName, TheatreBuilder.Build, TheatreBuilder.BuildGeometry);
             BuildZone(level, CourtyardBuilder.RootName, CourtyardBuilder.Build, CourtyardBuilder.BuildGeometry);
             BuildZone(level, LibraryBuilder.RootName, LibraryBuilder.Build, LibraryBuilder.BuildGeometry);
             BuildZone(level, LabBuilder.RootName, LabBuilder.Build, LabBuilder.BuildGeometry);
+            BuildZone(level, ServiceWalkBuilder.RootName, ServiceWalkBuilder.Build, ServiceWalkBuilder.BuildGeometry);
             BuildZone(level, TowerBuilder.RootName, TowerBuilder.Build, TowerBuilder.BuildGeometry);
 
             ParkTestArea();
@@ -69,20 +74,25 @@ namespace Axiom.EditorTools
             zone.Find("Geometry").SetAsFirstSibling();
         }
 
-        // Ground at y = 0. Only the Courtyard floor is walkable; the strips outside the walls (seen through the
-        // Amphitheatre windows) are not, so NPCs never pick a point they cannot reach.
-        // The sunken Amphitheatre (x -12.5..12.5, z -0.5..20.5) is left open; the Library has its own floor.
+        // Ground at y = 0: the Courtyard (with its east extension) and the open ground west of the main block
+        // round the theatre bowl. The main block, the Library, the Laboratory and the Service Walk have their own
+        // floors; the theatre has its sunken orchestra. Low walls with railings close the outer edges (the forest
+        // and the city come in R4 beyond them).
         private static void BuildGround(Transform level)
         {
             Transform old = level.Find("Ground");
             if (old != null) Object.DestroyImmediate(old.gameObject);
             Transform ground = GreyboxKit.Group(level, "Ground");
-            KitPlacer.Floor(ground, "Ground_Courtyard", new Vector3(0f, -0.5f, 38.25f), new Vector3(40f, 1f, 35.5f), "Cobble");
-            KitPlacer.Box(ground, "Outside_W", new Vector3(-23f, -0.5f, 28f), new Vector3(6f, 1f, 68f), "Cobble");
-            KitPlacer.Box(ground, "Outside_E", new Vector3(23f, -0.5f, 28f), new Vector3(6f, 1f, 68f), "Cobble");
-            KitPlacer.Box(ground, "Outside_SW", new Vector3(-16.25f, -0.5f, 7.25f), new Vector3(7.5f, 1f, 26.5f), "Cobble");
-            KitPlacer.Box(ground, "Outside_SE", new Vector3(16.25f, -0.5f, 7.25f), new Vector3(7.5f, 1f, 26.5f), "Cobble");
-            KitPlacer.Box(ground, "Outside_S", new Vector3(0f, -0.5f, -3.25f), new Vector3(25f, 1f, 5.5f), "Cobble");
+            KitPlacer.Floor(ground, "Ground_Courtyard", new Vector3(12f, -0.5f, 41.375f), new Vector3(64.5f, 1f, 29.75f), "Cobble");
+            KitPlacer.Floor(ground, "Ground_Apron", new Vector3(-38.25f, -0.5f, 5.25f), new Vector3(11.5f, 1f, 42.5f), "Cobble");
+            KitPlacer.Floor(ground, "Ground_WestPath", new Vector3(-32.125f, -0.5f, 37.25f), new Vector3(23.75f, 1f, 21.5f), "Cobble");
+            KitPlacer.Floor(ground, "Ground_Theatre_S", new Vector3(-60f, -0.5f, -8.5f), new Vector3(32f, 1f, 15f), "Cobble");
+            KitPlacer.Floor(ground, "Ground_Theatre_N", new Vector3(-60f, -0.5f, 37.5f), new Vector3(32f, 1f, 21f), "Cobble");
+            KitPlacer.Floor(ground, "Ground_Theatre_W", new Vector3(-74f, -0.5f, 13f), new Vector3(4f, 1f, 28f), "Cobble");
+            ServiceWalkBuilder.LowWall(ground, "Edge_W", new Vector3(-76f, 0f, -16f), new Vector3(-76f, 0f, 48f));
+            ServiceWalkBuilder.LowWall(ground, "Edge_S", new Vector3(-76f, 0f, -16f), new Vector3(-32.5f, 0f, -16f));
+            ServiceWalkBuilder.LowWall(ground, "Edge_SE", new Vector3(-32.5f, 0f, -16f), new Vector3(-32.5f, 0f, -12.5f));
+            ServiceWalkBuilder.LowWall(ground, "Edge_N", new Vector3(-76f, 0f, 48f), new Vector3(CourtyardBuilder.WestEdge, 0f, 48f));
             ground.SetAsFirstSibling();
         }
 
@@ -123,10 +133,23 @@ namespace Axiom.EditorTools
         // in edit mode (NavMeshObstacle), so no check crosses a door. Anything but PathComplete is an error.
         private static void CheckPaths(Transform level)
         {
-            CheckRoutes(level, CourtyardBuilder.RootName, "PatrolRoute_A_West", "PatrolRoute_B_East");
+            CheckRoutes(level, MainBlockBuilder.RootName, "PatrolRoute_EastCorridor", "PatrolRoute_GrandCorridor");
+            CheckRoutes(level, TheatreBuilder.RootName, "PatrolRoute_Theatre");
+            CheckRoutes(level, CourtyardBuilder.RootName, "PatrolRoute_A_West", "PatrolRoute_B_East", "PatrolRoute_C_Tower");
             CheckRoutes(level, LibraryBuilder.RootName, "PatrolRoute_Hall", "PatrolRoute_Gallery");
+            CheckRoutes(level, ServiceWalkBuilder.RootName, "PatrolRoute_ServiceWalk");
             Transform spawn = level.Find(AmphitheatreBuilder.RootName + "/Markers/PlayerSpawn");
-            CheckPath("PlayerSpawn -> Library gate", spawn.position, new Vector3(0f, 0f, 54.5f));
+            Vector3 corridor = new Vector3(14.5f, 0f, 22.5f);
+            CheckPath("PlayerSpawn -> Grand Corridor", spawn.position, corridor);
+            CheckPath("Grand Corridor -> dormitory", corridor, MainBlockBuilder.DormDoor + new Vector3(-3f, 0f, 0f));
+            CheckPath("Grand Corridor -> Lenz's office", corridor, MainBlockBuilder.LenzOfficeDoor + new Vector3(3f, 0f, 0f));
+            CheckPath("Grand Corridor -> Prof. Vale's office", corridor, MainBlockBuilder.ValeOfficeDoor + new Vector3(3f, 0f, 0f));
+            CheckPath("Grand Corridor -> meeting room", corridor, MainBlockBuilder.MeetingDoor + new Vector3(5f, 0f, 0f));
+            CheckPath("Grand Corridor -> west door", corridor, MainBlockBuilder.WestDoor + new Vector3(1.5f, 0f, 0f));
+            Vector3 outsideWestDoor = MainBlockBuilder.WestDoor + new Vector3(-1.8f, 0f, 0f);
+            CheckPath("West door -> theatre orchestra", outsideWestDoor, TheatreBuilder.Centre + new Vector3(4f, TheatreBuilder.FloorY, 0f));
+            CheckPath("West door -> Courtyard west gate", outsideWestDoor, CourtyardBuilder.WestGate + new Vector3(-1.5f, 0f, 0f));
+            CheckPath("West gate -> Library gate", CourtyardBuilder.WestGate + new Vector3(2f, 0f, 0f), new Vector3(0f, 0f, 54.5f));
             Vector3 libraryEntrance = new Vector3(0f, 0f, 58.5f);
             CheckPath("Library entrance -> east gallery", libraryEntrance, new Vector3(14f, LibraryBuilder.GalleryHeight, 74f));
             CheckPath("Library entrance -> archive door", libraryEntrance, new Vector3(-10f, 0f, 83.4f));
@@ -136,12 +159,13 @@ namespace Axiom.EditorTools
             CheckPath("Lab entrance -> fuse box", labEntrance, new Vector3(-6.6f, 0f, 110f));
             CheckPath("Lab entrance -> panel door", labEntrance, LabBuilder.PanelDoor + new Vector3(0f, 0f, -1.2f));
             CheckPath("Panel door -> capacitor console", LabBuilder.PanelDoor + new Vector3(0f, 0f, 1.2f), new Vector3(4f, 0f, 123.2f));
-            CheckPath("Capacitor console -> tower door", new Vector3(4f, 0f, 123.2f), LabBuilder.TowerDoor + new Vector3(0f, 0f, -1.2f));
+            CheckPath("Capacitor console -> service door", new Vector3(4f, 0f, 123.2f), LabBuilder.ServiceDoor + new Vector3(-1.2f, 0f, 0f));
+            CheckPath("Service door -> tower door", LabBuilder.ServiceDoor + new Vector3(1.8f, 0f, 0f), TowerBuilder.Entrance + new Vector3(0f, 0f, -1.5f));
             CheckRoutes(level, TowerBuilder.RootName, "PatrolRoute_TowerGround", "PatrolRoute_TowerGallery");
-            Vector3 towerEntrance = LabBuilder.TowerDoor + new Vector3(0f, 0f, 1.5f);
-            CheckPath("Tower entrance -> plans table", towerEntrance, new Vector3(0.5f, TowerBuilder.Gallery1, 146.6f));
-            CheckPath("Tower entrance -> radio console", towerEntrance, new Vector3(4f, TowerBuilder.Gallery2, 146.8f));
-            CheckPath("Tower entrance -> roof escape", towerEntrance, new Vector3(10.5f, TowerBuilder.RoofHeight, 147.8f));
+            Vector3 towerEntrance = TowerBuilder.Entrance + new Vector3(0f, 0f, 1.5f);
+            CheckPath("Tower entrance -> plans table", towerEntrance, TowerBuilder.W(new Vector3(0.5f, TowerBuilder.Gallery1, 146.6f)));
+            CheckPath("Tower entrance -> radio console", towerEntrance, TowerBuilder.W(new Vector3(4f, TowerBuilder.Gallery2, 146.8f)));
+            CheckPath("Tower entrance -> roof escape", towerEntrance, TowerBuilder.W(new Vector3(10.5f, TowerBuilder.RoofHeight, 147.8f)));
             Transform rally = level.Find(TowerBuilder.RootName + "/Markers/AlarmRallyPoints");
             if (rally != null)
                 for (int i = 0; i < rally.childCount; i++)

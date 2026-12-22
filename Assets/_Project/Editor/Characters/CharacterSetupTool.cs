@@ -57,6 +57,8 @@ namespace Axiom.EditorTools
                 LayerMask.NameToLayer("Player"));
             if (animator == null) return false;
             CostumeLooks.DressAxiom(animator); // mask, cloak, collar, buttons (ROADMAP 3.1)
+            CostumeLooks.DressLucian(animator); // academy uniform until the mask (REDESIGN_PLAN §8.1)
+            CostumeLooks.WireCostumeSwitch(EditorAssetUtils.FindOrCreateRoot("Player"), animator);
 
             Transform placeholder = player.transform.Find("PlaceholderBody");
             if (placeholder != null) Object.DestroyImmediate(placeholder.gameObject);

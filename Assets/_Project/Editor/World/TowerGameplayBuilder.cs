@@ -1,4 +1,7 @@
-// Builds the Clock Tower's gameplay objects for setup step 14 (zone-local = world positions):
+// Builds the Clock Tower's gameplay objects for setup step 14 (positions local to the tower, which stands at
+// TowerBuilder.Offset in the Courtyard):
+//   Tower door     : a barred door in the south wall; it opens when the capacitor blows (the same objective that
+//                    opens the Laboratory's service door). Inside it, a trigger completes "enter the tower".
 //   HELIOS plans   : rolled blueprints on a table on the first gallery; TAKE HELIOS PLANS picks them up.
 //   Radio console  : under the clock face on the clock gallery; BROADCAST MANIFESTO completes the broadcast.
 //   General alarm  : starts on the broadcast. 60 s at Alarm, red lamps, the belfry bell, every guard sent to
@@ -7,6 +10,7 @@
 //                    completes the last objective, and GameStateManager switches to Victory.
 using Axiom.AI;
 using Axiom.AI.Guard;
+using Axiom.Core.Events;
 using Axiom.Core.Objectives;
 using Axiom.World;
 using UnityEngine;
@@ -17,19 +21,28 @@ namespace Axiom.EditorTools
     {
         public readonly struct Objectives
         {
-            public readonly ObjectiveData Plans, Broadcast, Escape;
+            public readonly ObjectiveData OpensDoor, EnterTower, Plans, Broadcast, Escape;
 
-            public Objectives(ObjectiveData plans, ObjectiveData broadcast, ObjectiveData escape)
+            public Objectives(ObjectiveData opensDoor, ObjectiveData enterTower, ObjectiveData plans, ObjectiveData broadcast,
+                ObjectiveData escape)
             {
+                OpensDoor = opensDoor;
+                EnterTower = enterTower;
                 Plans = plans;
                 Broadcast = broadcast;
                 Escape = escape;
             }
         }
 
-        public static void Build(Transform gameplay, ObjectiveManager manager, Objectives o)
+        public static void Build(Transform gameplay, ObjectiveManager manager, Objectives o, NoiseEventChannel noise)
         {
             float g1 = TowerBuilder.Gallery1, g2 = TowerBuilder.Gallery2, roof = TowerBuilder.RoofHeight;
+
+            WorldPropsBuilder.BuildDoor(gameplay, "TowerDoor", TowerBuilder.EntranceLocal,
+                new WorldPropsBuilder.DoorSpec(new Vector3(2.4f, 3.3f, 0.3f), "Concordat", new Vector3(0f, -3.5f, 0f), 3f, 16f, true),
+                manager, o.OpensDoor, noise);
+            ObjectiveSetupTool.Trigger(gameplay, "ObjectiveTrigger_EnterTower", TowerBuilder.EntranceLocal + new Vector3(0f, 1.2f, 1.6f),
+                new Vector3(3f, 2.4f, 1.2f), manager, o.EnterTower);
 
             // Plans table (first gallery, north band).
             var plansRoot = new GameObject("HeliosPlans");

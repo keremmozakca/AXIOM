@@ -34,6 +34,14 @@ namespace Axiom.EditorTools
             BuildLibrary(EditorAssetUtils.FindOrCreateChild(root, "Zone3_Library_Lights"));
             LabLightsBuilder.Build(EditorAssetUtils.FindOrCreateChild(root, "Zone4_Lab_Lights"), warmGlow, redGlow);
             TowerLightsBuilder.Build(EditorAssetUtils.FindOrCreateChild(root, "Zone5_Tower_Lights"), warmGlow, redGlow);
+            // Lamps of the old route (before REDESIGN_PLAN) that would now hang in the wrong place.
+            foreach (string stale in new[] { "Zone2_Courtyard_Lights/DoorLamp_S", "Zone4_Lab_Lights/TowerDoorLamp", "LightZones/Zone_CourtyardDoor" })
+            {
+                Transform old = root.Find(stale);
+                if (old != null) Object.DestroyImmediate(old.gameObject);
+            }
+            Transform mainBlock = EditorAssetUtils.FindOrCreateChild(root, "Zone1b_MainBlock_Lights");
+            MainBlockLightsBuilder.Build(mainBlock, EditorAssetUtils.FindOrCreateChild(mainBlock, "LightZones"), warmGlow);
         }
 
         // Indoor, under a roof: three hanging lamps over the seats, two wall lamps by the stage, a spot on the
@@ -55,8 +63,8 @@ namespace Axiom.EditorTools
 
         private static void BuildCourtyard(Transform group)
         {
-            // Gold: the door you came through (checkpoint) and the Library gate you must reach.
-            Lamp(group, "DoorLamp_S", new Vector3(0f, 3.6f, 21f), Gold, 20f, 10f, warmGlow, LightShadows.None);
+            // Gold: the west gate you came through (checkpoint) and the Library gate you must reach.
+            Lamp(group, "WestGateLamp", CourtyardBuilder.WestGate + new Vector3(0.8f, 3.6f, 2.6f), Gold, 20f, 10f, warmGlow, LightShadows.None);
             Lamp(group, "GateLamp_W", new Vector3(-2.8f, 4f, 55.6f), Gold, 25f, 12f, warmGlow, LightShadows.None);
             Lamp(group, "GateLamp_E", new Vector3(2.8f, 4f, 55.6f), Gold, 25f, 12f, warmGlow, LightShadows.None);
 

@@ -14,6 +14,21 @@ namespace Axiom.EditorTools
         [MenuItem(Root + "Amphitheatre Door (inside)")]
         private static void AmphiDoor() => Teleport(new Vector3(0f, 0.05f, 17.8f), 0f);
 
+        [MenuItem(Root + "Dormitory (wardrobe)")]
+        private static void Dormitory() => Teleport(new Vector3(8f, 0.05f, -3.5f), 270f);
+
+        [MenuItem(Root + "Grand Corridor (west door)")]
+        private static void GrandCorridorWest() => Teleport(MainBlockBuilder.WestDoor + new Vector3(2.5f, 0.05f, 0f), 270f);
+
+        [MenuItem(Root + "Theatre Rim")]
+        private static void TheatreRim() => Teleport(new Vector3(-40f, 0.05f, 24f), 220f);
+
+        [MenuItem(Root + "Courtyard West Gate")]
+        private static void CourtyardWestGate() => Teleport(CourtyardBuilder.WestGate + new Vector3(2f, 0.05f, 0f), 90f);
+
+        [MenuItem(Root + "Service Walk (lab door)")]
+        private static void ServiceWalk() => Teleport(LabBuilder.ServiceDoor + new Vector3(2.5f, 0.05f, 0f), 180f);
+
         [MenuItem(Root + "Courtyard Gate Winch")]
         private static void GateWinch() => Teleport(new Vector3(18.9f, 0.05f, 53.7f), 0f);
 
@@ -51,21 +66,26 @@ namespace Axiom.EditorTools
         private static void CapacitorConsole() => Teleport(new Vector3(4f, 0.05f, 123.1f), 0f);
 
         [MenuItem(Root + "Tower Door (inside)")]
-        private static void TowerDoor() => Teleport(new Vector3(4f, 0.05f, 131.8f), 0f);
+        private static void TowerDoor() => Teleport(TowerBuilder.Entrance + new Vector3(0f, 0.05f, -1.8f), 0f); // outside it
 
         [MenuItem(Root + "Tower Entrance")]
-        private static void TowerEntrance() => Teleport(new Vector3(4f, 0.05f, 136f), 0f);
+        private static void TowerEntrance() => Teleport(TowerBuilder.W(new Vector3(4f, 0.05f, 136f)), 0f);
 
         [MenuItem(Root + "Tower Plans Table")]
-        private static void TowerPlans() => Teleport(new Vector3(0.5f, 4.05f, 146.4f), 0f);
+        private static void TowerPlans() => Teleport(TowerBuilder.W(new Vector3(0.5f, 4.05f, 146.4f)), 0f);
 
         [MenuItem(Root + "Tower Radio Console")]
-        private static void TowerConsole() => Teleport(new Vector3(4f, 8.05f, 146.5f), 0f);
+        private static void TowerConsole() => Teleport(TowerBuilder.W(new Vector3(4f, 8.05f, 146.5f)), 0f);
 
         [MenuItem(Root + "Tower Roof (escape)")]
-        private static void TowerRoof() => Teleport(new Vector3(8f, 12.05f, 145f), 45f);
+        private static void TowerRoof() => Teleport(TowerBuilder.W(new Vector3(8f, 12.05f, 145f)), 45f);
 
         [MenuItem(Root + "Amphitheatre Door (inside)", true)]
+        [MenuItem(Root + "Dormitory (wardrobe)", true)]
+        [MenuItem(Root + "Grand Corridor (west door)", true)]
+        [MenuItem(Root + "Theatre Rim", true)]
+        [MenuItem(Root + "Courtyard West Gate", true)]
+        [MenuItem(Root + "Service Walk (lab door)", true)]
         [MenuItem(Root + "Tower Entrance", true)]
         [MenuItem(Root + "Tower Plans Table", true)]
         [MenuItem(Root + "Tower Radio Console", true)]

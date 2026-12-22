@@ -1,10 +1,11 @@
 // Edit-mode tool. Menu: AXIOM/Setup/14. Add Objectives and Gates (Academy).
 //   1. Rebuilds the level (step 3) first (step 15 skips this, it has just built it).
 //   2. Objective assets in Data/Objectives and an ObjectiveManager on "Systems" listing them in order:
-//      leave the amphitheatre -> release the gate winch -> enter the Great Library -> find Lenz's notes (3)
-//      -> take the archive key -> unlock the archive -> release the Laboratory bolt -> enter the Laboratory
-//      -> cut the lab power -> open the panel door (in the blackout) -> overload the capacitor -> enter the tower
-//      -> take the HELIOS plans -> broadcast the manifesto (general alarm) -> escape from the roof (Victory).
+//      REDESIGN_PLAN §8.2 (texts §9.1, plain B2 English): take Lenz's lens -> put on the mask in the dormitory ->
+//      leave the main block by the west door -> cross the theatre into the Courtyard -> release the gate winch ->
+//      enter the Library -> Lenz's notes (3) -> archive key -> unlock the archive -> bolt release -> enter the
+//      Laboratory -> cut the power -> panel door -> overload the capacitor -> back to the Courtyard by the Service
+//      Walk -> enter the Clock Tower -> HELIOS plans -> broadcast (general alarm) -> escape from the roof (Victory).
 //   3. Gameplay objects under each zone's "Gameplay" group (the level tool never touches them):
 //      Amphitheatre and Courtyard: objective triggers, the gate winch lever in the east arcade (under a gold
 //      lamp: using it means standing in light), the Library gate (ZoneGate, its barrier sinks into the ground).
@@ -41,31 +42,38 @@ namespace Axiom.EditorTools
             var scene = EditorSceneManager.GetActiveScene();
             SoundLibraryBuilder.Build(); // import settings for the new clips
 
+            DeleteOldObjectives();
             ObjectiveData book = Objective(PrologueSetupTool.BookObjectiveName,
-                "Professor Lenz slipped something into your book. Take it from your desk.");
-            ObjectiveData leave = Objective("01_LeaveAmphitheatre", "Slip out of the amphitheatre into the courtyard.");
-            ObjectiveData winch = Objective("02_ReleaseGateWinch",
-                "The Library gate is barred. Release the gate winch in the east arcade.");
-            ObjectiveData enter = Objective("03_EnterLibrary", "Enter the Great Library.");
+                "Professor Lenz left something in your book. Pick it up from your desk.");
+            ObjectiveData mask = Objective("01_PutOnMask",
+                "Go to your dormitory room at the end of the east corridor. Tonight, Lucian becomes AXIOM.");
+            ObjectiveData leave = Objective("02_LeaveMainBlock",
+                "Cross the professors' corridor without being seen. Leave through the west door.");
+            ObjectiveData courtyard = Objective("03_EnterCourtyard",
+                "Cross the old open-air theatre. Enter the courtyard through the west gate.");
+            ObjectiveData winch = Objective("04_ReleaseGateWinch",
+                "The Library gate is locked. Release the gate winch in the east arcade.");
+            ObjectiveData enter = Objective("05_EnterLibrary", "Enter the Great Library.");
             var library = new LibraryGameplayBuilder.Objectives(
-                Objective("04_FindLenzNotes", "Find Professor Lenz's hidden notes: his desk, and the reading galleries upstairs.", 3),
-                Objective("05_TakeArchiveKey",
-                    "The notes point to the sealed archive. The archivist on the galleries carries its key: take him down from behind."),
-                Objective("06_UnlockArchive", "Unlock the archive door beneath the north gallery."),
-                Objective("07_ReleaseLabBolt", "Throw the bolt release at the back of the archive to open the Laboratory wing."),
-                Objective("08_EnterLaboratory", "Enter the Laboratory wing."));
+                Objective("06_FindLenzNotes", "Find Professor Lenz's hidden notes: one on his desk, two on the reading galleries upstairs.", 3),
+                Objective("07_TakeArchiveKey",
+                    "The archivist on the gallery carries the archive key. Knock him out from behind, or use the Mesmer Lens on him."),
+                Objective("08_UnlockArchive", "Unlock the archive door under the north gallery."),
+                Objective("09_ReleaseLabBolt", "Pull the bolt release at the back of the archive. It opens the Laboratory wing."),
+                Objective("10_EnterLaboratory", "Enter the Laboratory wing."));
             var lab = new LabGameplayBuilder.Objectives(
-                Objective("09_CutLabPower",
-                    "The capacitor sits behind a panel door with a magnetic lock. Cut the wing's power at the fuse box on the west wall."),
-                Objective("10_OpenPanelDoor",
-                    "The lock is dead while the power is out. Open the panel door before the guards restore it."),
-                Objective("11_OverloadCapacitor", "Overload the HELIOS capacitor at its console, then get clear."),
-                Objective("12_EnterClockTower", "The tower door is open. Get into the Clock Tower."));
-            var tower = new TowerGameplayBuilder.Objectives(
-                Objective("13_TakeHeliosPlans", "Climb to the first gallery and take the HELIOS plans."),
-                Objective("14_BroadcastManifesto",
-                    "Broadcast the manifesto from the radio console under the clock face. Every guard will come."),
-                Objective("15_EscapeRoof", "General alarm! Get up to the roof and escape before they reach you."));
+                Objective("11_CutLabPower",
+                    "A magnetic lock seals the capacitor hall. Cut the power at the fuse box on the west wall."),
+                Objective("12_OpenPanelDoor", "The lock has no power now. Open the panel door before the guards switch it back on."),
+                Objective("13_OverloadCapacitor", "Overload the HELIOS capacitor at its console. Then get away before it blows."));
+            ObjectiveData back = Objective("14_ReturnToCourtyard",
+                "Leave by the east service door. Follow the outer wall back to the courtyard.");
+            var tower = new TowerGameplayBuilder.Objectives(lab.Overload,
+                Objective("15_EnterClockTower", "Get into the Clock Tower."),
+                Objective("16_TakeHeliosPlans", "Climb to the first gallery and take the HELIOS plans."),
+                Objective("17_BroadcastManifesto",
+                    "Broadcast the manifesto from the radio under the clock face. Every guard will hear it."),
+                Objective("18_EscapeRoof", "The general alarm is ringing. Climb to the roof and escape."));
             AssetDatabase.SaveAssets();
 
             GameObject systems = EditorAssetUtils.FindOrCreateRoot("Systems");
@@ -78,16 +86,20 @@ namespace Axiom.EditorTools
             EditorAssetUtils.Wire(manager, ("checkpoints", checkpoints));
             EditorAssetUtils.WireArray(manager, "sequence", new Object[]
                 {
-                    book, leave, winch, enter, library.Notes, library.Key, library.Unlock, library.Bolt, library.EnterLab,
-                    lab.CutPower, lab.OpenPanel, lab.Overload, lab.EnterTower, tower.Plans, tower.Broadcast, tower.Escape
+                    book, mask, leave, courtyard, winch, enter, library.Notes, library.Key, library.Unlock, library.Bolt,
+                    library.EnterLab, lab.CutPower, lab.OpenPanel, lab.Overload, back, tower.EnterTower, tower.Plans,
+                    tower.Broadcast, tower.Escape
                 });
             var noise = AssetDatabase.LoadAssetAtPath<NoiseEventChannel>(NoiseChannelPath);
 
+            ObjectiveHudBuilder.BuildNoteView(); // before the notes, which point to it
             Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
             Transform amphi = Gameplay(level, AmphitheatreBuilder.RootName);
             Transform yard = Gameplay(level, CourtyardBuilder.RootName);
             PrologueSetupTool.BuildBook(amphi, manager, book);
-            Trigger(amphi, "ObjectiveTrigger_LeaveAmphitheatre", new Vector3(0f, 1.2f, 19.4f), new Vector3(3f, 2.4f, 1.2f), manager, leave);
+            MainBlockGameplayBuilder.Build(Gameplay(level, MainBlockBuilder.RootName), manager, mask, leave, noise);
+            Trigger(yard, "ObjectiveTrigger_EnterCourtyard", CourtyardBuilder.WestGate + new Vector3(1.5f, 1.2f, 0f),
+                new Vector3(1.2f, 2.4f, 4f), manager, courtyard);
             WorldPropsBuilder.BuildLever(yard, "GateWinch", new Vector3(18.9f, 0f, 55.35f), 180f, manager, winch, "RELEASE WINCH", Gold);
             WorldPropsBuilder.BuildDoor(yard, "LibraryGate", new Vector3(0f, 0f, 56.25f),
                 new WorldPropsBuilder.DoorSpec(new Vector3(3.2f, 5.4f, 0.3f), "Concordat", new Vector3(0f, -5.6f, 0f), 3f, 14f, true),
@@ -95,7 +107,9 @@ namespace Axiom.EditorTools
             Trigger(yard, "ObjectiveTrigger_EnterLibrary", new Vector3(0f, 1.2f, 58f), new Vector3(4f, 2.4f, 1.5f), manager, enter);
             LibraryGameplayBuilder.Build(Gameplay(level, LibraryBuilder.RootName), manager, library, noise, Gold);
             LabGameplayBuilder.Build(Gameplay(level, LabBuilder.RootName), manager, lab, noise);
-            TowerGameplayBuilder.Build(Gameplay(level, TowerBuilder.RootName), manager, tower);
+            Trigger(Gameplay(level, ServiceWalkBuilder.RootName), "ObjectiveTrigger_ReturnToCourtyard",
+                new Vector3(22.4f, 1.2f, ServiceWalkBuilder.SouthEnd + 1.5f), new Vector3(11f, 2.4f, 1.2f), manager, back);
+            TowerGameplayBuilder.Build(Gameplay(level, TowerBuilder.RootName), manager, tower, noise);
             if (systems.TryGetComponent(out GameStateManager gameState)) EditorAssetUtils.Wire(gameState, ("objectives", manager));
 
             PlayerInteractor interactor = SetUpPlayer();
@@ -105,6 +119,18 @@ namespace Axiom.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("[AXIOM] Objectives, interactables, gates, zone gameplay and objective HUD added.");
+        }
+
+        // The objective assets of the old route (before REDESIGN_PLAN): numbered differently, no longer used.
+        private static void DeleteOldObjectives()
+        {
+            string[] old =
+            {
+                "01_LeaveAmphitheatre", "02_ReleaseGateWinch", "03_EnterLibrary", "04_FindLenzNotes", "05_TakeArchiveKey",
+                "06_UnlockArchive", "07_ReleaseLabBolt", "08_EnterLaboratory", "09_CutLabPower", "10_OpenPanelDoor",
+                "11_OverloadCapacitor", "12_EnterClockTower", "13_TakeHeliosPlans", "14_BroadcastManifesto", "15_EscapeRoof",
+            };
+            foreach (string name in old) AssetDatabase.DeleteAsset($"{ObjectiveFolder}/{name}.asset");
         }
 
         private static ObjectiveData Objective(string name, string text, int count = 1)

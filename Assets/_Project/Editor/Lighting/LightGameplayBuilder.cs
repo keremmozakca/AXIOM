@@ -36,8 +36,8 @@ namespace Axiom.EditorTools
         {
             // The whole lecture hall is lamp-lit (prologue: no hiding there).
             Zone(group, "Zone_Amphitheatre", new Vector3(0f, 1.5f, 10f), new Vector3(24f, 9f, 20f));
-            // Courtyard: the gold pool at the door you came through, and the lit gate post (gold + red lamps).
-            Zone(group, "Zone_CourtyardDoor", new Vector3(0f, 1.5f, 23f), new Vector3(7f, 3f, 5f));
+            // Courtyard: the gold pool at the west gate you came through, and the lit gate post (gold + red lamps).
+            Zone(group, "Zone_WestGate", CourtyardBuilder.WestGate + new Vector3(2.5f, 1.5f, 0f), new Vector3(5f, 3f, 6f));
             Zone(group, "Zone_GatePost", new Vector3(0f, 1.5f, 52.75f), new Vector3(16f, 3f, 6.5f));
             // Library: the entrance, each desk lamp's island, the notes, both doors. Everything else is dark.
             Zone(group, "Zone_LibraryEntrance", new Vector3(0f, 1.5f, 59f), new Vector3(6f, 3f, 4f));

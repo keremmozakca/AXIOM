@@ -1,11 +1,13 @@
-// Zone 5 — the Clock Tower, entered from the capacitor hall (door at x = 4, z = 133.25). The finale.
+// Zone 5 — the Clock Tower, a free-standing tower in the east part of the Courtyard (REDESIGN_PLAN §5.2). The finale.
+// The zone root sits at Offset, so every position below is local to the tower: the entrance door is in its own
+// south wall at local (4, 0, 133.25) = world Entrance. Positions used outside the zone go through W().
 //   Interior x -4..12, z 133.5..149.5, an open atrium 12 m tall. Two galleries run round the walls:
 //     First gallery (y 4)  : north band and east band. The HELIOS plans lie on a table on the north band.
 //     Clock gallery (y 8)  : north band, under the backlit clock face; the radio console stands here.
 //   Stairs (kit flights of 2 m with a landing, 2.5 m wide): A ground -> first gallery along the west wall,
 //   B first -> clock gallery along the east wall, C clock gallery -> roof along the west wall (going south).
 //   Roof (y 12): parapet railings, a small belfry, the escape point in the north-east corner.
-// The capacitor hall's north wall is the tower's south wall. Positions are local to the zone root (= world).
+// The tower has four walls of its own now (it used to share the capacitor hall's north wall).
 using Unity.AI.Navigation;
 using UnityEngine;
 using static Axiom.EditorTools.GreyboxKit;
@@ -19,10 +21,19 @@ namespace Axiom.EditorTools
         public const float Gallery1 = 4f, Gallery2 = 8f, RoofHeight = 12f;
         private const float StairWidth = 2.5f;
 
+        // Local (old) tower coordinates x -4..12, z 133.5..149.5 -> world x 24..40, z 36..52.
+        public static readonly Vector3 Offset = new Vector3(28f, 0f, -97.5f);
+        public static readonly Vector3 EntranceLocal = new Vector3(4f, 0f, 133.25f);
+        public static Vector3 Entrance => W(EntranceLocal);
+
+        // Tower-local position -> world position (for lights, sounds, teleports and checks built outside the zone).
+        public static Vector3 W(Vector3 local) => local + Offset;
+
         public static void Build(Transform level) => BuildGeometry(Group(level, RootName));
 
         public static void BuildGeometry(Transform zone)
         {
+            zone.localPosition = Offset;
             Transform geo = Group(zone, "Geometry");
             BuildShell(geo);
             BuildGalleries(geo);
@@ -44,8 +55,15 @@ namespace Axiom.EditorTools
                 WallRun(geo, $"Wall_E_{c}", new Vector3(12.25f, 0f, 133.5f) + up, new Vector3(12.25f, 0f, 149.5f) + up, All(courses[c]));
                 WallRun(geo, $"Wall_N_{c}", new Vector3(-4f, 0f, 149.75f) + up, new Vector3(12f, 0f, 149.75f) + up, All(courses[c]));
                 foreach (float x in new[] { -4.25f, 12.25f })
-                    Module(geo, "Pillar_4m", new Vector3(x, 4f * c, 149.75f), 0f);
+                foreach (float z in new[] { 133.25f, 149.75f })
+                    Module(geo, "Pillar_4m", new Vector3(x, 4f * c, z), 0f);
             }
+            // South wall with the entrance (the door itself is a ZoneGate, built by the gameplay step).
+            WallRun(geo, "Wall_S_0_W", new Vector3(-4f, 0f, EntranceLocal.z), new Vector3(2f, 0f, EntranceLocal.z), All("Wall_4m"));
+            Module(geo, "Wall_Door_4m", EntranceLocal, 0f, null, "Wall_S_0_Door");
+            WallRun(geo, "Wall_S_0_E", new Vector3(6f, 0f, EntranceLocal.z), new Vector3(12f, 0f, EntranceLocal.z), All("Wall_4m"));
+            WallRun(geo, "Wall_S_1", new Vector3(-4f, 4f, EntranceLocal.z), new Vector3(12f, 4f, EntranceLocal.z), All("Wall_4m_Plaster"));
+            WallRun(geo, "Wall_S_2", new Vector3(-4f, 8f, EntranceLocal.z), new Vector3(12f, 8f, EntranceLocal.z), All("Wall_Window_4m"));
         }
 
         // First gallery: north band + east band (walkway beside flight B). Clock gallery: north band.

@@ -65,12 +65,16 @@ namespace Axiom.EditorTools
             {
                 CreateCheckpoint(root, "Checkpoint_Amphitheatre", "amphitheatre",
                     level.Find("Zone1_Amphitheatre/Markers/PlayerSpawn"), new Vector3(3f, 2.5f, 3f)),
+                CreateCheckpoint(root, "Checkpoint_Dorm", "dorm",
+                    level.Find("Zone1b_MainBlock/Markers/Checkpoint_Dorm"), new Vector3(3f, 2.5f, 3f)),
                 CreateCheckpoint(root, "Checkpoint_Courtyard", "courtyard",
                     level.Find("Zone2_Courtyard/Markers/Checkpoint_Courtyard"), new Vector3(8f, 3f, 2.5f)),
                 CreateCheckpoint(root, "Checkpoint_Library", "library",
                     level.Find("Zone3_Library/Markers/Checkpoint_Library"), new Vector3(6f, 3f, 2.5f)),
                 CreateCheckpoint(root, "Checkpoint_Lab", "lab",
                     level.Find("Zone4_Lab/Markers/Checkpoint_Lab"), new Vector3(4f, 3f, 2.5f)),
+                CreateCheckpoint(root, "Checkpoint_ServiceWalk", "servicewalk",
+                    level.Find("Zone4b_ServiceWalk/Markers/Checkpoint_ServiceWalk"), new Vector3(3f, 3f, 4f)),
                 CreateCheckpoint(root, "Checkpoint_Tower", "tower",
                     level.Find("Zone5_Tower/Markers/Checkpoint_Tower"), new Vector3(4f, 3f, 2.5f)),
             };

@@ -2,7 +2,8 @@
 //   Main lab (x -8..16, z 97..119, 8 m): workbenches, tall machine cabinets along the walls, two Tesla coils;
 //   the fuse box on the west wall, the panel door to the capacitor hall in the north wall (x = 4).
 //   Capacitor hall (x -4..12, z 119..133, 12 m): the HELIOS capacitor on its platform in the middle, its control
-//   console in front; the Clock Tower door in the north wall (x = 4).
+//   console in front; the service door in the east wall (z = 126) leads out to the Service Walk and back to the
+//   Courtyard, where the free-standing Clock Tower stands (REDESIGN_PLAN §5.3).
 // The Library's north wall is the lab's south wall. Positions are local to the zone root (= world).
 // Furniture and machines: LabFurnitureBuilder. Lamps: LabLightsBuilder. Gameplay: LabGameplayBuilder.
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace Axiom.EditorTools
     {
         public const string RootName = "Zone4_Lab";
         public static readonly Vector3 PanelDoor = new Vector3(4f, 0f, 119.25f);
-        public static readonly Vector3 TowerDoor = new Vector3(4f, 0f, 133.25f);
+        public static readonly Vector3 ServiceDoor = new Vector3(12.25f, 0f, 126f); // east wall of the capacitor hall
 
         public static void Build(Transform level) => BuildGeometry(Group(level, RootName));
 
@@ -60,25 +61,30 @@ namespace Axiom.EditorTools
         private static void BuildCapacitorHall(Transform geo)
         {
             Floor(geo, "Floor_Capacitor", new Vector3(4f, -0.5f, 126.3f), new Vector3(16.5f, 1f, 14.2f), "Stone");
-            Floor(geo, "Floor_TowerThreshold", new Vector3(4f, -0.5f, 135f), new Vector3(4f, 1f, 3.3f), "Stone");
             foreach (float x in new[] { -4.25f, 12.25f })
             {
                 string side = x < 0 ? "W" : "E";
                 Vector3 a = new Vector3(x, 0f, 119.5f), b = new Vector3(x, 0f, 133f);
-                WallRun(geo, $"Cap_Wall_{side}_Lower", a, b, All("Wall_4m"));
+                if (x < 0) WallRun(geo, $"Cap_Wall_{side}_Lower", a, b, All("Wall_4m"));
+                else
+                {
+                    // East: the service door out to the Service Walk.
+                    WallRun(geo, "Cap_Wall_E_Lower_S", a, new Vector3(x, 0f, ServiceDoor.z - 2f), All("Wall_4m"));
+                    Module(geo, "Wall_Door_4m", ServiceDoor, 90f, null, "Cap_Wall_E_ServiceDoor");
+                    Floor(geo, "ServiceDoor_Threshold", ServiceDoor + new Vector3(0f, -0.5f, 0f), new Vector3(0.5f, 1f, 2.5f), "Stone");
+                    WallRun(geo, "Cap_Wall_E_Lower_N", new Vector3(x, 0f, ServiceDoor.z + 2f), b, All("Wall_4m"));
+                }
                 WallRun(geo, $"Cap_Wall_{side}_Middle", a + Vector3.up * 4f, b + Vector3.up * 4f, All("Wall_4m_Plaster"));
                 WallRun(geo, $"Cap_Wall_{side}_Upper", a + Vector3.up * 8f, b + Vector3.up * 8f, All("Wall_Window_4m"));
             }
             // The main lab's north wall is 8 m tall; the hall above it gets one more course.
             WallRun(geo, "Cap_Wall_S_Top", new Vector3(-4f, 8f, PanelDoor.z), new Vector3(12f, 8f, PanelDoor.z), All("Wall_4m"));
 
-            // North: the Clock Tower door.
-            WallRun(geo, "Cap_Wall_N_Lower_W", new Vector3(-4f, 0f, TowerDoor.z), new Vector3(2f, 0f, TowerDoor.z), All("Wall_4m"));
-            Module(geo, "Wall_Door_4m", TowerDoor, 0f, null, "Cap_Wall_N_TowerDoor");
-            Threshold(geo, "TowerDoor_Threshold", TowerDoor);
-            WallRun(geo, "Cap_Wall_N_Lower_E", new Vector3(6f, 0f, TowerDoor.z), new Vector3(12f, 0f, TowerDoor.z), All("Wall_4m"));
-            WallRun(geo, "Cap_Wall_N_Middle", new Vector3(-4f, 4f, TowerDoor.z), new Vector3(12f, 4f, TowerDoor.z), All("Wall_4m_Plaster"));
-            WallRun(geo, "Cap_Wall_N_Upper", new Vector3(-4f, 8f, TowerDoor.z), new Vector3(12f, 8f, TowerDoor.z), All("Wall_Window_4m"));
+            // North: a plain wall now (the tower moved to the Courtyard).
+            const float north = 133.25f;
+            WallRun(geo, "Cap_Wall_N_Lower", new Vector3(-4f, 0f, north), new Vector3(12f, 0f, north), All("Wall_4m"));
+            WallRun(geo, "Cap_Wall_N_Middle", new Vector3(-4f, 4f, north), new Vector3(12f, 4f, north), All("Wall_4m_Plaster"));
+            WallRun(geo, "Cap_Wall_N_Upper", new Vector3(-4f, 8f, north), new Vector3(12f, 8f, north), All("Wall_Window_4m"));
 
             foreach (float x in new[] { -4.25f, 12.25f })
             foreach (float z in new[] { 119.25f, 133.25f })

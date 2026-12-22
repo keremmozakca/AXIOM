@@ -1,9 +1,11 @@
-// Zone 2 — Courtyard (night). An enclosed 40 x 36 m cobbled cloister north of the Amphitheatre door:
+// Zone 2 — Courtyard (night), REDESIGN_PLAN §5.2. The old cloister (x -20..20) between the main block's facade
+// (south) and the Library (north), extended east to x 44 round the free-standing Clock Tower. Entered from the west
+// gate in the balustrade (coming from the open-air theatre). Inside the cloister:
 //   two-storey gothic walls (lit lancet windows above), covered arcades of columns on the west and east sides
 //   (shadow routes), a central fountain, waist-high hedges (1.2 m: hide while crouching), Concordat sandbags
 //   and crates before the locked arched gate to the Library, and a searchlight platform. Two patrol loops and
 //   two resonator pickups are marked for the AI and gadget steps.
-// Interior: x -20..20, z 20.5..56, walls 8 m high. All positions are local to the zone root.
+// Interior: x -20..44, z 26.5..56. All positions are local to the zone root (= world).
 using UnityEngine;
 using static Axiom.EditorTools.GreyboxKit;
 using static Axiom.EditorTools.KitPlacer;
@@ -14,16 +16,12 @@ namespace Axiom.EditorTools
     {
         public const string RootName = "Zone2_Courtyard";
 
-        public static void Build(Transform level)
-        {
-            Transform zone = Group(level, RootName);
-            BuildGeometry(zone);
-            PlaceMarkers(Group(zone, "Markers"));
-        }
+        public static void Build(Transform level) => BuildGeometry(Group(level, RootName));
 
         public static void BuildGeometry(Transform zone)
         {
             Transform geo = Group(zone, "Geometry");
+            PlaceMarkers(Group(zone, "Markers")); // moved in place on every run, so references survive
             BuildWalls(geo);
             BuildArcades(geo);
             BuildCover(geo);
@@ -37,58 +35,52 @@ namespace Axiom.EditorTools
             foreach (float x in new[] { -12f, -7.5f, 7.5f, 12f })
                 PropKit.OnWall(group, "PROP_Poster", new Vector3(x, 1.3f, 50f), Vector3.forward, x * 0.4f);
             foreach (float x in new[] { -16f, 16f })
-                PropKit.OnWall(group, "PROP_Poster", new Vector3(x, 1.3f, 26f), Vector3.back, -x * 0.3f);
+                PropKit.OnWall(group, "PROP_Poster", new Vector3(x, 1.3f, 32f), Vector3.back, -x * 0.3f);
         }
 
-        // Every side is two 4 m courses: plain below (plaster where the arcade roof covers it), windows above.
+        public const float South = MainBlockBuilder.Facade, North = 56.25f, WestEdge = -20.25f, EastEdge = 44.25f;
+        public static readonly Vector3 WestGate = new Vector3(WestEdge, 0f, 40f);
+
+        // REDESIGN_PLAN §5.2. South: the main block's facade (built by MainBlockBuilder). West: a low balustrade with
+        // the west gate, the forest beyond. North: the Library's gate wall, then open to the Service Walk (x 16..28),
+        // then a low wall. East: the extension round the Clock Tower, closed by a low wall with railings over the city.
         private static void BuildWalls(Transform geo)
         {
-            foreach (float x in new[] { -20.25f, 20.25f })
-            {
-                string side = x < 0 ? "W" : "E";
-                WallRun(geo, $"Wall_{side}_Lower", new Vector3(x, 0f, 20.5f), new Vector3(x, 0f, 56f), All("Wall_4m_Plaster"));
-                WallRun(geo, $"Wall_{side}_Upper", new Vector3(x, 4f, 20.5f), new Vector3(x, 4f, 56f), All("Wall_Window_4m"));
-            }
+            ServiceWalkBuilder.LowWall(geo, "Balustrade_W_S", new Vector3(WestEdge, 0f, South), new Vector3(WestEdge, 0f, WestGate.z - 2f));
+            ServiceWalkBuilder.LowWall(geo, "Balustrade_W_N", new Vector3(WestEdge, 0f, WestGate.z + 2f), new Vector3(WestEdge, 0f, North));
+            foreach (float z in new[] { WestGate.z - 2f, WestGate.z + 2f })
+                Module(geo, "Pillar_4m", new Vector3(WestEdge, 0f, z), 0f, null, $"WestGate_Pier_{z:0}");
 
-            // South side: the Amphitheatre's 8 m north facade fills the middle; these close the corners.
+            // North side: the arched gate to the Library in the middle, two storeys up to x +-16 (the Library front).
+            Module(geo, "Wall_Gate_4m", new Vector3(0f, 0f, North), 0f, null, "Wall_N_Gate");
             foreach (float sign in new[] { -1f, 1f })
             {
                 string side = sign < 0 ? "W" : "E";
-                Vector3 a = new Vector3(20f * sign, 0f, 20.25f), b = new Vector3(12.5f * sign, 0f, 20.25f);
-                WallRun(geo, $"Wall_S_{side}_Lower", a, b, All("Wall_4m"));
-                WallRun(geo, $"Wall_S_{side}_Upper", a + Vector3.up * 4f, b + Vector3.up * 4f, All("Wall_Window_4m"));
-            }
-
-            // North side: the 8 m arched gate to the Library in the middle.
-            Module(geo, "Wall_Gate_4m", new Vector3(0f, 0f, 56.25f), 0f, null, "Wall_N_Gate");
-            foreach (float sign in new[] { -1f, 1f })
-            {
-                string side = sign < 0 ? "W" : "E";
-                Vector3 a = new Vector3(20f * sign, 0f, 56.25f), b = new Vector3(2f * sign, 0f, 56.25f);
+                Vector3 a = new Vector3(16.25f * sign, 0f, North), b = new Vector3(2f * sign, 0f, North);
                 WallRun(geo, $"Wall_N_{side}_Lower", a, b, All("Wall_4m"));
                 WallRun(geo, $"Wall_N_{side}_Upper", a + Vector3.up * 4f, b + Vector3.up * 4f, All("Wall_Window_4m"));
             }
+            ServiceWalkBuilder.LowWall(geo, "LowWall_N_W", new Vector3(WestEdge, 0f, North), new Vector3(-16.5f, 0f, North));
+            ServiceWalkBuilder.LowWall(geo, "LowWall_N_E", new Vector3(ServiceWalkBuilder.EastEdge, 0f, North), new Vector3(EastEdge, 0f, North));
             // The gate's barrier is a gameplay object (ZoneGate), built by setup step 14, not part of the geometry.
 
-            // Corner piers, both courses.
-            foreach (float x in new[] { -20.25f, 20.25f })
-            foreach (float z in new[] { 20.25f, 56.25f })
-            {
-                Module(geo, "Pillar_4m", new Vector3(x, 0f, z), 0f);
-                Module(geo, "Pillar_4m", new Vector3(x, 4f, z), 0f);
-            }
+            // East extension: low wall with railings over the city; south of it, the main block ends at x 32.
+            ServiceWalkBuilder.LowWall(geo, "LowWall_E", new Vector3(EastEdge, 0f, South), new Vector3(EastEdge, 0f, North));
+            ServiceWalkBuilder.LowWall(geo, "LowWall_S_E", new Vector3(32.5f, 0f, South), new Vector3(EastEdge, 0f, South));
         }
 
-        // Columns every 4 m carrying a slate roof: a darker, covered route along each side wall.
+        // Columns every 4 m carrying a slate roof: a darker, covered route along each side of the old cloister.
         private static void BuildArcades(Transform geo)
         {
+            const int columns = 7;
+            float length = (columns - 1) * 4f + 4f, centre = South + 2f + (columns - 1) * 2f;
             foreach (float side in new[] { -1f, 1f })
             {
                 string suffix = side < 0 ? "W" : "E";
-                for (int i = 0; i < 8; i++)
-                    Module(geo, "Column_4m", new Vector3(16.5f * side, 0f, 24f + 4f * i), 0f, null, $"Arcade_{suffix}_Column{i}");
-                Box(geo, $"Arcade_{suffix}_Beam", new Vector3(16.5f * side, 3.9f, 38.25f), new Vector3(0.5f, 0.3f, 35.5f), "Wood");
-                Box(geo, $"Arcade_{suffix}_Roof", new Vector3(18.15f * side, 4.2f, 38.25f), new Vector3(4.2f, 0.4f, 35.5f), "Roof");
+                for (int i = 0; i < columns; i++)
+                    Module(geo, "Column_4m", new Vector3(16.5f * side, 0f, South + 2f + 4f * i), 0f, null, $"Arcade_{suffix}_Column{i}");
+                Box(geo, $"Arcade_{suffix}_Beam", new Vector3(16.5f * side, 3.9f, centre), new Vector3(0.5f, 0.3f, length), "Wood");
+                Box(geo, $"Arcade_{suffix}_Roof", new Vector3(18.15f * side, 4.2f, centre), new Vector3(4.2f, 0.4f, length), "Roof");
             }
         }
 
@@ -105,10 +97,11 @@ namespace Axiom.EditorTools
             if (fountain) foreach (GameObject part in fountainParts) PropKit.Hide(part);
 
             // Hedges, 1.2 m high: a crouching player (1.1 m) is hidden behind them.
-            Box(geo, "Hedge_Entry_W", new Vector3(-3.5f, 0.6f, 24f), new Vector3(3f, 1.2f, 1.2f), "Hedge");
-            Box(geo, "Hedge_Entry_E", new Vector3(3.5f, 0.6f, 24f), new Vector3(3f, 1.2f, 1.2f), "Hedge");
-            Box(geo, "Hedge_SW", new Vector3(-9f, 0.6f, 30f), new Vector3(5f, 1.2f, 1.2f), "Hedge");
-            Box(geo, "Hedge_SE", new Vector3(9f, 0.6f, 30f), new Vector3(5f, 1.2f, 1.2f), "Hedge");
+            Box(geo, "Hedge_Gate_W", new Vector3(-3.5f, 0.6f, 30.5f), new Vector3(3f, 1.2f, 1.2f), "Hedge");
+            Box(geo, "Hedge_Gate_E", new Vector3(3.5f, 0.6f, 30.5f), new Vector3(3f, 1.2f, 1.2f), "Hedge");
+            Box(geo, "Hedge_SW", new Vector3(-9f, 0.6f, 33f), new Vector3(5f, 1.2f, 1.2f), "Hedge");
+            Box(geo, "Hedge_SE", new Vector3(9f, 0.6f, 33f), new Vector3(5f, 1.2f, 1.2f), "Hedge");
+            Box(geo, "Hedge_WestGate", new Vector3(-12f, 0.6f, 38f), new Vector3(1.2f, 1.2f, 4f), "Hedge");
             Box(geo, "Hedge_NW", new Vector3(-9f, 0.6f, 46f), new Vector3(5f, 1.2f, 1.2f), "Hedge");
             Box(geo, "Hedge_NE", new Vector3(9f, 0.6f, 46f), new Vector3(5f, 1.2f, 1.2f), "Hedge");
 
@@ -124,17 +117,21 @@ namespace Axiom.EditorTools
 
         private static void PlaceMarkers(Transform markers)
         {
-            Marker(markers, "Checkpoint_Courtyard", new Vector3(0f, 0f, 22f), 0f, MarkerColor.Green);
+            Marker(markers, "Checkpoint_Courtyard", WestGate + new Vector3(3f, 0f, 0f), 90f, MarkerColor.Green);
             Marker(markers, "SearchlightMount", new Vector3(-12f, 4.1f, 52f), 135f, MarkerColor.Orange);
             Marker(markers, "PickupSpot_Resonator_0", new Vector3(-18f, 0f, 30f), 0f, MarkerColor.Purple);
             Marker(markers, "PickupSpot_Resonator_1", new Vector3(18f, 0f, 42f), 0f, MarkerColor.Purple);
 
             Transform routeA = Group(markers, "PatrolRoute_A_West");
-            Vector3[] a = { new Vector3(-14f, 0f, 25f), new Vector3(-14f, 0f, 46f), new Vector3(-6f, 0f, 48f), new Vector3(-6f, 0f, 34f) };
+            Vector3[] a = { new Vector3(-14f, 0f, 30f), new Vector3(-14f, 0f, 46f), new Vector3(-6f, 0f, 48f), new Vector3(-6f, 0f, 36f) };
             for (int i = 0; i < a.Length; i++) Marker(routeA, $"Waypoint_{i}", a[i], 0f, MarkerColor.Yellow);
 
+            Transform routeC = Group(markers, "PatrolRoute_C_Tower"); // round the Clock Tower in the east extension
+            Vector3[] c = { new Vector3(22f, 0f, 30f), new Vector3(42f, 0f, 30f), new Vector3(42f, 0f, 54f), new Vector3(22f, 0f, 54f) };
+            for (int i = 0; i < c.Length; i++) Marker(routeC, $"Waypoint_{i}", c[i], 0f, MarkerColor.Yellow);
+
             Transform routeB = Group(markers, "PatrolRoute_B_East");
-            Vector3[] b = { new Vector3(13f, 0f, 26f), new Vector3(13f, 0f, 44f), new Vector3(6f, 0f, 48f), new Vector3(6f, 0f, 34f) };
+            Vector3[] b = { new Vector3(13f, 0f, 30f), new Vector3(13f, 0f, 44f), new Vector3(6f, 0f, 48f), new Vector3(6f, 0f, 36f) };
             for (int i = 0; i < b.Length; i++) Marker(routeB, $"Waypoint_{i}", b[i], 0f, MarkerColor.Yellow);
         }
     }

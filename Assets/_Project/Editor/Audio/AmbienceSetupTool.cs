@@ -1,7 +1,8 @@
 // Edit-mode tool for the ambient sound (ROADMAP Faz 4). Menu: AXIOM/Setup/24. Add Ambient Sound (Academy).
 // The loops in Audio/Ambience are synthesised by Tools/Audio/synth_ambience.py (original, nothing to credit).
 //   Zones (2D beds, AmbientZone fades them in and out as the player walks through):
-//     Amphitheatre, Library, Laboratory : room tone       Courtyard : night wind + crickets
+//     Amphitheatre, Library, Laboratory, Grand Corridor, east wing : room tone
+//     Courtyard, open-air theatre : night wind + crickets         Service Walk : wind
 //     Clock Tower inside : muffled wind (low-pass)        Roof      : open wind
 //   Point sources (3D, looping): the hum of each Tesla coil (under the lab's Powered lights, so it dies with the
 //   power), a deeper hum on the capacitor (under its live visuals, so it dies when it blows), the tower clock tick.
@@ -42,13 +43,19 @@ namespace Axiom.EditorTools
             if (old != null) Object.DestroyImmediate(old);
             Transform root = new GameObject("Ambience").transform;
             Zone(root, "Zone_Amphitheatre", room, 0.35f, new Vector3(0f, 1.5f, 10f), new Vector3(24.5f, 9f, 21f), sfx);
-            Zone(root, "Zone_Courtyard_Wind", wind, 0.35f, new Vector3(0f, 4f, 38.3f), new Vector3(41f, 12f, 37f), sfx);
-            Zone(root, "Zone_Courtyard_Crickets", crickets, 0.25f, new Vector3(0f, 4f, 38.3f), new Vector3(41f, 12f, 37f), sfx);
+            Zone(root, "Zone_Courtyard_Wind", wind, 0.35f, new Vector3(12f, 4f, 41.4f), new Vector3(65f, 12f, 30f), sfx);
+            Zone(root, "Zone_Courtyard_Crickets", crickets, 0.25f, new Vector3(12f, 4f, 41.4f), new Vector3(65f, 12f, 30f), sfx);
+            // REDESIGN_PLAN areas: the main block's corridors and rooms, the open-air theatre, the Service Walk.
+            Zone(root, "Zone_GrandCorridor", room, 0.3f, new Vector3(0f, 2.5f, 23.5f), new Vector3(65f, 6f, 6.5f), sfx, 0.95f);
+            Zone(root, "Zone_EastWing", room, 0.3f, new Vector3(18f, 2.5f, 4f), new Vector3(28f, 6f, 32.5f), sfx, 0.95f);
+            Zone(root, "Zone_Theatre_Wind", wind, 0.4f, new Vector3(-48f, 2f, 16f), new Vector3(56f, 14f, 64f), sfx);
+            Zone(root, "Zone_Theatre_Crickets", crickets, 0.3f, new Vector3(-48f, 2f, 16f), new Vector3(56f, 14f, 64f), sfx);
+            Zone(root, "Zone_ServiceWalk", wind, 0.4f, new Vector3(20.4f, 3f, 94.75f), new Vector3(16.5f, 8f, 77f), sfx);
             Zone(root, "Zone_Library", room, 0.4f, new Vector3(0f, 6f, 76.5f), new Vector3(33f, 14f, 41f), sfx, 0.85f);
             Zone(root, "Zone_Laboratory", room, 0.3f, new Vector3(4f, 6f, 115f), new Vector3(25f, 13f, 37f), sfx, 1.1f);
-            AudioSource tower = Zone(root, "Zone_Tower", wind, 0.2f, new Vector3(4f, 5.6f, 141.5f), new Vector3(17f, 11.7f, 17f), sfx);
+            AudioSource tower = Zone(root, "Zone_Tower", wind, 0.2f, TowerBuilder.W(new Vector3(4f, 5.6f, 141.5f)), new Vector3(17f, 11.7f, 17f), sfx);
             tower.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 700f; // the wind heard through stone
-            Zone(root, "Zone_Roof", wind, 0.55f, new Vector3(4f, 15.5f, 141.5f), new Vector3(20f, 7f, 20f), sfx);
+            Zone(root, "Zone_Roof", wind, 0.55f, TowerBuilder.W(new Vector3(4f, 15.5f, 141.5f)), new Vector3(20f, 7f, 20f), sfx);
 
             Transform powered = GameObject.Find("Lighting/Zone4_Lab_Lights")?.transform.Find(LabLightsBuilder.PoweredName);
             if (powered != null)
@@ -61,7 +68,7 @@ namespace Axiom.EditorTools
             var live = capacitor != null ? new SerializedObject(capacitor).FindProperty("liveVisuals").objectReferenceValue as GameObject : null;
             if (live != null) Point(live.transform, "Hum_Capacitor", hum, 0.7f, live.transform.position + Vector3.up * 3f, 3f, 28f, 0.62f, sfx);
             else Debug.LogWarning("[AXIOM] Capacitor live visuals not found (run step 14): no capacitor hum.");
-            Point(root, "ClockTick", tick, 0.8f, new Vector3(4f, 10f, 149.2f), 3f, 30f, 1f, sfx);
+            Point(root, "ClockTick", tick, 0.8f, TowerBuilder.W(new Vector3(4f, 10f, 149.2f)), 3f, 30f, 1f, sfx);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

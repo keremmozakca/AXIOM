@@ -22,14 +22,13 @@ namespace Axiom.EditorTools
     {
         public readonly struct Objectives
         {
-            public readonly ObjectiveData CutPower, OpenPanel, Overload, EnterTower;
+            public readonly ObjectiveData CutPower, OpenPanel, Overload;
 
-            public Objectives(ObjectiveData cutPower, ObjectiveData openPanel, ObjectiveData overload, ObjectiveData enterTower)
+            public Objectives(ObjectiveData cutPower, ObjectiveData openPanel, ObjectiveData overload)
             {
                 CutPower = cutPower;
                 OpenPanel = openPanel;
                 Overload = overload;
-                EnterTower = enterTower;
             }
         }
 
@@ -44,11 +43,10 @@ namespace Axiom.EditorTools
             BuildPanelDoor(gameplay, grid, manager, o.OpenPanel, o.CutPower, noise);
             BuildCapacitor(gameplay, manager, o.Overload, noise);
 
-            WorldPropsBuilder.BuildDoor(gameplay, "TowerDoor", LabBuilder.TowerDoor,
+            // The blast unlocks the service door: out along the Service Walk to the Courtyard and the Clock Tower.
+            WorldPropsBuilder.BuildDoor(gameplay, "ServiceDoor", LabBuilder.ServiceDoor,
                 new WorldPropsBuilder.DoorSpec(new Vector3(2.4f, 3.3f, 0.3f), "Concordat", new Vector3(0f, -3.5f, 0f), 3f, 16f, true),
-                manager, o.Overload, noise);
-            ObjectiveSetupTool.Trigger(gameplay, "ObjectiveTrigger_EnterTower", LabBuilder.TowerDoor + new Vector3(0f, 1.2f, 1.6f),
-                new Vector3(3f, 2.4f, 1.2f), manager, o.EnterTower);
+                manager, o.Overload, noise, 90f);
         }
 
         private static LabPowerGrid BuildGrid(Transform gameplay)

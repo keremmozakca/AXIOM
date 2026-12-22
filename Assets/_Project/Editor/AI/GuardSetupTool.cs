@@ -44,6 +44,12 @@ namespace Axiom.EditorTools
         {
             new GuardSpec("Guard_Courtyard_A", CourtyardBuilder.RootName, "PatrolRoute_A_West", new[] { 2f, 3f, 0f, 2f }),
             new GuardSpec("Guard_Courtyard_B", CourtyardBuilder.RootName, "PatrolRoute_B_East", new[] { 3f, 2f, 0f, 2f }),
+            // REDESIGN_PLAN §8.3: the main block, the theatre, the tower's yard and the Service Walk.
+            new GuardSpec("Guard_EastCorridor", MainBlockBuilder.RootName, "PatrolRoute_EastCorridor", new[] { 4f, 4f }),
+            new GuardSpec("Guard_GrandCorridor", MainBlockBuilder.RootName, "PatrolRoute_GrandCorridor", new[] { 3f, 3f }),
+            new GuardSpec("Guard_Theatre", TheatreBuilder.RootName, "PatrolRoute_Theatre", new[] { 3f, 2f, 4f, 0f }),
+            new GuardSpec("Guard_Courtyard_Tower", CourtyardBuilder.RootName, "PatrolRoute_C_Tower", new[] { 2f, 2f, 2f, 2f }),
+            new GuardSpec("Guard_ServiceWalk", ServiceWalkBuilder.RootName, "PatrolRoute_ServiceWalk", new[] { 4f, 4f }),
             new GuardSpec("Guard_Library_Hall", LibraryBuilder.RootName, "PatrolRoute_Hall", new[] { 3f, 2f, 3f, 2f }),
             new GuardSpec(ArchivistName, LibraryBuilder.RootName, "PatrolRoute_Gallery", new[] { 3f, 0f, 3f, 0f }),
             new GuardSpec(LabWestName, LabBuilder.RootName, "PatrolRoute_LabWest", new[] { 3f, 2f, 0f, 3f }),

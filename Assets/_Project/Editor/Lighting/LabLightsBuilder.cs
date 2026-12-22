@@ -51,7 +51,7 @@ namespace Axiom.EditorTools
                     redGlow, LightShadows.None);
             emergency.gameObject.SetActive(false);
 
-            ZoneLightsBuilder.Lamp(group, "TowerDoorLamp", LabBuilder.TowerDoor + new Vector3(0f, 3.4f, -0.35f),
+            ZoneLightsBuilder.Lamp(group, "ServiceDoorLamp", LabBuilder.ServiceDoor + new Vector3(-0.35f, 3.4f, 0f),
                 ZoneLightsBuilder.Gold, 10f, 6f, warmGlow, LightShadows.None);
         }
 

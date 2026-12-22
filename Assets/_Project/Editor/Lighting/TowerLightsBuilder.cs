@@ -15,7 +15,16 @@ namespace Axiom.EditorTools
         public const string AlarmName = "Alarm";
         private static readonly Color AlarmRed = new Color32(0xFF, 0x3B, 0x2F, 0xFF);
 
+        // The lamps are placed at tower-local positions with the group at the origin, then the whole group is moved
+        // to the tower's spot in the Courtyard (TowerBuilder.Offset), so the positions below never change.
         public static void Build(Transform group, Material warmGlow, Material redGlow)
+        {
+            group.localPosition = Vector3.zero;
+            BuildLamps(group, warmGlow, redGlow);
+            group.localPosition = TowerBuilder.Offset;
+        }
+
+        private static void BuildLamps(Transform group, Material warmGlow, Material redGlow)
         {
             Transform zones = EditorAssetUtils.FindOrCreateChild(group, "LightZones");
             float g1 = TowerBuilder.Gallery1, g2 = TowerBuilder.Gallery2, roof = TowerBuilder.RoofHeight;

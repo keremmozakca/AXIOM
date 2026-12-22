@@ -88,12 +88,14 @@ namespace Axiom.EditorTools
         // `position` is the bottom centre of the doorway. The barrier is centred in the wall, so its edges
         // hide in the stone. VisionBlocker: guards cannot see through it; the NavMesh bake (Environment only)
         // ignores it, so the obstacle decides.
+        // yaw 90 for a door in a wall that runs along Z.
         public static GameObject BuildDoor(Transform parent, string name, Vector3 position, DoorSpec spec,
-            ObjectiveManager manager, ObjectiveData opensAfter, NoiseEventChannel noise)
+            ObjectiveManager manager, ObjectiveData opensAfter, NoiseEventChannel noise, float yaw = 0f)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.transform.localPosition = position;
+            root.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
 
             GameObject panel = KitPlacer.Prop(root.transform, "Barrier", new Vector3(0f, spec.Size.y * 0.5f, 0f), spec.Size, spec.Surface);
             panel.layer = LayerMask.NameToLayer("VisionBlocker");

@@ -1,6 +1,7 @@
 // Builds the HUD parts of setup step 14 under UI/HUD_Canvas:
 //   ObjectivePanel (top left): a dark ink card with a brass edge, "OBJECTIVE" and the typed objective text.
 //   InteractPrompt (lower middle): same frame as the takedown prompt, "HOLD [E]   <verb>".
+//   NoteView (middle): a paper card for the text of Lenz's notes (BuildNoteView, called before the zone gameplay).
 // Both are rebuilt on every run.
 using Axiom.Core.Objectives;
 using Axiom.Player;
@@ -30,7 +31,7 @@ namespace Axiom.EditorTools
             Remove(hud, "ObjectivePanel");
             var topLeft = new Vector2(0f, 1f);
             Image edge = UiKit.Image(hud, "ObjectivePanel", UiKit.Brass);
-            UiKit.Place(edge.rectTransform, topLeft, topLeft, new Vector2(36f, -36f), new Vector2(560f, 112f));
+            UiKit.Place(edge.rectTransform, topLeft, topLeft, new Vector2(36f, -36f), new Vector2(600f, 132f));
             Image card = UiKit.Image(edge.transform, "Card", new Color(0.09f, 0.1f, 0.13f, 0.82f));
             UiKit.Stretch(card.rectTransform, 2f);
 
@@ -38,9 +39,9 @@ namespace Axiom.EditorTools
                 TextAlignmentOptions.TopLeft, FontStyles.Bold);
             UiKit.Place(header.rectTransform, topLeft, topLeft, new Vector2(18f, -10f), new Vector2(520f, 24f));
             header.characterSpacing = 8f;
-            TextMeshProUGUI body = UiKit.Text(card.transform, "Text", string.Empty, 23f, UiKit.Paper,
+            TextMeshProUGUI body = UiKit.Text(card.transform, "Text", string.Empty, 21f, UiKit.Paper,
                 TextAlignmentOptions.TopLeft);
-            UiKit.Place(body.rectTransform, topLeft, topLeft, new Vector2(18f, -38f), new Vector2(520f, 66f));
+            UiKit.Place(body.rectTransform, topLeft, topLeft, new Vector2(18f, -38f), new Vector2(564f, 88f));
             body.textWrappingMode = TextWrappingModes.Normal;
 
             var group = edge.gameObject.AddComponent<CanvasGroup>();
@@ -69,6 +70,31 @@ namespace Axiom.EditorTools
             group.blocksRaycasts = false;
             EditorAssetUtils.Wire(frame.gameObject.AddComponent<InteractPromptView>(),
                 ("interactor", interactor), ("group", group), ("label", label));
+        }
+
+        public static NoteView BuildNoteView()
+        {
+            Transform hud = EditorAssetUtils.FindOrCreateRoot("UI").transform.Find("HUD_Canvas");
+            if (hud == null) return null;
+            Remove(hud, "NoteView");
+            var centre = new Vector2(0.5f, 0.5f);
+            Image edge = UiKit.Image(hud, "NoteView", UiKit.Brass);
+            UiKit.Place(edge.rectTransform, centre, centre, new Vector2(0f, -40f), new Vector2(760f, 240f));
+            Image paper = UiKit.Image(edge.transform, "Paper", UiKit.Paper);
+            UiKit.Stretch(paper.rectTransform, 4f);
+            TextMeshProUGUI title = UiKit.Text(paper.transform, "Title", "Note", 24f, UiKit.Ink, TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            UiKit.Stretch(title.rectTransform, 22f);
+            TextMeshProUGUI body = UiKit.Text(paper.transform, "Body", string.Empty, 24f, UiKit.Ink, TextAlignmentOptions.TopLeft, FontStyles.Italic);
+            UiKit.Stretch(body.rectTransform, 22f);
+            body.rectTransform.offsetMax = new Vector2(-22f, -60f);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            var group = edge.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            var view = edge.gameObject.AddComponent<NoteView>();
+            EditorAssetUtils.Wire(view, ("group", group), ("titleLabel", title), ("bodyLabel", body));
+            return view;
         }
 
         private static void Remove(Transform parent, string name)

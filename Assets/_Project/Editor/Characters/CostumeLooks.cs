@@ -48,6 +48,38 @@ namespace Axiom.EditorTools
             return CostumeKit.Dress(model, AxiomCostumePath, materials);
         }
 
+        // Lucian before the mask: the student cut (navy jacket, dark hair) on the player's body, in its own group.
+        public const string LucianGroup = "Costume_Student";
+        public const string PlayerSkinPath = "Assets/_Project/Art/Materials/M_Char_Player_Skin.mat";
+
+        public static int DressLucian(Animator model)
+        {
+            var materials = new Dictionary<string, Material>
+            {
+                { "STUDENT_Jacket", CostumeKit.Lit("M_STUDENT_JacketA", new Color(0.10f, 0.14f, 0.30f), 0f, 0.1f) },
+                { "STUDENT_Hair", CostumeKit.Lit("M_STUDENT_HairA", new Color(0.12f, 0.08f, 0.05f), 0f, 0.3f) },
+                { "STUDENT_Trousers", CostumeKit.Lit("M_STUDENT_Trousers", new Color(0.13f, 0.13f, 0.14f), 0f, 0.08f) },
+                { "STUDENT_Collar", CostumeKit.Lit("M_STUDENT_Shirt", new Color(0.9f, 0.9f, 0.88f), 0f, 0.2f) },
+                { "STUDENT_Shoes", CostumeKit.Lit("M_CIV_Shoes", new Color(0.03f, 0.03f, 0.03f), 0f, 0.5f) },
+            };
+            return CostumeKit.Dress(model, StudentCostumePath, materials, true, LucianGroup);
+        }
+
+        // PlayerCostumeSwitch on the player: the two costume groups, the body renderers and their two materials.
+        // The objective references are wired by the objectives step (14), which creates the mask objective.
+        public static void WireCostumeSwitch(GameObject player, Animator model)
+        {
+            var uniform = AssetDatabase.LoadAssetAtPath<Material>(CharacterModelKit.Player.MaterialPath);
+            Material skin = EditorAssetUtils.LoadOrCreateLitMaterial(PlayerSkinPath, StudentSkin);
+            var body = new List<Renderer>();
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+                if (r.sharedMaterial == uniform || r.sharedMaterial == skin) body.Add(r);
+            var view = EditorAssetUtils.GetOrAdd<Axiom.Player.PlayerCostumeSwitch>(player);
+            EditorAssetUtils.Wire(view, ("studentCostume", model.transform.Find(LucianGroup)?.gameObject),
+                ("axiomCostume", model.transform.Find("Costume")?.gameObject), ("skinMaterial", skin), ("uniformMaterial", uniform));
+            EditorAssetUtils.WireArray(view, "bodyRenderers", body.ToArray());
+        }
+
         // The uniform is its own piece now, so the guard's body material is only his face, neck and the gaps: skin.
         public static readonly Color GuardSkin = new Color32(0xB8, 0x92, 0x7A, 0xFF);
 

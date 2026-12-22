@@ -40,6 +40,8 @@ namespace Axiom.EditorTools
             }
             model.localRotation = Quaternion.Euler(0f, 180f, 0f); // face forward (see CharacterModelKit.AddModel)
             int pieces = CostumeLooks.DressAxiom(animator);
+            pieces += CostumeLooks.DressLucian(animator); // the academy uniform he wears until the mask (REDESIGN_PLAN §8.1)
+            CostumeLooks.WireCostumeSwitch(EditorAssetUtils.FindOrCreateRoot("Player"), animator);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log($"[AXIOM] AXIOM dressed: {pieces} costume pieces on the player.");
@@ -52,7 +54,9 @@ namespace Axiom.EditorTools
         // into the model's space and new bind poses are computed from the model's bones. The re-bound meshes are
         // saved in Art/Models/Generated.
         // skipUnlisted: pieces with no entry in materials are left off (Kessler wears the guard set without the baton).
-        public static int Dress(Animator model, string costumePath, Dictionary<string, Material> materials, bool skipUnlisted = false)
+        // groupName: the child that holds the pieces (the player has two: "Costume" for AXIOM, "Costume_Student").
+        public static int Dress(Animator model, string costumePath, Dictionary<string, Material> materials, bool skipUnlisted = false,
+            string groupName = GroupName)
         {
             ConfigureImporter(costumePath);
             var costume = AssetDatabase.LoadAssetAtPath<GameObject>(costumePath);
@@ -63,10 +67,10 @@ namespace Axiom.EditorTools
             }
 
             Transform root = model.transform;
-            Transform old = root.Find(GroupName);
+            Transform old = root.Find(groupName);
             if (old != null) Object.DestroyImmediate(old.gameObject);
             Dictionary<string, Transform> bones = BoneMap(root);
-            var group = new GameObject(GroupName) { layer = root.gameObject.layer };
+            var group = new GameObject(groupName) { layer = root.gameObject.layer };
             group.transform.SetParent(root, false);
 
             var temp = (GameObject)Object.Instantiate(costume);
@@ -88,7 +92,8 @@ namespace Axiom.EditorTools
                         Object.DestroyImmediate(piece);
                         continue;
                     }
-                    renderer.sharedMesh = Rebind(source, align * source.transform.localToWorldMatrix, piece.transform, pieceBones);
+                    renderer.sharedMesh = Rebind(source, align * source.transform.localToWorldMatrix, piece.transform, pieceBones,
+                        groupName == GroupName ? null : groupName);
                     renderer.bones = pieceBones;
                     renderer.rootBone = bones.TryGetValue("pelvis", out Transform pelvis) ? pelvis : root;
                     renderer.localBounds = BoundsIn(renderer.sharedMesh, piece.transform, renderer.rootBone);
@@ -106,10 +111,13 @@ namespace Axiom.EditorTools
         }
 
         // A copy of the piece's mesh with its vertices in the new renderer's space and bind poses from the model's bones.
-        private static Mesh Rebind(SkinnedMeshRenderer source, Matrix4x4 meshToWorld, Transform piece, Transform[] pieceBones)
+        // meshTag: a costume dressed on a body of another size (Lucian's uniform on the taller player) gets its own
+        // mesh assets, so it never overwrites the ones the NPC prefabs share.
+        private static Mesh Rebind(SkinnedMeshRenderer source, Matrix4x4 meshToWorld, Transform piece, Transform[] pieceBones,
+            string meshTag = null)
         {
             Mesh mesh = Object.Instantiate(source.sharedMesh);
-            mesh.name = $"Costume_{source.name}";
+            mesh.name = meshTag == null ? $"Costume_{source.name}" : $"{meshTag}_{source.name}";
             Matrix4x4 toPiece = piece.worldToLocalMatrix * meshToWorld;
             Vector3[] vertices = mesh.vertices;
             Vector3[] normals = mesh.normals;

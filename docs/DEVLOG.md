@@ -509,3 +509,33 @@ Short dated log of what was done each session.
   cannot), the frame budget is already met, and this machine's memory is too tight for lightmap baking.
 - The quality Low level (added with the settings) is there for weaker laptops. Not checked: a Windows build
   (postponed earlier), the Unity Profiler window itself (for the README screenshot in Faz 5).
+
+## 2026-12-22
+
+- Redesign plan written (`docs/REDESIGN_PLAN.md`) and approved. Started **R1 – the new route as a greybox**,
+  built with the existing kit by the level tool (setup step 3, also part of step 15):
+  - Main block (`MainBlockBuilder`): a 3-storey north facade with a barred central gate, the Grand Corridor
+    (z 20.5-26.5), the east corridor, Lucian's dormitory, Lenz's and Vale's offices, the meeting room, the west
+    door out to the theatre.
+  - Open-air antique theatre (`TheatreBuilder`): sunken bowl 4 m deep, 8 stone tiers, an aisle ramp, a stage
+    with six columns.
+  - Courtyard widened to x -20..44 with a balustrade and a west gate; the Clock Tower moved into the courtyard as
+    a free-standing building (`TowerBuilder.Offset`), with its own south door.
+  - Service Walk (`ServiceWalkBuilder`): from the Laboratory's new east service door back to the courtyard,
+    along a low wall with railings and an invisible 3 m blocker (the player cannot climb out).
+- New objective chain 00-18 with plain B2 English texts (old assets 01-15 deleted). Lenz's three notes now show
+  their text in a paper card (`NoteView` on the HUD, `NoteText` next to each note).
+- Mask moment: the player starts in the academy uniform (STUDENT pieces, their own meshes with a `Costume_Student`
+  tag so the shared ones are not overwritten). The wardrobe in the dormitory (PUT ON THE MASK) completes
+  objective 01; `PlayerCostumeSwitch` hears it and swaps to AXIOM's mask and cape. The west door opens only then.
+- New guards: east corridor, Grand Corridor, theatre, tower yard, Service Walk. New lamps (corridor wall lamps,
+  office desk lamps, theatre torches and Service Walk lamps on stone posts) with light zones, new ambience zones,
+  dorm and Service Walk checkpoints, new debug teleports and level shots.
+- Checked: compile clean; step 15 runs with every NavMesh check PathComplete (178 lines, 0 partial; first run
+  found two office doors without a walkable threshold, fixed). In Play: take the lens -> objective 01 text ->
+  wardrobe prompt -> costume swaps to the mask and cape -> west door open -> trigger 02 -> theatre (guard
+  patrolling) -> trigger 03 at the west gate -> 04/05 by debug -> Lenz's desk note shows its text (1/3). Console
+  clean. Fixed on the way: the wardrobe box was rotated wrong and hid its own focus point.
+- Not checked yet: the rest of the chain after 06 on the new map (Service Walk trigger 14, the tower's new door),
+  walking the whole route by hand. Still to do in R1: Lenz's new lecture lines (§9.2) and the meeting
+  dialogue (§9.4).
