@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Player.PlayerMovementSettings
   walkSpeed: 2.6
   sprintSpeed: 5.5
-  crouchSpeed: 1.4
+  crouchSpeed: 2
   acceleration: 25
   deceleration: 30
   airAcceleration: 6
@@ -26,7 +26,7 @@ MonoBehaviour:
   coyoteTime: 0.12
   jumpBufferTime: 0.12
   slopeLimit: 45
-  stepOffset: 0.3
+  stepOffset: 0.4
   steepSlopeSlideSpeed: 6
   standingHeight: 1.8
   crouchHeight: 1.1

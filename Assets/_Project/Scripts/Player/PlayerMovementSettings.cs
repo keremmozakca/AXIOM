@@ -11,7 +11,7 @@ namespace Axiom.Player
         [Header("Speeds (m/s)")]
         [Min(0f)] public float walkSpeed = 2.6f;
         [Min(0f)] public float sprintSpeed = 5.5f;
-        [Min(0f)] public float crouchSpeed = 1.4f;
+        [Min(0f)] public float crouchSpeed = 2f;
 
         [Header("Acceleration (m/s²)")]
         [Tooltip("How fast the player reaches the target speed on the ground.")]
@@ -39,7 +39,7 @@ namespace Axiom.Player
 
         [Header("Slopes and steps")]
         [Range(0f, 89f)] public float slopeLimit = 45f;
-        [Min(0f)] public float stepOffset = 0.3f;
+        [Min(0f)] public float stepOffset = 0.4f;
         [Tooltip("Speed at which the player slides down a slope steeper than the slope limit.")]
         [Min(0f)] public float steepSlopeSlideSpeed = 6f;
 

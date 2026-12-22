@@ -3,7 +3,9 @@
 // (JumpPressed, CrouchPressed, CrouchReleased, UseGadgetPressed, InteractPerformed, GadgetSlotPressed,
 // NextGadgetPressed, PreviousGadgetPressed, MesmerPressed). Other player scripts listen
 // to this class, so bindings can change in the Input Actions asset without touching gameplay code.
-// Disabling this component (GameStateManager does it while paused or dead) switches the gameplay actions off.
+// Disabling this component switches the gameplay actions off. Two owners decide about that, so neither can undo the other:
+//   SetGameplayAllowed : GameStateManager (false while paused, dead or after the victory);
+//   SetCutscene        : the prologue and the mask moment (true while the scene plays, also after a pause in it).
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -49,6 +51,21 @@ namespace Axiom.Player
 
         // Mouse delta is already "per frame", stick values are "per second". PlayerCameraLook needs to know which.
         public bool LookIsFromPointer => look.action.activeControl?.device is Pointer;
+
+        private bool gameplayAllowed = true;
+        private bool cutscene;
+
+        public void SetGameplayAllowed(bool allowed)
+        {
+            gameplayAllowed = allowed;
+            enabled = gameplayAllowed && !cutscene;
+        }
+
+        public void SetCutscene(bool playing)
+        {
+            cutscene = playing;
+            enabled = gameplayAllowed && !cutscene;
+        }
 
         private void OnEnable()
         {

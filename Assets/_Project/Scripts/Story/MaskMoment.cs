@@ -52,7 +52,7 @@ namespace Axiom.Story
 
         private IEnumerator Play()
         {
-            input.enabled = false;
+            input.SetCutscene(true);
             if (closeUpCamera != null) closeUpCamera.SetActive(true);
             for (float t = 0f; t < closeUpSeconds; t += Time.deltaTime)
             {
@@ -61,7 +61,7 @@ namespace Axiom.Story
             }
             SetGlow(restGlow);
             if (closeUpCamera != null) closeUpCamera.SetActive(false);
-            input.enabled = true;
+            input.SetCutscene(false);
         }
 
         private void SetGlow(Color emission)

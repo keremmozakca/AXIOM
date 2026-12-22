@@ -1,4 +1,4 @@
-// INTERACTOR — lets the player use levers, doors and objective items with the Interact input (hold E / X).
+// INTERACTOR — lets the player use levers, doors and objective items with the Interact input (hold E / Y).
 // Every frame it picks the closest usable interactable that is
 //   - within reach (feet to the object's point),
 //   - roughly in front of the player (so you use what you face, not what is behind you), and

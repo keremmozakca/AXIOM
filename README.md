@@ -20,7 +20,7 @@ rebellion against the army that occupied his academy. One night, five zones, 5â€
 | Sprint | Left Shift (hold) | Left stick press |
 | Crouch | C / Left Ctrl | B / Circle |
 | Jump | Space | A / Cross |
-| Interact, takedown | E (hold) | X / Square |
+| Interact, takedown | E (hold) | Y / Triangle (hold) |
 | Aim | Right mouse (hold) | LT |
 | Use / throw gadget | Left mouse | RT |
 | Select gadget | 1â€“3 / mouse wheel | D-pad left / right |

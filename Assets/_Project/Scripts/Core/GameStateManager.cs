@@ -78,7 +78,7 @@ namespace Axiom.Core
 
         private void OnPlayerDied()
         {
-            playerInput.enabled = false; // stop moving at once; the screen comes a moment later
+            playerInput.SetGameplayAllowed(false); // stop moving at once; the screen comes a moment later
             StartCoroutine(ShowGameOverAfterDelay());
         }
 
@@ -100,7 +100,7 @@ namespace Axiom.Core
             State = next;
             bool playing = next == GameState.Playing;
             Time.timeScale = playing ? 1f : 0f;
-            playerInput.enabled = playing;
+            playerInput.SetGameplayAllowed(playing);
             cursorLock.SetLocked(playing);
             StateChanged?.Invoke(next);
         }

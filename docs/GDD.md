@@ -110,7 +110,7 @@ Her bölgede aynı döngü tekrarlanır ve her seferinde yeni bir alet ya da NPC
 | Koş | Left Shift (basılı) | Sol çubuğa bas |
 | Çömel | C / Left Ctrl | B / Daire |
 | Zıpla | Space | A / Çarpı |
-| Etkileşim, takedown | E (basılı) | X / Kare |
+| Etkileşim, takedown | E (basılı) | Y / Üçgen (basılı) |
 | Nişan al | Sağ tık (basılı) | LT |
 | Alet kullan / fırlat | Sol tık | RT |
 | Alet seç | 1–3 / tekerlek | D-pad sol-sağ |

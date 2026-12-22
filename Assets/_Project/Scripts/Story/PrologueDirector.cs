@@ -41,7 +41,7 @@ namespace Axiom.Story
                 return;
             }
             IsPlaying = true;
-            playerInput.enabled = false;
+            playerInput.SetCutscene(true);
             hud.alpha = 0f;
             if (skipHint != null) skipHint.SetActive(true);
             director.stopped += OnStopped;
@@ -67,10 +67,11 @@ namespace Axiom.Story
 
         private void OnStopped(PlayableDirector stopped)
         {
-            if (!IsPlaying) return;
+            // The scene is being left during the prologue (restart, main menu): Unity also stops the director then.
+            if (!IsPlaying || !gameObject.scene.isLoaded) return;
             IsPlaying = false;
             skip.action.performed -= OnSkip;
-            playerInput.enabled = true;
+            playerInput.SetCutscene(false);
             hud.alpha = 1f;
             if (skipHint != null) skipHint.SetActive(false);
             foreach (GameObject actor in actors) actor.SetActive(false); // they have left through the door

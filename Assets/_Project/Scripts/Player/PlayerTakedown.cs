@@ -1,4 +1,4 @@
-// TAKEDOWN — Lucian's non-lethal knock-out from behind (GDD: hold E / X).
+// TAKEDOWN — Lucian's non-lethal knock-out from behind (GDD: hold E / Y).
 // Every frame it picks the closest target within reach that allows a takedown from where the player stands
 // (GuardTakedownTarget: behind the guard, guard not fighting). TargetChanged fires only when that answer
 // flips, so the HUD prompt updates from an event. When the Interact hold completes (the Input System's
