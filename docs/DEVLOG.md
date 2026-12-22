@@ -667,3 +667,10 @@ Short dated log of what was done each session.
   the meeting room or Prof. Vale's office turns everybody to the door, crouching does not.
 - Checked in Play: 15 of 15 guards in the three-minute watch, 5 of 5 teamwork checks, 13 of 13 behaviour checks, four full autoplay runs to victory. The pilot died in the Library in every one of them (once in the last, 338 s): it
   passes the winch guard unhidden and brings the Courtyard guards along. Left for the balance work in I7.
+- I4, visible weapons. Revolver, baton, holster and baton loop modelled in Blender; `GuardArmory` hangs them on the belt over any
+  coat and puts a second copy into the hand. `GuardWeapon` shows the right one for each state, two new Animator layers
+  (`WeaponLayerBuilder`) move the arms while the legs keep walking. A lantern guard hooks his lantern to the belt in a fight.
+- Combat: a baton blow lands 0.46 s after the swing starts and only within 2.4 m, so stepping back avoids it. Shots go through
+  the new `ShotEventChannel`: muzzle flash, tracer and sparks come from the pool. Hit chances and damage are unchanged.
+- Checked in Play: 20 of 20 weapon checks on four guard looks with pictures, 13 of 13 behaviour checks, one full autoplay run
+  (victory after 371 s, two deaths in the Library). The Library stays the hardest place; its balance belongs to I7.

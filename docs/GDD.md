@@ -89,7 +89,7 @@ Her bölgede aynı döngü tekrarlanır ve her seferinde yeni bir alet ya da NPC
 
 ### Orta dozda çatışma
 
-- **Muhafızlar saldırır:** 2 m içinde cop (20 hasar), 2–12 m arası tabanca (10 hasar; isabet mesafeyle %70’ten %30’a düşer, oyuncu koşuyorsa daha da düşer). Muhafız 8 m’ye kadar yaklaşıp saldırıya geçer (12 m’yi aşınca yeniden kovalar) ve ilk saldırıdan önce 0,8 sn nişan alır, böylece oyuncunun tepki verecek zamanı olur. Oyuncunun 100 canı vardır ve 6 saniye hasar almazsa yavaşça yenilenir.
+- **Muhafızlar saldırır:** 2 m içinde cop (20 hasar; darbe sallamadan 0,46 sn sonra ve oyuncu hâlâ 2,4 m içindeyse iner, geri çekilerek kaçılır), 2–12 m arası tabanca (10 hasar; isabet mesafeyle %70’ten %30’a düşer, oyuncu koşuyorsa daha da düşer). Muhafız 8 m’ye kadar yaklaşıp saldırıya geçer (12 m’yi aşınca yeniden kovalar) ve ilk saldırıdan önce 0,8 sn nişan alır, böylece oyuncunun tepki verecek zamanı olur. Oyuncunun 100 canı vardır ve 6 saniye hasar almazsa yavaşça yenilenir.
 - **Oyuncu öldürmez:** Arkadan yaklaşıp **takedown** ile bayıltır, Volta Tuzağı ile sersemletir. Baygın bir muhafızı başka bir muhafız ya da öğrenci bulursa alarm verir. Bu, NPC’lerin birbirini uyarmasını doğal olarak oyuna sokar.
 - **Final gerilimi:** Yayından sonra genel alarm başlar ve tüm muhafızlar kuleye yönelir. Ek bir yapay zekâ gerekmeden bir kaçış sahnesi oluşur. Mekanik yürüteç boss’u yalnızca zaman kalırsa eklenir.
 
@@ -171,6 +171,7 @@ Rubriğin 25 puanlık “Excellent” seviyesi oyunun merkezidir: iki ayrı NPC 
 | `HearingSensor` | Ses olaylarını (konum, yarıçap, tür) dinler. Duvar arkasındaki sesi zayıflatmak için NavMesh yol uzunluğu yarıçapın 1,5 katından kısaysa duyar. | Duyma çarpanı, ses türü öncelikleri |
 | `AlertBroadcaster` | Kovalamaya geçen muhafız telsizle 25 m içindeki muhafızları son görülen konuma Araştırma’ya gönderir. Sivil ihbarı da aynı kanalı kullanır. Çağrılan muhafız 40 m’den (nöbetçi 15 m’den) uzun yürüyecekse gelmez, o yöne bakar. | Telsiz yarıçapı, en uzun yürüme mesafesi |
 | `NavAgentAnimator` | Animator’ın `Speed` ve `Turn` parametrelerini agent hızından besler. Böylece animasyon hareketi takip eder. | Yumuşatma süresi |
+| `GuardWeapon` | Muhafızın elinde ne olduğunu gösterir: sakinken eli boş, şüphelenince tabanca aşağıda, kovalarken nişan, 2 m içinde cop. Fenerli muhafız kavgada feneri kemerine asar. Atış `ShotEventChannel` ile duyurulur; namlu ateşi, mermi izi ve kıvılcım havuzdan gelir. Hasar kuralı yalnızca `GuardAttackState` içindedir. | Iska payı, kılıfa koyma süresi |
 | `StuckDetector` | Yolu olduğu halde 2 sn boyunca hızı 0,1’in altında kalan agent’ı yeniden yönlendirir ya da sonraki noktaya geçirir. “NPC hiç takılmaz” maddesinin güvencesi. | Süre, hız eşiği |
 
 Tüm ses kaynakları tek bir olay kanalından geçer: ayak sesleri, rezonatör, kırılan şişe, silah sesi, alarm zili. Bu, duyma sistemini test etmeyi ve demoda göstermeyi kolaylaştırır.

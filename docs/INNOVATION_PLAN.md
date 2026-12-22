@@ -4,7 +4,7 @@ Tarih: 22 Aralık 2026. Teslim: 28 Aralık 2026.
 Yeri: `REDESIGN_PLAN.md` R1–R5 bitti → **bu plan (I1–I12, P1–P4)** → R6 (dondurma, build, README, video) → teslim.
 
 Bu belge, istenen geliştirmelerin sırasını ve her birinin ayrıntısını tutar. Bulgular **kod okunarak** çıkarıldı;
-I1, I2 ve I3 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
+I1–I4 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
 
 ---
 
@@ -19,7 +19,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **I1** [Z] ✔ | Baştan sona ilk tam oynanış ve bulunan hataların düzeltilmesi | M | Core loop, Stability |
 | **I2** [Z] ✔ | Muhafız algısı: yeni görüş formülü, yakın çevre, ışık | M | NPC AI (25) |
 | **I3** [Z] ✔ | Muhafız davranışı: nöbet yerleri, anlamlı bakış, toplantı salonu, tepki | L | NPC AI (25) |
-| **I4** [Z] | Görünen silahlar ve inandırıcı çatışma | L | Animation (8), NPC AI |
+| **I4** [Z] ✔ | Görünen silahlar ve inandırıcı çatışma | L | Animation (8), NPC AI |
 | **I5** [Z] | Bayıltma ve aletler: Rezonatör, Volta, Mesmer | L | 3D physics (8), Animation |
 | **I6** [Z] | Sivil mantığı: ihbar, kaçış, panik, çevreye tepki | M | NPC AI (25) |
 | **I7** [Z] | Zorluk seviyeleri: Easy / Normal / Hard + denge | M | Core loop (10) |
@@ -254,6 +254,24 @@ Muhafız animatöründe yalnızca yürüme, bayılma ve kalkma var. Atış bir �
    aynı kalır; iz vurulan ya da ıskalanan noktaya çizilir.
 
 **Bitti sayılır:** Her muhafız tipi için silahlı portre; tabanca ve cop saldırısı Play'de görülür; silah elden kaymaz.
+
+**Sonuç (22 Aralık): bitti.** Modeller: `Tools/blender/build_guard_weapons.py` (toplu tabanca, cop, kılıf, cop askısı).
+
+| Test | Sonuç |
+| --- | --- |
+| Silah denetimi (`Check Guard Weapons`): düz, paltolu, fenerli muhafız ve subay | 20 / 20 |
+| I2 davranış denetimi (`Check NPC Behaviour`) | 13 / 13 |
+| Tam tur (oyun içinden başlatıldı) | zafer 371 sn, uyarı ve hata yok, **2 ölüm** (ikisi de kütüphane, arşiv anahtarı) |
+
+Plandan farklar:
+
+- Cop darbesi 0,35 değil **0,46 sn** sonra iner; `Sword_Attack` klibinde kol o anda öne gelir. Oyuncu 2,4 m içinde değilse ıskalar.
+- Tabanca aşağıdayken yalnızca kollar canlandırılır. Paketin duruşu bütün gövdeyi yere eğiyordu, arayan muhafız yere bakıyordu.
+- Tabanca, paketin üç nişan pozunun karışımıyla oyuncunun yüksekliğine kalkar ya da iner (`AimPitch`).
+- Fenerli muhafız yalnızca kovalarken silah çeker; şüphelenince ve ararken feneri elinde kalır.
+- Açılış sahnesinde Kessler ve koruması da silah taşır.
+
+Açık kalan: pilot kütüphanede hâlâ ölüyor, bu turda checkpoint'ten sonra bir kez daha (**I7** dengesi).
 
 ### I5 — Bayıltma ve aletler
 
