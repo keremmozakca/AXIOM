@@ -3,7 +3,7 @@
 //              JumpStart -> Airborne -> back to the ground, Takedown (a hook punch, then back to Locomotion).
 //              Parameters: Speed, Crouch, Grounded, Jump, Takedown.
 //   AC_Guard:  Locomotion (idle / walk / jog), FoldedArms at a post, KnockedOut from any state (falls and stays down).
-//              Parameters: Speed, KnockedOut. Combat clips come later.
+//              Parameters: Speed, KnockedOut, Recover, Pose. Weapons are a second layer (WeaponLayerBuilder).
 // Blend thresholds are the clips' own root speeds in m/s, measured once from the root-motion versions of the
 // Quaternius clips (distance / duration). So when PlayerAnimator or NavAgentAnimator sends the real speed,
 // the blend tree picks the mix of clips whose feet move at that speed, and the feet do not slide.
@@ -122,6 +122,7 @@ namespace Axiom.EditorTools
             fall.AddCondition(AnimatorConditionMode.If, 0f, "KnockedOut");
             // A stunned guard (Volta trap) gets up again; a knocked-out one never gets Recover.
             Connect(knockedOut, locomotion, 0.4f, (AnimatorConditionMode.If, "Recover"));
+            if (!WeaponLayerBuilder.Add(controller)) return false;
 
             Save(controller);
             return true;

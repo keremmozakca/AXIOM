@@ -2,7 +2,7 @@
 //   AXIOM     : navy academy uniform with silver buttons, black high-collared cloak, porcelain mask, gold ∴, boots.
 //   Student   : the academy's uniform for boys: jacket (navy, or burgundy for the second variant), waistcoat, tie.
 //               Lucian wears the navy one until the mask.
-//   Guard     : field-grey wool tunic, steel helmet with a red crest, leather boots/gloves/belt, armband, baton, pistol.
+//   Guard     : field-grey wool tunic, steel helmet with a red crest, leather boots/gloves/belt, armband.
 //   Janitor   : grey-blue work shirt, brown trousers, canvas apron, flat cap.
 //   Professors and girls: FacultyLooks. Greatcoats, officers and Kessler: OfficerLooks.
 // The clothes come from Tools/blender/build_wardrobe.py (R5); mask, cloak, helmet, gloves, caps and hair are older:
@@ -104,7 +104,7 @@ namespace Axiom.EditorTools
 
         public static readonly Color GuardSkin = new Color32(0xB8, 0x92, 0x7A, 0xFF);
 
-        // The plain guard (indoor posts): tunic, breeches, boots, belt with holster and baton, helmet.
+        // The plain guard (indoor posts): tunic, breeches, boots, belt, helmet. Weapons: GuardArmory.
         public static int DressGuard(Animator model)
         {
             SetBody(CharacterModelKit.Guard, GuardSkin);
@@ -121,8 +121,7 @@ namespace Axiom.EditorTools
             }, true);
             count += CostumeKit.Dress(model, GuardCostumePath, new Dictionary<string, Material>
             {
-                { "GUARD_Gloves", leather }, { "GUARD_Holster", leather }, { "GUARD_Baton", leather }, { "GUARD_Pistol", steel },
-                { "GUARD_Helmet", steel }, { "GUARD_Crest", red },
+                { "GUARD_Gloves", leather }, { "GUARD_Helmet", steel }, { "GUARD_Crest", red },
             }, true, append: true);
             CostumeKit.HideBody(model);
             return count;

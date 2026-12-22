@@ -106,6 +106,25 @@ namespace Axiom.EditorTools
             return ps;
         }
 
+        // The flash at the muzzle of a pistol: a few short tongues of fire forwards (+Z) and a glow around them.
+        public static ParticleSystem MuzzleFlash(Transform parent, string name)
+        {
+            ParticleSystem ps = SparkBurst(parent, name, SparkHot, SparkWarm, 9);
+            var main = ps.main;
+            main.duration = 0.1f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.04f, 0.09f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 4.5f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.12f);
+            main.gravityModifier = 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 14f;
+            shape.radius = 0.012f;
+            var collision = ps.collision;
+            collision.enabled = false;
+            return ps;
+        }
+
         // Endless crackle at the top of a Tesla coil: every 0.5 s, with a 60 % chance, a few blue-white sparks.
         public static ParticleSystem CoilCrackle(Transform parent, string name)
         {

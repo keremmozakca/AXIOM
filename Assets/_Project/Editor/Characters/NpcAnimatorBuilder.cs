@@ -1,8 +1,8 @@
 // Animator controllers that came with R5, next to the player's and the guard's (CharacterAnimatorBuilder):
 //   Civilian : Locomotion (Speed) and Crouch (cowering) as before, plus "Pose": 1 = talking, 2 = sitting. A pose plays only
 //              while the NPC stands still; walking off or cowering ends it.
-//   Lantern  : the guard's controller with a second layer for the right arm, which holds the lantern up while he stands
-//              or walks. The layer lets go when he is knocked out.
+//   Lantern  : the guard's controller with one more layer for the right arm, which holds the lantern up while "Lantern" is
+//              true. HangingLantern clears it when he falls or needs the hand for a weapon.
 // They are built the first time a prefab needs them.
 using UnityEditor;
 using UnityEditor.Animations;
@@ -66,16 +66,14 @@ namespace Axiom.EditorTools
                 mask.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i, i == (int)AvatarMaskBodyPart.RightArm || i == (int)AvatarMaskBodyPart.RightFingers);
             AssetDatabase.CreateAsset(mask, ArmMaskPath);
 
-            var machine = new AnimatorStateMachine { name = "LanternArm", hideFlags = HideFlags.HideInHierarchy };
-            AssetDatabase.AddObjectToAsset(machine, controller);
-            controller.AddLayer(new AnimatorControllerLayer
-                { name = "LanternArm", avatarMask = mask, defaultWeight = 1f, blendingMode = AnimatorLayerBlendingMode.Override, stateMachine = machine });
+            controller.AddParameter(new AnimatorControllerParameter { name = "Lantern", type = AnimatorControllerParameterType.Bool, defaultBool = true });
+            AnimatorStateMachine machine = WeaponLayerBuilder.AddLayer(controller, "LanternArm", mask);
             AnimatorState hold = machine.AddState("Hold");
             hold.motion = CharacterAnimationImport.LoadClip("Idle_Lantern_Loop");
-            AnimatorState down = machine.AddState("Down"); // no motion: the first layer's fall shows through
+            AnimatorState down = machine.AddState("Down"); // no motion: the layers below show through
             machine.defaultState = hold;
-            CharacterAnimatorBuilder.Connect(hold, down, 0.1f, (AnimatorConditionMode.If, "KnockedOut"));
-            CharacterAnimatorBuilder.Connect(down, hold, 0.4f, (AnimatorConditionMode.If, "Recover"));
+            CharacterAnimatorBuilder.Connect(hold, down, 0.1f, (AnimatorConditionMode.IfNot, "Lantern"));
+            CharacterAnimatorBuilder.Connect(down, hold, 0.4f, (AnimatorConditionMode.If, "Lantern"));
             CharacterAnimatorBuilder.Save(controller);
             return controller;
         }

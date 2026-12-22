@@ -50,7 +50,14 @@ namespace Axiom.AI.Guard
         [Tooltip("Chase turns into Attack inside this distance. Attack only stops beyond Pistol Range, so the guard " +
                  "closes in instead of sniping from the edge of its range.")]
         [Min(0f)] public float engageRange = 8f;
+        [Tooltip("Inside this distance he takes the baton instead of the pistol.")]
         [Min(0f)] public float batonRange = 2f;
+        [Tooltip("A blow lands only if the player is still within this distance at the end of the swing.")]
+        [Min(0f)] public float batonReach = 2.4f;
+        [Tooltip("Seconds from the start of the swing to the blow. Matches the clip Sword_Attack, where the arm comes forward after 0.43 s.")]
+        [Min(0f)] public float batonHitDelay = 0.46f;
+        [Tooltip("Seconds to change between pistol and baton.")]
+        [Min(0f)] public float weaponSwapTime = 0.35f;
         [Min(0f)] public float batonDamage = 20f;
         [Min(0f)] public float batonCooldown = 1.2f;
         [Min(0f)] public float pistolRange = 12f;

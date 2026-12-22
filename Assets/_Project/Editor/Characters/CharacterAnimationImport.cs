@@ -27,6 +27,7 @@ namespace Axiom.EditorTools
         {
             "Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop",
             "Jump_Start", "Jump_Loop", "Jump_Land", "Pistol_Idle_Loop", "Pistol_Aim_Neutral", "Pistol_Shoot",
+            "Pistol_Aim_Down", "Pistol_Aim_Up", "Sword_Idle", "Sword_Attack",
             "Hit_Chest", "Hit_Head", "Death01", "Interact", "Idle_Talking_Loop", "Sitting_Idle_Loop", "Punch_Cross",
         };
 

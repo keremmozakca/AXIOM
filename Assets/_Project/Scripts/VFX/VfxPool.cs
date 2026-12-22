@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Axiom.VFX
 {
-    public enum VfxKind { SoundRing, Dust, Sparks }
+    public enum VfxKind { SoundRing, Dust, Sparks, MuzzleFlash }
 
     public class VfxPool : MonoBehaviour
     {

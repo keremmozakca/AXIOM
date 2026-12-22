@@ -95,7 +95,10 @@ namespace Axiom.EditorTools
         [MenuItem("AXIOM/Art/Capture Level Shots (Portraits)")]
         public static void RunPortraits() => Capture("2");
 
-        private static void Capture(string prefix)
+        private static void Capture(string prefix) => Capture(Shots.Concat(CharacterShots()).Where(s => s.Item1.StartsWith(prefix)).ToArray());
+
+        // Also used by the checks in Play mode (GuardWeaponCheck). Names that end in _Front or _Back get a soft light.
+        internal static void Capture(params (string name, Vector3 eye, Vector3 look)[] shots)
         {
             Camera source = Camera.main;
             string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Screenshots", "LevelShots"));
@@ -119,9 +122,8 @@ namespace Axiom.EditorTools
                 fill.range = 6f;
                 fill.intensity = 3f;
                 fill.shadows = LightShadows.None;
-                foreach (var (name, eye, look) in Shots.Concat(CharacterShots()))
+                foreach (var (name, eye, look) in shots)
                 {
-                    if (!name.StartsWith(prefix)) continue;
                     saved++;
                     go.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye));
                     fill.enabled = name.EndsWith("_Front") || name.EndsWith("_Back");

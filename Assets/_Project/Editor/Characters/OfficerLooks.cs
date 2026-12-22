@@ -3,7 +3,7 @@
 //   Officer   : the coat with a peaked cap (red band) and a cross strap, no helmet
 //   Lantern   : the greatcoat guard with a gas lantern held up in the right hand (dark areas: he is seen from afar)
 //   Kessler   : the officer's coat in black leather, black cap, monocle
-// New pieces: Tools/blender/build_wardrobe.py. The coat covers holster and baton, so those are left off.
+// New pieces: Tools/blender/build_wardrobe.py. The weapons go on top of the coat: GuardArmory.
 using System.Collections.Generic;
 using Axiom.AI.Guard;
 using UnityEngine;
@@ -55,7 +55,7 @@ namespace Axiom.EditorTools
             HideBody(model);
         }
 
-        // The lantern hangs from the right hand; the controller's second layer holds that arm up.
+        // The lantern hangs from the right hand; the controller's last layer holds that arm up. In a fight it hangs on the belt.
         public static void GiveLantern(Animator model, GuardBrain brain, GuardProfile profile)
         {
             model.runtimeAnimatorController = NpcAnimatorBuilder.EnsureLantern(profile);
@@ -84,7 +84,8 @@ namespace Axiom.EditorTools
             LightGameplayBuilder.Zone(brain.transform, "LanternLight", Vector3.zero, new Vector3(4.5f, 3f, 5f));
             Transform pool = brain.transform.Find("LanternLight");
             pool.SetLocalPositionAndRotation(new Vector3(0f, 1.2f, 2f), Quaternion.identity); // from 0.5 m behind him to 4.5 m ahead
-            EditorAssetUtils.Wire(pivot.AddComponent<HangingLantern>(), ("brain", brain), ("flame", flame), ("lightPool", pool.gameObject));
+            EditorAssetUtils.Wire(pivot.AddComponent<HangingLantern>(), ("brain", brain), ("animator", model), ("flame", flame), ("lightPool", pool.gameObject),
+                ("beltHook", GuardArmory.OnBelt(model, "LanternHook", -62f)));
         }
 
         private static Transform Find(Transform root, string name)

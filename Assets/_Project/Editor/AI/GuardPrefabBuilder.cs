@@ -38,7 +38,7 @@ namespace Axiom.EditorTools
                 // The animated body once "8. Build Animated Characters" has set up the art, otherwise a capsule.
                 Animator animator = CharacterModelKit.AddModel(root.transform, CharacterModelKit.Guard, npcLayer);
                 if (animator == null) AddPlaceholderBody(root.transform, npcLayer);
-                else if (look == Look.Helmet) CostumeLooks.DressGuard(animator); // helmet, boots, belt, armband, baton, pistol
+                else if (look == Look.Helmet) CostumeLooks.DressGuard(animator); // tunic, helmet, boots, belt, armband
                 else if (look == Look.Officer) OfficerLooks.DressOfficer(animator);
                 else OfficerLooks.DressGreatcoat(animator);
                 Transform eye = new GameObject("Eye").transform;
@@ -108,6 +108,7 @@ namespace Axiom.EditorTools
                 if (animator != null)
                     EditorAssetUtils.Wire(root.AddComponent<GuardIdlePose>(), ("brain", brain), ("animator", animator));
 
+                if (animator != null) GuardArmory.Arm(animator, brain, look == Look.Lantern);
                 if (look == Look.Lantern && animator != null) OfficerLooks.GiveLantern(animator, brain, profile);
                 SuspicionIndicatorBuilder.Build(root.transform, suspicion, brain);
                 return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath(look));

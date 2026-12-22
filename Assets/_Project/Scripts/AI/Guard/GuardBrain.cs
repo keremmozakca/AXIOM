@@ -28,6 +28,7 @@ namespace Axiom.AI.Guard
         [SerializeField] private SuspicionMeter suspicion;
         [SerializeField] private AlertBroadcaster radio;
         [SerializeField] private StuckDetector stuckDetector;
+        [SerializeField] private GuardWeapon weapon;
         [SerializeField] private NoiseEventChannel noiseChannel;
         [SerializeField] private StealthTarget target;
         [Tooltip("Several points = a round (Patrol), one point = a post (Post). Empty: he stays where he was placed.")]
@@ -43,6 +44,7 @@ namespace Axiom.AI.Guard
         public VisionSensor Vision => vision;
         public SuspicionMeter Suspicion => suspicion;
         public StealthTarget Target => target;
+        public GuardWeapon Weapon => weapon;
         public PatrolRoute Route => patrolRoute;
         public NpcMovement Movement { get; private set; }
         public string CurrentStateName => current?.Name ?? "-";

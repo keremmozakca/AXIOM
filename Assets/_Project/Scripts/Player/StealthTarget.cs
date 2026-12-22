@@ -16,6 +16,7 @@ namespace Axiom.Player
         [SerializeField] private PlayerLightExposure lightExposure;
 
         public Vector3 Position => transform.position;
+        public Vector3 Chest => transform.position + Vector3.up * (controller.height * 0.6f); // where a guard aims
         public bool IsCrouching => stance.IsCrouching;
         public float LightLevel => lightExposure == null ? 1f : lightExposure.Level; // 0 dark .. 1 full light
         public bool IsLit => lightExposure == null || lightExposure.IsLit;
@@ -31,7 +32,7 @@ namespace Axiom.Player
             Vector3 feet = transform.position;
             float height = controller.height;
             buffer[0] = feet + Vector3.up * (height - 0.15f);
-            buffer[1] = feet + Vector3.up * (height * 0.6f);
+            buffer[1] = Chest;
             buffer[2] = feet + Vector3.up * 0.2f;
         }
     }
