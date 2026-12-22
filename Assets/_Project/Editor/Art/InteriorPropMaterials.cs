@@ -24,6 +24,7 @@ namespace Axiom.EditorTools
                 { "M_PROP_Flame", Glowing("Flame", new Color(1f, 0.6f, 0.25f), new Color(1f, 0.42f, 0.1f) * 2.2f) },
                 { "M_PROP_Ember", Glowing("Ember", new Color(0.35f, 0.08f, 0.03f), new Color(1f, 0.22f, 0.04f) * 2.5f) },
                 { "M_PROP_Radium", Glowing("Radium", new Color(0.45f, 0.9f, 0.55f), new Color(0.25f, 1f, 0.42f) * 1.3f) },
+                { "M_PROP_Tesla", Glowing("Tesla", new Color(0.55f, 0.8f, 1f), new Color(0.3f, 0.6f, 1f) * 2.6f) },
                 { "M_PROP_ClearGlass", ClearGlass() },
                 { "M_PROP_Atlas", Atlas() },
             };

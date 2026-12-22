@@ -149,6 +149,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_PROP_Stone
     second: {fileID: 2100000, guid: 3ee5b5de3805bd545be97f5f97855bd3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PROP_Tesla
+    second: {fileID: 2100000, guid: 91ddce95a03688e47b5cbada1f3d9b38, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
