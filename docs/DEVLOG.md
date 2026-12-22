@@ -639,3 +639,7 @@ Short dated log of what was done each session.
 - Play test: prologue, mask moment, professors report and flee from the masked AXIOM, calm and interrupted meeting talk,
   stunned lantern guard. Step 15 clean (188 paths, 0 warnings), Console clean. On mains power, in the Editor at 1080p High:
   CPU main thread 6.9 ms and GPU 6.5 ms in the Courtyard (41 FPS average with the Editor's own cost). Not measured in a build.
+- Planning only, no game change: `docs/INNOVATION_PLAN.md` orders the next work as I1-I12 (Innovation Cycle) and P1-P4
+  (Perfection Cycle), before R6. Found by reading the code, still to be confirmed in Play: a search after a noise uses
+  (0, 0, 0) when the guard never saw the player; the professors' cower thresholds are reversed (15 m in, 6 m out);
+  crouching (1.4 m/s) is slower than a patrolling guard (1.6 m/s); no Volta pickups; no alert level on the HUD.

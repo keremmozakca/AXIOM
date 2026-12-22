@@ -1,7 +1,11 @@
 # AXIOM — Geliştirme yol haritası
 
-Son güncelleme: 19 Aralık 2026. Tasarımın kaynağı `docs/GDD.md`, asset kaynakları `docs/ASSET_PLAN.md`.
+Son güncelleme: 22 Aralık 2026. Tasarımın kaynağı `docs/GDD.md`, asset kaynakları `docs/ASSET_PLAN.md`.
 Bu belge **hangi işin hangi sırayla** yapılacağını söyler. Her oturum buradaki sıradaki adımla başlar.
+
+> **Güncel sıra (22 Aralık):** Faz 1–4 ve `docs/REDESIGN_PLAN.md` R1–R5 bitti. Şimdi `docs/INNOVATION_PLAN.md` içindeki
+> **I1 → I12** ve **P1 → P4** yapılır. R6 / Faz 5 (build, README, video) bunlardan **sonra**, 27 Aralık öğleden sonra başlar.
+> Aşağıdaki "Şu an neredeyiz" tablosu 19–20 Aralık'ın durumudur.
 
 ## Çalışma kuralları
 
@@ -66,7 +70,9 @@ Volta, takedown, karartma, katmanlı müzik, Windows build. Karakterler hâlâ k
 | 3.6 | **Mesmer Lensi + Emir altında durumu:** göz teması, tek emir, sol gözde altın ∴ halkası |
 | 3.7 | **Prolog (Timeline):** Lenz'in son dersi, Kessler'in baskını, kara tahtada kontroller, kısa diyalog kutuları |
 
-## Faz 4 — Cila (25–27 Aralık). 25 Aralık'tan sonra yeni özellik yok
+## Faz 4 — Cila (25–27 Aralık)
+
+Yeni özellik sınırı 27 Aralık öğlene kaydı (`docs/INNOVATION_PLAN.md` §5).
 
 - Ortam sesi (rüzgâr, saat kulesi, Tesla uğultusu), muhafız replikleri (Piper TTS), ana menüde "Lament".
 - Ayarlar: fare hassasiyeti, Y ekseni ters, kalite. Duraklatma menüsünde Kontroller sayfası.
@@ -83,7 +89,7 @@ Volta, takedown, karartma, katmanlı müzik, Windows build. Karakterler hâlâ k
 
 - Lisans denetimi: her asset ticari kullanıma uygun mu, tüm CC BY kredileri oyun içi Credits ekranında.
 - İçerik: daha uzun bölümler, Mekanik Av Köpeği, Duman Şişesi, epilog, kayıt sistemi.
-- Platform: çözünürlük ve görüntü ayarları, gamepad testleri, Türkçe dil seçeneği.
+- Platform: çözünürlük ve görüntü ayarları, gamepad testleri, Türkçe dil seçeneği (Almanca I12'de ekleniyor).
 - Dış oyun testleri, mağaza sayfası görselleri ve fragman, Steamworks kaydı (Steam Direct ücreti).
 
 ## Süre sıkışırsa kesilecekler (alttan başlayarak)

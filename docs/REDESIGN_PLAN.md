@@ -352,6 +352,8 @@ ders formülü (mevcut tebeşir çizimleri). Kontroller sayfası değişmez.
 
 ## 10. Fazlar
 
+> **22 Aralık:** R1–R5 bitti. R6'dan önce `docs/INNOVATION_PLAN.md` (I1–I12, P1–P4) yapılır.
+
 | Faz | Tarih | İçerik | Kabul ölçütü |
 | --- | --- | --- | --- |
 | **R1 – Kabuk ve yol** [Z] | 22–23 Ara | Yeni harita greybox'ı mevcut kit ile: doğu kanat, yatakhane, ofisler, toplantı, büyük koridor, batı çıkış, tiyatro (basit kutu basamaklar), genişletilmiş avlu + bağımsız kule konumu, servis yolu. Hedef zinciri + metinler (§9) + NoteView. Maske anı (§8.1). Muhafız/sivil yeniden yerleşim. NavMesh + yol kontrolleri | Baştan sona tüm yol `PathComplete`; her hedef debug'la tamamlanabiliyor; maske değişimi Play'de görülüyor |

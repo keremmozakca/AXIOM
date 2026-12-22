@@ -1,0 +1,407 @@
+# AXIOM — Innovation Cycle (I) ve Perfection Cycle (P) planı
+
+Tarih: 22 Aralık 2026. Teslim: 28 Aralık 2026.
+Yeri: `REDESIGN_PLAN.md` R1–R5 bitti → **bu plan (I1–I12, P1–P4)** → R6 (dondurma, build, README, video) → teslim.
+
+Bu belge, istenen geliştirmelerin sırasını ve her birinin ayrıntısını tutar. Bulgular **kod okunarak** çıkarıldı;
+oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
+
+---
+
+## 1. Liste
+
+Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]** zaman kalırsa.
+
+### Innovation Cycle
+
+| # | Konu | Boy | Ana rubrik maddesi |
+| --- | --- | --- | --- |
+| **I1** [Z] | Baştan sona ilk tam oynanış ve bulunan hataların düzeltilmesi | M | Core loop, Stability |
+| **I2** [Z] | Muhafız algısı: yeni görüş formülü, yakın çevre, ışık | M | NPC AI (25) |
+| **I3** [Z] | Muhafız davranışı: nöbet yerleri, anlamlı bakış, toplantı salonu, tepki | L | NPC AI (25) |
+| **I4** [Z] | Görünen silahlar ve inandırıcı çatışma | L | Animation (8), NPC AI |
+| **I5** [Z] | Bayıltma ve aletler: Rezonatör, Volta, Mesmer | L | 3D physics (8), Animation |
+| **I6** [Z] | Sivil mantığı: ihbar, kaçış, panik, çevreye tepki | M | NPC AI (25) |
+| **I7** [Z] | Zorluk seviyeleri: Easy / Normal / Hard + denge | M | Core loop (10) |
+| **I8** [Z] | Dil altyapısı: bütün metinler tek tabloda | M | Code architecture (7), UI |
+| **I9** [Z] | Arayüz: ana menü, butonlar, HUD, yazı tipleri | L | UI and HUD (7) |
+| **I10** [Z] | Kara tahta ve avlu bayrakları | S | Level design (10) |
+| **I11** [Z] | Açılış sinematiği → amfideki sıra | L | Animation, Level design |
+| **I12** [Z] | Almanca metinler | S | UI and HUD |
+
+### Perfection Cycle
+
+| # | Konu | Boy |
+| --- | --- | --- |
+| **P1** [Z] | İngilizce seslendirme (2–3 model) | M |
+| **P2** [O] | Almanca seslendirme | M |
+| **P3** [O] | Bayılan muhafızı sürükleyip saklama | M |
+| **P4** [O] | Kalan süsler: gaz maskesi, kütüphaneci, dekan, zeplin, kamyon | M |
+
+### Neden bu sıra?
+
+1. **Önce tam oynanış (I1).** Oyun hiç baştan sona oynanmadı. İlerlemeyi durduran bir hata varsa en önce o bilinmeli.
+2. **Sonra yapay zekâ (I2–I6).** En çok puan burada (25) ve zorluk ayarı bu değerlerin üstüne kurulur.
+3. **Zorluk (I7) mekanikler oturunca.** Daha önce ayarlanırsa her değişiklikte yeniden ayarlanması gerekir.
+4. **Dil altyapısı (I8) arayüzden önce.** Yoksa her menü ve HUD yazısı iki kez elden geçer.
+5. **Sinematik (I11) silah, arayüz ve bayraklardan sonra.** Çekimlerde bunların son hâli görünür.
+6. **Seslendirme en sonda (P1, P2).** Metin değişirse kaydın yeniden üretilmesi gerekir.
+
+---
+
+## 2. Kısa cevaplar
+
+| Soru | Cevap |
+| --- | --- |
+| Aletler gerçekten işe yarıyor mu? | Üçü de kodda çalışıyor. Ama Rezonatör sonrası arama hatalı, Volta şarjı oyunda bulunamıyor, Mesmer sivillere işlemiyor (I5). |
+| Tasarımları iyi mi? | Rezonatör ve Volta hâlâ basit kutu ve silindirlerden oluşuyor. Blender modeli yapılacak (I5). |
+| Muhafız önümüzden geçerken neden fark etmiyor? | Karanlıkta görüş 7 m'de **birden** sıfıra iniyor. Ayrıca yakındaki kişiyi hissetme yok; görüş konisi dışında 1 m'de bile olsan görmüyor (I2). |
+| Neden duvara yürüyorlar? | İki noktalı rotalarda durak duvar dibinde ve muhafız geldiği yöne, yani duvara bakıyor. Aramada da merkez nokta hatalı olabiliyor (I1, I3). |
+| Ellerinde bir şey yokken nasıl hasar veriyorlar? | Hasar yalnızca hesapla veriliyor. Saldırı animasyonu, elde silah ve namlu ateşi yok (I4). |
+| UI 2D, Blender 3D; sorun olur mu? | **Olmaz.** Blender'da pirinç çerçeve, mühür, ikon ve levhalar modellenip saydam arka planlı PNG olarak render edilir. Unity bunları 2D sprite olarak kullanır. Işık ve malzeme aynı olduğu için hazır paketlerden daha uyumlu olur (I9). |
+| Bölümler tam mı? | Beş bölge ve 19 hedef kurulu, yollar otomatik denetimden geçiyor. Ama elle tam oynanış **yapılmadı**; bunu I1 gösterecek. |
+
+---
+
+## 3. Innovation Cycle ayrıntıları
+
+### I1 — Baştan sona ilk tam oynanış
+
+**Koddan bulunan, önce düzeltilecek hatalar**
+
+| Bulgu | Yer | Etki |
+| --- | --- | --- |
+| Arama, "oyuncunun son görüldüğü yer" etrafında yapılıyor. Muhafız oyuncuyu **hiç görmediyse** bu değer (0, 0, 0) kalıyor. | `GuardSearchState`, `GuardPerception` | Sese ya da telsize giden muhafız sonra haritanın başlangıç noktasına yönelir ya da boş yere bekler. "Boş yürüyor" şikâyetinin güçlü adayı. |
+| Arama noktası, duvarın öbür tarafındaki odada seçilebiliyor. | `GuardSearchState.RandomPointNear` | Muhafız ilgisiz bir odaya dolanır. |
+| Hocalar 15 m içinde siniyor ama 6 m'den uzakta sinmeyi bırakıyor. Eşikler ters. | `CivilianProfile_Professor` | 6–15 m arasında sinme bir karede bitiyor, hoca hemen kaçıyor. |
+| Çömelme hızı 1,4 m/s, devriye hızı 1,6 m/s. | `PlayerMovementSettings`, `GuardProfile` | Çömelen oyuncu yürüyen muhafıza arkadan **yetişemez**; yürürse 3 m'den duyulur. Bayıltma yalnızca muhafız durunca mümkün. |
+
+**Yapılacaklar**
+
+- Yukarıdakiler düzeltilir. Aramanın merkezi son ilgi noktası olur (ses, telsiz ya da görülen yer). Noktalar yalnızca
+  kısa yürüyüş yoluyla ulaşılabilen yerlerden seçilir. Çömelme hızı ~2,0 m/s olur.
+- Oyun prologdan zafere kadar **debug menüsü kullanılmadan** oynanır; her bölge için not tutulur.
+- Bulunan her sorun bu maddeye yazılır: ilerlemeyi durduranlar hemen, diğerleri ilgili I maddesinde düzeltilir.
+
+**Bitti sayılır:** Ana menüden zafer ekranına kesintisiz bir tur; 7 checkpoint'ten dönüş çalışıyor; Console temiz.
+**Sen:** En az bir turu kendin oyna. Benim göremeyeceğim his sorunlarını en iyi sen fark edersin.
+
+### I2 — Muhafız algısı
+
+**Bugünkü durum.** Görüş üç adım: mesafe (14 m, karanlıkta 7 m) → 110° koni → baş, göğüs ve ayağa üç ışın.
+Mantık doğru ama sınırlar keskin: 6,9 m'de görülen oyuncu 7,1 m'de tamamen görünmez.
+
+**Yeni model.** Üç adım kalır, keskin sınırların yerini çarpanlar alır:
+
+```
+şüphe hızı = k · G · A · I · H · D(d)
+
+G = görünen nokta sayısı / 3                 (duvar ve siper)
+A = açı:   ortada 1,0 · koni kenarında 0,6 · yan görüş (95°'ye kadar, 8 m) 0,3
+I = ışık:  aydınlıkta 1,0 · karanlıkta 0,35 · ışık kenarında yumuşak geçiş
+H = hareket: duran 0,3 · çömelerek 0,5 · yürürken 1,0 · koşarken 1,4
+D = mesafe: 1 − (d / menzil)²                (menzil 16 m; kenarda yumuşakça sıfır)
+```
+
+Ek olarak **yakın çevre**: 1,8 m içinde önden ve yandan (110°'ye kadar) hissedilir. Arkadaki bayıltma alanı bunun
+dışındadır, yani arkadan yaklaşmak hâlâ güvenlidir.
+
+Başlangıç değerleriyle (k = 0,9) hesaplanan süreler, saniye olarak **şüphelenme / kovalama**:
+
+| Durum | Bugün | Yeni |
+| --- | --- | --- |
+| Aydınlıkta yürüyor, 3 m | 0,3 / 1,1 | 0,3 / 1,2 |
+| Aydınlıkta yürüyor, 10 m | 0,7 / 2,2 | 0,5 / 1,8 |
+| Karanlıkta yürüyor, 5 m | 0,7 / 2,2 | 1,1 / 3,5 |
+| Karanlıkta yürüyor, 8 m | **hiç** | 1,3 / 4,2 |
+| Karanlıkta koşuyor, 10 m | **hiç** | 1,1 / 3,7 |
+| Karanlıkta çömelmiş ilerliyor, 8 m | **hiç** | 2,5 / 8,5 |
+| Karanlıkta çömelmiş duruyor, 8 m | **hiç** | 4,2 / 14,1 |
+| Aydınlıkta yandan geçiyor (70°), 4 m | **hiç** | 1,2 / 4,0 |
+
+Sonuç: Önünden yürüyerek geçmek artık fark edilir. Gölgede çömelip beklemek hâlâ işe yarar.
+
+**Diğer işler**
+
+- Fener taşıyan muhafız önünü gerçekten aydınlatır: ışık alanı taşınan fenere bağlanır.
+- Çarpanlar `PerceptionProfile` içinde kalır; formül tek metotta durur (demoda anlatılacak yer).
+- Koni gizmosu ortadaki, kenardaki ve yan görüş alanını ayrı renkte gösterir.
+
+**Bitti sayılır:** Tablodaki sekiz durum Play'de log ile ölçülür; sonuçlar hesaba yakın çıkar.
+
+### I3 — Muhafız davranışı ve nöbet yerleri
+
+**Bugünkü durum.** 15 muhafızın 15'i de sürekli rota yürüyor. Durakta gövdeyi sağa sola 70° çeviriyor ama merkez
+yönü geldiği yön olduğu için çoğu zaman duvara bakıyor. Toplantı subayı salonun içinde iki nokta arasında geziyor.
+
+**Yapılacaklar**
+
+1. **Bakış yönü:** Rota noktasına "nereye baksın" alanı eklenir (kapı, pencere, koridor). Muhafız duvara değil ona bakar.
+2. **Üç görev tipi:** *Devriye* (rota), *Nöbet* (sabit durur, arada bakınır), *Eşlik* (birinin yanında bekler).
+   Nöbet zaten destekleniyor (rotası olmayan muhafız yerinde kalır); bakınma ve duruş animasyonu eklenir.
+3. **Yeni dağılım (toplam yine 15):**
+
+   | Yer | Bugün | Yeni |
+   | --- | --- | --- |
+   | Toplantı salonu | subay içeride geziyor | **subay hocaların yanında ayakta bekler (Eşlik)** |
+   | Doğu koridoru | 1 devriye | 1 devriye; salon kapısının önünde durup dinler |
+   | Büyük koridor | 1 fenerli devriye | aynı, pencerelere bakar |
+   | Avlu | 3 devriye | 2 devriye + kapı vinci yanında 1 nöbet |
+   | Kütüphane | 2 devriye | arşivci nöbet ve kısa rota; diğeri devriye |
+   | Laboratuvar | 3 devriye | 2 devriye + kondansatör başında 1 nöbet |
+   | Kule | 2 devriye | girişte 1 nöbet + galeride 1 devriye |
+   | Servis yolu, tiyatro | 1'er devriye | servis yolunda kontrol noktası nöbeti; tiyatro aynı |
+
+4. **Odaya girince tepki:** Bir kapı alanından maskeli AXIOM girerse içerideki herkes kapıya döner ve şüphe 0,3'ten
+   başlar. Subay görür görmez kovalar, koridordaki muhafız telsizle içeri koşar. Yani üzerimize gelirler ama
+   kapıdan geri kaçacak kısa bir an kalır.
+5. **Ekip davranışı:** Aynı sese en yakın iki muhafız gider, diğerleri kendi yerinde o yöne bakar. Aramada iki muhafız
+   aynı noktayı seçmez.
+6. **Beklerken canlılık:** Kol kavuşturma ve ağırlık değiştirme klipleri (elimizdeki CC0 paketlerde var).
+
+**Dosyalar:** `PatrolRoute`, `GuardPatrolState`, `LookAround`, `GuardSetupTool`, `GuardSearchState`, yeni `RoomEntryAlert`.
+**Bitti sayılır:** 15 muhafız 3 dakika izlenir: hiçbiri 1,5 m'den yakın bir duvara 2 saniyeden uzun bakmaz, takılmaz.
+Toplantı konuşması sırasında subay yerinde kalır.
+
+### I4 — Görünen silahlar ve çatışma
+
+**Bugünkü durum.** Düz muhafızda kemerde kılıf ve cop var; paltolu, subay ve fenerli muhafızda **hiç silah yok**.
+Muhafız animatöründe yalnızca yürüme, bayılma ve kalkma var. Atış bir şans hesabı: ses çıkar, hasar yazılır.
+
+**Yapılacaklar**
+
+1. **Model:** Tabanca ve cop Blender'da elden görülecek kalitede yapılır. Kılıf, paltonun **üstüne** kemere takılır; böylece
+   bütün muhafızlarda silah görünür.
+2. **Silah durumu** (`GuardWeapon`, durum değişimini dinler):
+
+   | Muhafız durumu | Elde |
+   | --- | --- |
+   | Devriye, Nöbet | boş (silah kılıfta) |
+   | Şüphelenme, Araştırma, Arama | el kılıfta ya da tabanca aşağıda |
+   | Kovalama, Saldırı > 2 m | tabanca, nişan alır |
+   | Saldırı ≤ 2 m | cop |
+
+3. **Animasyon:** Üst gövde katmanında `Pistol_Aim_Neutral` ve `Pistol_Shoot`; copta `Sword_Attack` (hepsi pakette var).
+   Fenerli muhafız kovalarken feneri kemerine asar, eli silaha kalır.
+4. **Vuruş anı:** Cop hasarı, sallama başlar başlamaz değil ~0,35 sn sonra ve oyuncu hâlâ menzildeyse verilir. Geri
+   çekilerek kaçılabilir.
+5. **Atış izi:** Namlu ateşi, kısa mermi izi, ıska geçen merminin duvarda kıvılcımı. Hepsi havuzdan gelir. İsabet hesabı
+   aynı kalır; iz vurulan ya da ıskalanan noktaya çizilir.
+
+**Bitti sayılır:** Her muhafız tipi için silahlı portre; tabanca ve cop saldırısı Play'de görülür; silah elden kaymaz.
+
+### I5 — Bayıltma ve aletler
+
+**Bayıltma — bugün:** Kod sağlam (arkadan 140°, 1,6 m, E basılı). Eksikler: yumruk ile düşüş aynı anda başlıyor, iki beden
+hizalanmıyor; sersemlemiş ya da uyuyan muhafız yerdeyken bile "arkasında" durmak gerekiyor.
+
+| Alet | Çalışma mantığı | Bulunan eksik | Yapılacak |
+| --- | --- | --- | --- |
+| **Rezonatör** | Atılır, ilk çarpmada 12 m ses çıkarır; yolu 18 m'den kısa olan muhafız gelir | Sonraki arama hatalı (I1). Fırlatma animasyonu yok. Model silindir ve iki küp. Yalnızca avluda 2 yedek var | Fırlatma animasyonu, pirinç diyapazon modeli, nişan alırken **sesi duyacak alan** yerde halka olarak gösterilir, kütüphane ve kuleye yedek |
+| **Volta** | Yere konur, 1,5 m'ye giren muhafızı 5 sn yere düşürür; panelli kapıyı da açar | **Oyunda hiç Volta yedeği yok**, toplam 2 kullanım. Nereye konacağı önceden görünmüyor. 5 sn, bayıltmaya yetişmek için kısa. Model kutulardan | Laboratuvar öncesi ve kuleye yedek, yerleştirme önizlemesi, süre 7 sn, cam ve bobinli model |
+| **Mesmer** | Seni gören ama alarm vermemiş muhafıza tek emir: uyu, şurada ara, kapıyı aç | GDD'de olan "sivile Unut emri" yok. Neden kullanılamadığı ekranda yazmıyor. Uyuyan muhafızı arkadaşı fark etmiyor | Sivile "Unut", kısa neden yazısı ("alarmda", "zaten kullanıldı"), emir sırasında zamanın kısa yavaşlaması, uyuyanı arkadaşının uyandırması |
+
+**Ortak işler**
+
+- Bayıltma: oyuncu muhafızın arkasına hizalanır, yumruk değdiği anda (~0,35 sn) muhafız düşer. Yerdeki muhafız her
+  yönden bayıltılabilir.
+- Her alet için hem **öğretilen** hem **ödüllendiren** bir yer: Mesmer büyük koridor, Rezonatör avlu, Volta laboratuvar.
+- HUD'da seçili aletin kısa kullanım yazısı (ilk iki kullanımda).
+
+**Bitti sayılır:** Her alet için bir oynanış testi: o alet kullanılarak geçilen, kullanılmadan belirgin şekilde zor olan
+bir an vardır. Yürüyen muhafız arkadan yakalanabilir.
+
+### I6 — Sivil mantığı
+
+**Bugünkü durum.** 6 durum var ve çalışıyor. Sorunlar: kaçan hoca 1–2 sn sakinleşip yeniden fark ediyor ve döngüye giriyor;
+genel alarma, kovalamaya ve başkasının paniğine tepki yok; durduğu noktada bakış yönü yok; toplantı ve ders dışında
+kimse çevresiyle ilgilenmiyor.
+
+**Yapılacaklar**
+
+- Hoca eşikleri düzeltilir (I1). Güvenli nokta **oyuncunun göremediği** yerden seçilir; kaçan kişi orada en az 20 sn kalır.
+- Panik yayılır: 5 m içinde kaçan ya da bağıran birini gören sivil de Fark etme durumuna geçer.
+- Rollere göre tepki: hoca siner ya da subaya sığınır, öğrenci kaçar, hademe en yakın muhafıza ihbar eder.
+- Genel alarmda siviller odalarına çekilir.
+- Oturanlar gerektiğinde kalkar (`Sitting_Exit`), iş bitince yerine döner. Durak noktalarına bakış yönü eklenir.
+- Muhafıza ihbar görünür olur: sivil eliyle yönü gösterir, muhafız cevap verir.
+
+**Bitti sayılır:** Toplantı salonuna maskeyle girilince: subay saldırır, hocalar kaçar ya da siner, koridordaki muhafız gelir;
+kaçış–fark etme döngüsü olmaz.
+
+### I7 — Zorluk seviyeleri
+
+"Start" sonrası seçilir, kaydedilir, sonraki checkpoint'te geçerli olacak şekilde ayarlardan değişir. Üç `DifficultyProfile`
+ScriptableObject; muhafız ve alet değerlerini **çarpar**, kopyalamaz. Böylece denge tek yerden yapılır.
+
+| Değer | Easy | Normal | Hard |
+| --- | --- | --- | --- |
+| Şüphe dolma hızı | × 0,65 | × 1 | × 1,3 |
+| Muhafız hasarı | × 0,6 | × 1 | × 1,4 |
+| Tabanca isabeti | × 0,75 | × 1 | × 1,15 |
+| İlk atıştan önce nişan | 1,2 sn | 0,8 sn | 0,6 sn |
+| Volta süresi | 9 sn | 7 sn | 5 sn |
+| Checkpoint'te alet şarjı | dolu | dolu | başlangıç şarjının yarısı |
+| Hedef ve alet ipuçları | hep açık | ilk kullanımda | kapalı |
+
+**Kazanılabilirlik:** Muhafız sayısı ve yollar her seviyede aynıdır, hedefi kilitleyen hiçbir şey zorluğa bağlı değildir.
+Panelli kapı gibi görev adımları alet şarjı bitse de tamamlanabilir (karartma yolu var).
+
+**Bitti sayılır:** Normal'de sen, Easy'de oyunu bilmeyen biri bitirebilir. Hard en azından bölge bölge denenir.
+
+> **I7'den sonra bir deneme build'i.** Teslim build'i değil; yalnızca oyunun Windows'ta açıldığını görmek için. Build bugüne
+> kadar bir kez bellek yüzünden alınamadı. Build olmazsa 5 puanlık madde tamamen gider; sorunu 27 Aralık'ta öğrenmek geç olur.
+
+### I8 — Dil altyapısı
+
+**Bugünkü durum.** Metinler kodun içinde ve görev dosyalarında dağınık: 19 hedef, prolog replikleri, toplantı konuşması, 3 not,
+muhafız sözleri, menüler, HUD yazıları. Muhafız sesi, İngilizce cümlenin kendisiyle aranıyor.
+
+- `TextTable` (anahtar, İngilizce, Almanca) ve `LanguageSettings` ScriptableObject'leri; ekranda `LocalizedText` bileşeni.
+- Unity'nin Localization paketi yerine küçük kendi sistemimiz: iki dil için yeterli, demoda anlatması kolay, ek paket yok.
+- Dil Ayarlar'dan **oyun içinde** değişir; ilk açılışta sistem dili Almanca ise Almanca gelir.
+- Muhafız sözleri cümle yerine anahtarla aranır (`guard.suspicious`), böylece her dilin sesi ayrı olabilir.
+- Eksik çeviri denetimi: bir Editor menüsü boş ya da kullanılmayan anahtarları listeler.
+
+**Bitti sayılır:** Oynanıştaki hiçbir metin kodda kalmaz; oyun eskisi gibi İngilizce çalışır.
+
+### I9 — Arayüz
+
+**Bugünkü durum.** Menü arka planı düz lacivert renk, butonlar düz renkli kutu, yazı tipi TextMeshPro'nun varsayılanı
+(LiberationSans). GDD'nin istediği krem kâğıt, pirinç çerçeve, mum mühür ve Cinzel / EB Garamond hiç uygulanmadı.
+
+**Yöntem: Blender + Unity**
+
+| Parça | Nasıl |
+| --- | --- |
+| Pirinç çerçeve, buton (normal, seçili, basılı), levha | Blender'da model → saydam PNG → Unity'de 9 parçalı sprite (her boyuta uzar) |
+| Alet ikonları, can çerçevesi, ∴ mührü, göz | I5'teki gerçek modellerin ikon render'ı |
+| Kâğıt ve gazete | Yordamsal kâğıt dokusu |
+| Ana menü arka planı | Akademi'nin gece görüntüsü: gökyüzü, şehir, bina ve ön plan ayrı katman; hafif kayma, sis, yanıp sönen pencere |
+| Yazı tipi | Cinzel (başlık), EB Garamond (metin); ikisi de OFL, Ä Ö Ü ß destekli |
+
+Hazır paket yedek seçenek: [Kenney Fantasy UI Borders](https://kenney-assets.itch.io/fantasy-ui-borders) (CC0). Fantastik RPG
+tarzında olduğu için ana yol olarak önerilmiyor.
+
+**Ekranlar:** Ana menü (Start → zorluk, Continue, Settings, **Controls**, **Credits**, Quit), duraklatma, ayarlar (dil ve
+zorluk eklenir), kontroller, game over, zafer gazetesi; HUD: can, alet çarkı, hedef, alarm göstergesi, etkileşim, diyalog, not.
+GDD'nin istediği üç şey bugün eksik: ana menüde Controls ve Credits, HUD'da **alarm göstergesi** (Sakin / Tetikte / Alarm; bugün
+yalnızca müzik değişiyor). Credits ayrıca CC BY kaynaklar için gerekli.
+
+**Bitti sayılır:** 1280×720 ve 1920×1080'de taşma yok; yalnızca klavye ve yalnızca gamepad ile gezilebiliyor; HUD olay tabanlı.
+
+### I10 — Kara tahta ve bayraklar
+
+**Tahta — bugün:** Tahta modelinde zaten tebeşir çizimleri var. Kontroller iki uzun satır hâlinde **bunların üstüne**, varsayılan
+yazı tipiyle basılmış; bu yüzden oturmamış duruyor.
+
+- Tahta üç alana bölünür: **solda** mercek çizimi ve `1/f = 1/u + 1/v`, **ortada** dersin başlığı "Light and Sound",
+  **sağda** "Laboratory rules" başlıklı kısa liste hâlinde kontroller.
+- Rezonans formülü `f = v / 2L` ve ∴ işareti hikâyeye bağlanır. Formüller ve tebeşir çizgileri tek dokuda olur; kontroller
+  ayrı yazı kalır, çünkü dile göre değişir.
+- Tebeşir hissi veren el yazısı tipi (OFL), hafif silik kenar. Lenz'in anlattığı satır, o anda parlar.
+
+**Bayraklar:** Avlunun kuzey girişinde **yan yana iki direk**: Konkordato rejim bayrağı ve Akademi bayrağı (kitap, mercek ve ∴
+içeren özgün arma). Rejim bayrağı biraz daha yüksekte: işgali tek bakışta anlatır. Rüzgârda dalgalanma malzemeyle
+yapılır. Bütün semboller kurgusaldır.
+
+**Bitti sayılır:** Tahta, oyuncunun sırasından okunur; bayraklar avlunun girişinden ikisi birden görünür.
+
+### I11 — Açılış sinematiği
+
+Bugünkü prolog (~50 sn) doğrudan derste başlıyor. Önüne ~40 sn'lik bir giriş gelir; ders ~35 sn'ye kısalır.
+
+| # | Çekim | Anlatılan |
+| --- | --- | --- |
+| 1 | İşgal altındaki şehir, projektörler, Konkordato bayrakları | "Konkordato şehri bir gecede aldı." |
+| 2 | Tepede Akademi, avluda iki bayrak | Bilim artık rejim için çalışıyor |
+| 3 | Kessler, HELIOS planlarının başında | Düşman ve tehdit |
+| 4 | Lenz gece çalışıyor, merceği kitabın içine saklıyor | Öğretmen ve Mesmer |
+| 5 | Hale ile Marsh subayın karşısında; Clara koridorda | Yan karakterler |
+| 6 | Dolaptaki maske → kamera amfiye iner, Lucian'ın sırasında durur | Kahraman; oyun buradan başlar |
+
+- Timeline ve sahnede hazır duran kameralarla yapılır; mevcut mekânlar kullanılır, yeni bölge kurulmaz.
+- Her karakter için kısa isim yazısı. Metinler tabloda (I8), ses P1'de eklenir.
+- Enter ile atlanır; Continue ve "Restart from checkpoint" sinematiği yeniden oynatmaz.
+
+**Bitti sayılır:** Start → sinematik → ders → kontrol oyuncuda, Lucian sırasında; geçişlerde sıçrama yok.
+
+### I12 — Almanca metinler
+
+I8'deki tablonun Almanca sütunu doldurulur: menüler, HUD, hedefler, diyaloglar, notlar, gazete, tahta, sinematik.
+Almanca cümleler daha uzun olduğu için kutular bu dille denenir. Kısa bir üslup kuralı: Kessler ve muhafızlar "Sie",
+Lenz öğrencisine "du" der.
+
+**Bitti sayılır:** Oyun Almanca baştan sona gezilir; taşan ya da İngilizce kalan metin yok. Çeviriyi mümkünse Almanca bilen
+biri okur; ben çevirebilirim ama ana dil denetimi yerine geçmez.
+
+---
+
+## 4. Perfection Cycle ayrıntıları
+
+### P1 — İngilizce seslendirme
+
+| Rol | Öneri | Lisans |
+| --- | --- | --- |
+| Muhafızlar (var olan 3 ses) | Piper, en_GB vctk | CC BY 4.0 (kredide) |
+| Lucian, Lenz, Kessler, Clara, anlatıcı | Kokoro-82M: daha doğal, birçok hazır ses | Apache 2.0 |
+| Vale, Hale, Marsh, öğrenciler | vctk'nin başka konuşmacıları | CC BY 4.0 |
+
+Metinler tablodan toplu üretilir; Kessler'in anonsuna hoparlör, uzaktakilere oda yankısı eklenir. Gerçek bir kişinin sesi
+**taklit edilmez**, yalnızca hazır sesler kullanılır. Yapay ses kullanıldığı README'de ve Credits'te yazılır.
+
+### P2 — Almanca seslendirme
+
+Aday: Piper [de_DE-thorsten](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD)
+(model kartında veri seti lisansı CC0). Diğer roller için çok konuşmacılı `mls` sesi; lisansı üçüncü taraf bir kaynakta CC BY 4.0
+görünüyor, **indirmeden önce kendi model kartından doğrulanacak**. Kokoro'nun Almanca desteği doğrulanamadı.
+Yetişmezse Almanca oyun İngilizce ses ve Almanca altyazıyla gider; bu eksik sayılmaz.
+
+### P3 — Baygın muhafızı saklama
+
+Bayılan muhafız sürüklenip gölgeye çekilir. Bulunmasını geciktirdiği için I5'i tamamlar; ama yeni bir oyuncu durumu ister.
+
+### P4 — Kalan süsler
+
+R5'ten kalan isteğe bağlı parçalar: gaz maskesi, kütüphaneci, dekan, zeplin, kamyon.
+
+---
+
+## 5. Takvim ve kesme sırası
+
+Hedef tarihler teslimden geriye doğru konuldu; iş uzarsa kesme sırası uygulanır.
+
+| Tarih | Hedef |
+| --- | --- |
+| 22–23 Aralık | I1, I2, I3 |
+| 24 Aralık | I4, I5 |
+| 25 Aralık | I6, I7, deneme build'i, I8 |
+| 26 Aralık | I9, I10, I11 |
+| 27 Aralık | sabah I12, P1 · **öğlen dondurma** · öğleden sonra R6 (build, README, video) |
+| 28 Aralık | son build, demo provası, teslim |
+
+**Önce kesilecekler (sırayla):** P4 → P3 → P2 → sinematik çekimleri 3 ve 5 → Mesmer'in sivil emri → menüdeki katman kayması → P1'de
+yan karakterler. **Kesilmez:** I1, I2, I3, silahların görünmesi, bayıltma, zorluk seviyeleri, yeni menü, R6.
+
+**En büyük risk:** Bu liste altı gün için yoğun. Her madde bittiğinde oyun oynanabilir durumda bırakılır; böylece nerede
+durulursa durulsun teslim edilebilir bir oyun vardır.
+
+---
+
+## 6. Her maddede uyulacak kurallar
+
+1. Nesneler sahnede edit modda durur; kurulum Editor menüsüyle yapılır; geçici efektler havuzdan gelir.
+2. Durum başına bir sınıf, ~250 satır sınırı, ayarlar ScriptableObject'te, HUD olay tabanlı.
+3. Bitti sayılması için: Play'de denendi, Console temiz, `DEVLOG` yazıldı, commit atıldı, denenmeyen şey açıkça söylendi.
+4. **Her maddenin sonunda kısa Türkçe açıklama.** Rubrik, anlatamadığın özelliği yok sayıyor. En çok I2, I3 ve I6'yı çalış.
+5. Değişen tasarım GDD'ye işlenir (algı değerleri, zorluk, görev tipleri).
+
+## 7. Senden gerekecekler
+
+| Ne zaman | Ne |
+| --- | --- |
+| I1 | Bir tam turu kendin oynaman |
+| I9 | İndirme izni: Cinzel, EB Garamond ve bir tebeşir yazı tipi (Google Fonts, OFL) |
+| P1 | İndirme izni: Kokoro-82M |
+| P2 | İndirme izni: Almanca Piper sesleri |
+| I12 | Varsa, Almanca bilen birinin metinleri okuması |
