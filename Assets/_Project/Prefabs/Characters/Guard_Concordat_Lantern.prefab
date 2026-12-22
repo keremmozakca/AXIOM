@@ -562,6 +562,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Guard.HangingLantern
   brain: {fileID: 1187713861993552528}
   flame: {fileID: 3426212406681898919}
+  lightPool: {fileID: 3518807533875214739}
   tipHeight: 0.4
 --- !u!1 &2769477011029753445
 GameObject:
@@ -1191,6 +1192,74 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.0000000018626451, y: 0.8465167, z: -0.20915976}
     m_Extent: {x: 0.208, y: 0.24385937, z: 0.29812962}
   m_DirtyAABB: 0
+--- !u!1 &3518807533875214739
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4835977235980758390}
+  - component: {fileID: 1606455765379461498}
+  - component: {fileID: 9211616315735951146}
+  m_Layer: 2
+  m_Name: LanternLight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4835977235980758390
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518807533875214739}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.2, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2096164469054155646}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1606455765379461498
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518807533875214739}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 4.5, y: 3, z: 5}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &9211616315735951146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518807533875214739}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67b7d85b0e5fe274094c4b3fec36e13b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.World.LightZone
+  box: {fileID: 1606455765379461498}
+  edgeFade: 0.75
 --- !u!1 &3704008467809021473
 GameObject:
   m_ObjectHideFlags: 0
@@ -1237,6 +1306,7 @@ Transform:
   - {fileID: 3036189127880921276}
   - {fileID: 5303519854474715530}
   - {fileID: 979067872070207087}
+  - {fileID: 4835977235980758390}
   - {fileID: 5161156842664532183}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

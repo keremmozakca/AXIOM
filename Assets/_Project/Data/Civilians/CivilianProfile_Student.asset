@@ -16,7 +16,7 @@ MonoBehaviour:
   visionRange: 12
   crouchVisibility: 0.5
   darkRangeMultiplier: 0.5
-  suspicionFillRate: 0.9
+  suspicionFillRate: 1.6
   suspicionDrainRate: 0.3
   distanceFillMultiplier: {x: 0.4, y: 2.5}
   suspiciousThreshold: 0.3

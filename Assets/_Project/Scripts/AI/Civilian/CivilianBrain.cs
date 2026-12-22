@@ -139,7 +139,7 @@ namespace Axiom.AI.Civilian
         private void Sense(float deltaTime)
         {
             vision.Sense();
-            suspicion.Tick(vision.Visibility, vision.DistanceToTarget, vision.CurrentRange, deltaTime);
+            suspicion.Tick(vision.Visibility, deltaTime);
             if (vision.CanSeeTarget && (suspicion.Value >= profile.chaseThreshold || ThreatIsPlayer && current != routine))
                 SetThreat(target.Position, true); // scared of AXIOM, or keeps track of him while scared
             if (Time.time >= nextBodyCheck) LookForBodies();

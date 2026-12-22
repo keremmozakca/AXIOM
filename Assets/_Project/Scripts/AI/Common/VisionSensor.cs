@@ -1,13 +1,15 @@
-// VISION — answers "how well can I see the player right now?" with a number from 0 to 1.
-// Three checks, cheapest first:
-//   1. Distance: is the player inside the vision range? The range is halved while the player is in the
-//      dark (outside every LightZone and searchlight beam), so shadows really hide.
-//   2. Angle:    is the player inside the vision cone (e.g. 110°, so 55° each side of forward)?
-//   3. Line of sight: three Linecasts from the eye to the player's head, chest and feet.
-//      Only Environment and VisionBlocker layers block sight (walls, hedges, smoke), not other NPCs.
-// Visibility = (points seen / 3) × crouch multiplier. 2 of 3 points seen = partly hidden behind cover.
-// The brain calls Sense() once per frame; the cone is drawn as a gizmo for the demo.
-// CanSeePoint uses the same three checks for anything else worth noticing (a knocked-out body).
+// VISION — answers "how clearly can I see the player right now?" with one number, Visibility:
+//   visibility = G · A · I · H · D                          (the whole formula is in Formula(), below)
+//   G geometry : sight points seen / 3. Linecasts from the eye to head, chest and feet; walls, hedges and smoke
+//                (Environment, VisionBlocker) block them, other NPCs do not.
+//   A angle    : 1 straight ahead, falling to 0.6 at the edge of the cone; beyond it weak side vision (0.3, to 95°, 8 m).
+//   I light    : 0.35 in the dark .. 1 in a lamp's light, with a soft edge (LightZone).
+//   H motion   : crouched and still 0.3 · crouching 0.5 · standing still 0.6 · walking 1 · sprinting 1.4.
+//   D distance : 1 - (d / range)². Falls smoothly to 0 at the range, so there is no line where he "pops" into view.
+// Near sense: within 1.8 m, in front or beside, A and I count as 1 (you feel someone next to you, even in the dark).
+// Straight behind him nothing counts: that is the takedown arc.
+// SuspicionMeter multiplies the result by k (suspicionFillRate). The brain calls Sense() once per frame.
+// CanSeePoint is a simpler yes/no for anything else worth noticing (a knocked-out body).
 using Axiom.Player;
 using UnityEngine;
 
@@ -25,8 +27,10 @@ namespace Axiom.AI
         public bool CanSeeTarget => Visibility > 0f;
         public float DistanceToTarget { get; private set; }
         public float RangeMultiplier { get; set; } = 1f; // grows after an empty search
-        public float LightMultiplier => target == null || target.IsLit ? 1f : profile.darkRangeMultiplier;
-        public float CurrentRange => profile.visionRange * RangeMultiplier * LightMultiplier;
+        public float CurrentRange => profile.visionRange * RangeMultiplier;
+
+        private const float StillSpeed = 0.3f;  // m/s; slower than this counts as standing still
+        private const float SprintSpeed = 3.5f; // m/s; faster than this counts as sprinting
 
         private readonly Vector3[] sightPoints = new Vector3[StealthTarget.SightPointCount];
 
@@ -34,24 +38,47 @@ namespace Axiom.AI
         {
             Visibility = 0f;
             DistanceToTarget = Vector3.Distance(eye.position, target.Position);
-            if (target.IsDead) return;
+            if (target.IsDead || DistanceToTarget > CurrentRange) return;
 
-            // 1. Distance
-            if (DistanceToTarget > CurrentRange) return;
-
-            // 2. Angle (measured on the ground plane, so looking up or down does not matter)
+            // On the ground plane, so looking up or down does not matter.
             Vector3 toTarget = target.Position - transform.position;
             toTarget.y = 0f;
-            if (Vector3.Angle(transform.forward, toTarget) > profile.visionAngle * 0.5f) return;
+            float angle = Vector3.Angle(transform.forward, toTarget);
+            bool near = toTarget.magnitude <= profile.nearRange && angle <= profile.nearAngle;
+            float angleFactor = near ? 1f : AngleFactor(angle, DistanceToTarget);
+            if (angleFactor <= 0f) return; // cheap checks first: the Linecasts only run when he can be seen at all
 
-            // 3. Line of sight to head, chest and feet
+            float light = near ? 1f : Mathf.Lerp(profile.darkFactor, 1f, target.LightLevel);
+            float result = Formula(SeenFraction(), angleFactor, light, MotionFactor(), DistanceToTarget / CurrentRange);
+            Visibility = result >= profile.minVisibility ? result : 0f;
+        }
+
+        // G · A · I · H · D
+        private static float Formula(float geometry, float angle, float light, float motion, float distance01) =>
+            geometry * angle * light * motion * (1f - distance01 * distance01);
+
+        private float AngleFactor(float angle, float distance)
+        {
+            float half = profile.visionAngle * 0.5f;
+            if (angle <= half) return Mathf.Lerp(1f, profile.coneEdgeFactor, angle / half);
+            return angle <= profile.sideAngle && distance <= profile.sideRange ? profile.sideFactor : 0f;
+        }
+
+        private float MotionFactor()
+        {
+            bool still = target.Speed < StillSpeed;
+            if (target.IsCrouching) return still ? profile.crouchStillFactor : profile.crouchMoveFactor;
+            if (still) return profile.standStillFactor;
+            return target.Speed > SprintSpeed ? profile.sprintFactor : 1f;
+        }
+
+        private float SeenFraction()
+        {
             target.GetSightPoints(sightPoints);
             int seen = 0;
             foreach (Vector3 point in sightPoints)
                 if (!Physics.Linecast(eye.position, point, occlusionMask, QueryTriggerInteraction.Ignore)) seen++;
-
-            float multiplier = target.IsCrouching ? profile.crouchVisibility : 1f;
-            Visibility = (float)seen / sightPoints.Length * multiplier;
+            return (float)seen / sightPoints.Length;
         }
 
         // Same cone and walls as for the player, one line of sight; a point in the dark is seen at the dark range.
@@ -65,20 +92,29 @@ namespace Axiom.AI
             return !Physics.Linecast(eye.position, point, occlusionMask, QueryTriggerInteraction.Ignore);
         }
 
+        // White/red = clear cone, blue = side vision, orange = near sense.
         private void OnDrawGizmos()
         {
             if (profile == null || eye == null) return;
-            Gizmos.color = Visibility > 0f ? new Color(1f, 0.3f, 0.2f) : new Color(1f, 1f, 1f, 0.6f);
-            float range = CurrentRange;
             float half = profile.visionAngle * 0.5f;
+            Gizmos.color = Visibility > 0f ? new Color(1f, 0.3f, 0.2f) : new Color(1f, 1f, 1f, 0.6f);
+            DrawArc(-half, half, CurrentRange);
+            Gizmos.color = new Color(0.3f, 0.6f, 1f, 0.7f);
+            DrawArc(half, profile.sideAngle, profile.sideRange);
+            DrawArc(-profile.sideAngle, -half, profile.sideRange);
+            Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.9f);
+            DrawArc(-profile.nearAngle, profile.nearAngle, profile.nearRange);
+        }
+
+        private void DrawArc(float from, float to, float range)
+        {
             Vector3 origin = eye.position;
-            Vector3 previous = origin + Quaternion.Euler(0f, -half, 0f) * transform.forward * range;
+            Vector3 previous = origin + Quaternion.Euler(0f, from, 0f) * transform.forward * range;
             Gizmos.DrawLine(origin, previous);
             const int segments = 16;
             for (int i = 1; i <= segments; i++)
             {
-                float angle = Mathf.Lerp(-half, half, i / (float)segments);
-                Vector3 next = origin + Quaternion.Euler(0f, angle, 0f) * transform.forward * range;
+                Vector3 next = origin + Quaternion.Euler(0f, Mathf.Lerp(from, to, i / (float)segments), 0f) * transform.forward * range;
                 Gizmos.DrawLine(previous, next);
                 previous = next;
             }

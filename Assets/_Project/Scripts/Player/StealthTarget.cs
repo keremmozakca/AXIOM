@@ -17,6 +17,7 @@ namespace Axiom.Player
 
         public Vector3 Position => transform.position;
         public bool IsCrouching => stance.IsCrouching;
+        public float LightLevel => lightExposure == null ? 1f : lightExposure.Level; // 0 dark .. 1 full light
         public bool IsLit => lightExposure == null || lightExposure.IsLit;
         public float Speed => motor.CurrentSpeed;
         public bool IsDead => health.IsDead;

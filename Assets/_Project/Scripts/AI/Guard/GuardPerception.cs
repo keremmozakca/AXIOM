@@ -30,7 +30,7 @@ namespace Axiom.AI.Guard
         public void Sense(float deltaTime)
         {
             vision.Sense();
-            suspicion.Tick(vision.Visibility, vision.DistanceToTarget, vision.CurrentRange, deltaTime);
+            suspicion.Tick(vision.Visibility, deltaTime);
             if (!vision.CanSeeTarget) return;
             LastKnownPlayerPosition = target.Position;
             PointOfInterest = target.Position;

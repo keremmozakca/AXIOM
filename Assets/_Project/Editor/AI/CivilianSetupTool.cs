@@ -102,7 +102,7 @@ namespace Axiom.EditorTools
             {
                 profile.visionAngle = 120f;
                 profile.visionRange = 12f;
-                profile.suspicionFillRate = 0.9f;
+                profile.suspicionFillRate = 1.6f;
                 profile.suspicionDrainRate = 0.3f;
                 EditorUtility.SetDirty(profile);
                 AssetDatabase.SaveAssets();

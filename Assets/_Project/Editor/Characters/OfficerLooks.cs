@@ -81,7 +81,10 @@ namespace Axiom.EditorTools
             flame.intensity = 3.5f;
             flame.range = 6.5f;
             flame.shadows = LightShadows.None;
-            EditorAssetUtils.Wire(pivot.AddComponent<HangingLantern>(), ("brain", brain), ("flame", flame));
+            LightGameplayBuilder.Zone(brain.transform, "LanternLight", Vector3.zero, new Vector3(4.5f, 3f, 5f));
+            Transform pool = brain.transform.Find("LanternLight");
+            pool.SetLocalPositionAndRotation(new Vector3(0f, 1.2f, 2f), Quaternion.identity); // from 0.5 m behind him to 4.5 m ahead
+            EditorAssetUtils.Wire(pivot.AddComponent<HangingLantern>(), ("brain", brain), ("flame", flame), ("lightPool", pool.gameObject));
         }
 
         private static Transform Find(Transform root, string name)

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: GuardProfile_Concordat
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Guard.GuardProfile
   visionAngle: 110
-  visionRange: 14
+  visionRange: 16
   crouchVisibility: 0.5
-  suspicionFillRate: 0.45
+  suspicionFillRate: 0.9
   suspicionDrainRate: 0.2
   distanceFillMultiplier: {x: 0.4, y: 2.5}
   suspiciousThreshold: 0.3

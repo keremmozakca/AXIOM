@@ -7,21 +7,41 @@ namespace Axiom.AI
 {
     public abstract class PerceptionProfile : ScriptableObject
     {
-        [Header("Vision")]
+        [Header("Vision: where")]
+        [Tooltip("Full width of the clear vision cone (110 = 55 degrees to each side).")]
         [Range(10f, 180f)] public float visionAngle = 110f;
-        [Min(0f)] public float visionRange = 14f;
-        [Tooltip("Visibility multiplier for a crouching player (GDD: 0.5).")]
-        [Range(0f, 1f)] public float crouchVisibility = 0.5f;
-        [Tooltip("Vision range multiplier while the player stands in the dark, outside every lamp's light (GDD: 14 m → 7 m).")]
+        [Min(0f)] public float visionRange = 16f;
+        [Tooltip("Angle factor at the edge of the cone (1 = as clear as straight ahead).")]
+        [Range(0f, 1f)] public float coneEdgeFactor = 0.6f;
+        [Tooltip("Side vision: out to this angle from straight ahead...")]
+        [Range(0f, 180f)] public float sideAngle = 95f;
+        [Tooltip("...and this far (m)...")]
+        [Min(0f)] public float sideRange = 8f;
+        [Tooltip("...with this angle factor.")]
+        [Range(0f, 1f)] public float sideFactor = 0.3f;
+        [Tooltip("Within this distance (m) the player is felt in front and beside the NPC, whatever the light.")]
+        [Min(0f)] public float nearRange = 1.8f;
+        [Tooltip("Near sense: out to this angle. Must stay outside the takedown arc (180 - 70 = 110).")]
+        [Range(0f, 180f)] public float nearAngle = 110f;
+
+        [Header("Vision: how clearly")]
+        [Tooltip("Light factor in full darkness (1 = fully lit). In between it blends with the light level.")]
+        [Range(0f, 1f)] public float darkFactor = 0.35f;
+        [Range(0f, 1f)] public float crouchStillFactor = 0.3f;
+        [Range(0f, 1f)] public float crouchMoveFactor = 0.5f;
+        [Range(0f, 1f)] public float standStillFactor = 0.6f;
+        [Tooltip("Motion factor while sprinting (walking = 1).")]
+        [Min(1f)] public float sprintFactor = 1.4f;
+        [Tooltip("Below this visibility the player is not noticed at all.")]
+        [Range(0f, 0.2f)] public float minVisibility = 0.05f;
+        [Tooltip("Knocked-out bodies only: vision range multiplier for a body lying in the dark.")]
         [Range(0f, 1f)] public float darkRangeMultiplier = 0.5f;
 
         [Header("Suspicion")]
-        [Tooltip("Suspicion per second at full visibility (before the distance multiplier).")]
-        [Min(0f)] public float suspicionFillRate = 0.6f;
+        [Tooltip("k: suspicion per second at visibility 1 (straight ahead, close, lit, walking).")]
+        [Min(0f)] public float suspicionFillRate = 0.9f;
         [Tooltip("Suspicion lost per second while the player is not visible.")]
         [Min(0f)] public float suspicionDrainRate = 0.15f;
-        [Tooltip("Fill speed multiplier at the edge of vision (x, far) and right in front (y, near).")]
-        public Vector2 distanceFillMultiplier = new Vector2(0.4f, 2.5f);
         [Range(0f, 1f)] public float suspiciousThreshold = 0.3f;
         [Range(0f, 1f)] public float chaseThreshold = 1f;
 

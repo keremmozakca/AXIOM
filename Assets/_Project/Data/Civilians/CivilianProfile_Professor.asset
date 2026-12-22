@@ -14,11 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Civilian.CivilianProfile
   visionAngle: 120
   visionRange: 12
-  crouchVisibility: 0.5
+  coneEdgeFactor: 0.6
+  sideAngle: 95
+  sideRange: 8
+  sideFactor: 0.3
+  nearRange: 1.8
+  nearAngle: 110
+  darkFactor: 0.35
+  crouchStillFactor: 0.3
+  crouchMoveFactor: 0.5
+  standStillFactor: 0.6
+  sprintFactor: 1.4
+  minVisibility: 0.05
   darkRangeMultiplier: 0.5
-  suspicionFillRate: 0.495
+  suspicionFillRate: 0.88000005
   suspicionDrainRate: 0.3
-  distanceFillMultiplier: {x: 0.4, y: 2.5}
   suspiciousThreshold: 0.3
   chaseThreshold: 1
   hearingMultiplier: 1
