@@ -166,8 +166,8 @@ Rubriğin 25 puanlık “Excellent” seviyesi oyunun merkezidir: iki ayrı NPC 
 
 | Bileşen | Nasıl çalışır | Ayarlanabilir değerler (ScriptableObject) |
 | --- | --- | --- |
-| `VisionSensor` | Önce mesafe, sonra açı kontrolü, sonra gözden oyuncunun baş, göğüs ve ayak noktalarına üç Raycast. Görünen nokta sayısı kısmi görünürlük verir. | Görüş açısı 110°, menzil 14 m (aydınlık) / 7 m (karanlık), çömelme çarpanı 0,5 |
-| `SuspicionMeter` | Görünürlük × mesafe katsayısı × ışık katsayısı ile dolar, görmeyince söner. 0,3’te Şüphelenme, 1,0’da Kovalama. | Dolma hızı, sönme hızı, eşikler |
+| `VisionSensor` | Önce mesafe, sonra açı, sonra gözden oyuncunun baş, göğüs ve ayak noktalarına üç ışın. Sonuç tek sayı: görünürlük = G (görünen nokta / 3) × A (açı) × I (ışık) × H (hareket) × D (1 − (mesafe / menzil)²). 1,8 m içinde önden ve yandan ışık ve açı sayılmaz; arkası her zaman kördür. | Koni 110°, menzil 16 m, yan görüş 95° / 8 m (× 0,3), karanlık × 0,35, çömelip duran × 0,3, çömelerek × 0,5, ayakta duran × 0,6, koşan × 1,4 |
+| `SuspicionMeter` | Saniyede k × görünürlük kadar dolar, görmeyince söner. 0,3’te Şüphelenme, 1,0’da Kovalama. | k = 0,9 (dolma hızı), sönme hızı, eşikler |
 | `HearingSensor` | Ses olaylarını (konum, yarıçap, tür) dinler. Duvar arkasındaki sesi zayıflatmak için NavMesh yol uzunluğu yarıçapın 1,5 katından kısaysa duyar. | Duyma çarpanı, ses türü öncelikleri |
 | `AlertBroadcaster` | Kovalamaya geçen muhafız telsizle 25 m içindeki muhafızları son görülen konuma Araştırma’ya gönderir. Sivil ihbarı da aynı kanalı kullanır. | Telsiz yarıçapı, gecikme |
 | `NavAgentAnimator` | Animator’ın `Speed` ve `Turn` parametrelerini agent hızından besler. Böylece animasyon hareketi takip eder. | Yumuşatma süresi |

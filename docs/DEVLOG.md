@@ -653,3 +653,9 @@ Short dated log of what was done each session.
 - Checked in Play: main menu to victory in one run (261 s, no death, no errors); restart at all seven checkpoints plus
   Continue from the main menu; paths through all seven doors; search, cowering and pausing (10 of 10 checks).
 - Not checked: a person playing. The pilot knows the map and skips the prologue, so its times say nothing about difficulty.
+- I2, guard perception. Visibility is one formula in `VisionSensor`: G (sight points) x A (angle) x I (light) x H (motion)
+  x D (1 - (distance / 16 m)^2); suspicion rises by k = 0.9 times that per second. New: side vision to 95 degrees within
+  8 m, a near sense within 1.8 m except behind the guard, soft light edges, darkness slows recognition instead of halving
+  the range. Lantern guards light the ground ahead of them (`LanternLight`), until they fall. Civilians use it too.
+- Checked in Play: the eight rows of the plan's table within 0.1 s (`Measure Vision Table`), 13 of 13 behaviour checks
+  (`Check NPC Behaviour`), and one full autoplay run (248 s, no death, 110 damage). Civilian times were not measured.

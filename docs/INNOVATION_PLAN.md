@@ -4,7 +4,7 @@ Tarih: 22 Aralık 2026. Teslim: 28 Aralık 2026.
 Yeri: `REDESIGN_PLAN.md` R1–R5 bitti → **bu plan (I1–I12, P1–P4)** → R6 (dondurma, build, README, video) → teslim.
 
 Bu belge, istenen geliştirmelerin sırasını ve her birinin ayrıntısını tutar. Bulgular **kod okunarak** çıkarıldı;
-I1 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
+I1 ve I2 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
 
 ---
 
@@ -17,7 +17,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | # | Konu | Boy | Ana rubrik maddesi |
 | --- | --- | --- | --- |
 | **I1** [Z] ✔ | Baştan sona ilk tam oynanış ve bulunan hataların düzeltilmesi | M | Core loop, Stability |
-| **I2** [Z] | Muhafız algısı: yeni görüş formülü, yakın çevre, ışık | M | NPC AI (25) |
+| **I2** [Z] ✔ | Muhafız algısı: yeni görüş formülü, yakın çevre, ışık | M | NPC AI (25) |
 | **I3** [Z] | Muhafız davranışı: nöbet yerleri, anlamlı bakış, toplantı salonu, tepki | L | NPC AI (25) |
 | **I4** [Z] | Görünen silahlar ve inandırıcı çatışma | L | Animation (8), NPC AI |
 | **I5** [Z] | Bayıltma ve aletler: Rezonatör, Volta, Mesmer | L | 3D physics (8), Animation |
@@ -94,7 +94,7 @@ Pilot haritayı bilir, prologu atlar ve panik yapmaz; süreler bir oyuncunun sü
 | Ana menü → Start → zafer, tek seferde | 261 sn, 0 ölüm, 80 hasar, istisna ve hata yok |
 | 7 checkpoint'te ölüp dönme, kulede ana menüden Continue | 7 / 7, doğma noktasına en çok 1,5 m |
 | Yedi kapıdan geçiş (`Check Paths Through Doors`) | 7 / 7 (öncesinde servis kapısı kapalıydı) |
-| Arama, hoca sinmesi, sahne içinde duraklatma (`Check Search, Cowering And Pause`) | 10 / 10 |
+| Arama, hoca sinmesi, sahne içinde duraklatma (`Check NPC Behaviour`) | 10 / 10 |
 
 Oynarken bulunup düzeltilenler (yukarıdaki dört bulguya ek):
 
@@ -153,6 +153,24 @@ Sonuç: Önünden yürüyerek geçmek artık fark edilir. Gölgede çömelip bek
 - Koni gizmosu ortadaki, kenardaki ve yan görüş alanını ayrı renkte gösterir.
 
 **Bitti sayılır:** Tablodaki sekiz durum Play'de log ile ölçülür; sonuçlar hesaba yakın çıkar.
+
+**Sonuç (22 Aralık): bitti.** `AXIOM/Debug/Measure Vision Table` ile ölçülen süreler (şüphelenme / kovalama, saniye):
+
+| Durum | Hesap | Ölçüm |
+| --- | --- | --- |
+| Aydınlıkta yürüyor, 3 m | 0,3 / 1,2 | 0,4 / 1,2 |
+| Aydınlıkta yürüyor, 10 m | 0,5 / 1,8 | 0,5 / 1,8 |
+| Karanlıkta yürüyor, 5 m | 1,1 / 3,5 | 1,1 / 3,5 |
+| Karanlıkta yürüyor, 8 m | 1,3 / 4,2 | 1,3 / 4,3 |
+| Karanlıkta koşuyor, 10 m | 1,1 / 3,7 | 1,1 / 3,7 |
+| Karanlıkta çömelmiş ilerliyor, 8 m | 2,5 / 8,5 | 2,6 / 8,5 |
+| Karanlıkta çömelmiş duruyor, 8 m | 4,2 / 14,1 | 4,3 / 14,2 |
+| Aydınlıkta yandan geçiyor (70°), 4 m | 1,2 / 4,0 | 1,2 / 4,0 |
+
+- Plandan tek fark: ayakta kıpırdamadan duran oyuncu 0,3 değil **0,6** sayılır; 0,3 yalnızca çömelip durana.
+- Fenerli muhafızın önü aydınlık sayılır; muhafız düşünce söner. Yanında 1,4 m'de hisseder, arkasında 1,2 m'de görmez.
+- Test pilotu ana menüden zafere yine ölmeden vardı (248 sn, 110 hasar; I1'de 261 sn, 80 hasar).
+- Siviller aynı formülü kullanır (dolma hızı öğrencide 1,6, hocada 0,88); onların süreleri tek tek ölçülmedi.
 
 ### I3 — Muhafız davranışı ve nöbet yerleri
 
