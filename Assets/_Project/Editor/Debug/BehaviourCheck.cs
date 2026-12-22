@@ -1,8 +1,9 @@
-// BEHAVIOUR CHECK — tests three rules of the game in Play mode, in about a minute, and logs "[CHECK]" lines.
-// Menu: AXIOM/Debug/Check Search, Cowering And Pause. Press Play in Academy, wait for the first objective, then run it.
+// BEHAVIOUR CHECK — tests four rules of the game in Play mode, in about a minute, and logs "[CHECK]" lines.
+// Menu: AXIOM/Debug/Check NPC Behaviour. Press Play in Academy, wait for the first objective, then run it.
 //   1. Pause   : pausing and resuming during the prologue or the mask moment must not give the controls back early.
 //   2. Search  : a guard who only heard a noise searches around that noise.
 //   3. Cowering: a professor who cowers from AXIOM keeps cowering until he is far away, then runs.
+//   4. Senses  : a lantern lights the way until its bearer falls; a guard feels the player beside him, not behind him.
 // Stop Play afterwards: the objectives were skipped. Editor-only.
 using System.Reflection;
 using Axiom.AI.Civilian;
@@ -12,6 +13,7 @@ using Axiom.Core.Events;
 using Axiom.Core.Objectives;
 using Axiom.Player;
 using Axiom.Story;
+using Axiom.World;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
@@ -24,7 +26,7 @@ namespace Axiom.EditorTools
         private const string NoiseChannelPath = "Assets/_Project/Data/Events/NoiseChannel.asset";
         private const float NoiseDistance = 7f, SearchSeconds = 30f;
 
-        [MenuItem("AXIOM/Debug/Check Search, Cowering And Pause")]
+        [MenuItem("AXIOM/Debug/Check NPC Behaviour")]
         private static async void Run()
         {
             var prologue = Object.FindFirstObjectByType<PrologueDirector>();
@@ -50,6 +52,7 @@ namespace Axiom.EditorTools
 
             await CheckCowering();
             await CheckSearch("Guard_Courtyard_B", "Guard_Library_Hall", "Guard_Lab_West");
+            await CheckSenses();
             Debug.Log("[CHECK] end of report");
         }
 
@@ -138,7 +141,37 @@ namespace Axiom.EditorTools
             Report("runs once he is far away", vale.CurrentStateName == "Flee", $"(player {vale.DistanceToPlayer:0.0} m away, state {vale.CurrentStateName})");
         }
 
-        [MenuItem("AXIOM/Debug/Check Search, Cowering And Pause", true)]
+        // ---------- 4. Senses ----------
+
+        private static async Awaitable CheckSenses()
+        {
+            GuardBrain bearer = Object.FindFirstObjectByType<HangingLantern>().GetComponentInParent<GuardBrain>();
+            Vector3 ahead = bearer.transform.position + bearer.transform.forward * 2f + Vector3.up;
+            float before = LightZone.LevelAt(ahead);
+            bearer.Stun(3f);
+            await Awaitable.WaitForSecondsAsync(0.3f);
+            float after = LightZone.LevelAt(ahead);
+            Report($"lantern of {bearer.name}", before > 0.9f && after < before, $"(light 2 m ahead {before:0.0}, after he fell {after:0.0})");
+
+            // The vision alone, with the brain off: 1.4 m beside him and 1.2 m behind him.
+            GuardBrain guard = System.Array.Find(Object.FindObjectsByType<GuardBrain>(FindObjectsSortMode.None), g => g.name == "Guard_Courtyard_A");
+            guard.enabled = false;
+            guard.Agent.isStopped = true;
+            await Awaitable.WaitForSecondsAsync(1f); // until he stands still
+            Transform t = guard.transform;
+            Report("guard feels the player beside him", await VisibilityAt(guard, t.right * 1.4f) > 0f, $"(visibility {guard.Vision.Visibility:0.00})");
+            Report("guard is blind behind him", await VisibilityAt(guard, -t.forward * 1.2f) <= 0f, $"(visibility {guard.Vision.Visibility:0.00})");
+        }
+
+        private static async Awaitable<float> VisibilityAt(GuardBrain guard, Vector3 offset)
+        {
+            DebugTeleportMenu.Teleport(guard.transform.position + offset + Vector3.up * 0.05f, 0f);
+            await Awaitable.WaitForSecondsAsync(0.2f);
+            guard.Vision.Sense();
+            return guard.Vision.Visibility;
+        }
+
+        [MenuItem("AXIOM/Debug/Check NPC Behaviour", true)]
         private static bool OnlyInPlayMode() => Application.isPlaying;
     }
 }
