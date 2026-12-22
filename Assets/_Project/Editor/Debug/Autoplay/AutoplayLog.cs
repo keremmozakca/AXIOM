@@ -40,7 +40,7 @@ namespace Axiom.EditorTools.Autoplay
 
         private void OnGuardState(GuardBrain guard, string state)
         {
-            if (state is "Patrol" or "Search" or "Unconscious") chasing.Remove(guard);
+            if (state is "Patrol" or "Post" or "Search" or "Unconscious") chasing.Remove(guard);
             if (state != "Chase" || !chasing.Add(guard)) return;
             alarmsHere++;
             Write($"seen by {guard.name} at {guard.Vision.DistanceToTarget:0.0} m ({(guard.Target.IsLit ? "lit" : "dark")})");

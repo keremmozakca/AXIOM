@@ -29,6 +29,7 @@ namespace Axiom.EditorTools
         [MenuItem("AXIOM/Debug/Check NPC Behaviour")]
         private static async void Run()
         {
+            Application.runInBackground = true; // the game goes on while another window has the focus
             var prologue = Object.FindFirstObjectByType<PrologueDirector>();
             if (prologue != null && prologue.IsPlaying)
             {
@@ -53,6 +54,7 @@ namespace Axiom.EditorTools
             await CheckCowering();
             await CheckSearch("Guard_Courtyard_B", "Guard_Library_Hall", "Guard_Lab_West");
             await CheckSenses();
+            Application.runInBackground = false; // the project's setting
             Debug.Log("[CHECK] end of report");
         }
 
