@@ -32,11 +32,11 @@ namespace Axiom.EditorTools
         private static readonly Color AmbientSky = new Color32(0x5A, 0x6E, 0xA8, 0xFF);
         private static readonly Color AmbientEquator = new Color32(0x3A, 0x46, 0x70, 0xFF);
         private static readonly Color AmbientGround = new Color32(0x1A, 0x1C, 0x26, 0xFF);
-        private static readonly Color FogColor = new Color32(0x12, 0x17, 0x28, 0xFF);
+        private static readonly Color FogColor = new Color32(0x1D, 0x28, 0x48, 0xFF);
         private static readonly Color MoonColor = new Color32(0xA4, 0xB6, 0xE8, 0xFF);
 
         private const float SkyExposure = 0.8f;
-        private const float FogDensity = 0.018f;
+        private const float FogDensity = 0.0075f; // 0.018 before R4: only 4 % of the light came through 100 m, no city
         private const float MoonIntensity = 1.2f;
         private static readonly Vector3 MoonEuler = new Vector3(38f, 70f, 0f);
 

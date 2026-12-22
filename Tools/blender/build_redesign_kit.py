@@ -402,7 +402,20 @@ def belfry_spire():
     return obj
 
 
-MODULES = [wall_brick, wall_tall_window, buttress, pinnacle, rose_window, balustrade, pediment, cornice,
+def fence_iron():
+    """Cast-iron fence, 4 x 1.5 m, spear points (F6): on top of the low walls round the hilltop."""
+    parts = [mat_of(box("fi_rail_lo", (4.0, 0.05, 0.05), (0, 0, 0.14)), "Metal"), mat_of(box("fi_rail_hi", (4.0, 0.05, 0.05), (0, 0, 1.12)), "Metal"),
+             mat_of(box("fi_rail_mid", (4.0, 0.04, 0.04), (0, 0, 0.98)), "Metal")]
+    for i in range(20):
+        x = -1.9 + i * 0.2
+        parts.append(mat_of(box(f"fi_bar{i}", (0.026, 0.026, 1.24), (x, 0, 0.62)), "Metal"))
+        parts.append(mat_of(cylinder(f"fi_tip{i}", 0.036, 0.16, (x, 0, 1.31), segments=4, radius_top=0.0), "Metal"))
+    parts.append(mat_of(box("fi_post", (0.09, 0.09, 1.4), (-2.0, 0, 0.7)), "Metal"))
+    parts.append(mat_of(cylinder("fi_ball", 0.08, 0.14, (-2.0, 0, 1.46), segments=6, radius_top=0.02), "Metal"))
+    return join("Fence_Iron_4m", parts)
+
+
+MODULES = [fence_iron, wall_brick, wall_tall_window, buttress, pinnacle, rose_window, balustrade, pediment, cornice,
            spire_central, vault_ceiling, wainscot_wall, entablature, column_broken, theatre_tiers,
            clock_face, belfry_spire]
 

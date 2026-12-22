@@ -2,7 +2,7 @@
 // The loops in Audio/Ambience are synthesised by Tools/Audio/synth_ambience.py (original, nothing to credit).
 //   Zones (2D beds, AmbientZone fades them in and out as the player walks through):
 //     Amphitheatre, Library, Laboratory, Grand Corridor, east wing : room tone
-//     Courtyard, open-air theatre : night wind + crickets         Service Walk : wind
+//     Courtyard, open-air theatre : night wind + crickets         Service Walk : wind + the far city
 //     Clock Tower inside : muffled wind (low-pass)        Roof      : open wind
 //   Point sources (3D, looping): the hum of each Tesla coil (under the lab's Powered lights, so it dies with the
 //   power), a deeper hum on the capacitor (under its live visuals, so it dies when it blows), the tower clock tick.
@@ -51,6 +51,10 @@ namespace Axiom.EditorTools
             Zone(root, "Zone_Theatre_Wind", wind, 0.4f, new Vector3(-48f, 2f, 16f), new Vector3(56f, 14f, 64f), sfx);
             Zone(root, "Zone_Theatre_Crickets", crickets, 0.3f, new Vector3(-48f, 2f, 16f), new Vector3(56f, 14f, 64f), sfx);
             Zone(root, "Zone_ServiceWalk", wind, 0.4f, new Vector3(20.4f, 3f, 94.75f), new Vector3(16.5f, 8f, 77f), sfx);
+            // The city in the valley (AMB_City): along the Service Walk and in the Courtyard's east part.
+            AudioClip city = Clip("AMB_City");
+            Zone(root, "Zone_City_ServiceWalk", city, 0.4f, new Vector3(20.4f, 3f, 94.75f), new Vector3(16.5f, 8f, 77f), sfx);
+            Zone(root, "Zone_City_Courtyard", city, 0.3f, new Vector3(34f, 4f, 41.4f), new Vector3(21f, 12f, 30f), sfx);
             Zone(root, "Zone_Library", room, 0.4f, new Vector3(0f, 6f, 76.5f), new Vector3(33f, 14f, 41f), sfx, 0.85f);
             Zone(root, "Zone_Laboratory", room, 0.3f, new Vector3(4f, 6f, 115f), new Vector3(25f, 13f, 37f), sfx, 1.1f);
             AudioSource tower = Zone(root, "Zone_Tower", wind, 0.2f, TowerBuilder.W(new Vector3(4f, 5.6f, 141.5f)), new Vector3(17f, 11.7f, 17f), sfx);
@@ -72,7 +76,7 @@ namespace Axiom.EditorTools
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[AXIOM] Ambient sound added: 7 zones (room tone, wind, crickets), coil and capacitor hum, clock tick.");
+            Debug.Log("[AXIOM] Ambient sound added: zone beds (room tone, wind, crickets, the far city), coil and capacitor hum, clock tick.");
         }
 
         private static AudioClip Clip(string name)

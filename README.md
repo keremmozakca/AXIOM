@@ -67,9 +67,10 @@ _TBD: Profiler screenshot._
 | "Long Note One", "Gloom Horizon", "Evil March" ([incompetech.com](https://incompetech.com)) | Kevin MacLeod | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Music layers: calm, tense, alarm |
 | ["Lament"](https://opengameart.org/content/lament) | peastman | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Main menu violin motif |
 | [Piper TTS](https://github.com/rhasspy/piper) voice [en_GB-vctk-medium](https://huggingface.co/rhasspy/piper-voices) (VCTK corpus, speakers p226, p232, p254) | Rhasspy / CSTR, University of Edinburgh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Guard voice lines (generated locally) |
-| Ambient loops (`Tools/Audio/synth_ambience.py`) | This project | Own work | Wind, room tone, Tesla hum, clock tick, crickets |
+| Ambient loops (`Tools/Audio/synth_ambience.py`) | This project | Own work | Wind, room tone, Tesla hum, clock tick, crickets, the far city |
 | Medieval Blocks 02, Plastered Stone Wall, Worn Planks, Herringbone Parquet, Marble 01, Cobblestone Floor 08, Roof Slates 02, Red Brick 03 ([polyhaven.com](https://polyhaven.com/textures)) | Poly Haven | CC0 1.0 | Architecture kit surfaces (colour-graded, mask maps repacked for URP) |
-| Architecture kit, interior props (`Tools/blender/*.py`) and the portrait / map / carpet atlas (`Tools/make_interior_atlas.py`) | This project (scripts written with Claude Code) | Own work | Academy buildings, furniture, lamps, paintings |
+| Ground037, Bark012 ([ambientcg.com](https://ambientcg.com)) | ambientCG (Lennart Demes) | CC0 1.0 | Forest floor and tree bark |
+| Architecture kit, interior props, trees and city (`Tools/blender/*.py`); portrait / map / carpet atlas and leaf cards (`Tools/make_interior_atlas.py`, `Tools/make_foliage_textures.py`) | This project (scripts written with Claude Code) | Own work | Academy buildings, furniture, lamps, paintings |
 
 ### AI tools
 

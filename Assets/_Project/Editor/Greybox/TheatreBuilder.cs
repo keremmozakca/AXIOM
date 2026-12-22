@@ -31,6 +31,7 @@ namespace Axiom.EditorTools
             BuildCornerFill(geo);
             BuildAisle(geo);
             BuildStage(geo);
+            BuildGarden(GreyboxKit.Group(geo, "Garden"));
             // Retaining walls of the west half (the tiers close the east half).
             Box(geo, "Retaining_W", new Vector3(c.x - Half, FloorY * 0.5f, c.z), new Vector3(1f, -FloorY, Half * 2f), "Stone");
             Box(geo, "Retaining_S", new Vector3(c.x - Half * 0.5f, FloorY * 0.5f, c.z - Half), new Vector3(Half, -FloorY, 1f), "Stone");
@@ -86,6 +87,31 @@ namespace Axiom.EditorTools
             var position = new Vector3(Centre.x + InnerRadius + Tiers * 0.5f, FloorY * 0.5f - 0.15f, Centre.z);
             Box(geo, "Aisle_Ramp", position, new Vector3(length, 0.3f, AisleHalfWidth * 2f), "Stone",
                 Quaternion.Euler(0f, 0f, angle), walkable: true);
+        }
+
+        // R4: the forest reaches over the wall: trees, bushes, rocks and grass on the garden north, south and west of the
+        // bowl. Trunks are cover; the paved paths (x > -44) and the guard's route round the bowl stay free.
+        private static void BuildGarden(Transform group)
+        {
+            (string model, float x, float z, float scale)[] trees =
+            {
+                ("Tree_Oak_A", -70.5f, 42.5f, 1f), ("Tree_Pine_B", -63f, 45f, 1.05f), ("Tree_Oak_B", -56.5f, 40.5f, 1.05f), ("Tree_Pine_A", -48.5f, 44.8f, 1f),
+                ("Tree_Oak_B", -71f, -10.5f, 1.1f), ("Tree_Pine_A", -64f, -12.8f, 0.95f), ("Tree_Oak_A", -55f, -9.5f, 0.9f), ("Tree_Pine_B", -47f, -12.5f, 1f),
+            };
+            for (int i = 0; i < trees.Length; i++)
+                LandscapeKitBuilder.Planted(group, trees[i].model, new Vector3(trees[i].x, 0f, trees[i].z), i * 77f, trees[i].scale, 0.8f);
+            LandscapeKitBuilder.Planted(group, "Rock_A", new Vector3(-59.5f, 0f, 36.5f), 40f, 0.8f, 1.8f);
+            LandscapeKitBuilder.Planted(group, "Rock_C", new Vector3(-50f, 0f, -6.2f), 200f, 0.7f, 2f);
+
+            var random = new System.Random(77);
+            for (int i = 0; i < 90; i++) // small plants without colliders, thicker towards the outer wall
+            {
+                float x = -75f + 30f * (float)random.NextDouble(), t = (float)random.NextDouble();
+                float z = i % 3 == 0 ? Mathf.Lerp(-1f, 27f, t) : i % 2 == 0 ? 47.2f - 17f * t * t : -15.2f + 12f * t * t;
+                if (i % 3 == 0) x = -75.2f + 2.4f * (float)random.NextDouble();
+                LandscapeKitBuilder.Place(group, random.NextDouble() < 0.25 ? "Bush" : "Grass_Tuft", new Vector3(x, 0f, z),
+                    360f * (float)random.NextDouble(), 0.7f + 0.7f * (float)random.NextDouble());
+            }
         }
 
         // A low stage on the west side with a screen of six columns carrying a lintel, open to the forest behind.

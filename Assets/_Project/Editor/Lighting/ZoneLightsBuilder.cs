@@ -66,7 +66,7 @@ namespace Axiom.EditorTools
         private static void BuildCourtyard(Transform group)
         {
             // Gold: the west gate you came through (checkpoint) and the Library gate you must reach.
-            Lamp(group, "WestGateLamp", CourtyardBuilder.WestGate + new Vector3(0.8f, 3.6f, 2.6f), Gold, 20f, 10f, warmGlow, LightShadows.None);
+            LampModels.Wall(Lamp(group, "WestGateLamp", CourtyardBuilder.WestGate + new Vector3(1.5f, 3.2f, 2f), Gold, 20f, 10f, warmGlow, LightShadows.None), Vector3.left); // on the gate's pier
             LampModels.Wall(Lamp(group, "GateLamp_W", new Vector3(-2.8f, 3.6f, 55.6f), Gold, 25f, 12f, warmGlow, LightShadows.None), Vector3.forward);
             LampModels.Wall(Lamp(group, "GateLamp_E", new Vector3(2.8f, 3.6f, 55.6f), Gold, 25f, 12f, warmGlow, LightShadows.None), Vector3.forward);
 

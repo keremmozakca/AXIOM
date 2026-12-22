@@ -1,8 +1,9 @@
-// Debug tool: what do the R3 interior props cost? Menu: AXIOM/Debug/Compare Interior Props Cost (12 s), in Play mode.
-// Four 3 s rounds at the player's position: props shown, hidden, shown, hidden (the "Furniture_*" groups and every
-// lamp model). It logs the median CPU, GPU and frame time of both states and the scene's draw calls and triangles.
+// Debug tool: what does a part of the scenery cost? Menus, in Play mode:
+//   AXIOM/Debug/Compare Interior Props Cost (12 s) : the "Furniture_*" groups and every lamp model (R3)
+//   AXIOM/Debug/Compare Landscape Cost (12 s)      : the forest and the city, the whole "Landscape" root (R4)
+// Four 3 s rounds at the player's position: shown, hidden, shown, hidden. It logs the median CPU, GPU and frame time of both states and the scene's draw calls and triangles.
 // Comparing inside one session leaves out the state of the machine (battery, memory, other programs), which a single
-// measurement cannot. The props are always shown again at the end.
+// measurement cannot. Everything is always shown again at the end.
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Profiling;
@@ -11,13 +12,14 @@ using UnityEngine;
 
 namespace Axiom.EditorTools
 {
-    public static class PropCostProbe
+    public static class SceneryCostProbe
     {
         private const double RoundSeconds = 3.0;
         private const int Rounds = 4, WarmUpFrames = 5;
         private static readonly string[] Counters =
             { "CPU Main Thread Frame Time", "GPU Frame Time", "Draw Calls Count", "SetPass Calls Count", "Triangles Count" };
 
+        private static string label;
         private static List<GameObject> props;
         private static List<double>[,] samples; // [hidden ? 1 : 0, counter]; the last column is the frame time
         private static ProfilerRecorder[] recorders;
@@ -25,10 +27,15 @@ namespace Axiom.EditorTools
         private static double roundEnd;
 
         [MenuItem("AXIOM/Debug/Compare Interior Props Cost (12 s)")]
-        private static void Start()
+        private static void InteriorProps() => Start("Interior props", t => t.name.StartsWith("Furniture_") || t.name == "LampModel");
+
+        [MenuItem("AXIOM/Debug/Compare Landscape Cost (12 s)")]
+        private static void Landscape() => Start("Landscape", t => t.parent == null && t.name == "Landscape");
+
+        private static void Start(string what, System.Func<Transform, bool> belongs)
         {
-            props = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
-                .Where(t => t.name.StartsWith("Furniture_") || t.name == "LampModel").Select(t => t.gameObject).ToList();
+            label = what;
+            props = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(belongs).Select(t => t.gameObject).ToList();
             samples = new List<double>[2, Counters.Length + 1];
             for (int s = 0; s < 2; s++)
             for (int c = 0; c <= Counters.Length; c++) samples[s, c] = new List<double>();
@@ -41,6 +48,7 @@ namespace Axiom.EditorTools
         }
 
         [MenuItem("AXIOM/Debug/Compare Interior Props Cost (12 s)", true)]
+        [MenuItem("AXIOM/Debug/Compare Landscape Cost (12 s)", true)]
         private static bool InPlayMode() => EditorApplication.isPlaying;
 
         private static void NextRound()
@@ -70,7 +78,7 @@ namespace Axiom.EditorTools
             EditorApplication.update -= Sample;
             foreach (ProfilerRecorder recorder in recorders) recorder.Dispose();
             if (!EditorApplication.isPlaying) return;
-            Debug.Log($"[AXIOM] Interior props cost ({props.Count} objects): with {Line(0)} | without {Line(1)}");
+            Debug.Log($"[AXIOM] {label} cost ({props.Count} objects): with {Line(0)} | without {Line(1)}");
         }
 
         private static string Line(int state) =>

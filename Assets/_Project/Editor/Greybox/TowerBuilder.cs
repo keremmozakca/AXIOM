@@ -103,10 +103,10 @@ namespace Axiom.EditorTools
             Floor(geo, "Roof_Deck_NW", new Vector3(-2.625f, y, 147f), new Vector3(2.75f, 0.5f, 5f), "Stone");
             Floor(geo, "Roof_Deck_StairTop", new Vector3(-2.625f, y, 134f), new Vector3(2.75f, 0.5f, 1f), "Stone");
             float r = RoofHeight;
-            WallRun(geo, "Parapet_W", new Vector3(-4.25f, r, 133.5f), new Vector3(-4.25f, r, 149.5f), All("Railing_4m"));
-            WallRun(geo, "Parapet_E", new Vector3(12.25f, r, 133.5f), new Vector3(12.25f, r, 149.5f), All("Railing_4m"));
-            WallRun(geo, "Parapet_N", new Vector3(-4f, r, 149.75f), new Vector3(12f, r, 149.75f), All("Railing_4m"));
-            WallRun(geo, "Parapet_S", new Vector3(-4f, r, 133.4f), new Vector3(12f, r, 133.4f), All("Railing_4m"));
+            WallRun(geo, "Parapet_W", new Vector3(-4.25f, r, 133.5f), new Vector3(-4.25f, r, 149.5f), All("Fence_Iron_4m"));
+            WallRun(geo, "Parapet_E", new Vector3(12.25f, r, 133.5f), new Vector3(12.25f, r, 149.5f), All("Fence_Iron_4m"));
+            WallRun(geo, "Parapet_N", new Vector3(-4f, r, 149.75f), new Vector3(12f, r, 149.75f), All("Fence_Iron_4m"));
+            WallRun(geo, "Parapet_S", new Vector3(-4f, r, 133.4f), new Vector3(12f, r, 133.4f), All("Fence_Iron_4m"));
 
             // Belfry (R2): a small brick belfry with open arches and a copper spire, the alarm bell inside. Scaled to
             // 0.55 so the roof keeps a walkway all round (the escape is in the north-east corner).

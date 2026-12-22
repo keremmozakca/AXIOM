@@ -35,6 +35,7 @@ namespace Axiom.EditorTools
             if (scene.path != AcademyScenePath) scene = EditorSceneManager.OpenScene(AcademyScenePath, OpenSceneMode.Single);
 
             KitPlacer.Init();
+            LandscapeKitBuilder.Init(); // the theatre's garden uses the forest's trees and floor
             Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
 
             BuildGround(level);
@@ -76,8 +77,8 @@ namespace Axiom.EditorTools
 
         // Ground at y = 0: the Courtyard (with its east extension) and the open ground west of the main block
         // round the theatre bowl. The main block, the Library, the Laboratory and the Service Walk have their own
-        // floors; the theatre has its sunken orchestra. Low walls with railings close the outer edges (the forest
-        // and the city come in R4 beyond them).
+        // floors; the theatre has its sunken orchestra. Low walls with iron fences close the outer edges; the forest
+        // and the city beyond them are scenery (LandscapeSetupTool, step 27).
         private static void BuildGround(Transform level)
         {
             Transform old = level.Find("Ground");
@@ -86,9 +87,9 @@ namespace Axiom.EditorTools
             KitPlacer.Floor(ground, "Ground_Courtyard", new Vector3(12f, -0.5f, 41.375f), new Vector3(64.5f, 1f, 29.75f), "Cobble");
             KitPlacer.Floor(ground, "Ground_Apron", new Vector3(-38.25f, -0.5f, 5.25f), new Vector3(11.5f, 1f, 42.5f), "Cobble");
             KitPlacer.Floor(ground, "Ground_WestPath", new Vector3(-32.125f, -0.5f, 37.25f), new Vector3(23.75f, 1f, 21.5f), "Cobble");
-            KitPlacer.Floor(ground, "Ground_Theatre_S", new Vector3(-60f, -0.5f, -8.5f), new Vector3(32f, 1f, 15f), "Cobble");
-            KitPlacer.Floor(ground, "Ground_Theatre_N", new Vector3(-60f, -0.5f, 37.5f), new Vector3(32f, 1f, 21f), "Cobble");
-            KitPlacer.Floor(ground, "Ground_Theatre_W", new Vector3(-74f, -0.5f, 13f), new Vector3(4f, 1f, 28f), "Cobble");
+            KitPlacer.Floor(ground, "Ground_Theatre_S", new Vector3(-60f, -0.5f, -8.5f), new Vector3(32f, 1f, 15f), "Garden");
+            KitPlacer.Floor(ground, "Ground_Theatre_N", new Vector3(-60f, -0.5f, 37.5f), new Vector3(32f, 1f, 21f), "Garden");
+            KitPlacer.Floor(ground, "Ground_Theatre_W", new Vector3(-74f, -0.5f, 13f), new Vector3(4f, 1f, 28f), "Garden");
             ServiceWalkBuilder.LowWall(ground, "Edge_W", new Vector3(-76f, 0f, -16f), new Vector3(-76f, 0f, 48f));
             ServiceWalkBuilder.LowWall(ground, "Edge_S", new Vector3(-76f, 0f, -16f), new Vector3(-32.5f, 0f, -16f));
             ServiceWalkBuilder.LowWall(ground, "Edge_SE", new Vector3(-32.5f, 0f, -16f), new Vector3(-32.5f, 0f, -12.5f));

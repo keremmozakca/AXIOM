@@ -1,6 +1,7 @@
 // Edit-mode tool. Menu: AXIOM/Setup/15. Rebuild Academy Zones and Rewire.
 // Adding a zone touches several earlier steps, so this runs them in order, each saving Academy.unity:
 //   3  level geometry (Amphitheatre, Courtyard, Library, Laboratory, Clock Tower) and NavMesh bake
+//   27 landscape round the hilltop: forest and city (scenery only)
 //   4  guards (Courtyard 2, Library 2, Laboratory 3, Clock Tower 2)
 //   17 civilians (6 students in the Amphitheatre, 3 students and a janitor in the Library)
 //   5  checkpoints (one per zone), game state, HUD
@@ -29,6 +30,7 @@ namespace Axiom.EditorTools
         public static void Run()
         {
             AcademyGreyboxTool.Run();
+            LandscapeSetupTool.Run();
             GuardSetupTool.Run();
             CivilianSetupTool.Run();
             GameUiSetupTool.Run();
@@ -44,7 +46,7 @@ namespace Axiom.EditorTools
             AmbienceSetupTool.Run();
             VoiceSetupTool.Run();
             OcclusionBakeTool.Run(); // last: the geometry is final now
-            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 4, 17, 5, 9, 13, 14, 16, 18, 19, 21, 22, 23, 24, 25, 26).");
+            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 27, 4, 17, 5, 9, 13, 14, 16, 18, 19, 21, 22, 23, 24, 25, 26).");
         }
     }
 }

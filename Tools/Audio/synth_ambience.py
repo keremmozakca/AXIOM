@@ -111,9 +111,28 @@ def crickets(seconds=16.0):
     return out + 0.02 * shaped_noise(seconds, lambda f: band(f, 300, 3000))
 
 
+def city_hum(seconds=24.0):
+    """The occupied city in the valley, heard from the hill: a low murmur, a factory press and a far tram bell."""
+    n = int(seconds * RATE)
+    murmur = shaped_noise(seconds, lambda f: band(f, 70, 420, 1.4)) * periodic_lfo(seconds, [1, 3, 4], 0.35, 1.3)
+    thump = np.zeros(n)
+    beat = shaped_noise(0.5, lambda f: band(f, 30, 130, 1.0))
+    for k in range(16):                                    # one press stroke every 1.5 s, so the loop closes
+        i = int(k * 1.5 * RATE)
+        thump[i:i + len(beat)] += beat * np.exp(-np.linspace(0, 7, len(beat))) * (1.0 if k % 2 == 0 else 0.7)
+    bell = np.zeros(n)
+    for start in (7.2, 7.9, 18.4):
+        t = np.arange(int(1.6 * RATE)) / RATE
+        ring = sum(np.sin(2 * np.pi * 940 * r * t) * np.exp(-t * d) / w for r, d, w in ((1.0, 3.0, 1), (2.41, 5.0, 2), (3.9, 8.0, 4)))
+        i = int(start * RATE)
+        bell[i:i + len(t)] += ring
+    return murmur + 0.45 * thump + 0.035 * bell
+
+
 if __name__ == "__main__":
     save("AMB_Wind.wav", wind())
     save("AMB_RoomTone.wav", room_tone())
     save("AMB_TeslaHum.wav", tesla_hum())
     save("AMB_ClockTick.wav", clock_tick())
     save("AMB_Crickets.wav", crickets(), -6.0)
+    save("AMB_City.wav", city_hum(), -6.0)

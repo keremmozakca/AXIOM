@@ -15,7 +15,7 @@ namespace Axiom.EditorTools
     {
         public static readonly string[] Modules =
         {
-            "Wall_Brick_4m", "Wall_TallWindow_4x8", "Buttress_8m", "Pinnacle_3m", "RoseWindow_6m", "Balustrade_4m",
+            "Fence_Iron_4m", "Wall_Brick_4m", "Wall_TallWindow_4x8", "Buttress_8m", "Pinnacle_3m", "RoseWindow_6m", "Balustrade_4m",
             "Pediment_8m", "Cornice_4m", "Spire_Central", "Vault_Ceiling_4x4", "Wainscot_Wall_4m", "Entablature_8m",
             "Column_Broken", "Theatre_Tiers", "ClockFace_4m", "Belfry_Spire",
         };

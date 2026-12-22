@@ -603,3 +603,24 @@ Short dated log of what was done each session.
   every zone, the unchanged Library too). New debug tool Compare Interior Props Cost shows and hides the props in
   turns in one session: east corridor CPU 40 ms with / 35 ms without, GPU 9.9 / 9.6 ms, 546 / 339 draw calls. So the
   props add about 15 % CPU there. To measure again on mains power.
+- **R4 – forest and city.** New step 27, Build Landscape (also in step 15): the "Landscape" root is scenery only, without
+  colliders, so the NavMesh and the way the player is kept on the hilltop do not change.
+  - `LandscapeShape` is one height function for everything: the Academy on a hilltop, wooded slopes falling 13 m in the
+    west, north and south, a valley at -17 m in the east with the far side climbing again. (The plan put the city only
+    down in the valley; behind the 1.2 m wall it would not have been visible.)
+  - `ForestBuilder`: 125 detailed trees (pines, oaks, dead trees with painted leaf cards) within 34 m of the walls, 300
+    simple ones behind them, bushes, grass, rocks. The theatre's cobbled yard became a garden with eight trees and two
+    rocks inside the walls; their trunks are cover.
+  - `CityBuilder`: 41 terraces of four houses in six rows (simple models from the third row on), a cathedral, two
+    factories with smoking chimneys, Concordat banners, two searchlights sweeping the sky.
+  - Service Walk: the Concordat's checkpoint (sandbags with a gap, crates, barrels, searchlight, banners, posters).
+    Cast-iron spear fences on every low wall and on the tower roof. New sound loop AMB_City.
+  - Models from `Tools/blender/build_landscape_kit.py`, leaf and beam textures from `Tools/make_foliage_textures.py`,
+    ground and bark from ambientCG (CC0, 1K). Poly Haven's download server was not reachable from this network; the grass
+    and leaf textures of the plan are painted instead of downloaded.
+  - Fog 0.018 -> 0.0075 and bluer: before, only 4 % of the light came through 100 m. This thins the haze indoors too.
+- Checked: step 15 clean (182 NavMesh checks complete, 0 warnings), 49 level shots, in Play the theatre rim, the
+  Courtyard and the Service Walk (AMB_City playing), Console clean. Cost, shown / hidden in one session (laptop on
+  battery, so only the difference counts): Courtyard +1 ms CPU and +2.6 ms GPU before the simple far houses, no
+  measurable difference after; 1.80 M -> 1.38 M triangles in view (limit 1.5 M), of which the landscape 0.20 M.
+- Not done: C7 zeppelin and P24 truck (optional). Absolute frame time on mains power still to be measured.
