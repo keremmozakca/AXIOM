@@ -1,4 +1,4 @@
-// Edit-mode tool. Menu: AXIOM/Art/Capture Level Shots (all) and ... (Main Block) for a quick look at one part.
+// Edit-mode tool. Menu: AXIOM/Art/Capture Level Shots (all) and ... (Main Block), ... (Portraits) for a quick look at one part.
 // Renders the open Academy scene from a few fixed viewpoints (the places a player will look at) into PNG files
 // in <project>/Screenshots/LevelShots, with the scene's lights and post-processing. Used to review the level art
 // without entering Play mode; the scene itself is not changed (the camera is temporary and never saved).
@@ -66,6 +66,9 @@ namespace Axiom.EditorTools
         {
             ("Guard_Library_Hall", "23_Guard"), ("Civilians/Student_Library_Desk", "25_StudentA"),
             ("Civilians/Student_Library_Shelves", "26_StudentB"), ("Civilians/Janitor_Library", "27_Janitor"),
+            ("Civilians/Clara", "24_Clara"), ("Civilians/Prof_Vale", "28_Vale"), ("Civilians/Prof_Hale", "28_Hale"),
+            ("Civilians/Prof_Marsh", "28_Marsh"), ("Guard_GrandCorridor", "23_GuardLantern"), ("Guard_Theatre", "23_GuardLantern2"), ("Guard_Courtyard_A", "23_GuardGreatcoat"),
+            (GuardSetupTool.MeetingOfficerName, "23_Officer"),
         };
 
         private static IEnumerable<(string, Vector3, Vector3)> CharacterShots()
@@ -87,6 +90,10 @@ namespace Axiom.EditorTools
         // Only the main block, the theatre and the Courtyard's new parts (07...): a few seconds instead of the full set.
         [MenuItem("AXIOM/Art/Capture Level Shots (Main Block)")]
         public static void RunMainBlock() => Capture("07");
+
+        // The characters where they stand; in Play mode also their poses, and what a knocked-out or stunned guard looks like.
+        [MenuItem("AXIOM/Art/Capture Level Shots (Portraits)")]
+        public static void RunPortraits() => Capture("2");
 
         private static void Capture(string prefix)
         {

@@ -7,6 +7,7 @@
 //      BuildBook) gives its 3 charges (GadgetGrantOnObjective).
 // Run after steps 2, 5, 14 and 22 (step 15 runs it at the end). Saves Academy.unity. Safe to run again.
 using System.Linq;
+using Axiom.AI.Guard;
 using Axiom.Core.Objectives;
 using Axiom.Gadgets;
 using Axiom.Player;
@@ -99,9 +100,10 @@ namespace Axiom.EditorTools
             if (oldCanvas != null) Object.DestroyImmediate(oldCanvas.gameObject);
             Canvas canvas = UiKit.ScreenCanvas(ui, "Prologue_Canvas", 5);
             cast.dialogue = BuildDialogueBox(canvas.transform, out GameObject skipHint);
-            // The overheard conversations (step 14) share this box: point them at the new one.
+            // The overheard conversation in the meeting room (step 14) shares this box; it stops when its officer is alarmed.
+            Transform officer = EditorAssetUtils.FindOrCreateRoot("NPCs").transform.Find(GuardSetupTool.MeetingOfficerName);
             foreach (var talk in Object.FindObjectsByType<OverheardConversation>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                EditorAssetUtils.Wire(talk, ("view", cast.dialogue));
+                EditorAssetUtils.Wire(talk, ("view", cast.dialogue), ("guard", officer != null ? officer.GetComponent<GuardBrain>() : null));
 
             var directorGo = new GameObject("Director");
             directorGo.transform.SetParent(root, false);

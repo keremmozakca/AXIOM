@@ -16,6 +16,8 @@ namespace Axiom.EditorTools
     {
         private const string AcademyScenePath = "Assets/_Project/Scenes/Academy.unity";
 
+        private const string DataPath = "Assets/_Project/Scenes/Academy/OcclusionCullingData.asset";
+
         [MenuItem("AXIOM/Setup/26. Bake Occlusion Culling (Academy)")]
         public static void Run()
         {
@@ -36,7 +38,7 @@ namespace Axiom.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log(done
-                ? $"[AXIOM] Occlusion culling baked in {EditorApplication.timeSinceStartup - started:0} s ({StaticOcclusionCulling.umbraDataSize / 1024} KB)."
+                ? $"[AXIOM] Occlusion culling baked in {EditorApplication.timeSinceStartup - started:0} s ({new System.IO.FileInfo(DataPath).Length / 1024} KB)."
                 : "[AXIOM] Occlusion bake failed. Open Window > Rendering > Occlusion Culling to see why.");
         }
     }

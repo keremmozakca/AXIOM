@@ -624,3 +624,18 @@ Short dated log of what was done each session.
   battery, so only the difference counts): Courtyard +1 ms CPU and +2.6 ms GPU before the simple far houses, no
   measurable difference after; 1.80 M -> 1.38 M triangles in view (limit 1.5 M), of which the landscape 0.20 M.
 - Not done: C7 zeppelin and P24 truck (optional). Absolute frame time on mains power still to be measured.
+- R5, characters (REDESIGN_PLAN §7). `Tools/blender/build_wardrobe.py` cuts clothes out of the CC0 base bodies (jackets,
+  trousers, skirts, coat tails, boots) and adds hair from the same pack; `MEN_Costume.fbx`, `WOMEN_Costume.fbx`,
+  `PROP_HandLantern.fbx`. The female body has the same 65 bones as the male one, so all animations are shared.
+- New people: Prof. Vale sits in her office, Hale and Marsh talk at the meeting table (`NpcPose` + `AC_Civilian`), Clara
+  sits near Lucian, three more girls in the Amphitheatre and the Library. Lenz, Kessler and the escort have new
+  clothes; the boys, the janitor, the plain guards and AXIOM's legs were re-dressed too (no painted-on trousers any more).
+- Guards by post (`GuardPrefabBuilder.Look`): greatcoats outdoors, officers in the meeting room and the tower gallery,
+  lantern bearers in the Grand Corridor and the theatre (`HangingLantern`: hangs straight, goes out when he is down).
+- Dressed characters draw a SKIN piece (head, hands) instead of the whole body, so skin cannot poke through the cloth.
+  `PlayerCostumeSwitch` now shows the full body only under the AXIOM costume.
+- The overheard meeting breaks off when its officer is alarmed (he used to go on talking while shooting).
+- New tools: `AXIOM/Art/Capture Characters` (line-up: standing, back, walking) and `... Level Shots (Portraits)`.
+- Play test: prologue, mask moment, professors report and flee from the masked AXIOM, calm and interrupted meeting talk,
+  stunned lantern guard. Step 15 clean (188 paths, 0 warnings), Console clean. On mains power, in the Editor at 1080p High:
+  CPU main thread 6.9 ms and GPU 6.5 ms in the Courtyard (41 FPS average with the Editor's own cost). Not measured in a build.

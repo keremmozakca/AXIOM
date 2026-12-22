@@ -71,25 +71,34 @@ namespace Axiom.EditorTools
                 { "TROUSERS", CostumeKit.Cloth("M_STUDENT_TrousersCloth", new Color(0.13f, 0.13f, 0.14f)) },
                 { "SHOES_Men", CostumeKit.Lit("M_CIV_Shoes", new Color(0.03f, 0.03f, 0.03f), 0f, 0.5f) },
             };
-            if (group != LucianGroup) pieces["SKIN_Men"] = AssetDatabase.LoadAssetAtPath<Material>(CharacterModelKit.Student.MaterialPath);
+            pieces["SKIN_Men"] = group == LucianGroup ? EditorAssetUtils.LoadOrCreateLitMaterial(PlayerSkinPath, StudentSkin)
+                : AssetDatabase.LoadAssetAtPath<Material>(CharacterModelKit.Student.MaterialPath);
             var hair = AssetDatabase.LoadAssetAtPath<Material>($"Assets/_Project/Art/Materials/{hairMaterial}.mat");
             return CostumeKit.Dress(model, FacultyLooks.MenPath, pieces, true, group) +
                    CostumeKit.Dress(model, StudentCostumePath, new Dictionary<string, Material> { { "STUDENT_Hair", hair }, { "STUDENT_Collar", shirt } },
                        true, group, true);
         }
 
-        // PlayerCostumeSwitch on the player: the two costume groups, the body renderers and their two materials.
+        // PlayerCostumeSwitch on the player: the two costume groups and the body's renderers (its navy uniform). The scene
+        // shows Lucian as he starts the game: student clothes on, AXIOM's costume and the navy body off.
         // The objective references are wired by the objectives step (14), which creates the mask objective.
         public static void WireCostumeSwitch(GameObject player, Animator model)
         {
             var uniform = AssetDatabase.LoadAssetAtPath<Material>(CharacterModelKit.Player.MaterialPath);
-            Material skin = EditorAssetUtils.LoadOrCreateLitMaterial(PlayerSkinPath, StudentSkin);
             var body = new List<Renderer>();
-            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
-                if (r.sharedMaterial == uniform || r.sharedMaterial == skin) body.Add(r);
+            var brows = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/M_STUDENT_HairA.mat");
+            foreach (SkinnedMeshRenderer r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (r.name.IndexOf("brow", System.StringComparison.OrdinalIgnoreCase) >= 0) r.sharedMaterial = brows;
+                if (r.transform.parent != model.transform || !r.name.StartsWith("Super", System.StringComparison.OrdinalIgnoreCase)) continue;
+                r.sharedMaterial = uniform;
+                r.enabled = false;
+                body.Add(r);
+            }
+            model.transform.Find("Costume")?.gameObject.SetActive(false);
             var view = EditorAssetUtils.GetOrAdd<Axiom.Player.PlayerCostumeSwitch>(player);
             EditorAssetUtils.Wire(view, ("studentCostume", model.transform.Find(LucianGroup)?.gameObject),
-                ("axiomCostume", model.transform.Find("Costume")?.gameObject), ("skinMaterial", skin), ("uniformMaterial", uniform));
+                ("axiomCostume", model.transform.Find("Costume")?.gameObject));
             EditorAssetUtils.WireArray(view, "bodyRenderers", body.ToArray());
         }
 
