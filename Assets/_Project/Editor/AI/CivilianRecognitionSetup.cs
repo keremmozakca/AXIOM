@@ -23,6 +23,7 @@ namespace Axiom.EditorTools
             professor.suspicionFillRate = student.suspicionFillRate * 0.55f;
             professor.walkSpeed = 1.1f;
             professor.cowerDistance = 15f;
+            professor.cowerReleaseDistance = 18f; // must be larger than cowerDistance, or cowering ends at once
             EditorUtility.SetDirty(professor);
             AssetDatabase.SaveAssets();
             return professor;

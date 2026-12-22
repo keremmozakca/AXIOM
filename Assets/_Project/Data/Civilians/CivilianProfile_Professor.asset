@@ -28,7 +28,7 @@ MonoBehaviour:
   turnSpeed: 300
   noticeTime: 1
   cowerDistance: 15
-  cowerReleaseDistance: 6
+  cowerReleaseDistance: 18
   calmTime: 10
   reportGuardRange: 30
   reportDistance: 2.5

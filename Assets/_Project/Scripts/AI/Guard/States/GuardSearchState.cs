@@ -1,6 +1,7 @@
-// SEARCH — the guard lost the player. It checks 3 random NavMesh points within 8 m of the last known
-// position, looking around at each, for at most 15 s. A search that ends empty-handed makes the guard
-// more careful for good: its vision range grows by 20 %.
+// SEARCH — the guard lost the player, or found nothing where it investigated. It checks 3 random NavMesh points
+// within 8 m of the point of interest (the last thing it saw or heard), looking around at each, for at most 15 s.
+// A point only counts if it is a short walk from there, so nobody wanders off into the room behind a wall.
+// A search that ends empty-handed makes the guard more careful for good: its vision range grows by 20 %.
 // Leaves when: it sees the player with suspicion ≥ 0.3 → Chase; a new noise → Investigate;
 // all points checked or time is up → Patrol.
 using UnityEngine;
@@ -11,8 +12,10 @@ namespace Axiom.AI.Guard
     public class GuardSearchState : GuardState
     {
         private const float LookTimePerPoint = 2f;
+        private const float MaxDetour = 1.5f; // walking distance to a point, at most radius × this
 
         private readonly LookAround lookAround = new LookAround();
+        private readonly NavMeshPath path = new NavMeshPath();
         private float timer;
         private int pointsChecked;
         private bool lookingAround;
@@ -60,16 +63,19 @@ namespace Axiom.AI.Guard
         public void GoToNextPoint()
         {
             lookingAround = false;
-            Move.MoveTo(RandomPointNear(brain.LastKnownPlayerPosition, Profile.searchRadius), Profile.investigateSpeed, 0.6f);
+            Move.MoveTo(RandomPointNear(brain.PointOfInterest, Profile.searchRadius), Profile.investigateSpeed, 0.6f);
         }
 
-        private static Vector3 RandomPointNear(Vector3 center, float radius)
+        private Vector3 RandomPointNear(Vector3 center, float radius)
         {
+            if (NavMesh.SamplePosition(center, out NavMeshHit start, 2f, NavMesh.AllAreas)) center = start.position;
             for (int attempt = 0; attempt < 10; attempt++)
             {
                 Vector2 offset = Random.insideUnitCircle * radius;
                 Vector3 candidate = center + new Vector3(offset.x, 0f, offset.y);
-                if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 1.5f, NavMesh.AllAreas)) return hit.position;
+                if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 1.5f, NavMesh.AllAreas)) continue;
+                if (NavPaths.TryWalkingDistance(center, hit.position, path, out float walk) && walk <= radius * MaxDetour)
+                    return hit.position;
             }
             return center;
         }

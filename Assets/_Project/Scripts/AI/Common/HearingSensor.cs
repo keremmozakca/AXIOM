@@ -37,19 +37,10 @@ namespace Axiom.AI
 
             // 2. Path length on the NavMesh
             if (!NavMesh.SamplePosition(noise.Position, out NavMeshHit hit, 2f, NavMesh.AllAreas)) return;
-            if (!NavMesh.CalculatePath(transform.position, hit.position, NavMesh.AllAreas, path)) return;
-            if (path.status != NavMeshPathStatus.PathComplete) return;
-            if (PathLength(path) > radius * profile.pathLengthFactor) return;
+            if (!NavPaths.TryWalkingDistance(transform.position, hit.position, path, out float distance)) return;
+            if (distance > radius * profile.pathLengthFactor) return;
 
             NoiseHeard?.Invoke(noise);
-        }
-
-        private static float PathLength(NavMeshPath navPath)
-        {
-            float length = 0f;
-            Vector3[] corners = navPath.corners;
-            for (int i = 1; i < corners.Length; i++) length += Vector3.Distance(corners[i - 1], corners[i]);
-            return length;
         }
     }
 }
