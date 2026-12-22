@@ -63,7 +63,7 @@ Oyunda dört adlandırılmış karakter ve üç NPC türü var. Gerçek kişiler
 | **Prof. Albrecht Lenz** | Akıl hocası. Einstein’dan esinlenmiş, keman çalan, dağınık beyaz saçlı fizikçi | Yıpranmış tüvit ceket, hırka, yuvarlak gözlük | Prologda dersi anlatır (öğretici). Laboratuvarda esir. Keman melodisi oyunun ana müzik motifi |
 | **Albay Viktor Kessler** | Antagonist. Konkordato’nun akademi komutanı | Uzun siyah deri palto, kırmızı kol bandı, monokl | Prologda görünür; sonra yalnızca hoparlör anonsları ve radyo sesiyle var olur |
 | **Clara Whitmore** | Lucian’ın sınıf arkadaşı | Akademi üniforması, kitap çantası | Prologda kısa diyalog. Epilogda direnişe katılan ilk öğrenci |
-| **Konkordato Muhafızı** | NPC tipi A, düşman | Gri yün üniforma, miğfer, cop + tabanca | Ana tehdit. 8 durumlu durum makinesi |
+| **Konkordato Muhafızı** | NPC tipi A, düşman | Gri yün üniforma, miğfer, cop + tabanca | Ana tehdit. 10 durumlu durum makinesi |
 | **Öğrenci / Hademe** | NPC tipi B, sivil | Gece kıyafeti ya da hademe önlüğü | Tehlikeye tepki verir, muhafızlara ihbar eder |
 | **Mekanik Av Köpeği** | NPC tipi C, düşman (vakit kalırsa) | Pirinç ve çelikten, buhar çıkaran dört ayaklı otomat | Kör ama çok iyi duyar |
 
@@ -169,19 +169,26 @@ Rubriğin 25 puanlık “Excellent” seviyesi oyunun merkezidir: iki ayrı NPC 
 | `VisionSensor` | Önce mesafe, sonra açı, sonra gözden oyuncunun baş, göğüs ve ayak noktalarına üç ışın. Sonuç tek sayı: görünürlük = G (görünen nokta / 3) × A (açı) × I (ışık) × H (hareket) × D (1 − (mesafe / menzil)²). 1,8 m içinde önden ve yandan ışık ve açı sayılmaz; arkası her zaman kördür. | Koni 110°, menzil 16 m, yan görüş 95° / 8 m (× 0,3), karanlık × 0,35, çömelip duran × 0,3, çömelerek × 0,5, ayakta duran × 0,6, koşan × 1,4 |
 | `SuspicionMeter` | Saniyede k × görünürlük kadar dolar, görmeyince söner. 0,3’te Şüphelenme, 1,0’da Kovalama. | k = 0,9 (dolma hızı), sönme hızı, eşikler |
 | `HearingSensor` | Ses olaylarını (konum, yarıçap, tür) dinler. Duvar arkasındaki sesi zayıflatmak için NavMesh yol uzunluğu yarıçapın 1,5 katından kısaysa duyar. | Duyma çarpanı, ses türü öncelikleri |
-| `AlertBroadcaster` | Kovalamaya geçen muhafız telsizle 25 m içindeki muhafızları son görülen konuma Araştırma’ya gönderir. Sivil ihbarı da aynı kanalı kullanır. | Telsiz yarıçapı, gecikme |
+| `AlertBroadcaster` | Kovalamaya geçen muhafız telsizle 25 m içindeki muhafızları son görülen konuma Araştırma’ya gönderir. Sivil ihbarı da aynı kanalı kullanır. Çağrılan muhafız 40 m’den (nöbetçi 15 m’den) uzun yürüyecekse gelmez, o yöne bakar. | Telsiz yarıçapı, en uzun yürüme mesafesi |
 | `NavAgentAnimator` | Animator’ın `Speed` ve `Turn` parametrelerini agent hızından besler. Böylece animasyon hareketi takip eder. | Yumuşatma süresi |
 | `StuckDetector` | Yolu olduğu halde 2 sn boyunca hızı 0,1’in altında kalan agent’ı yeniden yönlendirir ya da sonraki noktaya geçirir. “NPC hiç takılmaz” maddesinin güvencesi. | Süre, hız eşiği |
 
 Tüm ses kaynakları tek bir olay kanalından geçer: ayak sesleri, rezonatör, kırılan şişe, silah sesi, alarm zili. Bu, duyma sistemini test etmeyi ve demoda göstermeyi kolaylaştırır.
 
-### NPC tipi A: Konkordato Muhafızı (8 durum)
+### NPC tipi A: Konkordato Muhafızı (10 durum)
+
+Her muhafızın sakin görevi ya **Devriye** (birkaç duraklı tur) ya da **Nöbet** (tek durak) olur. Hangisi olduğunu rotasındaki
+durak sayısı belirler; diyagramdaki "Devriye" kutusu ikisini de temsil eder. Toplantı subayının **Eşlik** görevi,
+hocaların yanında tutulan bir nöbettir.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Devriye
     Devriye --> Suphelenme: görüş
-    Devriye --> Arastirma: ses / ihbar / telsiz
+    Devriye --> Arastirma: ses (en yakın 2 muhafız) / ihbar / telsiz
+    Devriye --> Dinleme: ses, başkası gidiyor
+    Dinleme --> Devriye: 4 sn
+    Dinleme --> Suphelenme: görüş
     Suphelenme --> Kovalama: şüphe dolar (1.0)
     Suphelenme --> Arastirma: şüphe söner
     Arastirma --> Kovalama: oyuncu görüldü
@@ -200,7 +207,9 @@ Diyagram demoda kodu anlatırken de kullanılabilir: her kutu bir durum sınıf�
 
 | Durum | Davranış | Çıkış koşulu |
 | --- | --- | --- |
-| Devriye | Sahnede yerleştirilmiş `PatrolRoute` noktaları arasında yürür, bazılarında bekleyip etrafa bakar. | Görüş → Şüphelenme; ses, ihbar ya da telsiz → Araştırma |
+| Devriye | Sahnede yerleştirilmiş `PatrolRoute` noktaları arasında yürür, bazılarında durup noktanın "Look At" hedefine (kapı, pencere) ve iki yana bakar; yakın duvara bakmaz. | Görüş → Şüphelenme; ses, ihbar ya da telsiz → Araştırma |
+| Nöbet | Tek noktada durur, görevine bakar, arada iki yana göz atar, kollarını kavuşturur. | Devriye ile aynı |
+| Dinleme | Sesi duydu ama iki yakın muhafız gidiyor: yerinde kalır, 4 sn sese doğru bakar. | Süre biter → Devriye ya da Nöbet; görüş → Şüphelenme |
 | Şüphelenme | Durur, sesin ya da gölgenin olduğu yöne döner, “Who’s there?” der. Şüphe göstergesi sarıdır. | Şüphe 1,0 → Kovalama; söner → Araştırma |
 | Araştırma | Son duyulan ya da görülen noktaya temkinli yürür, varınca etrafa bakar. | Oyuncu görülür → Kovalama; boş çıkar → Arama |
 | Kovalama | Koşarak oyuncuyu takip eder, telsizle diğerlerini çağırır. | Menzilde → Saldırı; 4 sn görmez → Arama |
@@ -208,6 +217,9 @@ Diyagram demoda kodu anlatırken de kullanılabilir: her kutu bir durum sınıf�
 | Arama | Son bilinen noktanın 8 m çevresinde 3 rastgele NavMesh noktasını kontrol eder, toplam 15 sn. Sonrasında görüşü kalıcı olarak %20 artar. | Oyuncu görülür → Kovalama; süre biter → Devriye |
 | Sersemleme | Volta Tuzağı ile 5 sn yere çöker, algı kapalı. | Süre biter → Araştırma |
 | Emir altında | Mesmer emrini yerine getirir, sonra emir anını unutur. Bir daha etkilenmez. | Emir biter → Devriye |
+
+**Odaya giriş** (`RoomEntryAlert`): Maskeli AXIOM toplantı salonuna ya da Vale'in odasına ayakta girerse içeridekiler kapıya döner,
+muhafızın şüphesi 0,35'ten başlar. Çömelerek girerse kimse başını çevirmez.
 
 Takedown ile bayıltılan muhafız **Baygın** olur ve oyun sonuna kadar kalkmaz; ancak görülürse diğerlerini alarma geçirir.
 
@@ -455,7 +467,8 @@ Assets/_Project/
       Common/     NPCBrain, IState, VisionSensor, HearingSensor, SuspicionMeter,
                   AlertBroadcaster, NavAgentAnimator, StuckDetector, PatrolRoute
       Guard/      GuardPatrol, GuardSuspicious, GuardInvestigate, GuardChase,
-                  GuardAttack, GuardSearch, GuardStunned, GuardCommanded, GuardCombat
+                  GuardAttack, GuardSearch, GuardStunned, GuardCommanded, GuardCombat,
+                  GuardPost, GuardListen, LookAround, GuardSquad, GuardIdlePose
       Civilian/   CivilianRoutine, CivilianNotice, CivilianFlee, CivilianReport,
                   CivilianCower, CivilianCalm
     World/        Door, FuseBox, LightZone, Pickup, ObjectiveItem, BroadcastConsole, Checkpoint
@@ -490,7 +503,7 @@ Her rubrik kriterinin “Excellent” seviyesi oyunda somut bir özellikle karş
 
 | Kriter | Puan | AXIOM’da nasıl karşılanıyor | Videoda / demoda gösterilecek an |
 | --- | --- | --- | --- |
-| NPC and enemy AI | 25 | 2 NavMesh NPC türü (muhafız 8 durum, sivil 6 durum); görüş konisi + 3 noktalı LOS Raycast + duyma + telsizle ve ihbarla uyarma; `NavAgentAnimator`; `StuckDetector`; tüm değerler `GuardProfile` / `CivilianProfile` SO’larında | Kütüphane: rezonatör → araştırma, öğrenci → ihbar, kovalama → telsizle iki muhafız daha gelir, kaybedince arama. Gizmos ile görüş konisi açık |
+| NPC and enemy AI | 25 | 2 NavMesh NPC türü (muhafız 10 durum, sivil 6 durum); görüş konisi + 3 noktalı LOS Raycast + duyma + telsizle ve ihbarla uyarma; `NavAgentAnimator`; `StuckDetector`; tüm değerler `GuardProfile` / `CivilianProfile` SO’larında | Kütüphane: rezonatör → araştırma, öğrenci → ihbar, kovalama → telsizle iki muhafız daha gelir, kaybedince arama. Gizmos ile görüş konisi açık |
 | Player control and camera | 15 | CharacterController + Input System; yürüme, koşma, çömelme, zıplama, 45° eğim; Cinemachine 3 omuz kamerası ve çarpışma çözümü | Dar koridorda duvara sırtını verip kamerayı çevirmek; merdiven ve rampa |
 | Core loop and game state | 10 | `GameStateManager`; ana menü, duraklatma, game over, restart, checkpoint, zafer; net kazanma/kaybetme | Yakalanıp ölmek → game over → checkpoint’ten devam; final yayını → zafer ekranı |
 | Level and environment design | 10 | ProBuilder ile 5 ayrı bölge; üç renkli ışık dili; tek parça bake edilmiş NavMesh | Kamera turu: avludan kuleye; NavMesh görselleştirmesi açık bir kare |
@@ -542,7 +555,7 @@ Rubriğe göre küçük ama eksiksiz bir oyun, büyük ama yarım bir oyundan y�
 
 | Öncelik | Özellikler |
 | --- | --- |
-| **Olmazsa olmaz** (demo + teslim) | Oyuncu ve kamera, muhafız AI’ının 8 durumu ve tüm algı sistemleri, sivil AI, Akustik Rezonatör, takedown, 4 bölge (Amfi, Avlu, Kütüphane, Kule), menüler ve oyun durumu, HUD ve şüphe göstergesi, temel ses, build |
+| **Olmazsa olmaz** (demo + teslim) | Oyuncu ve kamera, muhafız AI’ının 10 durumu ve tüm algı sistemleri, sivil AI, Akustik Rezonatör, takedown, 4 bölge (Amfi, Avlu, Kütüphane, Kule), menüler ve oyun durumu, HUD ve şüphe göstergesi, temel ses, build |
 | **Olmalı** | Volta Tuzağı, Mesmer Lensi, Laboratuvar Kanadı ve sigorta kutusu, katmanlı müzik, AI ile üretilmiş karakter modelleri, prolog sahnesi |
 | **Olsa iyi olur** | Mekanik av köpeği, duman şişesi, zafer ekranı unvanları, epilog, sesli replikler |
 | **Bu projede yok** | Mekanik yürüteç boss’u, birden fazla seviye, kayıt dosyası sistemi (checkpoint yeterli), diyalog seçimleri |

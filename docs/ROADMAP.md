@@ -23,7 +23,7 @@ Bu belge **hangi işin hangi sırayla** yapılacağını söyler. Her oturum bur
 | Alan | Durum |
 | --- | --- |
 | Oyuncu ve kamera | Bitti: yürüme, koşma, çömelme, zıplama, Cinemachine omuz kamerası, çarpışma |
-| Muhafız AI | 8 durum (Devriye, Şüphelenme, Araştırma, Kovalama, Saldırı, Arama, Baygın, Sersemleme); görüş, duyma, telsiz, ceset bulma. Eksik: Emir altında (Mesmer) |
+| Muhafız AI | 10 durum (Devriye, Nöbet, Dinleme, Şüphelenme, Araştırma, Kovalama, Saldırı, Arama, Sersemleme, Emir altında) + Baygın; görüş, duyma, telsiz, ekip kuralı, odaya giriş tepkisi, ceset bulma |
 | Sivil AI | 6 durum (Rutin, Fark etme, Kaçış, İhbar, Siper alma, Sakinleşme); muhafızla aynı görüş/duyma; ihbar telsiz kanalından. Amfi'de 6, Kütüphane'de 4 sivil (2.2 bitti) |
 | Aletler | Akustik Rezonatör, Volta Tuzağı (yere kurulur, panelli kapıyı açar), takedown; alet seçimi 1–3 / tekerlek / D-pad ve HUD alet çarkı (2.4). Eksik: Mesmer Lensi |
 | Bölgeler | Beş bölge de gotik kitle kuruldu: Amfi, Avlu, Büyük Kütüphane, Laboratuvar Kanadı, Saat Kulesi (1.1–1.6 bitti) |

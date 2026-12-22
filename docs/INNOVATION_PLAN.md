@@ -4,7 +4,7 @@ Tarih: 22 Aralık 2026. Teslim: 28 Aralık 2026.
 Yeri: `REDESIGN_PLAN.md` R1–R5 bitti → **bu plan (I1–I12, P1–P4)** → R6 (dondurma, build, README, video) → teslim.
 
 Bu belge, istenen geliştirmelerin sırasını ve her birinin ayrıntısını tutar. Bulgular **kod okunarak** çıkarıldı;
-I1 ve I2 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
+I1, I2 ve I3 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
 
 ---
 
@@ -18,7 +18,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | --- | --- | --- | --- |
 | **I1** [Z] ✔ | Baştan sona ilk tam oynanış ve bulunan hataların düzeltilmesi | M | Core loop, Stability |
 | **I2** [Z] ✔ | Muhafız algısı: yeni görüş formülü, yakın çevre, ışık | M | NPC AI (25) |
-| **I3** [Z] | Muhafız davranışı: nöbet yerleri, anlamlı bakış, toplantı salonu, tepki | L | NPC AI (25) |
+| **I3** [Z] ✔ | Muhafız davranışı: nöbet yerleri, anlamlı bakış, toplantı salonu, tepki | L | NPC AI (25) |
 | **I4** [Z] | Görünen silahlar ve inandırıcı çatışma | L | Animation (8), NPC AI |
 | **I5** [Z] | Bayıltma ve aletler: Rezonatör, Volta, Mesmer | L | 3D physics (8), Animation |
 | **I6** [Z] | Sivil mantığı: ihbar, kaçış, panik, çevreye tepki | M | NPC AI (25) |
@@ -205,6 +205,28 @@ yönü geldiği yön olduğu için çoğu zaman duvara bakıyor. Toplantı subay
 **Dosyalar:** `PatrolRoute`, `GuardPatrolState`, `LookAround`, `GuardSetupTool`, `GuardSearchState`, yeni `RoomEntryAlert`.
 **Bitti sayılır:** 15 muhafız 3 dakika izlenir: hiçbiri 1,5 m'den yakın bir duvara 2 saniyeden uzun bakmaz, takılmaz.
 Toplantı konuşması sırasında subay yerinde kalır.
+
+**Sonuç (22 Aralık): bitti.** 15 muhafızın yeri, durakları ve bakış yönleri tek tabloda: `Editor/AI/GuardCast.cs`.
+
+| Test | Sonuç |
+| --- | --- |
+| 15 muhafızı 3 dk izleme (`Watch Guards for 3 Minutes`, 3 kat hızda) | 15 / 15: yakın duvara bakan ya da takılan yok, subay 0,0 m oynadı |
+| Ekip ve odaya giriş (`Check Guard Teamwork`) | 5 / 5 |
+| I2 davranış denetimi (`Check NPC Behaviour`) | 13 / 13 |
+| Tam tur, son hâliyle (oyun içinden başlatıldı) | zafer 338 sn, hata yok, **1 ölüm** (kütüphane, arşiv anahtarı) |
+
+Plandan farklar ve eklenenler:
+
+- Toplantı salonuna **ayakta** girince tepki var; çömelerek girince kimse dönmez. Şüphe 0,35'ten başlar. Kapıda duran oyuncuyu
+  subay ~2 sn sonra kovalar. Aynı alan Vale'in odasında da var.
+- Yeni **Dinleme** durumu: sese gitmeyen muhafız 4 sn o yöne bakar.
+- **Telsiz artık yürüme mesafesine bakar:** devriye 40 m'den, nöbetçi 15 m'den uzun yürüyecekse gelmez, o yöne bakar. Önceden gelen
+  muhafız da yeniden çağırdığı için yarım Akademi kütüphaneye toplanıyordu. I1'deki "servis yolu muhafızı" bulgusunun
+  olası nedeni de bu; ayrıca izlenmedi.
+- Kule nöbetçisi kapının **dışında** durur (içeride checkpoint var). Servis yolu nöbeti iki duraklıdır.
+
+Açık kalan: pilot, vinç nöbetçisine görünüp avlu muhafızlarını kütüphaneye taşıyor ve ilk denemede ölüyor; checkpoint'ten sonra
+aynı yeri hasarsız geçiyor (**I7** dengesi). Uyuyan muhafız merdiven dibinde yatarsa yolu daraltıyor (**I5**, Mesmer).
 
 ### I4 — Görünen silahlar ve çatışma
 

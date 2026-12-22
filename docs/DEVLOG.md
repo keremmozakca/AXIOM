@@ -659,3 +659,11 @@ Short dated log of what was done each session.
   the range. Lantern guards light the ground ahead of them (`LanternLight`), until they fall. Civilians use it too.
 - Checked in Play: the eight rows of the plan's table within 0.1 s (`Measure Vision Table`), 13 of 13 behaviour checks
   (`Check NPC Behaviour`), and one full autoplay run (248 s, no death, 110 damage). Civilian times were not measured.
+- I3, guard behaviour and posts. One table, `GuardCast`, holds every guard's stops, waits and look points; step 4 builds the
+  markers from it. Three duties: patrol, post (`GuardPostState`: calm looks, folded arms through `GuardIdlePose`) and escort (the
+  officer beside Prof. Hale). `LookAround` looks at the stop's "Look At" and turns away from walls (`VisionSensor.FreeDistance`).
+- Teamwork (`GuardSquad`): the nearest two guards answer a noise, the others only look (`GuardListenState`); two searchers take
+  different points; a radio call only moves guards within a 40 m walk, 15 m for a post. `RoomEntryAlert`: walking upright into
+  the meeting room or Prof. Vale's office turns everybody to the door, crouching does not.
+- Checked in Play: 15 of 15 guards in the three-minute watch, 5 of 5 teamwork checks, 13 of 13 behaviour checks, four full autoplay runs to victory. The pilot died in the Library in every one of them (once in the last, 338 s): it
+  passes the winch guard unhidden and brings the Courtyard guards along. Left for the balance work in I7.
