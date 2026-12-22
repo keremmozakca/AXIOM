@@ -238,44 +238,41 @@ def spire_central():
 
 
 def vault_ceiling():
-    """Groin vault over 4 x 4 m, springing at z = 0, crown 1.5 m. Faces point down (seen from below)."""
-    n, half, crown = 10, 2.0, 1.5
-    def height(x, y):
-        return crown * min(math.cos(math.pi * x / (2 * half)), math.cos(math.pi * y / (2 * half)))
-    # Four triangular panels (one per side). In the panel towards +X the height depends on x only, so strips across
-    # it follow the groin creases exactly (a square grid would leave a saw-tooth along the diagonals).
+    """Groin vault over 4 x 4 m: two crossing barrel vaults. Springs at z = 0 in the four corners; every side is an
+    open arch with its crown at 1.5 m, so bays in a row join into one continuous corridor vault (the corridor runs
+    along X; a transverse rib marks the +X edge). Closed above by a flat top, so the normals point down inside."""
+    n, half, crown, top = 16, 2.0, 1.5, 1.56
+    arc = lambda s_: crown * math.cos(math.pi * s_ / (2 * half))
     bm = bmesh.new()
     for k in range(4):
+        # The panel towards +X (|y| <= x): its height depends on y only, so strips along X are flat and the groin
+        # creases on the diagonals are exact.
         rot = Matrix.Rotation(math.radians(90 * k), 3, "Z")
-        rows = []
-        for i in range(n + 1):
-            t = half * i / n                                  # from the crown (0) to the wall (half)
-            z = crown * math.cos(math.pi * t / (2 * half))
-            rows.append([bm.verts.new(rot @ Vector((t, -t, z))), bm.verts.new(rot @ Vector((t, t, z)))])
+        vert = lambda x, y, z: bm.verts.new(rot @ Vector((x, y, z)))
         for i in range(n):
-            a0, a1 = rows[i]
-            b0, b1 = rows[i + 1]
-            if i == 0:
-                bm.faces.new((a0, b1, b0))
-            else:
-                bm.faces.new((a0, a1, b1, b0))
+            y0, y1 = -half + 2 * half * i / n, -half + 2 * half * (i + 1) / n
+            corners = [(abs(y0), y0), (half, y0), (half, y1), (abs(y1), y1)]
+            corners = [c for j, c in enumerate(corners) if c != corners[j - 1]]      # a triangle at the corners
+            bm.faces.new([vert(x, y, arc(y)) for x, y in corners])
+            bm.faces.new([vert(half, y0, arc(y0)), vert(half, y1, arc(y1)), vert(half, y1, top), vert(half, y0, top)])
+            bm.faces.new([vert(half, y0, top), vert(half, y1, top), vert(0, 0, top)])
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
-    shell = bm_object("vault_shell", bm, "Plaster")
-    for poly in shell.data.polygons:
-        if poly.normal.z > 0:
-            poly.flip()
-    parts = [shell]
-    for k in range(2):               # diagonal ribs, short boxes following the curve
-        for s in range(n):
-            t0, t1 = -half + 2 * half * s / n, -half + 2 * half * (s + 1) / n
-            p0 = Vector((t0, t0 if k == 0 else -t0, height(t0, t0) - 0.06))
-            p1 = Vector((t1, t1 if k == 0 else -t1, height(t1, t1) - 0.06))
-            mid, d = (p0 + p1) / 2, p1 - p0
-            rib = box(f"rib{k}_{s}", (0.14, d.length + 0.02, 0.14), (0, 0, 0))
-            rib.rotation_euler = d.to_track_quat("Y", "Z").to_euler()
-            rib.location = mid
-            parts.append(rib)
-    parts.append(cylinder("keystone", 0.22, 0.25, (0, 0, crown - 0.1), segments=8))
+    parts = [bm_object("vault_shell", bm, "Plaster")]
+
+    def rib(p0, p1, thick):
+        d = p1 - p0
+        piece = box("rib", (thick, d.length + 0.03, thick), (0, 0, 0))
+        piece.rotation_euler = d.to_track_quat("Y", "Z").to_euler()
+        piece.location = (p0 + p1) / 2
+        parts.append(piece)
+
+    m = 12
+    steps = [-half + 2 * half * i / m for i in range(m + 1)]
+    for t0, t1 in zip(steps, steps[1:]):
+        for side in (1, -1):                                                         # the two diagonals
+            rib(Vector((t0, side * t0, arc(t0) - 0.04)), Vector((t1, side * t1, arc(t1) - 0.04)), 0.14)
+        rib(Vector((half, t0, arc(t0) - 0.06)), Vector((half, t1, arc(t1) - 0.06)), 0.24)   # transverse arch
+    parts.append(cylinder("keystone", 0.24, 0.2, (0, 0, crown - 0.12), segments=8))
     obj = join("Vault_Ceiling_4x4", parts)
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
     return obj

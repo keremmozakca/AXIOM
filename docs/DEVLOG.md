@@ -579,4 +579,27 @@ Short dated log of what was done each session.
   and now sits on a buttress), level shots of the facade, tower, corridor and theatre. Frame time in the Courtyard
   (Play, 1080p High, two runs): CPU 6.2-7.2 ms, GPU 5.1-5.4 ms (budget 10 / 9 ms; it was 4.8 / ~4 ms before R2).
   The Editor showed 45-48 FPS average there, below the earlier ~60: to check in a Windows build (R6).
-
+- **R3 – interiors.** 34 prop files from `Tools/blender/build_interior_props.py` (32.6k triangles for the whole set) and
+  one shared 2048 px texture painted by `Tools/make_interior_atlas.py` (eight invented founders' portraits, the
+  Concordat banner, the HELIOS map, globe, papers, curfew decree, chalkboard, carpet).
+  - Placement: `RoomFurnitureBuilder` (dormitory, Lenz's office left in a hurry, Vale's office with the glowing radium
+    samples, meeting room with the 6 m table, ten chairs, map and banners) and `CorridorFurnitureBuilder`. `Furnish`
+    puts pieces on the floor or against the wall a ray hits: a box collider (cover, not walkable) plus the model.
+  - Lamps (`LampModels`): gas lamps on walls, chandeliers with a rod up to the ceiling, cast-iron street lamps on the
+    Service Walk, iron fire bowls in the theatre. They replace the glowing boxes there and in the older zones, except
+    the laboratory, the tower and a few single lamps. Fires in Lenz's office and the meeting room.
+  - The wardrobe has a model with AXIOM's cloak and mask hanging inside; `MaskMoment.hideWhenMasked` removes them when
+    Lucian puts them on (also on a checkpoint replay).
+  - Done besides the plan's list: Vale's radium cabinet (P17, optional). Not done: P15 violin case, P24 truck
+    (optional); a Hale office does not exist in the built layout.
+- Fixed from R2: the corridor vaults were wrong (faces pointing up, so the timber ceiling showed through, and a closed
+  dome per bay). They are real groin vaults now. The R2 commit had also missed `Tools/` (git tracks it with a capital
+  T): committed separately. Fixed from R1: the dormitory ceiling and the east corridor floor showed through the lecture
+  hall's walls; one corridor lamp hung in the mouth of the east corridor.
+- Checked: step 15 clean (182 NavMesh checks complete, 0 warnings), 43 level shots. In Play: wardrobe with the cloak ->
+  mask on -> wardrobe empty; objective 14 (Service Walk) and 15 (the tower's new door, open after 13), reached with
+  the debug menu; no errors or warnings in the Console.
+- Frame time: absolute numbers were useless this time (laptop on battery, 0.7 GB RAM free: 15 FPS cap and ~40 ms CPU in
+  every zone, the unchanged Library too). New debug tool Compare Interior Props Cost shows and hides the props in
+  turns in one session: east corridor CPU 40 ms with / 35 ms without, GPU 9.9 / 9.6 ms, 546 / 339 draw calls. So the
+  props add about 15 % CPU there. To measure again on mains power.

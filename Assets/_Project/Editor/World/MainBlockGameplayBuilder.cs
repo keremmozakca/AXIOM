@@ -81,6 +81,8 @@ namespace Axiom.EditorTools
             EditorAssetUtils.Wire(moment, ("costume", costume),
                 ("input", player.GetComponent<PlayerInputReader>()), ("closeUpCamera", cam), ("maskMark", mark),
                 ("music", Object.FindFirstObjectByType<MusicLayerController>(FindObjectsInactive.Include)));
+            Transform cloak = wardrobe.transform.Find("Body/" + CloakName);
+            if (cloak != null) EditorAssetUtils.Wire(moment, ("hideWhenMasked", cloak.gameObject));
         }
 
         private static void BuildMeetingTalk(Transform gameplay)
@@ -113,7 +115,9 @@ namespace Axiom.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // A tall wardrobe against the room's west wall, facing the door; AXIOM's cloak hangs inside (R3 model).
+        // A tall wardrobe against the room's west wall, facing the door; AXIOM's cloak and mask hang inside (hidden once worn, MaskMoment).
+        private const string CloakName = "HangingCloak";
+
         private static GameObject BuildWardrobe(Transform gameplay, ObjectiveManager manager, ObjectiveData mask)
         {
             Transform spot = EditorAssetUtils.FindOrCreateRoot("Level").transform.Find(MainBlockBuilder.RootName + "/Markers/WardrobeSpot");
@@ -122,7 +126,10 @@ namespace Axiom.EditorTools
             root.transform.SetPositionAndRotation(spot != null ? spot.position : new Vector3(4.9f, 0f, -3f),
                 spot != null ? spot.rotation : Quaternion.Euler(0f, 90f, 0f));
             // 1.1 m wide along the wall, 0.6 m deep; the focus point must stay outside the box (the interactor's line of sight).
-            KitPlacer.Box(root.transform, "Body", new Vector3(0f, 1f, 0f), new Vector3(1.1f, 2f, 0.6f), "Wood");
+            GameObject body = KitPlacer.Box(root.transform, "Body", new Vector3(0f, 1f, 0f), new Vector3(1.1f, 2f, 0.6f), "Wood");
+            if (PropKit.Place(body.transform, "PROP_Wardrobe", Vector3.down) != null) PropKit.Hide(body);
+            GameObject cloak = PropKit.Place(body.transform, "PROP_WardrobeCloak", Vector3.down);
+            if (cloak != null) cloak.name = CloakName;
             var focus = new GameObject("Focus").transform;
             focus.SetParent(root.transform, false);
             focus.localPosition = new Vector3(0f, 1.2f, 0.45f); // in front of the doors (+Z of the root faces the room)

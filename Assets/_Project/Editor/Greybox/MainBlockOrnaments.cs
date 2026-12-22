@@ -72,7 +72,7 @@ namespace Axiom.EditorTools
             for (float x = -30f; x <= 30f; x += 4f)
                 Module(group, "Vault_Ceiling_4x4", new Vector3(x, spring, 23.5f), 0f, new Vector3(1f, 1f, 1.5f), $"Vault_GC_{x:0}");
             for (float z = -10f; z <= 18f; z += 4f)
-                Module(group, "Vault_Ceiling_4x4", new Vector3(14.5f, spring, z), 0f, new Vector3(1.1f, 1f, 1f), $"Vault_EC_{z:0}");
+                Module(group, "Vault_Ceiling_4x4", new Vector3(14.5f, spring, z), 90f, new Vector3(1f, 1f, 1.1f), $"Vault_EC_{z:0}"); // the module's X runs along the corridor
         }
 
         // A plain corridor wall run with oak panelling (both faces), in place of a plaster wall run.

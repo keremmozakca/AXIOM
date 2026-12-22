@@ -3,7 +3,8 @@
 // flags, so collisions, cover and the NavMesh bake do not change; only its own mesh is hidden and the prop model is
 // added as a child (no collider), standing on the bottom of the box, turned by `yaw` and fitted to the box size.
 // When a prop file does not exist yet, the box simply stays visible.
-// Prop materials are this project's URP materials (Art/Materials/Props), mapped onto the FBX by name.
+// Prop materials are this project's URP materials (Art/Materials/Props), mapped onto the FBX by name (glowing, glass
+// and painted ones: InteriorPropMaterials).
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -147,6 +148,13 @@ namespace Axiom.EditorTools
                 var id = new AssetImporter.SourceAssetIdentifier(typeof(Material), pair.Key);
                 if (importer.GetExternalObjectMap().TryGetValue(id, out Object current) && current == material) continue;
                 importer.AddRemap(id, material);
+                changed = true;
+            }
+            foreach (var pair in InteriorPropMaterials.All())
+            {
+                var id = new AssetImporter.SourceAssetIdentifier(typeof(Material), pair.Key);
+                if (importer.GetExternalObjectMap().TryGetValue(id, out Object current) && current == pair.Value) continue;
+                importer.AddRemap(id, pair.Value);
                 changed = true;
             }
             if (changed) importer.SaveAndReimport();

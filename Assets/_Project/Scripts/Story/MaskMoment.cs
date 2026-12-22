@@ -1,5 +1,6 @@
 // MASK MOMENT — what the player sees and hears when Lucian becomes AXIOM at the wardrobe (REDESIGN_PLAN §8.1).
-// Listens to PlayerCostumeSwitch.Masked; nothing happens on a checkpoint replay (instant = true).
+// Listens to PlayerCostumeSwitch.Masked. The cloak in the wardrobe disappears every time; the rest is skipped on a
+// checkpoint replay (instant = true):
 //   1. Close-up: a CinemachineCamera in the dormitory (higher priority than the follow camera, looking at the
 //      player's head) is switched on for closeUpSeconds, with the player's input off. Cinemachine blends to it
 //      and back.
@@ -31,6 +32,8 @@ namespace Axiom.Story
         [SerializeField, Min(1f)] private float flare = 6f;
         [SerializeField] private MusicLayerController music;
         [SerializeField, Min(0f)] private float tenseSeconds = 20f;
+        [Tooltip("The cloak and mask hanging in the wardrobe: gone once Lucian wears them.")]
+        [SerializeField] private GameObject hideWhenMasked;
 
         private MaterialPropertyBlock block;
 
@@ -40,6 +43,7 @@ namespace Axiom.Story
 
         private void OnMasked(bool instant)
         {
+            if (hideWhenMasked != null) hideWhenMasked.SetActive(false);
             if (instant) return;
             if (music != null) music.Hold(AlertLevel.Tense, tenseSeconds);
             StopAllCoroutines();

@@ -1,4 +1,4 @@
-// Edit-mode tool. Menu: AXIOM/Art/Capture Level Shots.
+// Edit-mode tool. Menu: AXIOM/Art/Capture Level Shots (all) and ... (Main Block) for a quick look at one part.
 // Renders the open Academy scene from a few fixed viewpoints (the places a player will look at) into PNG files
 // in <project>/Screenshots/LevelShots, with the scene's lights and post-processing. Used to review the level art
 // without entering Play mode; the scene itself is not changed (the camera is temporary and never saved).
@@ -27,9 +27,14 @@ namespace Axiom.EditorTools
             ("07_Courtyard_MainFacade", new Vector3(8f, 2f, 48f), new Vector3(2f, 7f, 26.5f)),
             ("07b_Courtyard_ClockTower", new Vector3(14f, 2f, 30f), new Vector3(32f, 9f, 44f)),
             ("07c_GrandCorridor", new Vector3(28f, 1.7f, 23.5f), new Vector3(-30f, 1.7f, 23.5f)),
-            ("07d_EastCorridor", new Vector3(14.5f, 1.7f, 19f), new Vector3(14.5f, 1.5f, -12f)),
-            ("07e_Dormitory", new Vector3(11.5f, 1.7f, -1.5f), new Vector3(5f, 1f, -7f)),
+            ("07c2_GrandCorridor_SouthWall", new Vector3(-13f, 1.7f, 25.6f), new Vector3(-24f, 1.4f, 20.4f)),
+            ("07d_EastCorridor", new Vector3(13.4f, 1.7f, 16f), new Vector3(15f, 1.4f, -12f)),
+            ("07e_Dormitory", new Vector3(11.7f, 1.9f, -2.6f), new Vector3(5.5f, 0.8f, -6.5f)),
+            ("07e2_Dormitory_Wardrobe", new Vector3(9f, 1.7f, -5.2f), new Vector3(5.5f, 1f, -2f)),
             ("07f_MeetingRoom", new Vector3(17.8f, 2.2f, 2.5f), new Vector3(27f, 1f, -5f)),
+            ("07f2_MeetingRoom_Fire", new Vector3(22f, 1.8f, -9.5f), new Vector3(28.6f, 1.1f, 3.5f)),
+            ("07j_LenzOffice", new Vector3(17.5f, 1.8f, 14f), new Vector3(24.5f, 1f, 17f)),
+            ("07k_ValeOffice", new Vector3(17.5f, 1.8f, 6f), new Vector3(24.5f, 1f, 9f)),
             ("07g_Theatre_FromRim", new Vector3(-40f, 2.2f, 20f), new Vector3(-64f, -3f, 12f)),
             ("07h_Theatre_FromStage", new Vector3(-64f, -1.5f, 13f), new Vector3(-46f, -1f, 13f)),
             ("07i_ServiceWalk", new Vector3(20f, 1.7f, 124f), new Vector3(24f, 1.5f, 70f)),
@@ -71,7 +76,13 @@ namespace Axiom.EditorTools
         }
 
         [MenuItem("AXIOM/Art/Capture Level Shots")]
-        public static void Run()
+        public static void Run() => Capture(string.Empty);
+
+        // Only the main block, the theatre and the Courtyard's new parts (07...): a few seconds instead of the full set.
+        [MenuItem("AXIOM/Art/Capture Level Shots (Main Block)")]
+        public static void RunMainBlock() => Capture("07");
+
+        private static void Capture(string prefix)
         {
             Camera source = Camera.main;
             string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Screenshots", "LevelShots"));
@@ -86,6 +97,7 @@ namespace Axiom.EditorTools
             var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
             camera.targetTexture = target;
 
+            int saved = 0;
             try
             {
                 // A soft light next to the camera, only for character portraits, so costumes read in the dark.
@@ -96,6 +108,8 @@ namespace Axiom.EditorTools
                 fill.shadows = LightShadows.None;
                 foreach (var (name, eye, look) in Shots.Concat(CharacterShots()))
                 {
+                    if (!name.StartsWith(prefix)) continue;
+                    saved++;
                     go.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye));
                     fill.enabled = name.EndsWith("_Front") || name.EndsWith("_Back");
                     camera.Render();
@@ -113,7 +127,7 @@ namespace Axiom.EditorTools
                 Object.DestroyImmediate(target);
                 Object.DestroyImmediate(image);
             }
-            Debug.Log($"[AXIOM] {Shots.Length} level shots saved to {folder}");
+            Debug.Log($"[AXIOM] {saved} level shots saved to {folder}");
         }
     }
 }

@@ -68,7 +68,7 @@ namespace Axiom.EditorTools
         [MenuItem(Root + "Capacitor Console")]
         private static void CapacitorConsole() => Teleport(new Vector3(4f, 0.05f, 123.1f), 0f);
 
-        [MenuItem(Root + "Tower Door (inside)")]
+        [MenuItem(Root + "Tower Door (outside)")]
         private static void TowerDoor() => Teleport(TowerBuilder.Entrance + new Vector3(0f, 0.05f, -1.8f), 0f); // outside it
 
         [MenuItem(Root + "Tower Entrance")]
@@ -100,7 +100,7 @@ namespace Axiom.EditorTools
         [MenuItem(Root + "Lab Fuse Box", true)]
         [MenuItem(Root + "Lab Panel Door", true)]
         [MenuItem(Root + "Capacitor Console", true)]
-        [MenuItem(Root + "Tower Door (inside)", true)]
+        [MenuItem(Root + "Tower Door (outside)", true)]
         [MenuItem(Root + "Library Hall (Lenz's desk)", true)]
         [MenuItem(Root + "Library West Gallery", true)]
         [MenuItem(Root + "Archive Door (hall side)", true)]

@@ -37,6 +37,8 @@ namespace Axiom.EditorTools
             BuildEastWing(geo);
             MainBlockOrnaments.BuildFacade(geo);
             MainBlockOrnaments.BuildInteriors(geo, CorridorCeiling);
+            RoomFurnitureBuilder.Build(geo);     // R3: after the walls, most pieces find their wall with a ray
+            CorridorFurnitureBuilder.Build(geo);
         }
 
         // Three storeys on every side; the courtyard (north) side has the barred central gate on the ground floor.
@@ -87,7 +89,7 @@ namespace Axiom.EditorTools
         private static void BuildEastWing(Transform geo)
         {
             // East corridor and its walls: the Amphitheatre's wall on the west side for z 0..20.
-            Floor(geo, "Floor_EastCorridor", new Vector3(14.25f, -0.5f, 4.1f), new Vector3(4.5f, 1f, 32.7f), "Parquet");
+            Floor(geo, "Floor_EastCorridor", new Vector3(14.35f, -0.5f, 4.1f), new Vector3(4.3f, 1f, 32.7f), "Parquet"); // starts inside the lecture hall's wall
             for (int c = 0; c < 2; c++)
             {
                 Vector3 up = Vector3.up * (4f * c);
@@ -143,7 +145,7 @@ namespace Axiom.EditorTools
                 if (eastWall) WallRun(geo, $"{name}_E_{c}", new Vector3(max.x, 0f, min.z) + up, new Vector3(max.x, 0f, max.z) + up, All("Wall_4m_Plaster"));
                 if (southWall) WallRun(geo, $"{name}_S_{c}", new Vector3(min.x, 0f, min.z) + up, new Vector3(max.x, 0f, min.z) + up, All("Wall_4m_Plaster"));
             }
-            Box(geo, $"Ceiling_{name}", new Vector3(centre.x, RoomCeiling, centre.z), new Vector3(size.x + 0.5f, 0.3f, size.z + 0.5f), "Wood");
+            Box(geo, $"Ceiling_{name}", new Vector3(centre.x, RoomCeiling, centre.z), new Vector3(size.x + 0.3f, 0.3f, size.z + 0.3f), "Wood"); // ends inside the walls
         }
 
         private static void PlaceMarkers(Transform markers)

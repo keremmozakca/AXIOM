@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_PROP_Atlas
+    second: {fileID: 2100000, guid: 45f7c0c1ec35acd4ab214cdb70ec2a76, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_PROP_Black
     second: {fileID: 2100000, guid: 1b044f71d8653364c86f237ef2aac08f, type: 2}
   - first:
@@ -57,6 +62,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_PROP_ClearGlass
+    second: {fileID: 2100000, guid: e2f7c3b9e553a4242a59d402599c2b93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_PROP_ConcordatRed
     second: {fileID: 2100000, guid: 9d1d839b399ec5646be9c2ebcf2e990b, type: 2}
   - first:
@@ -74,6 +84,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_PROP_DarkWood
     second: {fileID: 2100000, guid: b5800a63efbc8a9448d95979372a4737, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PROP_Ember
+    second: {fileID: 2100000, guid: 621b711c424a96b49a3e06d7d39f6114, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PROP_Flame
+    second: {fileID: 2100000, guid: 65fdad474da780f44aaf885d6af5428a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -97,6 +117,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_PROP_LampGlass
+    second: {fileID: 2100000, guid: e8b28ca9295bf764fbaaf0abd0c45c57, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_PROP_Oak
     second: {fileID: 2100000, guid: 2e84a1f1f45781b45a09e9bdb177bf1b, type: 2}
   - first:
@@ -104,6 +129,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_PROP_Paper
     second: {fileID: 2100000, guid: ac9f895abc8fa5a4eb38fe82dc1e195b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PROP_Radium
+    second: {fileID: 2100000, guid: b910cde588564ba47b07f25e4a5b8172, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

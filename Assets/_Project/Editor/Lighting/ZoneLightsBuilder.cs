@@ -26,7 +26,7 @@ namespace Axiom.EditorTools
         public static void Build(Transform root)
         {
             warmGlow = LoadOrCreateGlow("M_Lamp_Warm", Gold, 6f);
-            redGlow = LoadOrCreateGlow("M_Lamp_Red", ConcordatRed, 5f);
+            redGlow = LoadOrCreateGlow("M_Lamp_Red", ConcordatRed, 1.8f);
             searchlightGlow = LoadOrCreateGlow("M_Lamp_Searchlight", SearchlightColor, 12f);
 
             BuildAmphitheatre(EditorAssetUtils.FindOrCreateChild(root, "Zone1_Amphitheatre_Lights"));
@@ -40,7 +40,9 @@ namespace Axiom.EditorTools
                 Transform old = root.Find(stale);
                 if (old != null) Object.DestroyImmediate(old.gameObject);
             }
-            Transform mainBlock = EditorAssetUtils.FindOrCreateChild(root, "Zone1b_MainBlock_Lights");
+            Transform mainBlock = root.Find("Zone1b_MainBlock_Lights");
+            if (mainBlock != null) Object.DestroyImmediate(mainBlock.gameObject); // nothing refers to these lamps: always fresh
+            mainBlock = EditorAssetUtils.FindOrCreateChild(root, "Zone1b_MainBlock_Lights");
             MainBlockLightsBuilder.Build(mainBlock, EditorAssetUtils.FindOrCreateChild(mainBlock, "LightZones"), warmGlow);
         }
 
@@ -48,13 +50,13 @@ namespace Axiom.EditorTools
         // blackboard (the lesson) and a gold lamp over the north door, the only exit. Moonlight still falls through the west windows.
         private static void BuildAmphitheatre(Transform group)
         {
-            Lamp(group, "HangingLamp_W", new Vector3(-6f, 5.2f, 8f), Candle, 30f, 14f, warmGlow, LightShadows.None);
-            Lamp(group, "HangingLamp_E", new Vector3(6f, 5.2f, 8f), Candle, 30f, 14f, warmGlow, LightShadows.None);
-            Lamp(group, "HangingLamp_Back", new Vector3(0f, 5.2f, 15f), Candle, 24f, 12f, warmGlow, LightShadows.None);
-            Lamp(group, "ExitLamp_N", new Vector3(0f, 3.4f, 19.6f), Gold, 15f, 8f, warmGlow, LightShadows.None);
+            LampModels.Chandelier(Lamp(group, "HangingLamp_W", new Vector3(-6f, 4.6f, 8f), Candle, 30f, 14f, warmGlow, LightShadows.None));
+            LampModels.Chandelier(Lamp(group, "HangingLamp_E", new Vector3(6f, 4.6f, 8f), Candle, 30f, 14f, warmGlow, LightShadows.None));
+            LampModels.Chandelier(Lamp(group, "HangingLamp_Back", new Vector3(0f, 4.6f, 15f), Candle, 24f, 12f, warmGlow, LightShadows.None));
+            LampModels.Wall(Lamp(group, "ExitLamp_N", new Vector3(0f, 3.4f, 19.6f), Gold, 15f, 8f, warmGlow, LightShadows.None), Vector3.forward);
             // Wall lamps either side of the blackboard light the faces of the tiers and desks (they face the stage).
-            Lamp(group, "StageLamp_W", new Vector3(-8f, 1.6f, 0.6f), Candle, 22f, 16f, warmGlow, LightShadows.None);
-            Lamp(group, "StageLamp_E", new Vector3(8f, 1.6f, 0.6f), Candle, 22f, 16f, warmGlow, LightShadows.None);
+            LampModels.Wall(Lamp(group, "StageLamp_W", new Vector3(-8f, 1.6f, 0.6f), Candle, 22f, 16f, warmGlow, LightShadows.None), Vector3.back);
+            LampModels.Wall(Lamp(group, "StageLamp_E", new Vector3(8f, 1.6f, 0.6f), Candle, 22f, 16f, warmGlow, LightShadows.None), Vector3.back);
 
             Light board = Spot(group, "BlackboardSpot", new Vector3(0f, 5.5f, 6f), new Vector3(0f, 0.5f, 0.1f),
                 Candle, 60f, 14f, 70f, LightShadows.None);
@@ -65,8 +67,8 @@ namespace Axiom.EditorTools
         {
             // Gold: the west gate you came through (checkpoint) and the Library gate you must reach.
             Lamp(group, "WestGateLamp", CourtyardBuilder.WestGate + new Vector3(0.8f, 3.6f, 2.6f), Gold, 20f, 10f, warmGlow, LightShadows.None);
-            Lamp(group, "GateLamp_W", new Vector3(-2.8f, 4f, 55.6f), Gold, 25f, 12f, warmGlow, LightShadows.None);
-            Lamp(group, "GateLamp_E", new Vector3(2.8f, 4f, 55.6f), Gold, 25f, 12f, warmGlow, LightShadows.None);
+            LampModels.Wall(Lamp(group, "GateLamp_W", new Vector3(-2.8f, 3.6f, 55.6f), Gold, 25f, 12f, warmGlow, LightShadows.None), Vector3.forward);
+            LampModels.Wall(Lamp(group, "GateLamp_E", new Vector3(2.8f, 3.6f, 55.6f), Gold, 25f, 12f, warmGlow, LightShadows.None), Vector3.forward);
 
             // Red: the Concordat's sandbag post in front of the gate.
             Lamp(group, "SandbagLamp_W", new Vector3(-5f, 1.15f, 51.5f), ConcordatRed, 8f, 6f, redGlow, LightShadows.None);
@@ -84,28 +86,15 @@ namespace Axiom.EditorTools
             Lamp(group, "EntranceLamp", new Vector3(0f, 4.5f, 60f), Candle, 14f, 9f, warmGlow, LightShadows.None);
             foreach (float z in new[] { 62f, 72f })
             foreach (float x in new[] { -7f, 7f })
-                BankerLamp(Lamp(group, $"DeskLamp_{x:0}_{z:0}", new Vector3(x, 1.05f, z), Candle, 5f, 4.5f, warmGlow, LightShadows.None));
-            BankerLamp(Lamp(group, "NoteLamp_LenzDesk", new Vector3(0f, 1.05f, 72f), Gold, 6f, 4.5f, warmGlow, LightShadows.None));
+                LampModels.Desk(Lamp(group, $"DeskLamp_{x:0}_{z:0}", new Vector3(x, 1.05f, z), Candle, 5f, 4.5f, warmGlow, LightShadows.None));
+            LampModels.Desk(Lamp(group, "NoteLamp_LenzDesk", new Vector3(0f, 1.05f, 72f), Gold, 6f, 4.5f, warmGlow, LightShadows.None));
             float gallery = LibraryBuilder.GalleryHeight;
             Lamp(group, "NoteLamp_GalleryW", new Vector3(-15.2f, gallery + 1.8f, 74.75f), Gold, 6f, 4.5f, warmGlow, LightShadows.None);
             Lamp(group, "NoteLamp_GalleryN", new Vector3(8f, gallery + 1.8f, 84f), Gold, 6f, 4.5f, warmGlow, LightShadows.None);
-            Lamp(group, "Chandelier_S", new Vector3(0f, 9f, 66f), Candle, 5f, 12f, warmGlow, LightShadows.None);
-            Lamp(group, "Chandelier_N", new Vector3(0f, 9f, 76f), Candle, 5f, 12f, warmGlow, LightShadows.None);
+            LampModels.Chandelier(Lamp(group, "Chandelier_S", new Vector3(0f, 9f, 66f), Candle, 5f, 12f, warmGlow, LightShadows.None));
+            LampModels.Chandelier(Lamp(group, "Chandelier_N", new Vector3(0f, 9f, 76f), Candle, 5f, 12f, warmGlow, LightShadows.None));
             Lamp(group, "ArchiveDoorLamp", new Vector3(-10f, 3.4f, 84.2f), ConcordatRed, 6f, 5f, redGlow, LightShadows.None);
-            Lamp(group, "LabDoorLamp", new Vector3(10f, 3.4f, 96.2f), Gold, 10f, 6f, warmGlow, LightShadows.None);
-        }
-
-        // GDD: green desk lamps. The banker's lamp model stands on the desk (0.25 m below the light); the glowing bulb
-        // shrinks to sit under its green shade.
-        private static void BankerLamp(Light lamp)
-        {
-            if (!PropKit.Exists("PROP_BankerLamp")) return;
-            Transform old = lamp.transform.Find("PROP_BankerLamp");
-            if (old != null) Object.DestroyImmediate(old.gameObject);
-            PropKit.Place(lamp.transform, "PROP_BankerLamp", new Vector3(0f, -0.25f, 0f));
-            Transform bulb = lamp.transform.Find("Bulb");
-            bulb.localScale = new Vector3(0.07f, 0.05f, 0.07f);
-            bulb.localPosition = new Vector3(0f, 0.095f, 0.03f); // at the model's bulb, under the shade
+            LampModels.Wall(Lamp(group, "LabDoorLamp", new Vector3(10f, 3.4f, 96.2f), Gold, 10f, 6f, warmGlow, LightShadows.None), Vector3.forward);
         }
 
         // Pivot on the searchlight housing (marker "SearchlightMount", facing 135° into the yard). The pivot
