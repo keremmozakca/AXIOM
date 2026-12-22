@@ -35,7 +35,7 @@ namespace Axiom.VFX
 
         private void OnTargetChanged(ICommandable target, MesmerOrder order)
         {
-            targetReady = target != null && !target.WasCommanded;
+            targetReady = lens.IsReady;
             glyph.SetActive(targetReady || flare.enabled);
         }
 

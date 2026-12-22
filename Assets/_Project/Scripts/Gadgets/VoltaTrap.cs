@@ -1,7 +1,7 @@
 // VOLTA TRAP — GDD: "placed on the floor, it stuns the guard who steps into it". One of the pre-placed, disabled
 // traps in Pools/VoltaPool. Place() puts it down; it arms after armDelay (the blue coil light flickers while armed).
 // A guard (IStunnable, on the NPC layers) inside the trigger (GadgetData Effect Radius, 1.5 m) is stunned for
-// Effect Duration (5 s); the trap discharges with a flash and a crack (a short Machinery noise, so guards nearby
+// Effect Duration (7 s: time to reach him from 6 m away and take him down); the trap discharges with a flash and a crack (a short Machinery noise, so guards nearby
 // hear it) and goes back to the pool. Trigger messages need a Rigidbody on one side: the trap has a kinematic one.
 // The discharge draws a crackling arc to the guard (VoltaArc) and sends a camera impulse that fades with distance.
 using System.Collections;

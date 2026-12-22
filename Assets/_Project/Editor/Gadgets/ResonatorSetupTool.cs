@@ -1,10 +1,10 @@
 // Edit-mode tool. Menu: AXIOM/Setup/7. Add Acoustic Resonator (Academy).
 //   1. GadgetData asset, materials and the AcousticResonator prefab.
 //   2. "Pools/ResonatorPool": disabled prefab instances waiting to be thrown (no runtime Instantiate).
-//   3. Player: GadgetBelt, ResonatorThrower, ThrowPoint, the throw arc (LineRenderer) and the Aim/UseGadget inputs.
-//   4. "Pickups": one resonator charge on each PickupSpot_Resonator marker in the Courtyard.
-//   5. HUD: the gadget panel (bottom right), if missing.
-// Saves Academy.unity. Safe to run again.
+//   3. Player: GadgetBelt, ResonatorThrower, ThrowPoint, the Aim/UseGadget inputs, the throw arc (LineRenderer)
+//      and the ring on the floor that shows who will hear it.
+//   4. HUD: the gadget panel (bottom right).
+// The spare resonators in the level are step 28. Saves Academy.unity. Safe to run again (step 15 does).
 using Axiom.Core.Events;
 using Axiom.Gadgets;
 using Axiom.Player;
@@ -44,19 +44,15 @@ namespace Axiom.EditorTools
             }
 
             var data = EditorAssetUtils.LoadOrCreate<GadgetData>(DataPath);
-            Material brass = EditorAssetUtils.LoadOrCreateLitMaterial(ResonatorPrefabBuilder.MaterialPath, UiKit.Brass);
-            brass.SetFloat("_Metallic", 0.8f);
-            brass.SetFloat("_Smoothness", 0.6f);
-            GameObject prefab = ResonatorPrefabBuilder.Build(data, noiseChannel, brass);
+            GameObject prefab = ResonatorPrefabBuilder.Build(data, noiseChannel);
 
             AcousticResonator[] pool = BuildPool(prefab);
             GadgetBelt belt = SetUpPlayer(player, input, data, pool);
-            BuildPickups(data, brass);
             BuildHudPanel(belt, data);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[AXIOM] Acoustic Resonator added: pool, player thrower, pickups and HUD panel.");
+            Debug.Log("[AXIOM] Acoustic Resonator added: pool, player thrower, hearing ring and HUD panel.");
         }
 
         private static AcousticResonator[] BuildPool(GameObject prefab)
@@ -95,7 +91,8 @@ namespace Axiom.EditorTools
             var thrower = EditorAssetUtils.GetOrAdd<ResonatorThrower>(player);
             EditorAssetUtils.Wire(thrower, ("data", data), ("belt", belt), ("input", input),
                 ("aimCamera", EditorAssetUtils.FindOrCreateRoot("Main Camera").transform), ("throwPoint", throwPoint),
-                ("trajectory", trajectory), ("playerCollider", player.GetComponent<CharacterController>()));
+                ("trajectory", trajectory), ("hearingRing", GadgetPreviewBuilder.Ring(player.transform, "HearingRing", UiKit.Gold, 0.09f)),
+                ("playerCollider", player.GetComponent<CharacterController>()));
             var throwerSo = new SerializedObject(thrower);
             SerializedProperty poolProperty = throwerSo.FindProperty("pool");
             poolProperty.arraySize = pool.Length;
@@ -143,34 +140,6 @@ namespace Axiom.EditorTools
             EditorAssetUtils.SetInt(trajectory, "collisionMask",
                 ~LayerMask.GetMask("Player", "Throwable", "Ignore Raycast", "UI"));
             return trajectory;
-        }
-
-        private static void BuildPickups(GadgetData data, Material material)
-        {
-            Transform markers = EditorAssetUtils.FindOrCreateRoot("Level").transform.Find("Zone2_Courtyard/Markers");
-            Transform root = EditorAssetUtils.FindOrCreateRoot("Pickups").transform;
-            for (int i = 0; i < 2; i++)
-            {
-                Transform spot = markers.Find($"PickupSpot_Resonator_{i}");
-                string name = $"Pickup_Resonator_{i}";
-                Transform old = root.Find(name);
-                if (old != null) Object.DestroyImmediate(old.gameObject);
-
-                var pickupGo = new GameObject(name) { layer = LayerMask.NameToLayer("Interactable") };
-                pickupGo.transform.SetParent(root, false);
-                pickupGo.transform.position = spot.position;
-                var model = new GameObject("Model") { layer = pickupGo.layer };
-                model.transform.SetParent(pickupGo.transform, false);
-                model.transform.localPosition = new Vector3(0f, 0.5f, 0f);
-                ResonatorPrefabBuilder.BuildModel(model.transform, material);
-
-                var trigger = pickupGo.AddComponent<SphereCollider>();
-                trigger.isTrigger = true;
-                trigger.radius = 0.8f;
-                trigger.center = new Vector3(0f, 0.6f, 0f);
-                var pickup = pickupGo.AddComponent<Pickup>();
-                EditorAssetUtils.Wire(pickup, ("gadget", data));
-            }
         }
 
         private static void BuildHudPanel(GadgetBelt belt, GadgetData data)

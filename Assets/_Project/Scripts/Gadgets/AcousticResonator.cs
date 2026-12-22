@@ -6,6 +6,7 @@
 using System.Collections;
 using Axiom.Core.Events;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Axiom.Gadgets
 {
@@ -22,6 +23,8 @@ namespace Axiom.Gadgets
         [SerializeField] private AudioSource ringSound;
 
         public bool IsAvailable => !gameObject.activeSelf;
+
+        private const float FloorReach = 4f; // m; higher than any crate or bookcase
 
         private bool hasRung;
 
@@ -43,10 +46,14 @@ namespace Axiom.Gadgets
         {
             if (hasRung) return;
             hasRung = true;
-            Vector3 point = collision.GetContact(0).point;
+            Vector3 point = WalkableFloor(collision.GetContact(0).point);
             noiseChannel.Raise(new NoiseEvent(point, data.effectRadius, NoiseType.Resonator, gameObject));
             StartCoroutine(Ring());
         }
+
+        // On top of a crate or against a wall the sound counts from the floor next to it: that is where a guard can go to look.
+        private static Vector3 WalkableFloor(Vector3 point) =>
+            NavMesh.SamplePosition(point, out NavMeshHit hit, FloorReach, NavMesh.AllAreas) ? hit.position : point;
 
         private IEnumerator Ring()
         {

@@ -1,6 +1,6 @@
 // HUD Mesmer prompt (above the interact prompt): what pressing Q would do to the guard in eye contact,
-// "[Q]   MESMER: OPEN THE DOOR" / "SEARCH THERE" / "FORGET AND SLEEP"; "ALREADY COMMANDED" on a guard who obeyed
-// once, "LENS EMPTY" without charges. Hidden when there is no target. Updates only on MesmerLens.TargetChanged
+// "[Q]   MESMER: OPEN THE DOOR" / "SEARCH THERE" / "FORGET AND SLEEP" / "FORGET"; or the reason why it does nothing now
+// ("ALREADY USED ON THIS PERSON", "TOO LATE, ALREADY ALARMED", "NO EYE CONTACT", "LENS EMPTY"). Hidden when there is no target. Updates only on MesmerLens.TargetChanged
 // and the belt's ChargesChanged (nothing is polled).
 using Axiom.Core;
 using Axiom.Gadgets;
@@ -44,11 +44,10 @@ namespace Axiom.UI
             ICommandable target = lens.Target;
             group.alpha = target != null ? 1f : 0f;
             if (target == null) return;
-            bool used = target.WasCommanded;
             bool empty = belt.GetCharges(lensData) <= 0;
-            label.color = used || empty ? usedColour : readyColour;
-            label.text = used ? "MESMER: ALREADY COMMANDED"
-                : empty ? "MESMER: LENS EMPTY"
+            label.color = !lens.IsReady || empty ? usedColour : readyColour;
+            label.text = empty ? "MESMER: LENS EMPTY"
+                : !lens.IsReady ? $"MESMER: {ReasonText(lens.Block)}"
                 : $"[Q]   MESMER: {OrderText(lens.PendingOrder)}";
         }
 
@@ -56,7 +55,15 @@ namespace Axiom.UI
         {
             MesmerOrder.OpenDoor => "OPEN THE DOOR",
             MesmerOrder.SearchThere => "SEARCH THERE",
+            MesmerOrder.Forget => "FORGET",
             _ => "FORGET AND SLEEP",
+        };
+
+        private static string ReasonText(MesmerBlock block) => block switch
+        {
+            MesmerBlock.AlreadyCommanded => "ALREADY USED ON THIS PERSON",
+            MesmerBlock.Alarmed => "TOO LATE, ALREADY ALARMED",
+            _ => "NO EYE CONTACT",
         };
     }
 }

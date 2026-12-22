@@ -49,6 +49,8 @@ namespace Axiom.AI.Civilian
         public Quaternion PostRotation { get; private set; }
         public Vector3 ThreatPoint { get; private set; }   // what scared it (AXIOM, a gunshot, a body)
         public bool ThreatIsPlayer { get; private set; }
+        public bool IsScared => current != null && current != routine && current != calm;
+        public bool IsCowering => current == cower;
         public float DistanceToPlayer => Vector3.Distance(transform.position, target.Position);
 
         private CivilianRoutineState routine;
@@ -60,6 +62,7 @@ namespace Axiom.AI.Civilian
         private IState current;
         private bool threatNoticed;
         private float nextBodyCheck;
+        private float blindUntil; // under the Mesmer order "Forget": does not notice AXIOM until then
         private readonly HashSet<GuardTakedownTarget> seenBodies = new HashSet<GuardTakedownTarget>();
 
         private void Awake()
@@ -139,8 +142,9 @@ namespace Axiom.AI.Civilian
         private void Sense(float deltaTime)
         {
             vision.Sense();
-            suspicion.Tick(vision.Visibility, deltaTime);
-            if (vision.CanSeeTarget && (suspicion.Value >= profile.chaseThreshold || ThreatIsPlayer && current != routine))
+            bool blind = Time.time < blindUntil;
+            suspicion.Tick(blind ? 0f : vision.Visibility, deltaTime);
+            if (!blind && vision.CanSeeTarget && (suspicion.Value >= profile.chaseThreshold || ThreatIsPlayer && current != routine))
                 SetThreat(target.Position, true); // scared of AXIOM, or keeps track of him while scared
             if (Time.time >= nextBodyCheck) LookForBodies();
         }
@@ -167,7 +171,17 @@ namespace Axiom.AI.Civilian
         // The masked AXIOM walked into the room (RoomEntryAlert): no need to look twice.
         public void Notice(Vector3 point)
         {
-            if (current == routine || current == calm) SetThreat(point, true);
+            if (!IsScared && Time.time >= blindUntil) SetThreat(point, true);
+        }
+
+        // The Mesmer order "Forget" (CivilianCommandReceiver): back to work as if nothing had happened.
+        public void Forget(float seconds)
+        {
+            blindUntil = Time.time + seconds;
+            suspicion.Clear();
+            threatNoticed = false;
+            ThreatIsPlayer = false;
+            ChangeState(routine);
         }
 
         private void SetThreat(Vector3 point, bool isPlayer)

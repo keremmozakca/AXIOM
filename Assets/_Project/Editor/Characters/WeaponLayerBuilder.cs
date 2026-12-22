@@ -37,7 +37,7 @@ namespace Axiom.EditorTools
             Change(hanging, lowered, AnimatorConditionMode.Equals, 1);
             Change(lowered, hanging, AnimatorConditionMode.NotEqual, 1);
 
-            AnimatorStateMachine machine = AddLayer(controller, "Weapon", Mask("AM_UpperBody", UpperBody));
+            AnimatorStateMachine machine = AddLayer(controller, "Weapon", UpperBodyMask());
             AnimatorState empty = machine.AddState("Empty");
             machine.defaultState = empty;
             AnimatorState aim = Aim(controller, machine), ready = Clip(machine, "BatonReady", "Sword_Idle");
@@ -56,6 +56,8 @@ namespace Axiom.EditorTools
             Return(swing, ready, 0.62f, 0.25f);
             return true;
         }
+
+        internal static AvatarMask UpperBodyMask() => Mask("AM_UpperBody", UpperBody);
 
         internal static AnimatorStateMachine AddLayer(AnimatorController controller, string name, AvatarMask mask)
         {
@@ -82,7 +84,7 @@ namespace Axiom.EditorTools
             return state;
         }
 
-        private static AnimatorState Clip(AnimatorStateMachine machine, string name, string clipName)
+        internal static AnimatorState Clip(AnimatorStateMachine machine, string name, string clipName)
         {
             AnimationClip clip = CharacterAnimationImport.LoadClip(clipName);
             if (clip == null) return null;
@@ -99,7 +101,7 @@ namespace Axiom.EditorTools
             change.AddCondition(mode, weapon, "Weapon");
         }
 
-        private static void Return(AnimatorState from, AnimatorState to, float exitTime, float duration)
+        internal static void Return(AnimatorState from, AnimatorState to, float exitTime, float duration)
         {
             AnimatorStateTransition back = from.AddTransition(to);
             back.hasExitTime = true;

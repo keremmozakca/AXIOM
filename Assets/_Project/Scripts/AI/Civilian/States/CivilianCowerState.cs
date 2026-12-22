@@ -1,5 +1,5 @@
 // COWER — AXIOM is too close to run: the civilian crouches and covers its head (Animator "Crouch").
-// (ROADMAP 3.6: the Mesmer Lens' "Forget" order will work here.)
+// The Mesmer Lens' "Forget" order works here (CivilianCommandReceiver): back to Routine.
 // Leaves when: AXIOM is further than cowerReleaseDistance → Flee.
 namespace Axiom.AI.Civilian
 {

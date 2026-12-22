@@ -1188,6 +1188,7 @@ GameObject:
   - component: {fileID: 1280345191000245216}
   - component: {fileID: 8100831669515640636}
   - component: {fileID: 747445957896968331}
+  - component: {fileID: 4670246069803257834}
   - component: {fileID: 6268783013114960435}
   - component: {fileID: 3433926173935665302}
   m_Layer: 9
@@ -1359,6 +1360,23 @@ MonoBehaviour:
   safePoints: []
   guards: []
   logTransitions: 0
+--- !u!114 &4670246069803257834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6948137606665780187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d38398ec48c74c448250e2b54bfcf5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Civilian.CivilianCommandReceiver
+  brain: {fileID: 747445957896968331}
+  vision: {fileID: 4314612197087086493}
+  suspicion: {fileID: 5640673625458479937}
+  minimumSuspicion: 0.2
+  eyeHeight: 1.5
 --- !u!114 &6268783013114960435
 MonoBehaviour:
   m_ObjectHideFlags: 0

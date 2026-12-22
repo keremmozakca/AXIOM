@@ -67,6 +67,8 @@ namespace Axiom.EditorTools
                 EditorAssetUtils.Wire(brain, ("profile", profile), ("agent", agent), ("vision", vision), ("hearing", hearing),
                     ("suspicion", suspicion), ("radio", radio), ("stuckDetector", stuck), ("animator", animator));
 
+                EditorAssetUtils.Wire(root.AddComponent<CivilianCommandReceiver>(), ("brain", brain), ("vision", vision), ("suspicion", suspicion));
+
                 if (animator != null)
                 {
                     EditorAssetUtils.Wire(root.AddComponent<NavAgentAnimator>(), ("agent", agent), ("animator", animator));

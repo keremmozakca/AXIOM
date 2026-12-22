@@ -166,7 +166,7 @@ namespace Axiom.EditorTools
                 var origin = new GameObject("ArcOrigin").transform;
                 origin.SetParent(trap.transform, false);
                 origin.SetParent(arcGo.transform, true);
-                origin.localPosition = new Vector3(0f, 0.34f, 0f); // the glowing top of the coil
+                origin.localPosition = new Vector3(0f, 0.27f, 0f); // the brass knob on the glass bell
 
                 var line = arcGo.AddComponent<LineRenderer>();
                 line.sharedMaterial = VfxAssets.Beam;

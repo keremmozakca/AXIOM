@@ -1,7 +1,8 @@
 // Draws the throw arc with a LineRenderer while the player aims.
 // It steps the same physics formula the Rigidbody will follow (position + velocity·t + ½·gravity·t²) and
 // casts a short ray between every two points, so the line stops where the throw would first hit something.
-// A small marker shows the landing spot.
+// A small marker shows the landing spot. Show also reports the floor below that spot (a throw against a wall drops down),
+// for the ring that shows who will hear it.
 using UnityEngine;
 
 namespace Axiom.Gadgets
@@ -24,11 +25,13 @@ namespace Axiom.Gadgets
             Hide();
         }
 
-        public void Show(Vector3 origin, Vector3 velocity)
+        // False = the arc ends in the air: no landing point in reach.
+        public bool Show(Vector3 origin, Vector3 velocity, out Vector3 floor)
         {
             int count = 1;
             points[0] = origin;
             bool landed = false;
+            floor = default;
 
             for (int i = 1; i < maxPoints; i++)
             {
@@ -41,6 +44,7 @@ namespace Axiom.Gadgets
                     landingMarker.SetPositionAndRotation(hit.point + hit.normal * 0.02f,
                         Quaternion.FromToRotation(Vector3.up, hit.normal));
                     landed = true;
+                    floor = FloorBelow(hit);
                     break;
                 }
                 points[count++] = next;
@@ -50,7 +54,13 @@ namespace Axiom.Gadgets
             line.SetPositions(points);
             line.enabled = true;
             landingMarker.gameObject.SetActive(landed);
+            return landed;
         }
+
+        private Vector3 FloorBelow(RaycastHit hit) =>
+            Physics.Raycast(hit.point + hit.normal * 0.1f, Vector3.down, out RaycastHit ground, 20f, collisionMask, QueryTriggerInteraction.Ignore)
+                ? ground.point
+                : hit.point;
 
         public void Hide()
         {

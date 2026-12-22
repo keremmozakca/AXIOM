@@ -1,5 +1,5 @@
 // MESMER TARGET RING — GDD HUD: "a gold ∴ around the valid target; grey and crossed out on an NPC that was already
-// commanded". A pre-placed flat ring (two child renderers: gold and grey) that MesmerLens.TargetChanged moves
+// commanded" (or cannot be commanded now). A pre-placed flat ring (two child renderers: gold and grey) that MesmerLens.TargetChanged moves
 // under the current target. It follows the target's feet in LateUpdate (the guard walks) and turns slowly.
 using Axiom.Core;
 using Axiom.Gadgets;
@@ -28,9 +28,8 @@ namespace Axiom.VFX
         private void OnTargetChanged(ICommandable newTarget, MesmerOrder order)
         {
             target = newTarget?.Body;
-            bool used = newTarget != null && newTarget.WasCommanded;
-            goldRing.SetActive(newTarget != null && !used);
-            usedRing.SetActive(used);
+            goldRing.SetActive(lens.IsReady);
+            usedRing.SetActive(newTarget != null && !lens.IsReady);
         }
 
         private void LateUpdate()

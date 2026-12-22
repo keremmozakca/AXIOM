@@ -43,14 +43,7 @@ namespace Axiom.EditorTools
             Belt belt = Equip(model);
             Transform root = model.transform;
             Transform hand = Bone(root, "hand_r");
-            Vector3 wrist = hand.position;
-            Vector3 along = Bone(root, "middle_01_r").position - wrist;
-            float scale = along.magnitude / ReferencePalm;
-            along.Normalize();
-            Vector3 up = Vector3.ProjectOnPlane(Bone(root, "index_01_r").position - Bone(root, "pinky_01_r").position, along).normalized;
-            Vector3 thumb = Bone(root, "thumb_02_r").position - wrist;
-            Vector3 palm = Vector3.ProjectOnPlane(Vector3.ProjectOnPlane(thumb, along), up).normalized;
-            Vector3 grip = wrist + (along * 0.1f + palm * 0.036f) * scale;
+            Vector3 grip = Grip(root, out Vector3 along, out Vector3 up, out Vector3 palm);
 
             Transform pistol = Holder(hand, "Revolver_InHand", grip, Quaternion.LookRotation(along * 0.974f - up * 0.226f, along * 0.227f + up * 0.973f));
             PropKit.Place(pistol, "PROP_Revolver", Vector3.zero);
@@ -71,6 +64,29 @@ namespace Axiom.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorAssetUtils.Wire(brain, ("weapon", weapon));
             return weapon;
+        }
+
+        // Something upright in the closed right hand (the player's resonator): its Y comes out above the thumb.
+        public static Transform InRightHand(Animator model, string name, float aboveGrip)
+        {
+            Vector3 grip = Grip(model.transform, out Vector3 along, out Vector3 up, out Vector3 palm);
+            Transform hand = Bone(model.transform, "hand_r");
+            Transform old = hand.Find(name);
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            return Holder(hand, name, grip + up * aboveGrip, Quaternion.LookRotation(Vector3.Cross(up, palm), up));
+        }
+
+        // The middle of the closed right hand. along: wrist to fingers, up: little finger to index, palm: where the palm looks.
+        private static Vector3 Grip(Transform root, out Vector3 along, out Vector3 up, out Vector3 palm)
+        {
+            Vector3 wrist = Bone(root, "hand_r").position;
+            along = Bone(root, "middle_01_r").position - wrist;
+            float scale = along.magnitude / ReferencePalm;
+            along.Normalize();
+            up = Vector3.ProjectOnPlane(Bone(root, "index_01_r").position - Bone(root, "pinky_01_r").position, along).normalized;
+            Vector3 thumb = Bone(root, "thumb_02_r").position - wrist;
+            palm = Vector3.ProjectOnPlane(Vector3.ProjectOnPlane(thumb, along), up).normalized;
+            return wrist + (along * 0.1f + palm * 0.036f) * scale;
         }
 
         // A holder on the belt, on the outside of the clothes. angle: 0 = in front of him, 90 = his right side.

@@ -24,14 +24,20 @@ namespace Axiom.AI.Guard
 
         public Transform Body => transform;
         public Vector3 EyePosition => transform.position + Vector3.up * eyeHeight;
-        public bool WasCommanded { get; private set; }
         public MesmerOrder PreferredOrder => doorOrder != null && doorOrder.IsAvailable ? MesmerOrder.OpenDoor : MesmerOrder.ForgetAndSleep;
 
-        public bool IsEligible => !WasCommanded && !brain.IsUnconscious && !brain.IsStunned && !brain.IsCommanded &&
-                                  !brain.IsInCombat && vision.CanSeeTarget &&
-                                  brain.Suspicion.Value < brain.Profile.chaseThreshold;
+        public MesmerBlock Block
+        {
+            get
+            {
+                if (brain.IsUnconscious || brain.IsStunned || brain.IsSeized || brain.IsAsleep) return MesmerBlock.Unavailable;
+                if (wasCommanded) return MesmerBlock.AlreadyCommanded;
+                if (brain.IsInCombat || brain.Suspicion.Value >= brain.Profile.chaseThreshold) return MesmerBlock.Alarmed;
+                return vision.CanSeeTarget ? MesmerBlock.None : MesmerBlock.NoEyeContact;
+            }
+        }
 
-        private bool sleeping;
+        private bool wasCommanded, sleeping;
 
         private void OnEnable()
         {
@@ -47,9 +53,9 @@ namespace Axiom.AI.Guard
 
         public bool TryCommand(MesmerOrder order, Vector3 point, float seconds)
         {
-            if (!IsEligible) return false;
+            if (Block != MesmerBlock.None || order == MesmerOrder.Forget) return false; // Forget is for civilians
             if (order == MesmerOrder.OpenDoor && (doorOrder == null || !doorOrder.IsAvailable)) return false;
-            WasCommanded = true;
+            wasCommanded = true;
             sleeping = order == MesmerOrder.ForgetAndSleep;
             if (order == MesmerOrder.OpenDoor) point = doorOrder.StandPoint;
             brain.Command(order, point, seconds, order == MesmerOrder.OpenDoor ? doorOrder.Execute : null);

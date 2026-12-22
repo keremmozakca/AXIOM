@@ -1,7 +1,7 @@
 // Builds the Acoustic Resonator prefab (Prefabs/Gadgets/AcousticResonator.prefab) in edit mode:
-// a small brass tuning-fork placeholder on the Throwable layer, a Rigidbody with continuous collision
+// the brass tuning fork on the Throwable layer, a Rigidbody with continuous collision
 // (so a fast throw does not pass through thin walls), a sphere collider and a gold light that glows while it rings.
-// BuildModel is shared with the pickups, so the pickup looks like the gadget it gives.
+// BuildModel is shared with the pickups, and the one in the player's hand, so they all look the same.
 using Axiom.Core.Events;
 using Axiom.Gadgets;
 using UnityEditor;
@@ -12,15 +12,14 @@ namespace Axiom.EditorTools
     public static class ResonatorPrefabBuilder
     {
         public const string PrefabPath = "Assets/_Project/Prefabs/Gadgets/AcousticResonator.prefab";
-        public const string MaterialPath = "Assets/_Project/Art/Materials/M_Placeholder_Resonator.mat";
 
-        public static GameObject Build(GadgetData data, NoiseEventChannel noiseChannel, Material material)
+        public static GameObject Build(GadgetData data, NoiseEventChannel noiseChannel)
         {
             int layer = LayerMask.NameToLayer("Throwable");
             var root = new GameObject("AcousticResonator") { layer = layer };
             try
             {
-                BuildModel(root.transform, material);
+                BuildModel(root.transform);
 
                 var body = root.AddComponent<Rigidbody>();
                 body.mass = 0.4f;
@@ -53,24 +52,7 @@ namespace Axiom.EditorTools
             }
         }
 
-        // Placeholder until the Meshy model: a brass disc with two prongs, about 20 cm tall. No colliders.
-        public static void BuildModel(Transform parent, Material material)
-        {
-            Part(parent, PrimitiveType.Cylinder, "Base", new Vector3(0f, -0.04f, 0f), new Vector3(0.12f, 0.025f, 0.12f), material);
-            Part(parent, PrimitiveType.Cube, "ProngL", new Vector3(-0.035f, 0.04f, 0f), new Vector3(0.025f, 0.14f, 0.025f), material);
-            Part(parent, PrimitiveType.Cube, "ProngR", new Vector3(0.035f, 0.04f, 0f), new Vector3(0.025f, 0.14f, 0.025f), material);
-        }
-
-        private static void Part(Transform parent, PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material)
-        {
-            GameObject part = GameObject.CreatePrimitive(type);
-            part.name = name;
-            part.layer = parent.gameObject.layer;
-            Object.DestroyImmediate(part.GetComponent<Collider>());
-            part.transform.SetParent(parent, false);
-            part.transform.localPosition = position;
-            part.transform.localScale = scale;
-            part.GetComponent<MeshRenderer>().sharedMaterial = material;
-        }
+        // PROP_Resonator (Tools/blender/build_gadgets.py): a brass tuning fork, 27 cm. No colliders.
+        public static GameObject BuildModel(Transform parent) => PropKit.Place(parent, "PROP_Resonator", Vector3.zero);
     }
 }

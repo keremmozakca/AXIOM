@@ -12,6 +12,8 @@ namespace Axiom.Gadgets
         public string displayName = "Acoustic Resonator";
         [Tooltip("Short name for the HUD gadget wheel slot.")]
         public string shortName = "Resonator";
+        [Tooltip("How to use it, shown on the HUD until it was used twice (GadgetHintView).")]
+        [TextArea(2, 3)] public string usageHint = "";
 
         [Header("Charges")]
         [Min(0)] public int startCharges = 3;

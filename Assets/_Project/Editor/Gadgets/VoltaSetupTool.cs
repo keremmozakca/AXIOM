@@ -1,8 +1,9 @@
 // Edit-mode tool for the Volta trap. Menu: AXIOM/Setup/18. Add Volta Trap (Academy).
-//   1. GadgetData_VoltaTrap (Data/Gadgets): 2 charges, 1.5 m trigger radius, 5 s stun (GDD gadget table).
-//   2. "Pools/VoltaPool": two disabled traps (no runtime Instantiate) — a steel disc with a glowing coil,
+//   1. GadgetData_VoltaTrap (Data/Gadgets): 2 charges (room for 3), 1.5 m trigger radius, 7 s stun.
+//   2. "Pools/VoltaPool": three disabled traps (no runtime Instantiate): PROP_VoltaTrap, a coil under a glass bell,
 //      a flickering blue light, a flash light for the discharge, a trigger sphere and a kinematic Rigidbody.
-//   3. Player: the trap goes into the GadgetBelt's second slot, and a VoltaPlacer is added and wired.
+//   3. Player: the trap goes into the GadgetBelt's second slot; a VoltaPlacer is added and wired, with its see-through
+//      preview and the ring of its trigger (GadgetPreviewBuilder).
 //   4. The guard Animator gets a "Recover" trigger and a KnockedOut -> Locomotion transition, added to the
 //      existing controller (rebuilding it would reset hand-tuned blend values).
 // Run "4. Place Guards" before it (guard prefab with GuardStunReceiver). Saves Academy.unity. Safe to run again.
@@ -22,7 +23,7 @@ namespace Axiom.EditorTools
         private const string AcademyScenePath = "Assets/_Project/Scenes/Academy.unity";
         private const string DataPath = "Assets/_Project/Data/Gadgets/GadgetData_VoltaTrap.asset";
         private const string NoiseChannelPath = "Assets/_Project/Data/Events/NoiseChannel.asset";
-        private const int PoolSize = 2;
+        private const int PoolSize = 3;
 
         [MenuItem("AXIOM/Setup/18. Add Volta Trap (Academy)")]
         public static void Run()
@@ -51,14 +52,15 @@ namespace Axiom.EditorTools
             beltSo.ApplyModifiedPropertiesWithoutUndo();
 
             var placer = EditorAssetUtils.GetOrAdd<VoltaPlacer>(player);
-            EditorAssetUtils.Wire(placer, ("data", data), ("belt", belt), ("input", input));
+            EditorAssetUtils.Wire(placer, ("data", data), ("belt", belt), ("input", input), ("preview", GadgetPreviewBuilder.Ghost(player.transform, "VoltaPreview", "PROP_VoltaTrap")),
+                ("triggerRing", GadgetPreviewBuilder.Ring(player.transform, "VoltaRing", LabLightsBuilder.TeslaBlue, 0.04f)));
             EditorAssetUtils.WireArray(placer, "pool", pool);
             EditorAssetUtils.SetInt(placer, "groundLayers", LayerMask.GetMask("Environment"));
 
             PatchGuardAnimator();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[AXIOM] Volta trap added: data, pool of 2, player placer, guard Recover transition.");
+            Debug.Log("[AXIOM] Volta trap added: data, pool of 3, player placer, guard Recover transition.");
         }
 
         private static GadgetData LoadOrCreateData()
@@ -68,9 +70,9 @@ namespace Axiom.EditorTools
             if (!isNew) return data;
             data.displayName = "Volta Trap";
             data.startCharges = 2;
-            data.maxCharges = 2;
+            data.maxCharges = 3;
             data.effectRadius = 1.5f;
-            data.effectDuration = 5f;
+            data.effectDuration = 7f;
             data.lifetime = 0f;
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssets();
@@ -83,7 +85,6 @@ namespace Axiom.EditorTools
             Transform old = pools.Find("VoltaPool");
             if (old != null) Object.DestroyImmediate(old.gameObject);
             Transform poolRoot = EditorAssetUtils.FindOrCreateChild(pools, "VoltaPool");
-            Material glow = LabLightsBuilder.TeslaGlow();
             var arm = SoundLibraryBuilder.Set("SS_VoltaArm", "World/metalLatch", 0.8f, 1.4f, 1.6f, 1f, 12f);
             var zap = SoundLibraryBuilder.Set("SS_VoltaZap", "Impacts/impactGlass_medium", 1f, 1.5f, 1.8f, 2f, 25f);
 
@@ -92,9 +93,7 @@ namespace Axiom.EditorTools
             {
                 var go = new GameObject($"VoltaTrap_{i}");
                 go.transform.SetParent(poolRoot, false);
-                KitPlacer.Prop(go.transform, "Disc", new Vector3(0f, 0.03f, 0f), new Vector3(0.5f, 0.06f, 0.5f), "Concordat");
-                KitPlacer.Prop(go.transform, "Coil", new Vector3(0f, 0.18f, 0f), new Vector3(0.12f, 0.24f, 0.12f), "Wood");
-                ZoneLightsBuilder.Housing(go.transform, "Glow", new Vector3(0.2f, 0.06f, 0.2f), glow).localPosition = new Vector3(0f, 0.32f, 0f);
+                PropKit.Place(go.transform, "PROP_VoltaTrap", Vector3.zero);
 
                 Light coil = AddLight(go.transform, "CoilLight", 2f, 2.5f);
                 EditorAssetUtils.Wire(go.AddComponent<LightFlicker>(), ("target", coil));

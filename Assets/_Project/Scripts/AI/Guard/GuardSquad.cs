@@ -19,6 +19,8 @@ namespace Axiom.AI.Guard
         private static readonly List<GuardBrain> guards = new List<GuardBrain>();
         private static NavMeshPath path; // reused; made on first use (Unity does not allow it in a static initialiser)
 
+        public static IReadOnlyList<GuardBrain> Guards => guards;
+
         public static void Join(GuardBrain guard) => guards.Add(guard);
 
         public static void Leave(GuardBrain guard) => guards.Remove(guard);

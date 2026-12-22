@@ -121,9 +121,9 @@ namespace Axiom.EditorTools
             var volta = new GameObject("VoltaOnKeypad").transform;
             volta.SetParent(keypad.transform, false);
             volta.localPosition = new Vector3(0f, -0.05f, -0.09f);
-            KitPlacer.Prop(volta, "Clamp", Vector3.zero, new Vector3(0.22f, 0.22f, 0.08f), "Concordat");
-            ZoneLightsBuilder.Housing(volta, "Coil", new Vector3(0.1f, 0.1f, 0.06f), LabLightsBuilder.TeslaGlow()).localPosition =
-                new Vector3(0f, 0f, -0.06f);
+            volta.localRotation = Quaternion.LookRotation(Vector3.up, Vector3.back); // its foot on the keypad
+            volta.localScale = Vector3.one * 0.7f;
+            PropKit.Place(volta, "PROP_VoltaTrap", Vector3.zero);
             var lockComponent = door.AddComponent<PanelDoorLock>();
             EditorAssetUtils.Wire(lockComponent, ("grid", grid), ("objectives", manager), ("objective", openPanel),
                 ("focusPoint", focus), ("skippedByVolta", cutPower), ("voltaVisual", volta.gameObject));

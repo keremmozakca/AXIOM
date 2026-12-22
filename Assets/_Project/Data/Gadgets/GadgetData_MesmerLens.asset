@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Gadgets.GadgetData
   displayName: Mesmer Lens
   shortName: Mesmer
+  usageHint: '[Q] while a guard looks at you, before he raises the alarm: he sleeps.
+    With [RMB] held he goes to search where you aim.'
   startCharges: 0
   maxCharges: 3
   effectRadius: 15

@@ -83,6 +83,7 @@ namespace Axiom.EditorTools
                 EditorAssetUtils.Wire(stun, ("brain", brain), ("animator", animator), ("sparks", BuildStunSparks(root.transform, npcLayer)));
                 var bodyDetector = root.AddComponent<GuardBodyDetector>();
                 EditorAssetUtils.Wire(bodyDetector, ("brain", brain), ("vision", vision));
+                EditorAssetUtils.Wire(root.AddComponent<GuardSleeperCheck>(), ("brain", brain), ("vision", vision));
 
                 // Footstep sounds once "11. Add Sound Effects" has created the sound sets.
                 var steps = AssetDatabase.LoadAssetAtPath<Axiom.Audio.SoundSet>(SoundLibraryBuilder.GuardFootstepPath);
