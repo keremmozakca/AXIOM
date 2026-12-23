@@ -703,3 +703,16 @@ Short dated log of what was done each session.
 - Checked in Play: civilians 13 of 13, the older checks 13 of 13 (behaviour), 5 of 5 (teamwork) and 3 of 3 (Mesmer on students), one
   full autoplay run (victory after 307 s, one death at the Library entrance). Not run again: weapons, gadgets, takedown.
   Not checked: a person playing.
+- I7, difficulty. Three `DifficultyProfile` assets (Easy, Normal, Hard) multiply guard and gadget values and never copy them; Normal is x1.
+  `DifficultySettings` holds the saved choice and the level in force, `DifficultyDirector` puts the choice into force when the
+  Academy loads and at every checkpoint. New main menu page after Start, new row in Settings.
+- What changes: suspicion speed, guard damage, pistol accuracy, aiming time, Volta duration, charges after a restart, hints. The
+  number of guards, their routes and the objectives are the same at every level.
+- Library balance: the gate from the Courtyard now shuts behind AXIOM (`GateShutsBehindPlayer`), so guards who chased him
+  outside no longer follow him in. It waits until he is 3 m inside and the doorway is free.
+- Autoplay: the pilot hides out of sight while it is hunted (it stood in the open at the checkpoint before) and keeps its last
+  lens charge for the archivist.
+- New Editor checks: `Check Difficulty`, `Check Difficulty Menus`, and `AXIOM/Debug/Difficulty` to choose a level for a test.
+- Checked in Play: difficulty 24 of 24, menus 5 of 5, hints and spares 7 of 7, weapons 20 of 20, teamwork 5 of 5; one full autoplay run per level, each a
+  victory with one death (Easy 372 s, Normal 303 s, Hard 298 s). One run per level cannot rank the levels.
+  Not checked: a person playing at any level. Left open: crouching onto the side edge of a staircase holds the pilot up for a few seconds.

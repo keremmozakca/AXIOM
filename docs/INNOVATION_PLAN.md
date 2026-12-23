@@ -22,7 +22,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **I4** [Z] ✔ | Görünen silahlar ve inandırıcı çatışma | L | Animation (8), NPC AI |
 | **I5** [Z] ✔ | Bayıltma ve aletler: Rezonatör, Volta, Mesmer | L | 3D physics (8), Animation |
 | **I6** [Z] ✔ | Sivil mantığı: ihbar, kaçış, panik, çevreye tepki | M | NPC AI (25) |
-| **I7** [Z] | Zorluk seviyeleri: Easy / Normal / Hard + denge | M | Core loop (10) |
+| **I7** [Z] ✔ | Zorluk seviyeleri: Easy / Normal / Hard + denge | M | Core loop (10) |
 | **I8** [Z] | Dil altyapısı: bütün metinler tek tabloda | M | Code architecture (7), UI |
 | **I9** [Z] | Arayüz: ana menü, butonlar, HUD, yazı tipleri | L | UI and HUD (7) |
 | **I10** [Z] | Kara tahta ve avlu bayrakları | S | Level design (10) |
@@ -383,8 +383,35 @@ Panelli kapı gibi görev adımları alet şarjı bitse de tamamlanabilir (karar
 
 **Bitti sayılır:** Normal'de sen, Easy'de oyunu bilmeyen biri bitirebilir. Hard en azından bölge bölge denenir.
 
-> **I7'den sonra bir deneme build'i.** Teslim build'i değil; yalnızca oyunun Windows'ta açıldığını görmek için. Build bugüne
-> kadar bir kez bellek yüzünden alınamadı. Build olmazsa 5 puanlık madde tamamen gider; sorunu 27 Aralık'ta öğrenmek geç olur.
+**Sonuç (23 Aralık): sistem bitti, bir insanın denemesi bekleniyor.** Ölçümler Play'de yapıldı.
+
+| Denetim | Easy | Normal | Hard |
+| --- | --- | --- | --- |
+| 6 m'den tanınma (kütüphane, aynı nokta) | 9,5 sn | 6,2 sn | 4,8 sn |
+| İlk atıştan önce nişan | 1,2 sn | 0,8 sn | 0,6 sn |
+| Mermi / cop hasarı | 6 / 12 | 10 / 20 | 14 / 28 |
+| 6 m'de isabet şansı | %41 | %54 | %62 |
+| Volta | 9,0 sn | 7,0 sn | 5,0 sn |
+| Checkpoint'ten sonra şarj (Rezonatör / Volta / Mesmer) | 3 / 2 / 3 | 3 / 2 / 3 | 2 / 1 / 2 |
+| Tam tur (otomatik pilot, birer tur) | zafer 372 sn, 1 ölüm (kütüphane) | zafer 303 sn, 1 ölüm (kule girişi) | zafer 298 sn, 1 ölüm (kütüphane) |
+
+Birer tur seviyeleri kıyaslamaya yetmez: pilotun yakalanıp yakalanmaması turdan tura değişiyor. Gösterdiği tek şey, üç
+seviyenin de baştan sona bitirilebildiği.
+
+**Kütüphane dengesi:** Ölümlerin nedeni zorluk değil, kalabalıktı: avluda görünen AXIOM'un peşinden üç avlu muhafızı da içeri
+giriyordu. Artık kapı, AXIOM girince arkasından kapanıyor (`GateShutsBehindPlayer`). Kovalayanlar onu kapıda kaybediyor; içeride
+yalnızca kütüphanenin iki muhafızı kalıyor. Avluya dönüş zaten servis yolundan.
+
+Plandan farklar:
+
+- Şüphe çarpanı sivillere de uygulanır.
+- Görev metni Easy ve Normal'de hep durur. Hard'da 10 sn sonra kaybolur ama duraklatınca geri gelir; yoksa unutan oyuncu ne yapacağını bilemezdi.
+- Pilot kovalanınca checkpoint'e koşup açıkta bekliyordu; artık muhafızların görmediği bir yere saklanıyor.
+
+Açık kalan: çömelerek merdivenin **yan kenarından** çıkmaya çalışınca pilot birkaç saniye takılıyor (kütüphane ve kule).
+
+> **Deneme build'i ertelendi (kullanıcı kararı, 23 Aralık).** Build bugüne kadar bir kez bellek yüzünden alınamadı; ilk deneme
+> R6'ya kalırsa sorunu çözmek için az zaman kalır.
 
 ### I8 — Dil altyapısı
 
@@ -509,7 +536,7 @@ Hedef tarihler teslimden geriye doğru konuldu; iş uzarsa kesme sırası uygula
 | --- | --- |
 | 22–23 Aralık | I1, I2, I3 |
 | 24 Aralık | I4, I5 |
-| 25 Aralık | I6, I7, deneme build'i, I8 |
+| 25 Aralık | I6, I7, I8 |
 | 26 Aralık | I9, I10, I11 |
 | 27 Aralık | sabah I12, P1 · **öğlen dondurma** · öğleden sonra R6 (build, README, video) |
 | 28 Aralık | son build, demo provası, teslim |

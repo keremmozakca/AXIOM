@@ -87,6 +87,23 @@ Her bölgede aynı döngü tekrarlanır ve her seferinde yeni bir alet ya da NPC
 | Kaybetme | Can 0 | Game over ekranı: son checkpoint, baştan başla, ana menü |
 | Checkpoint | Her bölge girişi | Oyuncu, NPC’ler ve alet şarjları o anki duruma döner |
 
+### Zorluk seviyeleri
+
+Ana menüde "Start" sonrası seçilir ve kaydedilir; ayarlardan değiştirilirse sonraki checkpoint'te geçerli olur. Bu belgedeki
+bütün sayılar **Normal** içindir: `DifficultyProfile` onları çarpar, kopyalamaz. Muhafız sayısı, yollar ve görevler her seviyede
+aynıdır, yani her seviye bitirilebilir.
+
+| Değer | Easy | Normal | Hard |
+| --- | --- | --- | --- |
+| Şüphe dolma hızı (siviller dahil) | × 0,65 | × 1 | × 1,3 |
+| Muhafız hasarı (tabanca / cop) | × 0,6 (6 / 12) | 10 / 20 | × 1,4 (14 / 28) |
+| Tabanca isabeti | × 0,75 | × 1 | × 1,15 |
+| İlk atıştan önce nişan | 1,2 sn | 0,8 sn | 0,6 sn |
+| Volta süresi | 9 sn | 7 sn | 5 sn |
+| Checkpoint'ten sonra alet şarjı | tam | tam | yarısı (yukarı yuvarlanır) |
+| Alet ipucu | hep açık | alet iki kez kullanılana kadar | yok |
+| Görev metni | hep açık | hep açık | 10 sn sonra kaybolur, duraklatınca geri gelir |
+
 ### Orta dozda çatışma
 
 - **Muhafızlar saldırır:** 2 m içinde cop (20 hasar; darbe sallamadan 0,46 sn sonra ve oyuncu hâlâ 2,4 m içindeyse iner, geri çekilerek kaçılır), 2–12 m arası tabanca (10 hasar; isabet mesafeyle %70’ten %30’a düşer, oyuncu koşuyorsa daha da düşer). Muhafız 8 m’ye kadar yaklaşıp saldırıya geçer (12 m’yi aşınca yeniden kovalar) ve ilk saldırıdan önce 0,8 sn nişan alır, böylece oyuncunun tepki verecek zamanı olur. Oyuncunun 100 canı vardır ve 6 saniye hasar almazsa yavaşça yenilenir.
@@ -270,6 +287,7 @@ Yazı ya da ok kullanılmaz; yönü mimari, ışık ve NPC’lerin bakışı ver
 ### Teknik notlar
 
 - **NavMesh:** AI Navigation paketindeki `NavMeshSurface` tüm seviyede tek seferde bake edilir. Agent yarıçapı 0,35 m. Kapılar `NavMeshObstacle` (carve) kullanır. Merdivenler ve galeri geçişleri bake sonrası kontrol edilir.
+- **Kütüphane kapısı arkadan kapanır:** AXIOM 3 m içeri girince ve kapı ağzı boşsa kapı yeniden yükselir (`GateShutsBehindPlayer`). Avluda kovalayan muhafızlar içeri giremez; avluya dönüş servis yolundandır.
 - **Işıklandırma:** Mixed lighting, statik mimari için baked lightmap, karakterler için Light Probe, metal ve cam için Reflection Probe. Volumetrik his için URP sisi.
 - **Modülerlik:** 4 × 4 m ProBuilder duvar, kemer, sütun ve merdiven parçaları prefab olarak tekrar kullanılır.
 - **Süre hedefi:** İlk oynanışta 6–8 dakika; ustalıkla 3 dakikadan kısa.
@@ -293,8 +311,8 @@ Oyun durumundan ayrı olarak bir `AlertLevelManager` dünyanın gerginlik seviye
 
 ### Menüler
 
-- **Ana menü:** Başla, Devam (son checkpoint), Ayarlar, Kontroller, Krediler, Çıkış. Arka planda akademinin gece görüntüsü ve Lenz’in keman motifi.
-- **Ayarlar:** Ana ses, müzik, efekt ve ses (voice) kaydırıcıları; fare hassasiyeti; Y ekseni ters çevirme; kalite ayarı. PlayerPrefs ile kaydedilir.
+- **Ana menü:** Başla (ardından zorluk seçimi), Devam (son checkpoint), Ayarlar, Kontroller, Krediler, Çıkış. Arka planda akademinin gece görüntüsü ve Lenz’in keman motifi.
+- **Ayarlar:** Ana ses, müzik, efekt ve ses (voice) kaydırıcıları; fare hassasiyeti; Y ekseni ters çevirme; kalite ayarı; zorluk. PlayerPrefs ile kaydedilir.
 - **Duraklatma:** Devam, Checkpoint’ten başla, Ayarlar, Kontroller, Ana menü.
 - **Game over:** “AXIOM HAS FALLEN” başlığı + üç seçenek.
 - **Zafer:** Gazete manşeti tarzında istatistik ekranı.
