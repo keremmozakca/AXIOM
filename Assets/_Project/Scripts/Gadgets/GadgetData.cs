@@ -11,6 +11,8 @@ namespace Axiom.Gadgets
     {
         [Tooltip("Its texts in AXIOM_Texts.csv: <key>.name (HUD panel), <key>.short (gadget wheel) and <key>.hint (how to use it).")]
         public string textKey = "gadget.resonator";
+        [Tooltip("Its picture in the gadget wheel.")]
+        public Sprite icon;
 
         [Header("Charges")]
         [Min(0)] public int startCharges = 3;

@@ -1,14 +1,13 @@
-// Controls page (GDD: "the controls are taught on the blackboard in the prologue and on the Controls page of the
-// pause menu"): a table of every action with its keyboard + mouse and gamepad input, and a Back button. The table
-// is static text written by the builder from the Input Actions bindings. Opened from the pause menu, which
-// listens to Closed to show itself again; it also closes when the game is unpaused (Esc).
+// A page that is only read, with a Back button: Controls (GDD: "the controls are taught on the blackboard and on the Controls page")
+// and Credits. Its texts are put there by the builder (ControlsMenuBuilder, CreditsMenuBuilder). The menu that opened it listens to
+// Closed to show itself again; in the Academy it also closes when the game is unpaused (Esc).
 using System;
 using Axiom.Core;
 using UnityEngine;
 
 namespace Axiom.UI
 {
-    public class ControlsMenuView : MenuPanel
+    public class MenuPageView : MenuPanel
     {
         [SerializeField] private UnityEngine.UI.Button backButton;
         [Tooltip("Optional (Academy only): closes the page when the game stops being paused.")]

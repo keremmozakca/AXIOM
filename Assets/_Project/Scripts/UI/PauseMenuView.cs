@@ -14,7 +14,7 @@ namespace Axiom.UI
         [SerializeField] private UnityEngine.UI.Button settingsButton;
         [SerializeField] private SettingsMenuView settings;
         [SerializeField] private UnityEngine.UI.Button controlsButton;
-        [SerializeField] private ControlsMenuView controls;
+        [SerializeField] private MenuPageView controls;
         [SerializeField] private UnityEngine.UI.Button mainMenuButton;
 
         private void Awake()

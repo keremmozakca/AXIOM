@@ -5,6 +5,7 @@ menu.start;Start;Spiel starten;Button
 menu.continue;Continue;Fortsetzen;Button
 menu.settings;Settings;Einstellungen;Button
 menu.controls;Controls;Steuerung;Button
+menu.credits;Credits;Mitwirkende;Button
 menu.quit;Quit;Beenden;Button
 menu.back;Back;Zurück;Button
 menu.resume;Resume;Weiterspielen;Button
@@ -41,49 +42,71 @@ difficulty.note;The way through the Academy is the same at every level. You can 
 controls.title;CONTROLS;STEUERUNG;Page title
 controls.header.action;ACTION;AKTION;Table header
 controls.header.keys;KEYS + MOUSE;TASTATUR + MAUS;Table header
-controls.header.pad;GAMEPAD;GAMEPAD;Table header
+controls.header.pad;GAMEPAD (XBOX);GAMEPAD (XBOX);Table header
 controls.move.action;Move;Bewegen;Controls table
-controls.move.keys;W A S D;W A S D;Controls table
-controls.move.pad;Left stick;Linker Stick;Controls table
+controls.move.keys;[keyboard_w][keyboard_a][keyboard_s][keyboard_d];[keyboard_w][keyboard_a][keyboard_s][keyboard_d];Controls table. [name] = picture from Art/UI/Icons
+controls.move.pad;[xbox_stick_l];[xbox_stick_l];Controls table. [name] = picture from Art/UI/Icons
 controls.look.action;Look;Umsehen;Controls table
-controls.look.keys;Mouse;Maus;Controls table
-controls.look.pad;Right stick;Rechter Stick;Controls table
+controls.look.keys;[mouse_move];[mouse_move];Controls table. [name] = picture from Art/UI/Icons
+controls.look.pad;[xbox_stick_r];[xbox_stick_r];Controls table. [name] = picture from Art/UI/Icons
 controls.run.action;Run;Rennen;Controls table
-controls.run.keys;Left Shift (hold);Umschalt links (halten);Controls table
-controls.run.pad;Left stick press;Linken Stick drücken;Controls table
+controls.run.keys;[keyboard_shift]  hold;[keyboard_shift]  halten;Controls table. [name] = picture from Art/UI/Icons
+controls.run.pad;[xbox_stick_l_press]  press;[xbox_stick_l_press]  drücken;Controls table. [name] = picture from Art/UI/Icons
 controls.crouch.action;Crouch;Ducken;Controls table
-controls.crouch.keys;C / Left Ctrl;C / Strg links;Controls table
-controls.crouch.pad;B / Circle;B / Kreis;Controls table
+controls.crouch.keys;[keyboard_c]  or  [keyboard_ctrl];[keyboard_c]  oder  [keyboard_ctrl];Controls table. [name] = picture from Art/UI/Icons
+controls.crouch.pad;[xbox_button_b];[xbox_button_b];Controls table. [name] = picture from Art/UI/Icons
 controls.jump.action;Jump;Springen;Controls table
-controls.jump.keys;Space;Leertaste;Controls table
-controls.jump.pad;A / Cross;A / Kreuz;Controls table
+controls.jump.keys;[keyboard_space];[keyboard_space];Controls table. [name] = picture from Art/UI/Icons
+controls.jump.pad;[xbox_button_a];[xbox_button_a];Controls table. [name] = picture from Art/UI/Icons
 controls.interact.action;Interact, takedown;Benutzen, überwältigen;Controls table
-controls.interact.keys;E (hold);E (halten);Controls table
-controls.interact.pad;Y / Triangle (hold);Y / Dreieck (halten);Controls table
+controls.interact.keys;[keyboard_e]  hold;[keyboard_e]  halten;Controls table. [name] = picture from Art/UI/Icons
+controls.interact.pad;[xbox_button_y]  hold;[xbox_button_y]  halten;Controls table. [name] = picture from Art/UI/Icons
 controls.aim.action;Aim;Zielen;Controls table
-controls.aim.keys;Right mouse (hold);Rechte Maustaste (halten);Controls table
-controls.aim.pad;LT;LT;Controls table
+controls.aim.keys;[mouse_right]  hold;[mouse_right]  halten;Controls table. [name] = picture from Art/UI/Icons
+controls.aim.pad;[xbox_lt]  hold;[xbox_lt]  halten;Controls table. [name] = picture from Art/UI/Icons
 controls.throw.action;Throw / place gadget;Gerät werfen / auslegen;Controls table
-controls.throw.keys;Left mouse;Linke Maustaste;Controls table
-controls.throw.pad;RT;RT;Controls table
+controls.throw.keys;[mouse_left];[mouse_left];Controls table. [name] = picture from Art/UI/Icons
+controls.throw.pad;[xbox_rt];[xbox_rt];Controls table. [name] = picture from Art/UI/Icons
 controls.choose.action;Choose gadget;Gerät wählen;Controls table
-controls.choose.keys;1, 2, 3 / mouse wheel;1, 2, 3 / Mausrad;Controls table
-controls.choose.pad;D-pad left / right;Steuerkreuz links / rechts;Controls table
+controls.choose.keys;[keyboard_1][keyboard_2][keyboard_3]  or  [mouse_scroll];[keyboard_1][keyboard_2][keyboard_3]  oder  [mouse_scroll];Controls table. [name] = picture from Art/UI/Icons
+controls.choose.pad;[xbox_dpad_horizontal];[xbox_dpad_horizontal];Controls table. [name] = picture from Art/UI/Icons
 controls.mesmer.action;Mesmer Lens;Mesmer-Linse;Controls table
-controls.mesmer.keys;Q;Q;Controls table
-controls.mesmer.pad;RB;RB;Controls table
+controls.mesmer.keys;[keyboard_q];[keyboard_q];Controls table. [name] = picture from Art/UI/Icons
+controls.mesmer.pad;[xbox_rb];[xbox_rb];Controls table. [name] = picture from Art/UI/Icons
 controls.pause.action;Pause;Pause;Controls table
-controls.pause.keys;Esc;Esc;Controls table
-controls.pause.pad;Start;Start;Controls table
+controls.pause.keys;[keyboard_escape];[keyboard_escape];Controls table. [name] = picture from Art/UI/Icons
+controls.pause.pad;[xbox_button_menu];[xbox_button_menu];Controls table. [name] = picture from Art/UI/Icons
 controls.skip.action;Skip the prologue;Prolog überspringen;Controls table
-controls.skip.keys;Enter / Space;Eingabe / Leertaste;Controls table
-controls.skip.pad;A / Cross;A / Kreuz;Controls table
+controls.skip.keys;[keyboard_enter]  or  [keyboard_space];[keyboard_enter]  oder  [keyboard_space];Controls table. [name] = picture from Art/UI/Icons
+controls.skip.pad;[xbox_button_a];[xbox_button_a];Controls table. [name] = picture from Art/UI/Icons
+credits.title;CREDITS;MITWIRKENDE;Page title
+credits.game.head;GAME DESIGN AND PROGRAMMING;SPIELDESIGN UND PROGRAMMIERUNG;Credits page
+credits.game.body;A solo student project for CSE 4213 Game Programming;Ein Studentenprojekt für CSE 4213 Spieleprogrammierung;Credits page
+credits.music.head;MUSIC;MUSIK;Credits page
+credits.music.body;“Long Note One”, “Gloom Horizon”, “Evil March”: Kevin MacLeod (incompetech.com), CC BY 4.0\n“Lament”: peastman (opengameart.org), CC BY 3.0\ncreativecommons.org/licenses/by/4.0 and /by/3.0;„Long Note One“, „Gloom Horizon“, „Evil March“: Kevin MacLeod (incompetech.com), CC BY 4.0\n„Lament“: peastman (opengameart.org), CC BY 3.0\ncreativecommons.org/licenses/by/4.0 und /by/3.0;Credits page. The licences must stay
+credits.voices.head;VOICES;STIMMEN;Credits page
+credits.voices.body;Piper TTS by Rhasspy, voice en_GB-vctk-medium. VCTK corpus: CSTR, University of Edinburgh, CC BY 4.0;Piper TTS von Rhasspy, Stimme en_GB-vctk-medium. VCTK-Korpus: CSTR, University of Edinburgh, CC BY 4.0;Credits page. The licence must stay
+credits.tools.head;MADE WITH;ERSTELLT MIT;Credits page
+credits.tools.body;Unity 6, Blender, Claude Code (scripts and models);Unity 6, Blender, Claude Code (Skripte und Modelle);Credits page
+credits.characters.head;CHARACTERS AND ANIMATIONS;FIGUREN UND ANIMATIONEN;Credits page
+credits.characters.body;Quaternius, CC0;Quaternius, CC0;Credits page
+credits.sounds.head;SOUNDS AND KEY PICTURES;KLÄNGE UND TASTENBILDER;Credits page
+credits.sounds.body;Kenney (kenney.nl), CC0;Kenney (kenney.nl), CC0;Credits page
+credits.surfaces.head;SURFACES AND NIGHT SKY;OBERFLÄCHEN UND NACHTHIMMEL;Credits page
+credits.surfaces.body;Poly Haven, ambientCG (Lennart Demes), CC0;Poly Haven, ambientCG (Lennart Demes), CC0;Credits page
+credits.fonts.head;FONTS;SCHRIFTEN;Credits page
+credits.fonts.body;Cinzel (Natanael Gama), EB Garamond (Georg Duffner, Octavio Pardo), UnifrakturMaguntia (j. ‘mach’ wust), La Belle Aurore (Kimberly Geswein), SIL OFL 1.1\nSpecial Elite (Astigmatic), Apache 2.0;Cinzel (Natanael Gama), EB Garamond (Georg Duffner, Octavio Pardo), UnifrakturMaguntia (j. ‘mach’ wust), La Belle Aurore (Kimberly Geswein), SIL OFL 1.1\nSpecial Elite (Astigmatic), Apache 2.0;Credits page
+credits.ornaments.head;ORNAMENTS AND PAPER;ORNAMENTE UND PAPIER;Credits page
+credits.ornaments.body;Art Nouveau frames, 1901 to 1905 (Wikimedia Commons), public domain\nParchment: vwolfdog (opengameart.org), CC0;Jugendstil-Rahmen, 1901 bis 1905 (Wikimedia Commons), gemeinfrei\nPergament: vwolfdog (opengameart.org), CC0;Credits page
 board.controls;MOVE  W A S D      RUN  SHIFT      CROUCH  C      JUMP  SPACE      USE  hold E\nGADGETS  1 2 3 / wheel      AIM  right mouse      THROW / PLACE  left mouse      MESMER  Q;GEHEN  W A S D      RENNEN  UMSCHALT      DUCKEN  C      SPRINGEN  LEERTASTE      BENUTZEN  E halten\nGERÄTE  1 2 3 / Mausrad      ZIELEN  rechte Maustaste      WERFEN / LEGEN  linke Maustaste      MESMER  Q;Chalk on the blackboard
 hud.health;HEALTH;GESUNDHEIT;Above the health bar
 hud.objective;OBJECTIVE;AUFTRAG;Above the current objective
+alert.calm;CALM;RUHIG;Under the alarm eye. No guard has noticed anything
+alert.tense;WATCHFUL;WACHSAM;Under the alarm eye. A guard is suspicious or searching
+alert.alarm;ALARM;ALARM;Under the alarm eye. A guard chases or shoots
 prompt.hold;HOLD [E]   {0};[E] HALTEN   {0};"HUD; {0} = one of the verbs below"
 prompt.takedown;TAKEDOWN;ÜBERWÄLTIGEN;Verb: knock the guard out from behind
-prompt.skip;ENTER   SKIP;EINGABE   ÜBERSPRINGEN;While the prologue plays
+prompt.skip;[ENTER]   SKIP;[ENTER]   ÜBERSPRINGEN;While the prologue plays
 prompt.take_lens;TAKE LENZ'S LENS;LENZ’ LINSE NEHMEN;Verb
 prompt.mask;PUT ON THE MASK;MASKE AUFSETZEN;Verb
 prompt.winch;RELEASE WINCH;WINDE LÖSEN;Verb
@@ -108,13 +131,13 @@ mesmer.no_eyes;NO EYE CONTACT;KEIN BLICKKONTAKT;Reason why the lens does nothing
 mesmer.empty;LENS EMPTY;LINSE LEER;Reason why the lens does nothing
 gadget.resonator.name;Acoustic Resonator;Akustischer Resonator;Gadget panel
 gadget.resonator.short;Resonator;Resonator;Gadget wheel, short
-gadget.resonator.hint;Hold [RMB] to aim, [LMB] to throw. Guards inside the ring walk over to the sound.;[RMT] halten zum Zielen, [LMT] zum Werfen. Wachen im Kreis gehen dem Geräusch nach.;Hint above the wheel, 3 to 4 short lines
+gadget.resonator.hint;Hold [RMB] to aim, [LMB] to throw. Guards inside the ring walk over to the sound.;[RMB] halten zum Zielen, [LMB] zum Werfen. Wachen im Kreis gehen dem Geräusch nach.;Hint above the wheel, 3 to 4 short lines
 gadget.volta.name;Volta Trap;Volta-Falle;Gadget panel
 gadget.volta.short;Volta;Volta;Gadget wheel, short
-gadget.volta.hint;Hold [RMB] to see the spot, [LMB] to set it. A guard who steps in falls and lies there for a while. It also opens electric door panels.;[RMT] halten, um die Stelle zu sehen, [LMT] zum Auslegen. Wer hineintritt, stürzt und bleibt eine Weile liegen. Die Falle öffnet auch elektrische Türschlösser.;Hint above the wheel, 3 to 4 short lines
+gadget.volta.hint;Hold [RMB] to see the spot, [LMB] to set it. A guard who steps in falls and lies there for a while. It also opens electric door panels.;[RMB] halten, um die Stelle zu sehen, [LMB] zum Auslegen. Wer hineintritt, stürzt und bleibt eine Weile liegen. Die Falle öffnet auch elektrische Türschlösser.;Hint above the wheel, 3 to 4 short lines
 gadget.mesmer.name;Mesmer Lens;Mesmer-Linse;Gadget panel
 gadget.mesmer.short;Mesmer;Mesmer;Gadget wheel, short
-gadget.mesmer.hint;[Q] while a guard looks at you, before he raises the alarm: he sleeps. With [RMB] held he goes to search where you aim.;[Q], solange eine Wache dich ansieht und noch keinen Alarm gibt: Sie schläft ein. Mit gehaltener [RMT] geht sie dort suchen, wohin du zielst.;Hint above the wheel, 3 to 4 short lines
+gadget.mesmer.hint;[Q] while a guard looks at you, before he raises the alarm: he sleeps. With [RMB] held he goes to search where you aim.;[Q], solange eine Wache dich ansieht und noch keinen Alarm gibt: Sie schläft ein. Mit gehaltener [RMB] geht sie dort suchen, wohin du zielst.;Hint above the wheel, 3 to 4 short lines
 gadget.none;-;-;Empty slot of the gadget wheel
 objective.book;Professor Lenz left something in your book. Pick it up from your desk.;Professor Lenz hat dir etwas in dein Buch gelegt. Hol es von deinem Pult.;Objective
 objective.mask;Go to your dormitory room at the end of the east corridor. Tonight, Lucian becomes AXIOM.;Geh in dein Zimmer am Ende des Ostflurs. Heute Nacht wird Lucian zu AXIOM.;Objective

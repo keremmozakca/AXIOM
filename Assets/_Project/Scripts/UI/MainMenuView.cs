@@ -14,9 +14,13 @@ namespace Axiom.UI
         [SerializeField] private UnityEngine.UI.Button startButton;
         [SerializeField] private UnityEngine.UI.Button continueButton;
         [SerializeField] private UnityEngine.UI.Button settingsButton;
+        [SerializeField] private UnityEngine.UI.Button controlsButton;
+        [SerializeField] private UnityEngine.UI.Button creditsButton;
         [SerializeField] private UnityEngine.UI.Button quitButton;
         [SerializeField] private SettingsMenuView settings;
         [SerializeField] private DifficultyMenuView difficultyMenu;
+        [SerializeField] private MenuPageView controls;
+        [SerializeField] private MenuPageView credits;
 
         private void Awake()
         {
@@ -24,11 +28,15 @@ namespace Axiom.UI
             continueButton.onClick.AddListener(OnContinue);
             quitButton.onClick.AddListener(Application.Quit);
             settingsButton.onClick.AddListener(OpenSettings);
+            controlsButton.onClick.AddListener(() => OpenPage(controls));
+            creditsButton.onClick.AddListener(() => OpenPage(credits));
         }
 
         private void OnEnable()
         {
             settings.Closed += OnPageClosed;
+            controls.Closed += OnPageClosed;
+            credits.Closed += OnPageClosed;
             difficultyMenu.Closed += OnPageClosed;
             difficultyMenu.Chosen += StartNewGame;
         }
@@ -36,6 +44,8 @@ namespace Axiom.UI
         private void OnDisable()
         {
             settings.Closed -= OnPageClosed;
+            controls.Closed -= OnPageClosed;
+            credits.Closed -= OnPageClosed;
             difficultyMenu.Closed -= OnPageClosed;
             difficultyMenu.Chosen -= StartNewGame;
         }
@@ -50,6 +60,12 @@ namespace Axiom.UI
         {
             Show(false);
             settings.Open();
+        }
+
+        private void OpenPage(MenuPageView page)
+        {
+            Show(false);
+            page.Open();
         }
 
         private void OnPageClosed() => Show(true);
