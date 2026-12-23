@@ -18,7 +18,7 @@ namespace Axiom.AI.Guard
 
         public override void Enter()
         {
-            brain.Bark("I'd better check that.");
+            brain.Bark("guard.investigate");
             GoTo(brain.PointOfInterest);
         }
 

@@ -57,6 +57,7 @@ namespace Axiom.Player
             Changed?.Invoke();
         }
 
-        public string QualityLabel(int level) => QualitySettings.names[level];
+        // The text key of a quality level: "quality.low", "quality.high".
+        public string QualityKeyOf(int level) => "quality." + QualitySettings.names[level].ToLowerInvariant();
     }
 }

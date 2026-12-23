@@ -18,7 +18,7 @@ namespace Axiom.AI.Guard
             timer = 0f;
             Move.Stop();
             brain.Suspicion.Clear();
-            brain.Bark("Argh!");
+            brain.Bark("guard.stunned");
         }
 
         public override void Tick(float deltaTime) => timer += deltaTime;

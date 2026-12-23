@@ -3,7 +3,7 @@
 //      Spares below is the balance: which gadget, where, turned which way.
 //   2. Player: GadgetAnimator (throw and place animations, the resonator in his right hand), SlowMotion (Mesmer order)
 //      and the wall mask of PlayerTakedown.
-//   3. HUD: the usage hint above the gadget wheel; the hint texts live in the GadgetData assets.
+//   3. HUD: the usage hint above the gadget wheel; its text is gadget.<name>.hint in AXIOM_Texts.csv.
 // Run after steps 7, 8, 18, 19 and 22 (step 15 does). Saves Academy.unity. Safe to run again.
 using Axiom.Audio;
 using Axiom.Core;
@@ -36,13 +36,6 @@ namespace Axiom.EditorTools
             ("Pickup_Volta_Tower", Volta, TowerBuilder.Offset + new Vector3(4.5f, TowerBuilder.Gallery1, 149f), 180f),
         };
 
-        private static readonly (string gadget, string hint)[] Hints =
-        {
-            (Resonator, "Hold [RMB] to aim, [LMB] to throw. Guards inside the ring walk over to the sound."),
-            (Volta, "Hold [RMB] to see the spot, [LMB] to set it. A guard who steps in falls and lies there for a while. It also opens electric door panels."),
-            (Mesmer, "[Q] while a guard looks at you, before he raises the alarm: he sleeps. With [RMB] held he goes to search where you aim."),
-        };
-
         [MenuItem("AXIOM/Setup/28. Add Gadget Use (Academy)")]
         public static void Run()
         {
@@ -62,7 +55,6 @@ namespace Axiom.EditorTools
                 return;
             }
 
-            WriteHints();
             BuildSpares();
 
             Transform hand = GuardArmory.InRightHand(animator, "Resonator_InHand", 0.09f); // the grip is below its middle
@@ -80,20 +72,6 @@ namespace Axiom.EditorTools
         }
 
         private static GadgetData Data(string gadget) => AssetDatabase.LoadAssetAtPath<GadgetData>($"{DataFolder}{gadget}.asset");
-
-        // Only fills an empty text, so a text edited in the Inspector is kept. (The old Volta text named 7 seconds, which is
-        // only true on Normal.)
-        private static void WriteHints()
-        {
-            foreach ((string gadget, string hint) in Hints)
-            {
-                GadgetData data = Data(gadget);
-                if (data == null || !string.IsNullOrEmpty(data.usageHint) && !data.usageHint.Contains("7 seconds")) continue;
-                data.usageHint = hint;
-                EditorUtility.SetDirty(data);
-            }
-            AssetDatabase.SaveAssets();
-        }
 
         private static void BuildSpares()
         {
@@ -164,7 +142,7 @@ namespace Axiom.EditorTools
             UiKit.Place(frame.rectTransform, corner, corner, new Vector2(-48f, 232f), new Vector2(460f, 104f));
             UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
             UiKit.Stretch(box.rectTransform, 3f);
-            TextMeshProUGUI label = UiKit.Text(box.transform, "Label", "", 19f, UiKit.Paper, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI label = UiKit.LocalText(box.transform, "Label", "", 19f, UiKit.Paper, TextAlignmentOptions.MidlineLeft);
             UiKit.Stretch(label.rectTransform, 12f);
             label.enableAutoSizing = true;
             label.fontSizeMin = 15f;
@@ -174,7 +152,7 @@ namespace Axiom.EditorTools
             group.interactable = false;
             group.blocksRaycasts = false;
             EditorAssetUtils.Wire(frame.gameObject.AddComponent<GadgetHintView>(), ("belt", belt),
-                ("objectives", Object.FindFirstObjectByType<ObjectiveManager>()), ("group", group), ("label", label));
+                ("objectives", Object.FindFirstObjectByType<ObjectiveManager>()), ("group", group), ("label", label.GetComponent<LocalizedText>()));
         }
     }
 }

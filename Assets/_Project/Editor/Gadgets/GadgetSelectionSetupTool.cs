@@ -45,12 +45,12 @@ namespace Axiom.EditorTools
 
             var beltSo = new SerializedObject(belt);
             SerializedProperty gadgets = beltSo.FindProperty("gadgets");
-            string[] shortNames = { "Resonator", "Volta" };
-            for (int i = 0; i < gadgets.arraySize && i < shortNames.Length; i++)
+            string[] textKeys = { "gadget.resonator", "gadget.volta" };
+            for (int i = 0; i < gadgets.arraySize && i < textKeys.Length; i++)
             {
                 var data = gadgets.GetArrayElementAtIndex(i).objectReferenceValue as GadgetData;
                 if (data == null) continue;
-                data.shortName = shortNames[i];
+                data.textKey = textKeys[i];
                 EditorUtility.SetDirty(data);
             }
             AssetDatabase.SaveAssets();
@@ -82,7 +82,7 @@ namespace Axiom.EditorTools
                 TextMeshProUGUI key = UiKit.Text(box.transform, "Key", (i + 1).ToString(), 20f, UiKit.Gold,
                     TextAlignmentOptions.TopLeft, FontStyles.Bold);
                 UiKit.Stretch(key.rectTransform, 8f);
-                TextMeshProUGUI name = UiKit.Text(box.transform, "Name", "-", 22f, UiKit.Paper, TextAlignmentOptions.Center, FontStyles.Bold);
+                TextMeshProUGUI name = UiKit.LocalText(box.transform, "Name", "gadget.none", 22f, UiKit.Paper, TextAlignmentOptions.Center, FontStyles.Bold);
                 UiKit.Stretch(name.rectTransform, 8f);
                 name.enableAutoSizing = true;
                 name.fontSizeMin = 12f;
@@ -90,7 +90,7 @@ namespace Axiom.EditorTools
                 TextMeshProUGUI charges = UiKit.Text(box.transform, "Charges", "", 20f, UiKit.Paper,
                     TextAlignmentOptions.BottomRight, FontStyles.Bold);
                 UiKit.Stretch(charges.rectTransform, 8f);
-                slots[i] = new GadgetWheelView.Slot { frame = frame, nameLabel = name, chargesLabel = charges };
+                slots[i] = new GadgetWheelView.Slot { frame = frame, nameLabel = name.GetComponent<LocalizedText>(), chargesLabel = charges };
             }
 
             var view = wheel.gameObject.AddComponent<GadgetWheelView>();

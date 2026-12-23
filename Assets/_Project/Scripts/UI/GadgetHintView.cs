@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using Axiom.Core;
 using Axiom.Core.Objectives;
 using Axiom.Gadgets;
-using TMPro;
 using UnityEngine;
 
 namespace Axiom.UI
@@ -20,7 +19,7 @@ namespace Axiom.UI
         [SerializeField] private ObjectiveManager objectives;
         [SerializeField] private DifficultySettings difficulty;
         [SerializeField] private CanvasGroup group;
-        [SerializeField] private TextMeshProUGUI label;
+        [SerializeField] private LocalizedText label;
         [SerializeField, Min(1)] private int usesToLearn = 2;
         [SerializeField, Min(1f)] private float showSeconds = 12f;
         [SerializeField, Min(0.01f)] private float fadeSeconds = 0.4f;
@@ -78,12 +77,12 @@ namespace Axiom.UI
 
         private void Show(GadgetData gadget)
         {
-            if (gadget == null || gadget.usageHint.Length == 0 || !Wanted(gadget))
+            if (gadget == null || !Wanted(gadget))
             {
                 Hide();
                 return;
             }
-            label.text = gadget.usageHint;
+            label.Show(gadget.HintKey);
             StopAllCoroutines();
             StartCoroutine(ShowForAWhile());
         }

@@ -9,7 +9,7 @@ namespace Axiom.UI
     {
         [SerializeField] private GadgetBelt belt;
         [SerializeField] private GadgetData gadget;
-        [SerializeField] private TMPro.TMP_Text nameLabel;
+        [SerializeField] private LocalizedText nameLabel;
         [SerializeField] private TMPro.TMP_Text chargesLabel;
         [SerializeField] private Color readyColour = new Color(0.91f, 0.87f, 0.78f);
         [SerializeField] private Color emptyColour = new Color(0.5f, 0.5f, 0.5f);
@@ -36,7 +36,7 @@ namespace Axiom.UI
         private void OnChargesChanged(GadgetData changed, int current, int max)
         {
             if (changed != gadget) return;
-            nameLabel.text = gadget.displayName.ToUpperInvariant();
+            nameLabel.Show(gadget.NameKey);
             chargesLabel.text = $"{current} / {max}";
             chargesLabel.color = current > 0 ? readyColour : emptyColour;
         }

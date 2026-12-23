@@ -9,13 +9,13 @@ namespace Axiom.Core.Objectives
     [CreateAssetMenu(menuName = "AXIOM/Objective", fileName = "Objective")]
     public class ObjectiveData : ScriptableObject
     {
-        [Tooltip("Shown top left on the HUD with a typewriter effect.")]
-        [SerializeField, TextArea(2, 4)] private string text;
+        [Tooltip("Key of the text (AXIOM_Texts.csv), shown top left on the HUD with a typewriter effect.")]
+        [SerializeField] private string textKey;
 
         [Tooltip("How many times it must be completed (e.g. 3 notes). 1 = a single action.")]
         [SerializeField, Min(1)] private int count = 1;
 
-        public string Text => text;
+        public string TextKey => textKey;
         public int Count => count;
     }
 }

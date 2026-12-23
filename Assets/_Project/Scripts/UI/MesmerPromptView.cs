@@ -4,7 +4,6 @@
 // and the belt's ChargesChanged (nothing is polled).
 using Axiom.Core;
 using Axiom.Gadgets;
-using TMPro;
 using UnityEngine;
 
 namespace Axiom.UI
@@ -15,7 +14,7 @@ namespace Axiom.UI
         [SerializeField] private GadgetBelt belt;
         [SerializeField] private GadgetData lensData;
         [SerializeField] private CanvasGroup group;
-        [SerializeField] private TextMeshProUGUI label;
+        [SerializeField] private LocalizedText label;
         [SerializeField] private Color readyColour = new Color(0.95f, 0.78f, 0.35f);
         [SerializeField] private Color usedColour = new Color(0.55f, 0.55f, 0.55f);
 
@@ -45,25 +44,25 @@ namespace Axiom.UI
             group.alpha = target != null ? 1f : 0f;
             if (target == null) return;
             bool empty = belt.GetCharges(lensData) <= 0;
-            label.color = !lens.IsReady || empty ? usedColour : readyColour;
-            label.text = empty ? "MESMER: LENS EMPTY"
-                : !lens.IsReady ? $"MESMER: {ReasonText(lens.Block)}"
-                : $"[Q]   MESMER: {OrderText(lens.PendingOrder)}";
+            label.Label.color = !lens.IsReady || empty ? usedColour : readyColour;
+            if (empty) label.Show("mesmer.blocked", new TextKey("mesmer.empty"));
+            else if (!lens.IsReady) label.Show("mesmer.blocked", new TextKey(ReasonKey(lens.Block)));
+            else label.Show("mesmer.ready", new TextKey(OrderKey(lens.PendingOrder)));
         }
 
-        private static string OrderText(MesmerOrder order) => order switch
+        private static string OrderKey(MesmerOrder order) => order switch
         {
-            MesmerOrder.OpenDoor => "OPEN THE DOOR",
-            MesmerOrder.SearchThere => "SEARCH THERE",
-            MesmerOrder.Forget => "FORGET",
-            _ => "FORGET AND SLEEP",
+            MesmerOrder.OpenDoor => "mesmer.open_door",
+            MesmerOrder.SearchThere => "mesmer.search_there",
+            MesmerOrder.Forget => "mesmer.forget",
+            _ => "mesmer.forget_and_sleep",
         };
 
-        private static string ReasonText(MesmerBlock block) => block switch
+        private static string ReasonKey(MesmerBlock block) => block switch
         {
-            MesmerBlock.AlreadyCommanded => "ALREADY USED ON THIS PERSON",
-            MesmerBlock.Alarmed => "TOO LATE, ALREADY ALARMED",
-            _ => "NO EYE CONTACT",
+            MesmerBlock.AlreadyCommanded => "mesmer.used",
+            MesmerBlock.Alarmed => "mesmer.alarmed",
+            _ => "mesmer.no_eyes",
         };
     }
 }

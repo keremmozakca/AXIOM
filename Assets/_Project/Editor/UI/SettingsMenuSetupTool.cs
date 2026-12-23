@@ -1,8 +1,8 @@
 // Edit-mode tool. Menu: AXIOM/Setup/12. Add Settings Menu (Academy + Main Menu).
 // For scenes built before the settings menu existed:
 //   Academy:   rebuilds UI/Menu_Canvas/PauseMenu (Resume, Settings, Controls, Restart, Main Menu), the SettingsMenu
-//              panel (volumes, look sensitivity, invert Y, quality) and the ControlsMenu page. The HUD and Game
-//              Over menu are left alone. The player's camera and the scene's VolumeStartup get PlayerOptions.
+//              panel (volumes, look sensitivity, invert Y, quality, difficulty, language), the ControlsMenu page and
+//              the Game Over menu. The HUD is left alone. The player's camera and the scene's VolumeStartup get PlayerOptions.
 //   Main menu: rebuilds MainMenu_Canvas (now with Settings) and adds the "Audio" object with VolumeStartup.
 // Saves both scenes and ends in Academy.unity. Safe to run again.
 using Axiom.Core;
@@ -36,7 +36,7 @@ namespace Axiom.EditorTools
                 return;
             }
 
-            foreach (string old in new[] { "PauseMenu", "SettingsMenu", "ControlsMenu" })
+            foreach (string old in new[] { "PauseMenu", "SettingsMenu", "ControlsMenu", "GameOverMenu" })
             {
                 Transform panel = menus.Find(old);
                 if (panel != null) Object.DestroyImmediate(panel.gameObject);
@@ -44,6 +44,8 @@ namespace Axiom.EditorTools
             var eventSystem = UiKit.EventSystem(AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
             SetUpQualityLevels();
             GameUiSetupTool.BuildPauseAndSettings(menus, gameState, eventSystem);
+            Transform health = menus.parent.Find("HUD_Canvas/HealthBar/Label"); // the HUD is kept, its label gets its text key
+            if (health != null) UiKit.Localized(health.GetComponent<TMPro.TMP_Text>(), "hud.health");
             WireOptions();
 
             EditorSceneManager.MarkSceneDirty(scene);

@@ -13,52 +13,52 @@ MonoBehaviour:
   m_Name: GuardVoiceSet
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Audio.GuardVoiceSet
   lines:
-  - text: Who's there?
+  - key: guard.suspicious
     voices:
     - {fileID: 8300000, guid: f78e656b1509a8a47ae1c9a74b524fc6, type: 3}
     - {fileID: 8300000, guid: c7ff96eff1a5c56449e716652a9b8280, type: 3}
     - {fileID: 8300000, guid: 3798b948a9a6e474bb6402d836ef0be5, type: 3}
-  - text: I'd better check that.
+  - key: guard.investigate
     voices:
     - {fileID: 8300000, guid: fb075e571b390d64b93ce82830c7f994, type: 3}
     - {fileID: 8300000, guid: ce693be52554b5d4497e0d73125caa20, type: 3}
     - {fileID: 8300000, guid: 288de1b25ce9aab48a3fc89ab3cca132, type: 3}
-  - text: Intruder! Stop right there!
+  - key: guard.chase
     voices:
     - {fileID: 8300000, guid: 1550f12f9123245449fc1f2f47e78067, type: 3}
     - {fileID: 8300000, guid: de67e06873fd6eb4cb1b1cf4dc02dc00, type: 3}
     - {fileID: 8300000, guid: 07087889183282b40b30527b888b74f7, type: 3}
-  - text: Man down! Intruder in the Academy!
+  - key: guard.alarm
     voices:
     - {fileID: 8300000, guid: 7fb0c0ed491dfe347b33ca1b15267a9e, type: 3}
     - {fileID: 8300000, guid: 1455d0152d59792499460e98541228e4, type: 3}
     - {fileID: 8300000, guid: 552409ec10e5bff479dd57b90f2b3d55, type: 3}
-  - text: Take that!
+  - key: guard.attack
     voices:
     - {fileID: 8300000, guid: a24fe8d4a65b61d49bf9f2faf2002863, type: 3}
     - {fileID: 8300000, guid: 6605e235c2153d8429f9d65a65464cc2, type: 3}
     - {fileID: 8300000, guid: 8fed3a45d24bdf94dbd8e3b417826c73, type: 3}
-  - text: Argh!
+  - key: guard.stunned
     voices:
     - {fileID: 8300000, guid: 19963eba4669c6c4282f4cdeefd6cb5c, type: 3}
     - {fileID: 8300000, guid: 9a06c7a295b92904ca3b8694f9876a17, type: 3}
     - {fileID: 8300000, guid: d2d4556de93433948b248eda383b39ec, type: 3}
-  - text: Ugh...
+  - key: guard.knocked_out
     voices:
     - {fileID: 8300000, guid: 69a1a2fa0a0a7184db0060aac6d95869, type: 3}
     - {fileID: 8300000, guid: f2dcf1b9c6b043847b26290c327070dc, type: 3}
     - {fileID: 8300000, guid: 8d3e9df94525d3943994de238015335f, type: 3}
-  - text: Where did they go?
+  - key: guard.search
     voices:
     - {fileID: 8300000, guid: 0f79b466699d01d4a9da82357ca002cd, type: 3}
     - {fileID: 8300000, guid: cdf14d5749b7b174d8eb16b0f11dd538, type: 3}
     - {fileID: 8300000, guid: 474312258ace0e644ac902ccdf44f004, type: 3}
-  - text: ...so tired...
+  - key: guard.sleep
     voices:
     - {fileID: 8300000, guid: 6512d2d4d4fdf9f469934919f3010d7d, type: 3}
     - {fileID: 8300000, guid: e9654e83491d1af4e95fd04cc23add58, type: 3}
     - {fileID: 8300000, guid: d92fc9cd78d93d948bcb1c9c0558dec8, type: 3}
-  - text: Yes... at once.
+  - key: guard.obey
     voices:
     - {fileID: 8300000, guid: fe2825683c540ac4ba2d43a42c00030a, type: 3}
     - {fileID: 8300000, guid: 81bb44741fa7fee43996672b09a6dc14, type: 3}

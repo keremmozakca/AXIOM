@@ -59,19 +59,17 @@ namespace Axiom.EditorTools
 
             var talk = timeline.CreateTrack<DialogueTrack>(null, "Dialogue");
             director.SetGenericBinding(talk, c.dialogue);
-            Line(talk, 0.5f, 4.5f, "PROF. LENZ", "Good evening, everyone. Tonight we talk about light and sound.");
-            Line(talk, 4.8f, 11.2f, "PROF. LENZ",
-                "Light travels in straight lines, until a lens bends it. A convex lens collects the light at one point: the focal point.");
-            Line(talk, 11.6f, 17f, "PROF. LENZ", "On the board: one over f equals one over u plus one over v. f is the focal length.");
-            Line(talk, 17.4f, 24.4f, "PROF. LENZ",
-                "Sound is a wave, too. Every object has a natural frequency. If you hit it at that frequency, it rings. We call this resonance.");
-            Line(talk, 24.7f, 28.6f, "PROF. LENZ", "A small sound, at the right frequency, can travel very far. Remember that.");
-            Line(talk, 29f, 34.3f, "PROF. LENZ", "The board, please. Copy it down. One day you will need every line of it.");
-            Line(talk, 14f + r, 18.6f + r, "COLONEL KESSLER", "Professor Lenz. Your lecture is over.");
-            Line(talk, 19.2f + r, 21.8f + r, "PROF. LENZ", "Colonel. Optics is not a crime.");
-            Line(talk, 22f + r, 25f + r, "COLONEL KESSLER", "Resonance is. The laboratory needs your hands, Professor. Now.");
-            Line(talk, 29.5f + r, 33.5f + r, "PROF. LENZ", "(quietly) Page forty-two, Lucian. Look through it. Reason cannot be chained.");
-            Line(talk, 34.5f + r, 38.5f + r, "CLARA", "Lucian... what did he leave in your book?");
+            Line(talk, 0.5f, 4.5f, "speaker.lenz", "prologue.welcome");
+            Line(talk, 4.8f, 11.2f, "speaker.lenz", "prologue.light");
+            Line(talk, 11.6f, 17f, "speaker.lenz", "prologue.formula");
+            Line(talk, 17.4f, 24.4f, "speaker.lenz", "prologue.resonance");
+            Line(talk, 24.7f, 28.6f, "speaker.lenz", "prologue.far");
+            Line(talk, 29f, 34.3f, "speaker.lenz", "prologue.board");
+            Line(talk, 14f + r, 18.6f + r, "speaker.kessler", "prologue.over");
+            Line(talk, 19.2f + r, 21.8f + r, "speaker.lenz", "prologue.no_crime");
+            Line(talk, 22f + r, 25f + r, "speaker.kessler", "prologue.hands");
+            Line(talk, 29.5f + r, 33.5f + r, "speaker.lenz", "prologue.page");
+            Line(talk, 34.5f + r, 38.5f + r, "speaker.clara", "prologue.book");
 
             EditorUtility.SetDirty(timeline);
             AssetDatabase.SaveAssets();
@@ -112,15 +110,15 @@ namespace Axiom.EditorTools
             }
         }
 
-        private static void Line(DialogueTrack track, float start, float end, string speaker, string line)
+        private static void Line(DialogueTrack track, float start, float end, string speakerKey, string lineKey)
         {
             TimelineClip clip = track.CreateClip<DialogueClip>();
             clip.start = start;
             clip.duration = end - start;
-            clip.displayName = speaker;
+            clip.displayName = lineKey;
             var asset = (DialogueClip)clip.asset;
-            asset.speaker = speaker;
-            asset.line = line;
+            asset.speakerKey = speakerKey;
+            asset.lineKey = lineKey;
             EditorUtility.SetDirty(asset);
         }
     }

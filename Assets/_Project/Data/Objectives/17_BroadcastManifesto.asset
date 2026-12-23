@@ -12,6 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8550da67030425f48b94912905d754d9, type: 3}
   m_Name: 17_BroadcastManifesto
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Core.Objectives.ObjectiveData
-  text: Broadcast the manifesto from the radio under the clock face. Every guard
-    will hear it.
+  textKey: objective.broadcast
   count: 1

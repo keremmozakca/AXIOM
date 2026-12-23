@@ -73,15 +73,14 @@ namespace Axiom.EditorTools
         {
             bool isNew = AssetDatabase.LoadAssetAtPath<GadgetData>(DataPath) == null;
             var data = EditorAssetUtils.LoadOrCreate<GadgetData>(DataPath);
+            data.textKey = "gadget.mesmer";
+            EditorUtility.SetDirty(data);
             if (!isNew) return data;
-            data.displayName = "Mesmer Lens";
-            data.shortName = "Mesmer";
             data.startCharges = 3;
             data.maxCharges = 3;
             data.effectRadius = 15f;   // range
             data.effectDuration = 20f; // how long "Forget and sleep" lasts
             data.lifetime = 0f;
-            EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssets();
             return data;
         }
@@ -153,14 +152,14 @@ namespace Axiom.EditorTools
             UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 222f), new Vector2(520f, 48f));
             UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
             UiKit.Stretch(box.rectTransform, 3f);
-            TextMeshProUGUI label = UiKit.Text(box.transform, "Label", "[Q]   MESMER", 22f, Gold, TextAlignmentOptions.Center, FontStyles.Bold);
+            TextMeshProUGUI label = UiKit.LocalText(box.transform, "Label", "", 22f, Gold, TextAlignmentOptions.Center, FontStyles.Bold);
             UiKit.Stretch(label.rectTransform);
             var group = frame.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
             group.interactable = false;
             group.blocksRaycasts = false;
             EditorAssetUtils.Wire(frame.gameObject.AddComponent<MesmerPromptView>(), ("lens", lens), ("belt", belt),
-                ("lensData", data), ("group", group), ("label", label));
+                ("lensData", data), ("group", group), ("label", label.GetComponent<LocalizedText>()));
         }
 
         private static GameObject FlatQuad(Transform parent, string name, Material material, float size)

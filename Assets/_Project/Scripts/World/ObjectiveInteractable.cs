@@ -12,8 +12,8 @@ namespace Axiom.World
     {
         [SerializeField] private ObjectiveManager objectives;
         [SerializeField] private ObjectiveData objective;
-        [Tooltip("Verb on the HUD prompt, e.g. RELEASE WINCH.")]
-        [SerializeField] private string prompt = "USE";
+        [Tooltip("Text key of the verb on the HUD prompt, e.g. prompt.winch = RELEASE WINCH.")]
+        [SerializeField] private string promptKey = "prompt.winch";
         [Tooltip("The point the player must be near and able to see (defaults to this object).")]
         [SerializeField] private Transform focusPoint;
         [Tooltip("Optional. Hidden once used (a note that is picked up).")]
@@ -22,7 +22,7 @@ namespace Axiom.World
         public event Action Used;
 
         public Vector3 Position => (focusPoint != null ? focusPoint : transform).position;
-        public string Prompt => prompt;
+        public string PromptKey => promptKey;
         public bool CanInteract => !used && objectives.IsCurrent(objective);
 
         private bool used;

@@ -9,8 +9,8 @@ namespace Axiom.Story
     [Serializable]
     public class DialogueClip : PlayableAsset, ITimelineClipAsset
     {
-        public string speaker;
-        [TextArea] public string line;
+        [Tooltip("Text keys, e.g. speaker.lenz and prologue.welcome.")]
+        public string speakerKey, lineKey;
 
         public ClipCaps clipCaps => ClipCaps.None;
 
@@ -18,15 +18,14 @@ namespace Axiom.Story
         {
             var playable = ScriptPlayable<DialogueBehaviour>.Create(graph);
             DialogueBehaviour behaviour = playable.GetBehaviour();
-            behaviour.speaker = speaker;
-            behaviour.line = line;
+            behaviour.speakerKey = speakerKey;
+            behaviour.lineKey = lineKey;
             return playable;
         }
     }
 
     public class DialogueBehaviour : PlayableBehaviour
     {
-        public string speaker;
-        public string line;
+        public string speakerKey, lineKey;
     }
 }

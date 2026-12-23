@@ -129,19 +129,19 @@ namespace Axiom.EditorTools
             var talk = box.AddComponent<OverheardConversation>();
             var so = new SerializedObject(talk);
             SerializedProperty lines = so.FindProperty("lines");
-            (string speaker, string text, float seconds)[] script =
+            (string speakerKey, string lineKey, float seconds)[] script =
             {
-                ("OFFICER", "The Concordat does not ask twice. HELIOS will be ready in a week.", 4.5f),
-                ("PROF. HALE", "The capacitor cannot hold that much charge. It will burn.", 4f),
-                ("OFFICER", "Then make it hold, Professor. Or we find someone who can.", 4f),
-                ("PROF. MARSH", "Without Lenz, nobody here understands the optics.", 4f),
+                ("speaker.officer", "meeting.week", 4.5f),
+                ("speaker.hale", "meeting.burn", 4f),
+                ("speaker.officer", "meeting.hold", 4f),
+                ("speaker.marsh", "meeting.optics", 4f),
             };
             lines.arraySize = script.Length;
             for (int i = 0; i < script.Length; i++)
             {
                 SerializedProperty line = lines.GetArrayElementAtIndex(i);
-                line.FindPropertyRelative("speaker").stringValue = script[i].speaker;
-                line.FindPropertyRelative("text").stringValue = script[i].text;
+                line.FindPropertyRelative("speakerKey").stringValue = script[i].speakerKey;
+                line.FindPropertyRelative("lineKey").stringValue = script[i].lineKey;
                 line.FindPropertyRelative("seconds").floatValue = script[i].seconds;
             }
             so.FindProperty("view").objectReferenceValue = Object.FindFirstObjectByType<DialogueBoxView>(FindObjectsInactive.Include);
@@ -168,7 +168,7 @@ namespace Axiom.EditorTools
             focus.localPosition = new Vector3(0f, 1.2f, 0.45f); // in front of the doors (+Z of the root faces the room)
             var use = root.AddComponent<ObjectiveInteractable>();
             EditorAssetUtils.Wire(use, ("objectives", manager), ("objective", mask), ("focusPoint", focus));
-            WorldPropsBuilder.SetString(use, "prompt", "PUT ON THE MASK");
+            WorldPropsBuilder.SetString(use, "promptKey", "prompt.mask");
             return root;
         }
     }

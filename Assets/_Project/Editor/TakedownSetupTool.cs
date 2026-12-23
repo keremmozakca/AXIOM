@@ -44,7 +44,8 @@ namespace Axiom.EditorTools
             Debug.Log("[AXIOM] Takedown added: animations, guard targets, player takedown and HUD prompt.");
         }
 
-        private static void BuildPrompt(PlayerTakedown takedown)
+        // Also called by step 14, which rebuilds the prompts of the HUD.
+        public static void BuildPrompt(PlayerTakedown takedown)
         {
             Transform hud = EditorAssetUtils.FindOrCreateRoot("UI").transform.Find("HUD_Canvas");
             if (hud == null)
@@ -60,7 +61,7 @@ namespace Axiom.EditorTools
             UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 160f), new Vector2(360f, 52f));
             UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
             UiKit.Stretch(box.rectTransform, 3f);
-            var label = UiKit.Text(box.transform, "Label", "HOLD [E]   TAKEDOWN", 24f, UiKit.Paper,
+            var label = UiKit.LocalText(box.transform, "Label", "", 24f, UiKit.Paper,
                 TMPro.TextAlignmentOptions.Center, TMPro.FontStyles.Bold);
             UiKit.Stretch(label.rectTransform);
 
@@ -69,7 +70,7 @@ namespace Axiom.EditorTools
             group.interactable = false;
             group.blocksRaycasts = false;
             var view = frame.gameObject.AddComponent<TakedownPromptView>();
-            EditorAssetUtils.Wire(view, ("takedown", takedown), ("group", group));
+            EditorAssetUtils.Wire(view, ("takedown", takedown), ("group", group), ("label", label.GetComponent<LocalizedText>()));
         }
     }
 }

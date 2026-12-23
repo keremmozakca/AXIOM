@@ -19,6 +19,7 @@
 //   23 prologue (Timeline, Lenz, Kessler, dialogue, chalk controls; after 14 and 22: the book and the lens)
 //   24 ambient sound (zone beds, coil / capacitor hum under the lab's powered and live objects, clock tick)
 //   25 guard voices (Piper TTS barks, three voices, a 3D source on each guard)
+//   30 texts (language settings, check that every label has its key)
 //   26 occlusion culling bake (last, once the geometry is final)
 //   21 VFX and camera shake (pooled effects, Volta arc, impulses; after 14 and 18, which rebuild what it dresses)
 // Every step is safe to run again on its own too.
@@ -51,8 +52,9 @@ namespace Axiom.EditorTools
             PrologueSetupTool.Run();
             AmbienceSetupTool.Run();
             VoiceSetupTool.Run();
+            LocalizationSetupTool.Run();
             OcclusionBakeTool.Run(); // last: the geometry is final now
-            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 27, 4, 17, 5, 9, 13, 14, 16, 7, 18, 19, 21, 22, 28, 29, 23, 24, 25, 26).");
+            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 27, 4, 17, 5, 9, 13, 14, 16, 7, 18, 19, 21, 22, 28, 29, 23, 24, 25, 30, 26).");
         }
     }
 }

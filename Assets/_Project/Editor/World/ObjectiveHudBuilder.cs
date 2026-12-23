@@ -35,11 +35,11 @@ namespace Axiom.EditorTools
             Image card = UiKit.Image(edge.transform, "Card", new Color(0.09f, 0.1f, 0.13f, 0.82f));
             UiKit.Stretch(card.rectTransform, 2f);
 
-            TextMeshProUGUI header = UiKit.Text(card.transform, "Header", "OBJECTIVE", 17f, UiKit.Gold,
+            TextMeshProUGUI header = UiKit.LocalText(card.transform, "Header", "hud.objective", 17f, UiKit.Gold,
                 TextAlignmentOptions.TopLeft, FontStyles.Bold);
             UiKit.Place(header.rectTransform, topLeft, topLeft, new Vector2(18f, -10f), new Vector2(520f, 24f));
             header.characterSpacing = 8f;
-            TextMeshProUGUI body = UiKit.Text(card.transform, "Text", string.Empty, 21f, UiKit.Paper,
+            TextMeshProUGUI body = UiKit.LocalText(card.transform, "Text", "", 21f, UiKit.Paper,
                 TextAlignmentOptions.TopLeft);
             UiKit.Place(body.rectTransform, topLeft, topLeft, new Vector2(18f, -38f), new Vector2(564f, 88f));
             body.textWrappingMode = TextWrappingModes.Normal;
@@ -49,7 +49,7 @@ namespace Axiom.EditorTools
             group.interactable = false;
             group.blocksRaycasts = false;
             EditorAssetUtils.Wire(edge.gameObject.AddComponent<ObjectiveTextView>(),
-                ("objectives", manager), ("label", body), ("group", group));
+                ("objectives", manager), ("label", body.GetComponent<LocalizedText>()), ("group", group));
         }
 
         private static void BuildInteractPrompt(Transform hud, PlayerInteractor interactor)
@@ -60,7 +60,7 @@ namespace Axiom.EditorTools
             UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 160f), new Vector2(420f, 52f));
             Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
             UiKit.Stretch(box.rectTransform, 3f);
-            TextMeshProUGUI label = UiKit.Text(box.transform, "Label", "HOLD [E]", 24f, UiKit.Paper,
+            TextMeshProUGUI label = UiKit.LocalText(box.transform, "Label", "", 24f, UiKit.Paper,
                 TextAlignmentOptions.Center, FontStyles.Bold);
             UiKit.Stretch(label.rectTransform);
 
@@ -69,7 +69,7 @@ namespace Axiom.EditorTools
             group.interactable = false;
             group.blocksRaycasts = false;
             EditorAssetUtils.Wire(frame.gameObject.AddComponent<InteractPromptView>(),
-                ("interactor", interactor), ("group", group), ("label", label));
+                ("interactor", interactor), ("group", group), ("label", label.GetComponent<LocalizedText>()));
         }
 
         public static NoteView BuildNoteView()
@@ -82,9 +82,9 @@ namespace Axiom.EditorTools
             UiKit.Place(edge.rectTransform, centre, centre, new Vector2(0f, -40f), new Vector2(760f, 240f));
             Image paper = UiKit.Image(edge.transform, "Paper", UiKit.Paper);
             UiKit.Stretch(paper.rectTransform, 4f);
-            TextMeshProUGUI title = UiKit.Text(paper.transform, "Title", "Note", 24f, UiKit.Ink, TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            TextMeshProUGUI title = UiKit.LocalText(paper.transform, "Title", "", 24f, UiKit.Ink, TextAlignmentOptions.TopLeft, FontStyles.Bold);
             UiKit.Stretch(title.rectTransform, 22f);
-            TextMeshProUGUI body = UiKit.Text(paper.transform, "Body", string.Empty, 24f, UiKit.Ink, TextAlignmentOptions.TopLeft, FontStyles.Italic);
+            TextMeshProUGUI body = UiKit.LocalText(paper.transform, "Body", "", 24f, UiKit.Ink, TextAlignmentOptions.TopLeft, FontStyles.Italic);
             UiKit.Stretch(body.rectTransform, 22f);
             body.rectTransform.offsetMax = new Vector2(-22f, -60f);
             body.textWrappingMode = TextWrappingModes.Normal;
@@ -93,7 +93,8 @@ namespace Axiom.EditorTools
             group.interactable = false;
             group.blocksRaycasts = false;
             var view = edge.gameObject.AddComponent<NoteView>();
-            EditorAssetUtils.Wire(view, ("group", group), ("titleLabel", title), ("bodyLabel", body));
+            EditorAssetUtils.Wire(view, ("group", group), ("titleLabel", title.GetComponent<LocalizedText>()),
+                ("bodyLabel", body.GetComponent<LocalizedText>()));
             return view;
         }
 

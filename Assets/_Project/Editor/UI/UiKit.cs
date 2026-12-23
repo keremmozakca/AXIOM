@@ -1,6 +1,8 @@
 // Edit-mode helpers for building uGUI hierarchies: canvases, rect placement, images, TextMeshPro text,
 // buttons and the EventSystem. Colours follow the GDD palette (brass frames, paper panels, ink text).
 // Placeholder font: TextMeshPro's LiberationSans until Cinzel / EB Garamond are imported.
+using Axiom.Core;
+using Axiom.UI;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -18,6 +20,8 @@ namespace Axiom.EditorTools
         public static readonly Color Ink = new Color32(0x2B, 0x2D, 0x31, 0xFF);
         public static readonly Color Blood = new Color32(0x9E, 0x1B, 0x1B, 0xFF);
         public static readonly Color Night = new Color32(0x1C, 0x23, 0x40, 0xFF);
+
+        private const float SmallestShare = 0.6f;
 
         // TextMeshPro needs its Essential Resources (default font, settings) in the project.
         // Imports them silently the first time; the caller should stop and be run again after the import.
@@ -98,8 +102,32 @@ namespace Axiom.EditorTools
             return label;
         }
 
+        // A label with words: the text of its key, in the player's language. German is longer than English, so a text that
+        // does not fit its box gets smaller (down to SmallestShare of its size).
+        public static TextMeshProUGUI LocalText(Transform parent, string name, string key, float size, Color colour,
+            TextAlignmentOptions alignment = TextAlignmentOptions.Center, FontStyles style = FontStyles.Normal)
+        {
+            TextMeshProUGUI label = Text(parent, name, "", size, colour, alignment, style);
+            label.enableAutoSizing = true;
+            label.fontSizeMax = size;
+            label.fontSizeMin = size * SmallestShare;
+            Localized(label, key);
+            return label;
+        }
+
+        // Puts a LocalizedText next to a label. Key "" = a view fills the label while the game runs.
+        public static LocalizedText Localized(TMP_Text label, string key = "")
+        {
+            LanguageSettings language = LocalizationSetupTool.LoadOrCreateSettings();
+            var text = EditorAssetUtils.GetOrAdd<LocalizedText>(label.gameObject);
+            EditorAssetUtils.Wire(text, ("language", language), ("label", label));
+            WorldPropsBuilder.SetString(text, "key", key);
+            label.text = key.Length > 0 ? language.Table.Get(key, Language.English) : ""; // so the scene looks right in edit mode
+            return text;
+        }
+
         // Brass button with ink text; gold when highlighted or selected (so gamepad focus is visible).
-        public static UnityEngine.UI.Button Button(Transform parent, string name, string label)
+        public static UnityEngine.UI.Button Button(Transform parent, string name, string labelKey)
         {
             UnityEngine.UI.Image background = Image(parent, name, Color.white, raycastTarget: true);
             var button = background.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -114,8 +142,10 @@ namespace Axiom.EditorTools
             var layout = background.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
             layout.preferredHeight = 64f;
 
-            TextMeshProUGUI text = Text(background.transform, "Label", label, 32f, Ink, style: FontStyles.Bold);
+            TextMeshProUGUI text = LocalText(background.transform, "Label", labelKey, 32f, Ink, style: FontStyles.Bold);
             Stretch(text.rectTransform);
+            text.margin = new Vector4(14f, 0f, 14f, 0f);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
             return button;
         }
 

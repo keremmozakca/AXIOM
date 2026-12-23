@@ -40,13 +40,13 @@ namespace Axiom.EditorTools
         {
             float gallery = LibraryBuilder.GalleryHeight;
             Note(gameplay, "LenzNote_1_Desk", new Vector3(0f, 0.81f, 72f), manager, o.Notes,
-                "HELIOS is not a lamp. It is a weapon. Mirrors focus sunlight, and a capacitor stores the energy. Without the capacitor, the mirrors are useless.");
+                "note.helios");
             PropKit.Dress(KitPlacer.Box(gameplay, "Lectern_GalleryW", new Vector3(-15.4f, gallery + 0.55f, 74.75f), new Vector3(0.5f, 1.1f, 0.6f), "Wood"), "PROP_ReadingLectern", 90f);
             Note(gameplay, "LenzNote_2_GalleryW", new Vector3(-15.4f, gallery + 1.11f, 74.75f), manager, o.Notes,
-                "The capacitor sits behind a magnetic lock. A magnetic lock needs power. No power, no lock.");
+                "note.lock");
             PropKit.Dress(KitPlacer.Box(gameplay, "Lectern_GalleryN", new Vector3(8f, gallery + 0.55f, 84.1f), new Vector3(0.6f, 1.1f, 0.5f), "Wood"), "PROP_ReadingLectern", 180f);
             Note(gameplay, "LenzNote_3_GalleryN", new Vector3(8f, gallery + 1.11f, 84.1f), manager, o.Notes,
-                "If the capacitor charges too fast, it overloads. Kessler's men call that a failure. I call it a chance.");
+                "note.overload");
 
             GiveKey(gameplay, manager, o.Key, o.Unlock);
 
@@ -58,10 +58,10 @@ namespace Axiom.EditorTools
             handle.localPosition = new Vector3(0.9f, 1.1f, -0.25f);
             var unlock = archive.AddComponent<ObjectiveInteractable>();
             EditorAssetUtils.Wire(unlock, ("objectives", manager), ("objective", o.Unlock), ("focusPoint", handle));
-            WorldPropsBuilder.SetString(unlock, "prompt", "UNLOCK ARCHIVE");
+            WorldPropsBuilder.SetString(unlock, "promptKey", "prompt.unlock_archive");
 
             WorldPropsBuilder.BuildLever(gameplay, "LabBoltRelease", new Vector3(14.4f, 0f, 96.1f), 180f, manager, o.Bolt,
-                "RELEASE BOLT", gold);
+                "prompt.bolt", gold);
             WorldPropsBuilder.BuildDoor(gameplay, "LabDoor", new Vector3(10f, 0f, 96.75f),
                 new WorldPropsBuilder.DoorSpec(new Vector3(2.4f, 3.3f, 0.3f), "Concordat", new Vector3(0f, -3.5f, 0f), 3f, 14f, true),
                 manager, o.Bolt, noise);
@@ -71,7 +71,7 @@ namespace Axiom.EditorTools
         }
 
         private static void Note(Transform parent, string name, Vector3 position, ObjectiveManager manager, ObjectiveData notes,
-            string text)
+            string bodyKey)
         {
             var root = new GameObject(name) { layer = LayerMask.NameToLayer("Interactable") };
             root.transform.SetParent(parent, false);
@@ -80,11 +80,11 @@ namespace Axiom.EditorTools
             paper.transform.localRotation = Quaternion.Euler(0f, 12f, 0f);
             var note = root.AddComponent<ObjectiveInteractable>();
             EditorAssetUtils.Wire(note, ("objectives", manager), ("objective", notes), ("hideWhenUsed", paper));
-            WorldPropsBuilder.SetString(note, "prompt", "READ NOTE");
+            WorldPropsBuilder.SetString(note, "promptKey", "prompt.read_note");
             var words = root.AddComponent<NoteText>();
             EditorAssetUtils.Wire(words, ("source", note), ("view", Object.FindFirstObjectByType<Axiom.UI.NoteView>()));
-            WorldPropsBuilder.SetString(words, "title", "Professor Lenz's note");
-            WorldPropsBuilder.SetString(words, "body", text);
+            WorldPropsBuilder.SetString(words, "titleKey", "note.title");
+            WorldPropsBuilder.SetString(words, "bodyKey", bodyKey);
         }
 
         private static void GiveKey(Transform gameplay, ObjectiveManager manager, ObjectiveData keyObjective, ObjectiveData unlockObjective)

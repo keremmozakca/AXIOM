@@ -17,7 +17,7 @@ namespace Axiom.World
         [SerializeField] private ObjectiveManager objectives;
         [Tooltip("Completed the first time the power is cut (optional).")]
         [SerializeField] private ObjectiveData objective;
-        [SerializeField] private string prompt = "CUT POWER";
+        [SerializeField] private string promptKey = "prompt.cut_power";
         [SerializeField] private Transform focusPoint;
         [Tooltip("Guards that may come to restore the power; the nearest conscious one is sent.")]
         [SerializeField] private GuardBrain[] responders;
@@ -28,7 +28,7 @@ namespace Axiom.World
         [SerializeField] private Vector3 offEuler = new Vector3(40f, 0f, 0f);
 
         public Vector3 Position => (focusPoint != null ? focusPoint : transform).position;
-        public string Prompt => prompt;
+        public string PromptKey => promptKey;
         public bool CanInteract => !grid.IsBlackout;
 
         private void OnEnable()

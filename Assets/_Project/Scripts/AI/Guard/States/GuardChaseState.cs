@@ -19,7 +19,7 @@ namespace Axiom.AI.Guard
         {
             TimeSinceSeen = 0f;
             brain.Suspicion.SetFull();
-            brain.Bark("Intruder! Stop right there!");
+            brain.Bark("guard.chase");
             brain.BroadcastAlert(brain.LastKnownPlayerPosition);
             RunToLastKnownPosition();
         }

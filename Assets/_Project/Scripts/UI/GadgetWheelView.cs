@@ -15,7 +15,7 @@ namespace Axiom.UI
         public struct Slot
         {
             public UnityEngine.UI.Image frame;
-            public TMP_Text nameLabel;
+            public LocalizedText nameLabel;
             public TMP_Text chargesLabel;
         }
 
@@ -42,7 +42,7 @@ namespace Axiom.UI
             for (int i = 0; i < slots.Length && i < belt.Gadgets.Count; i++)
             {
                 if (belt.Gadgets[i] != gadget) continue;
-                slots[i].nameLabel.text = string.IsNullOrEmpty(gadget.shortName) ? gadget.displayName : gadget.shortName;
+                slots[i].nameLabel.Show(gadget.ShortNameKey);
                 slots[i].chargesLabel.text = $"{current}/{max}";
             }
         }
@@ -54,7 +54,7 @@ namespace Axiom.UI
                 bool filled = i < belt.Gadgets.Count;
                 slots[i].frame.color = !filled ? emptyColour : belt.Gadgets[i] == selected ? selectedColour : normalColour;
                 if (filled) continue;
-                slots[i].nameLabel.text = "-";
+                slots[i].nameLabel.Show("gadget.none");
                 slots[i].chargesLabel.text = string.Empty;
             }
         }

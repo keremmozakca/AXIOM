@@ -11,9 +11,8 @@ namespace Axiom.Core
     [CreateAssetMenu(fileName = "Difficulty", menuName = "AXIOM/Difficulty Profile")]
     public class DifficultyProfile : ScriptableObject
     {
-        public string displayName = "Normal";
-        [Tooltip("Shown under the name in the main menu.")]
-        [TextArea(2, 3)] public string description = "";
+        [Tooltip("Its texts in AXIOM_Texts.csv: <key>.name and <key>.description (main menu).")]
+        public string textKey = "difficulty.normal";
 
         [Header("Guards (multipliers)")]
         [Tooltip("How fast suspicion fills while the player is seen. Civilians too.")]
@@ -35,5 +34,8 @@ namespace Axiom.Core
         [Tooltip("Gadget hints: always on, until the gadget was used twice, or off. Off also lets the objective text fade; " +
                  "it comes back in the pause menu.")]
         public HintMode hints = HintMode.UntilLearned;
+
+        public string NameKey => textKey + ".name";
+        public string DescriptionKey => textKey + ".description";
     }
 }

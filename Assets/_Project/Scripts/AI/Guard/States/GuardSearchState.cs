@@ -30,7 +30,7 @@ namespace Axiom.AI.Guard
         {
             timer = 0f;
             pointsChecked = 0;
-            brain.Bark("Where did they go?");
+            brain.Bark("guard.search");
             GoToNextPoint();
         }
 

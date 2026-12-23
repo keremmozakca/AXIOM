@@ -61,7 +61,7 @@ namespace Axiom.EditorTools
             var takePlans = plansRoot.AddComponent<ObjectiveInteractable>();
             EditorAssetUtils.Wire(takePlans, ("objectives", manager), ("objective", o.Plans), ("focusPoint", plansFocus),
                 ("hideWhenUsed", plans.gameObject));
-            WorldPropsBuilder.SetString(takePlans, "prompt", "TAKE HELIOS PLANS");
+            WorldPropsBuilder.SetString(takePlans, "promptKey", "prompt.take_plans");
 
             // Radio console (clock gallery, under the clock face).
             var consoleRoot = new GameObject("RadioConsole");
@@ -82,7 +82,7 @@ namespace Axiom.EditorTools
             consoleFocus.localPosition = new Vector3(0f, 1.2f, -0.6f);
             var broadcast = consoleRoot.AddComponent<ObjectiveInteractable>();
             EditorAssetUtils.Wire(broadcast, ("objectives", manager), ("objective", o.Broadcast), ("focusPoint", consoleFocus));
-            WorldPropsBuilder.SetString(broadcast, "prompt", "BROADCAST MANIFESTO");
+            WorldPropsBuilder.SetString(broadcast, "promptKey", "prompt.broadcast");
 
             BuildGeneralAlarm(gameplay, manager, o.Broadcast);
 

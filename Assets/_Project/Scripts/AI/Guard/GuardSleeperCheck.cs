@@ -39,7 +39,7 @@ namespace Axiom.AI.Guard
 
         private void WakeUp(GuardBrain sleeper)
         {
-            brain.Bark("Hey! On your feet!");
+            brain.Bark("guard.wake");
             brain.Log($"wakes {sleeper.name}");
             sleeper.WakeUp();
         }

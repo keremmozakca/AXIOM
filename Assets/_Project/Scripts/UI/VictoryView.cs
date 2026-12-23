@@ -16,8 +16,8 @@ namespace Axiom.UI
         [SerializeField] private TextMeshProUGUI detectionsLabel;
         [SerializeField] private TextMeshProUGUI takedownsLabel;
         [SerializeField] private TextMeshProUGUI gadgetsLabel;
-        [SerializeField] private TextMeshProUGUI titleStamp;
-        [SerializeField] private TextMeshProUGUI titleLine;
+        [SerializeField] private LocalizedText titleStamp;
+        [SerializeField] private LocalizedText titleLine;
         [SerializeField] private UnityEngine.UI.Button playAgainButton;
         [SerializeField] private UnityEngine.UI.Button mainMenuButton;
 
@@ -47,13 +47,14 @@ namespace Axiom.UI
             detectionsLabel.text = stats.Detections.ToString();
             takedownsLabel.text = stats.Takedowns.ToString();
             gadgetsLabel.text = stats.GadgetsUsed.ToString();
-            titleStamp.text = stats.Title.ToString().ToUpperInvariant();
-            titleLine.text = stats.Title switch
+            string title = stats.Title switch
             {
-                RunTitle.Ghost => "No guard ever saw the face behind the mask.",
-                RunTitle.Strategist => "Seen, but never caught: every move was planned.",
-                _ => "The Concordat will remember the noise.",
+                RunTitle.Ghost => "victory.ghost",
+                RunTitle.Strategist => "victory.strategist",
+                _ => "victory.brute",
             };
+            titleStamp.Show(title);
+            titleLine.Show(title + ".line");
         }
     }
 }

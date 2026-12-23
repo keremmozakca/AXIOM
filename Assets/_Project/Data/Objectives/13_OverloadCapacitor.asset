@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8550da67030425f48b94912905d754d9, type: 3}
   m_Name: 13_OverloadCapacitor
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Core.Objectives.ObjectiveData
-  text: Overload the HELIOS capacitor at its console. Then get away before it blows.
+  textKey: objective.overload
   count: 1

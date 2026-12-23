@@ -6,7 +6,6 @@
 using System.Collections;
 using Axiom.Core;
 using Axiom.Core.Objectives;
-using TMPro;
 using UnityEngine;
 
 namespace Axiom.UI
@@ -16,7 +15,7 @@ namespace Axiom.UI
         [SerializeField] private ObjectiveManager objectives;
         [SerializeField] private DifficultySettings difficulty;
         [SerializeField] private GameStateManager gameState;
-        [SerializeField] private TextMeshProUGUI label;
+        [SerializeField] private LocalizedText label;
         [SerializeField] private CanvasGroup group;
         [Tooltip("Letters typed per second.")]
         [SerializeField, Min(1f)] private float lettersPerSecond = 45f;
@@ -49,14 +48,13 @@ namespace Axiom.UI
         private void OnObjectiveChanged(ObjectiveData objective)
         {
             if (typing != null) StopCoroutine(typing);
-            typing = objective != null ? StartCoroutine(Type(Format(objective, 0))) : null;
+            typing = objective != null ? StartCoroutine(Type(objective)) : null;
             ShowPanel();
         }
 
-        // Same length as before (the digits change), so a text still being typed keeps typing.
         private void OnObjectiveProgressed(ObjectiveData objective, int progress)
         {
-            label.text = Format(objective, progress);
+            Write(objective, progress);
             ShowPanel();
         }
 
@@ -85,22 +83,28 @@ namespace Axiom.UI
             fading = null;
         }
 
-        private static string Format(ObjectiveData objective, int progress) =>
-            objective.Count > 1 ? $"{objective.Text}  ({progress}/{objective.Count})" : objective.Text;
-
-        // TextMeshPro's maxVisibleCharacters reveals the text without rebuilding the string each letter.
-        private IEnumerator Type(string text)
+        private void Write(ObjectiveData objective, int progress)
         {
-            label.text = text;
-            label.maxVisibleCharacters = 0;
+            if (objective.Count > 1) label.Show("objective.progress", new TextKey(objective.TextKey), progress, objective.Count);
+            else label.Show(objective.TextKey);
+        }
+
+        // TextMeshPro's maxVisibleCharacters reveals the text without rebuilding the string each letter. The length is read
+        // again every frame and the limit is lifted at the end: the text may grow when the language or the count changes.
+        private IEnumerator Type(ObjectiveData objective)
+        {
+            TMPro.TMP_Text text = label.Label;
+            Write(objective, 0);
+            text.maxVisibleCharacters = 0;
             yield return new WaitForSecondsRealtime(delay);
             float shown = 0f;
-            while (shown < text.Length)
+            while (shown < text.text.Length)
             {
                 shown += lettersPerSecond * Time.unscaledDeltaTime;
-                label.maxVisibleCharacters = Mathf.Min(text.Length, Mathf.FloorToInt(shown));
+                text.maxVisibleCharacters = Mathf.FloorToInt(shown);
                 yield return null;
             }
+            text.maxVisibleCharacters = int.MaxValue;
             typing = null;
         }
     }

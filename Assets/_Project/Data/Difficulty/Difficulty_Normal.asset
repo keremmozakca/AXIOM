@@ -12,8 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cd754e788659f1b4ea42d4514ff2259e, type: 3}
   m_Name: Difficulty_Normal
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Core.DifficultyProfile
-  displayName: Normal
-  description: The balance the game was made for. A hint goes once you know the gadget.
+  textKey: difficulty.normal
   suspicionFill: 1
   guardDamage: 1
   pistolAccuracy: 1

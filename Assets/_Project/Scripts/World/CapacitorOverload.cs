@@ -18,7 +18,7 @@ namespace Axiom.World
     {
         [SerializeField] private ObjectiveManager objectives;
         [SerializeField] private ObjectiveData objective;
-        [SerializeField] private string prompt = "OVERLOAD CAPACITOR";
+        [SerializeField] private string promptKey = "prompt.overload";
         [SerializeField] private Transform focusPoint;
         [Tooltip("Glowing bands and lights of the live capacitor (switched off when it blows).")]
         [SerializeField] private GameObject liveVisuals;
@@ -36,7 +36,7 @@ namespace Axiom.World
         [SerializeField] private SoundSet blastSound;
 
         public Vector3 Position => (focusPoint != null ? focusPoint : transform).position;
-        public string Prompt => prompt;
+        public string PromptKey => promptKey;
         public bool CanInteract => !started && objectives.IsCurrent(objective);
 
         private bool started;

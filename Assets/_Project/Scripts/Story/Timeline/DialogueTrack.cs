@@ -36,7 +36,7 @@ namespace Axiom.Story
             if (active == shown) return;
             shown = active;
             if (active == null) view.Hide();
-            else view.Show(active.speaker, active.line);
+            else view.Show(active.speakerKey, active.lineKey);
         }
 
         public override void OnPlayableDestroy(Playable playable)

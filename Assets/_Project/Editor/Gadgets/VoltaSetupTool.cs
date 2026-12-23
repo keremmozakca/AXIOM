@@ -68,7 +68,7 @@ namespace Axiom.EditorTools
             bool isNew = AssetDatabase.LoadAssetAtPath<GadgetData>(DataPath) == null;
             var data = EditorAssetUtils.LoadOrCreate<GadgetData>(DataPath);
             if (!isNew) return data;
-            data.displayName = "Volta Trap";
+            data.textKey = "gadget.volta";
             data.startCharges = 2;
             data.maxCharges = 3;
             data.effectRadius = 1.5f;

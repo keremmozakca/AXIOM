@@ -12,7 +12,7 @@ namespace Axiom.AI.Guard
         public override void Enter()
         {
             Move.Stop();
-            brain.Bark("Who's there?");
+            brain.Bark("guard.suspicious");
         }
 
         public override void Tick(float deltaTime)

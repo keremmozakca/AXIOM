@@ -14,7 +14,8 @@ namespace Axiom.Audio
         [Serializable]
         public struct Channel
         {
-            public string label;
+            [Tooltip("Key of the slider's name in AXIOM_Texts.csv.")]
+            public string labelKey;
             [Tooltip("Exposed parameter name in the mixer, e.g. MusicVolume.")]
             public string exposedParameter;
             [Range(0f, 1f)] public float defaultVolume;
@@ -27,7 +28,7 @@ namespace Axiom.Audio
 
         public int Count => channels.Length;
 
-        public string Label(int index) => channels[index].label;
+        public string LabelKey(int index) => channels[index].labelKey;
 
         public float GetVolume(int index) =>
             PlayerPrefs.GetFloat(Key(index), channels[index].defaultVolume);

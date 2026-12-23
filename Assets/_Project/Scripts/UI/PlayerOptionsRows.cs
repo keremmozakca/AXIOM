@@ -2,6 +2,7 @@
 // ("1.0x"), an Invert Y button and a Quality button that steps through the quality levels. Each change goes
 // straight to PlayerOptions, which saves it and applies it at once. SettingsMenuView calls Refresh when it opens.
 using System.Globalization;
+using Axiom.Core;
 using Axiom.Player;
 using TMPro;
 using UnityEngine;
@@ -14,9 +15,9 @@ namespace Axiom.UI
         [SerializeField] private UnityEngine.UI.Slider sensitivitySlider;
         [SerializeField] private TextMeshProUGUI sensitivityLabel;
         [SerializeField] private UnityEngine.UI.Button invertButton;
-        [SerializeField] private TextMeshProUGUI invertLabel;
+        [SerializeField] private LocalizedText invertLabel;
         [SerializeField] private UnityEngine.UI.Button qualityButton;
-        [SerializeField] private TextMeshProUGUI qualityLabel;
+        [SerializeField] private LocalizedText qualityLabel;
 
         private void Awake()
         {
@@ -35,8 +36,8 @@ namespace Axiom.UI
         {
             sensitivitySlider.SetValueWithoutNotify(options.LookSensitivity);
             sensitivityLabel.text = options.LookSensitivity.ToString("0.0", CultureInfo.InvariantCulture) + "x";
-            invertLabel.text = options.InvertY ? "Invert Y: On" : "Invert Y: Off";
-            qualityLabel.text = "Quality: " + options.QualityLabel(options.Quality);
+            invertLabel.Show(options.InvertY ? "settings.invert_on" : "settings.invert_off");
+            qualityLabel.Show("settings.quality", new TextKey(options.QualityKeyOf(options.Quality)));
         }
     }
 }

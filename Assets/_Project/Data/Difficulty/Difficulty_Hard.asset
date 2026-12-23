@@ -12,9 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cd754e788659f1b4ea42d4514ff2259e, type: 3}
   m_Name: Difficulty_Hard
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Core.DifficultyProfile
-  displayName: Hard
-  description: Guards notice you fast and hit hard. Fewer charges after a restart,
-    no hints.
+  textKey: difficulty.hard
   suspicionFill: 1.3
   guardDamage: 1.4
   pistolAccuracy: 1.15

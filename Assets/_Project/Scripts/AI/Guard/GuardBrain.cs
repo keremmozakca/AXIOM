@@ -37,7 +37,7 @@ namespace Axiom.AI.Guard
         [SerializeField] private bool logTransitions;
 
         public event Action<string> StateChanged;
-        public event Action<string> Barked; // voice lines, for the future bark/audio system
+        public event Action<string> Barked; // the text key of a spoken line, e.g. "guard.chase" (GuardVoice)
 
         public GuardProfile Profile => profile;
         public NavMeshAgent Agent => agent;
@@ -281,7 +281,7 @@ namespace Axiom.AI.Guard
 
         // ---------- Voice, radio and noise (used by the states) ----------
 
-        public void Bark(string line) => Barked?.Invoke(line);
+        public void Bark(string lineKey) => Barked?.Invoke(lineKey);
 
         // Debug output for the demo, only when "Log Transitions" is ticked on this guard.
         public void Log(string message)

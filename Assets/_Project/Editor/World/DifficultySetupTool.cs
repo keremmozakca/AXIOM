@@ -64,7 +64,7 @@ namespace Axiom.EditorTools
         public static DifficultySettings LoadOrCreateSettings()
         {
             if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/_Project/Data", "Difficulty");
-            DifficultyProfile easy = Level("Easy", "Guards are slower to notice you and hurt you less. Hints stay on.", p =>
+            DifficultyProfile easy = Level("Easy", p =>
             {
                 p.suspicionFill = 0.65f;
                 p.guardDamage = 0.6f;
@@ -73,8 +73,8 @@ namespace Axiom.EditorTools
                 p.voltaDuration = 1.29f; // 7 s -> 9 s
                 p.hints = HintMode.Always;
             });
-            DifficultyProfile normal = Level("Normal", "The balance the game was made for. A hint goes once you know the gadget.", _ => { });
-            DifficultyProfile hard = Level("Hard", "Guards notice you fast and hit hard. Fewer charges after a restart, no hints.", p =>
+            DifficultyProfile normal = Level("Normal", _ => { });
+            DifficultyProfile hard = Level("Hard", p =>
             {
                 p.suspicionFill = 1.3f;
                 p.guardDamage = 1.4f;
@@ -89,16 +89,18 @@ namespace Axiom.EditorTools
             return settings;
         }
 
-        private static DifficultyProfile Level(string name, string description, System.Action<DifficultyProfile> fill)
+        private static DifficultyProfile Level(string name, System.Action<DifficultyProfile> fill)
         {
             string path = $"{Folder}/Difficulty_{name}.asset";
             var profile = AssetDatabase.LoadAssetAtPath<DifficultyProfile>(path);
-            if (profile != null) return profile;
-            profile = ScriptableObject.CreateInstance<DifficultyProfile>();
-            profile.displayName = name;
-            profile.description = description;
-            fill(profile);
-            AssetDatabase.CreateAsset(profile, path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<DifficultyProfile>();
+                fill(profile);
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            profile.textKey = "difficulty." + name.ToLowerInvariant();
+            EditorUtility.SetDirty(profile);
             return profile;
         }
     }

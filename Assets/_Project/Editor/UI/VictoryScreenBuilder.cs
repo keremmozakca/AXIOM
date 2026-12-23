@@ -72,25 +72,25 @@ namespace Axiom.EditorTools
             page.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
             Transform p = page.transform;
 
-            Text(p, "Masthead", "THE ALDENMOOR HERALD", 40f, UiKit.Ink, FontStyles.Bold, top, new Vector2(0f, -30f), new Vector2(880f, 56f));
+            Text(p, "Masthead", "victory.masthead", 40f, UiKit.Ink, FontStyles.Bold, top, new Vector2(0f, -30f), new Vector2(880f, 56f));
             Rule(p, "Rule_Top", -92f, 4f);
-            Text(p, "Dateline", "EXTRA EDITION  ·  THE NIGHT HELIOS FELL  ·  ONE PENNY", 18f, UiKit.Ink, FontStyles.Italic, top,
+            Text(p, "Dateline", "victory.dateline", 18f, UiKit.Ink, FontStyles.Italic, top,
                 new Vector2(0f, -100f), new Vector2(880f, 28f));
             Rule(p, "Rule_Under", -132f, 2f);
-            Text(p, "Headline", "AXIOM SPEAKS FROM THE CLOCK TOWER", 54f, UiKit.Ink, FontStyles.Bold, top, new Vector2(0f, -150f),
+            Text(p, "Headline", "victory.headline", 54f, UiKit.Ink, FontStyles.Bold, top, new Vector2(0f, -150f),
                 new Vector2(900f, 130f));
-            Text(p, "Subhead", "\u201CReason cannot be chained.\u201D", 30f, UiKit.Blood, FontStyles.Italic, top, new Vector2(0f, -285f),
+            Text(p, "Subhead", "victory.subhead", 30f, UiKit.Blood, FontStyles.Italic, top, new Vector2(0f, -285f),
                 new Vector2(880f, 44f));
             Rule(p, "Rule_Stats", -345f, 2f);
 
-            string[] names = { "Time in the Academy", "Times the alarm was raised", "Guards left sleeping", "Gadgets used" };
+            string[] names = { "victory.time", "victory.alarms", "victory.takedowns", "victory.gadgets" };
             var values = new TextMeshProUGUI[names.Length];
             for (int i = 0; i < names.Length; i++)
             {
                 float y = -370f - i * 56f;
                 Text(p, $"Stat_{i}_Name", names[i], 28f, UiKit.Ink, FontStyles.Normal, top, new Vector2(-200f, y), new Vector2(480f, 48f),
                     TextAlignmentOptions.Left);
-                values[i] = Text(p, $"Stat_{i}_Value", "0", 30f, UiKit.Ink, FontStyles.Bold, top, new Vector2(110f, y), new Vector2(100f, 48f),
+                values[i] = Number(p, $"Stat_{i}_Value", 30f, UiKit.Ink, FontStyles.Bold, top, new Vector2(110f, y), new Vector2(100f, 48f),
                     TextAlignmentOptions.Right);
             }
 
@@ -100,27 +100,36 @@ namespace Axiom.EditorTools
             stampFrame.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 8f);
             UnityEngine.UI.Image stampInside = UiKit.Image(stampFrame.transform, "Inside", UiKit.Paper);
             UiKit.Stretch(stampInside.rectTransform, 6f);
-            TextMeshProUGUI stamp = UiKit.Text(stampInside.transform, "Title", "GHOST", 44f, UiKit.Blood, style: FontStyles.Bold);
+            TextMeshProUGUI stamp = UiKit.LocalText(stampInside.transform, "Title", "victory.ghost", 44f, UiKit.Blood, style: FontStyles.Bold);
             UiKit.Stretch(stamp.rectTransform);
             TextMeshProUGUI titleLine = Text(p, "TitleLine", "", 20f, UiKit.Ink, FontStyles.Italic, top, new Vector2(320f, -515f),
                 new Vector2(260f, 60f));
 
-            UnityEngine.UI.Button again = UiKit.Button(p, "PlayAgainButton", "Play Again");
+            UnityEngine.UI.Button again = UiKit.Button(p, "PlayAgainButton", "menu.play_again");
             UiKit.Place((RectTransform)again.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-170f, 40f), new Vector2(300f, 64f));
-            UnityEngine.UI.Button menu = UiKit.Button(p, "MainMenuButton", "Main Menu");
+            UnityEngine.UI.Button menu = UiKit.Button(p, "MainMenuButton", "menu.main_menu");
             UiKit.Place((RectTransform)menu.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(170f, 40f), new Vector2(300f, 64f));
 
             var view = dim.gameObject.AddComponent<VictoryView>();
             EditorAssetUtils.Wire(view, ("group", group), ("firstSelected", again), ("eventSystem", eventSystem),
                 ("gameState", gameState), ("stats", stats), ("timeLabel", values[0]), ("detectionsLabel", values[1]),
-                ("takedownsLabel", values[2]), ("gadgetsLabel", values[3]), ("titleStamp", stamp), ("titleLine", titleLine),
+                ("takedownsLabel", values[2]), ("gadgetsLabel", values[3]), ("titleStamp", stamp.GetComponent<LocalizedText>()),
+                ("titleLine", titleLine.GetComponent<LocalizedText>()),
                 ("playAgainButton", again), ("mainMenuButton", menu));
         }
 
-        private static TextMeshProUGUI Text(Transform parent, string name, string text, float size, Color colour, FontStyles style,
+        private static TextMeshProUGUI Number(Transform parent, string name, float size, Color colour, FontStyles style,
+            Vector2 anchor, Vector2 position, Vector2 boxSize, TextAlignmentOptions alignment)
+        {
+            TextMeshProUGUI label = UiKit.Text(parent, name, "0", size, colour, alignment, style);
+            UiKit.Place(label.rectTransform, anchor, anchor, position, boxSize);
+            return label;
+        }
+
+        private static TextMeshProUGUI Text(Transform parent, string name, string key, float size, Color colour, FontStyles style,
             Vector2 anchor, Vector2 position, Vector2 boxSize, TextAlignmentOptions alignment = TextAlignmentOptions.Center)
         {
-            TextMeshProUGUI label = UiKit.Text(parent, name, text, size, colour, alignment, style);
+            TextMeshProUGUI label = UiKit.LocalText(parent, name, key, size, colour, alignment, style);
             UiKit.Place(label.rectTransform, anchor, anchor, position, boxSize);
             return label;
         }

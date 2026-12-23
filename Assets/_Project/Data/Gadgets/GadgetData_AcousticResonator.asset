@@ -12,10 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1061eca36c7c5c4a924858348982b4b, type: 3}
   m_Name: GadgetData_AcousticResonator
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Gadgets.GadgetData
-  displayName: Acoustic Resonator
-  shortName: Resonator
-  usageHint: Hold [RMB] to aim, [LMB] to throw. Guards inside the ring walk over
-    to the sound.
+  textKey: gadget.resonator
   startCharges: 3
   maxCharges: 3
   effectRadius: 12

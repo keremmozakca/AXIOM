@@ -12,6 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8550da67030425f48b94912905d754d9, type: 3}
   m_Name: 07_TakeArchiveKey
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Core.Objectives.ObjectiveData
-  text: The archivist on the gallery carries the archive key. Knock him out from
-    behind, or use the Mesmer Lens on him.
+  textKey: objective.key
   count: 1

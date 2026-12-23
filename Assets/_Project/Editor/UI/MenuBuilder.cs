@@ -24,14 +24,14 @@ namespace Axiom.EditorTools
         private const float ButtonHeight = 64f;
         private const float ButtonSpacing = 16f;
 
-        public static Panel Build(Transform canvas, string name, string title, Color titleColour, Color boxColour,
-            Color dimColour, params string[] buttonLabels)
+        public static Panel Build(Transform canvas, string name, string titleKey, Color titleColour, Color boxColour,
+            Color dimColour, params (string name, string key)[] buttonSpecs)
         {
             UnityEngine.UI.Image dim = UiKit.Image(canvas, name, dimColour, raycastTarget: true);
             UiKit.Stretch(dim.rectTransform);
             var group = dim.gameObject.AddComponent<CanvasGroup>();
 
-            float columnHeight = buttonLabels.Length * ButtonHeight + (buttonLabels.Length - 1) * ButtonSpacing;
+            float columnHeight = buttonSpecs.Length * ButtonHeight + (buttonSpecs.Length - 1) * ButtonSpacing;
             var centre = new Vector2(0.5f, 0.5f);
             var top = new Vector2(0.5f, 1f);
 
@@ -40,15 +40,15 @@ namespace Axiom.EditorTools
             UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", boxColour);
             UiKit.Stretch(box.rectTransform, 6f);
 
-            TextMeshProUGUI titleText = UiKit.Text(box.transform, "Title", title, 56f, titleColour, style: FontStyles.Bold);
+            TextMeshProUGUI titleText = UiKit.LocalText(box.transform, "Title", titleKey, 56f, titleColour, style: FontStyles.Bold);
             UiKit.Place(titleText.rectTransform, top, top, new Vector2(0f, -40f), new Vector2(620f, 90f));
 
             RectTransform column = UiKit.ButtonColumn(box.transform, "Buttons", ButtonSpacing);
             UiKit.Place(column, top, top, new Vector2(0f, -170f), new Vector2(440f, columnHeight));
 
-            var buttons = new UnityEngine.UI.Button[buttonLabels.Length];
-            for (int i = 0; i < buttonLabels.Length; i++)
-                buttons[i] = UiKit.Button(column, buttonLabels[i].Replace(" ", "") + "Button", buttonLabels[i]);
+            var buttons = new UnityEngine.UI.Button[buttonSpecs.Length];
+            for (int i = 0; i < buttonSpecs.Length; i++)
+                buttons[i] = UiKit.Button(column, buttonSpecs[i].name + "Button", buttonSpecs[i].key);
 
             return new Panel(dim.gameObject, group, buttons);
         }

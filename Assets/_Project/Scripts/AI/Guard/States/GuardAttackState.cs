@@ -64,7 +64,7 @@ namespace Axiom.AI.Guard
             isSwinging = true;
             blowLandsAt = Time.time + Profile.batonHitDelay;
             brain.Weapon.Swing();
-            brain.Bark("Take that!");
+            brain.Bark("guard.attack");
         }
 
         private void LandBlow(float distance)

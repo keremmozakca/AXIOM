@@ -14,7 +14,7 @@ namespace Axiom.World
         [SerializeField] private LabPowerGrid grid;
         [SerializeField] private ObjectiveManager objectives;
         [SerializeField] private ObjectiveData objective;
-        [SerializeField] private string prompt = "OPEN PANEL DOOR";
+        [SerializeField] private string promptKey = "prompt.open_panel";
         [SerializeField] private Transform focusPoint;
         [Tooltip("Optional. Completed first when a Volta trap opens the door before the power was cut.")]
         [SerializeField] private ObjectiveData skippedByVolta;
@@ -22,7 +22,7 @@ namespace Axiom.World
         [SerializeField] private GameObject voltaVisual;
 
         public Vector3 Position => (focusPoint != null ? focusPoint : transform).position;
-        public string Prompt => prompt;
+        public string PromptKey => promptKey;
         public bool CanInteract => !used && grid.IsBlackout && objectives.IsCurrent(objective);
         public bool CanAcceptVolta => !used && (objectives.IsCurrent(objective) || objectives.IsCurrent(skippedByVolta));
 

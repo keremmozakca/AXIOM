@@ -51,37 +51,28 @@ namespace Axiom.EditorTools
             SoundLibraryBuilder.Build(); // import settings for the new clips
 
             DeleteOldObjectives();
-            ObjectiveData book = Objective(PrologueSetupTool.BookObjectiveName,
-                "Professor Lenz left something in your book. Pick it up from your desk.");
-            ObjectiveData mask = Objective("01_PutOnMask",
-                "Go to your dormitory room at the end of the east corridor. Tonight, Lucian becomes AXIOM.");
-            ObjectiveData leave = Objective("02_LeaveMainBlock",
-                "Cross the professors' corridor without being seen. Leave through the west door.");
-            ObjectiveData courtyard = Objective("03_EnterCourtyard",
-                "Cross the old open-air theatre. Enter the courtyard through the west gate.");
-            ObjectiveData winch = Objective("04_ReleaseGateWinch",
-                "The Library gate is locked. Release the gate winch in the east arcade.");
-            ObjectiveData enter = Objective("05_EnterLibrary", "Enter the Great Library.");
+            ObjectiveData book = Objective(PrologueSetupTool.BookObjectiveName, "objective.book");
+            ObjectiveData mask = Objective("01_PutOnMask", "objective.mask");
+            ObjectiveData leave = Objective("02_LeaveMainBlock", "objective.leave_block");
+            ObjectiveData courtyard = Objective("03_EnterCourtyard", "objective.courtyard");
+            ObjectiveData winch = Objective("04_ReleaseGateWinch", "objective.winch");
+            ObjectiveData enter = Objective("05_EnterLibrary", "objective.library");
             var library = new LibraryGameplayBuilder.Objectives(
-                Objective("06_FindLenzNotes", "Find Professor Lenz's hidden notes: one on his desk, two on the reading galleries upstairs.", 3),
-                Objective("07_TakeArchiveKey",
-                    "The archivist on the gallery carries the archive key. Knock him out from behind, or use the Mesmer Lens on him."),
-                Objective("08_UnlockArchive", "Unlock the archive door under the north gallery."),
-                Objective("09_ReleaseLabBolt", "Pull the bolt release at the back of the archive. It opens the Laboratory wing."),
-                Objective("10_EnterLaboratory", "Enter the Laboratory wing."));
+                Objective("06_FindLenzNotes", "objective.notes", 3),
+                Objective("07_TakeArchiveKey", "objective.key"),
+                Objective("08_UnlockArchive", "objective.archive"),
+                Objective("09_ReleaseLabBolt", "objective.bolt"),
+                Objective("10_EnterLaboratory", "objective.laboratory"));
             var lab = new LabGameplayBuilder.Objectives(
-                Objective("11_CutLabPower",
-                    "A magnetic lock seals the capacitor hall. Cut the power at the fuse box on the west wall."),
-                Objective("12_OpenPanelDoor", "The lock has no power now. Open the panel door before the guards switch it back on."),
-                Objective("13_OverloadCapacitor", "Overload the HELIOS capacitor at its console. Then get away before it blows."));
-            ObjectiveData back = Objective("14_ReturnToCourtyard",
-                "Leave by the east service door. Follow the outer wall back to the courtyard.");
+                Objective("11_CutLabPower", "objective.power"),
+                Objective("12_OpenPanelDoor", "objective.panel"),
+                Objective("13_OverloadCapacitor", "objective.overload"));
+            ObjectiveData back = Objective("14_ReturnToCourtyard", "objective.return");
             var tower = new TowerGameplayBuilder.Objectives(lab.Overload,
-                Objective("15_EnterClockTower", "Get into the Clock Tower."),
-                Objective("16_TakeHeliosPlans", "Climb to the first gallery and take the HELIOS plans."),
-                Objective("17_BroadcastManifesto",
-                    "Broadcast the manifesto from the radio under the clock face. Every guard will hear it."),
-                Objective("18_EscapeRoof", "The general alarm is ringing. Climb to the roof and escape."));
+                Objective("15_EnterClockTower", "objective.tower"),
+                Objective("16_TakeHeliosPlans", "objective.plans"),
+                Objective("17_BroadcastManifesto", "objective.broadcast"),
+                Objective("18_EscapeRoof", "objective.escape"));
             AssetDatabase.SaveAssets();
 
             GameObject systems = EditorAssetUtils.FindOrCreateRoot("Systems");
@@ -108,7 +99,7 @@ namespace Axiom.EditorTools
             MainBlockGameplayBuilder.Build(Gameplay(level, MainBlockBuilder.RootName), manager, mask, leave, noise);
             Trigger(yard, "ObjectiveTrigger_EnterCourtyard", CourtyardBuilder.WestGate + new Vector3(1.5f, 1.2f, 0f),
                 new Vector3(1.2f, 2.4f, 4f), manager, courtyard);
-            WorldPropsBuilder.BuildLever(yard, "GateWinch", new Vector3(18.9f, 0f, 55.35f), 180f, manager, winch, "RELEASE WINCH", Gold);
+            WorldPropsBuilder.BuildLever(yard, "GateWinch", new Vector3(18.9f, 0f, 55.35f), 180f, manager, winch, "prompt.winch", Gold);
             GameObject libraryGate = WorldPropsBuilder.BuildDoor(yard, "LibraryGate", new Vector3(0f, 0f, 56.25f),
                 new WorldPropsBuilder.DoorSpec(new Vector3(3.2f, 5.4f, 0.3f), "Concordat", new Vector3(0f, -5.6f, 0f), 3f, 14f, true),
                 manager, winch, noise);
@@ -125,7 +116,11 @@ namespace Axiom.EditorTools
             if (systems.TryGetComponent(out GameStateManager gameState)) EditorAssetUtils.Wire(gameState, ("objectives", manager));
 
             PlayerInteractor interactor = SetUpPlayer();
-            if (interactor != null) ObjectiveHudBuilder.Build(manager, interactor);
+            if (interactor != null)
+            {
+                ObjectiveHudBuilder.Build(manager, interactor);
+                TakedownSetupTool.BuildPrompt(interactor.GetComponent<PlayerTakedown>());
+            }
 
             AcademyGreyboxTool.RebakeNavMesh();
             EditorSceneManager.MarkSceneDirty(scene);
@@ -145,12 +140,12 @@ namespace Axiom.EditorTools
             foreach (string name in old) AssetDatabase.DeleteAsset($"{ObjectiveFolder}/{name}.asset");
         }
 
-        private static ObjectiveData Objective(string name, string text, int count = 1)
+        private static ObjectiveData Objective(string name, string textKey, int count = 1)
         {
             if (!AssetDatabase.IsValidFolder(ObjectiveFolder)) AssetDatabase.CreateFolder("Assets/_Project/Data", "Objectives");
             var objective = EditorAssetUtils.LoadOrCreate<ObjectiveData>($"{ObjectiveFolder}/{name}.asset");
             var so = new SerializedObject(objective);
-            so.FindProperty("text").stringValue = text;
+            so.FindProperty("textKey").stringValue = textKey;
             so.FindProperty("count").intValue = count;
             so.ApplyModifiedPropertiesWithoutUndo();
             return objective;

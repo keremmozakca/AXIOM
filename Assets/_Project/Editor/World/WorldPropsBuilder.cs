@@ -40,7 +40,7 @@ namespace Axiom.EditorTools
 
         // yaw 180 = the handle faces south (-Z).
         public static GameObject BuildLever(Transform parent, string name, Vector3 position, float yaw,
-            ObjectiveManager manager, ObjectiveData objective, string prompt, Color lampColour)
+            ObjectiveManager manager, ObjectiveData objective, string promptKey, Color lampColour)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
@@ -57,7 +57,7 @@ namespace Axiom.EditorTools
 
             var lever = root.AddComponent<ObjectiveInteractable>();
             EditorAssetUtils.Wire(lever, ("objectives", manager), ("objective", objective), ("focusPoint", pivot));
-            SetString(lever, "prompt", prompt);
+            SetString(lever, "promptKey", promptKey);
 
             AudioSource source = AudioSetupTool.Configure3D(root.AddComponent<AudioSource>(), SfxGroup());
             var handle = root.AddComponent<LeverHandle>();

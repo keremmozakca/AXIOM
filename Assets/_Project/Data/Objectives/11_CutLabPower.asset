@@ -12,6 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8550da67030425f48b94912905d754d9, type: 3}
   m_Name: 11_CutLabPower
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Core.Objectives.ObjectiveData
-  text: A magnetic lock seals the capacitor hall. Cut the power at the fuse box on
-    the west wall.
+  textKey: objective.power
   count: 1

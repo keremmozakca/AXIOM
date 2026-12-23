@@ -159,8 +159,9 @@ namespace Axiom.EditorTools
             UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
             UiKit.Stretch(box.rectTransform, 4f);
 
-            var nameLabel = UiKit.Text(box.transform, "Name", data.displayName.ToUpperInvariant(), 22f, UiKit.Paper,
+            var nameLabel = UiKit.LocalText(box.transform, "Name", data.NameKey, 22f, UiKit.Paper,
                 TMPro.TextAlignmentOptions.Left, TMPro.FontStyles.Bold);
+            EditorAssetUtils.SetBool(nameLabel.GetComponent<LocalizedText>(), "upperCase", true);
             UiKit.Stretch(nameLabel.rectTransform);
             nameLabel.rectTransform.offsetMin = new Vector2(18f, 0f);
             nameLabel.rectTransform.offsetMax = new Vector2(-130f, 0f); // leave the right side to the charges
@@ -170,7 +171,7 @@ namespace Axiom.EditorTools
             chargesLabel.rectTransform.offsetMax = new Vector2(-18f, 0f);
 
             var view = frame.gameObject.AddComponent<GadgetChargesView>();
-            EditorAssetUtils.Wire(view, ("belt", belt), ("gadget", data), ("nameLabel", nameLabel), ("chargesLabel", chargesLabel));
+            EditorAssetUtils.Wire(view, ("belt", belt), ("gadget", data), ("nameLabel", nameLabel.GetComponent<LocalizedText>()), ("chargesLabel", chargesLabel));
         }
     }
 }

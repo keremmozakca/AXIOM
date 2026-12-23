@@ -22,7 +22,7 @@ namespace Axiom.Core
         private void Apply()
         {
             difficulty.Apply();
-            Debug.Log($"[AXIOM] Difficulty: {difficulty.Active.displayName}");
+            Debug.Log($"[AXIOM] Difficulty: {difficulty.Active.name}");
         }
     }
 }

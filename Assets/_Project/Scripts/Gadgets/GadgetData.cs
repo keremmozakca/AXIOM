@@ -9,11 +9,8 @@ namespace Axiom.Gadgets
     [CreateAssetMenu(fileName = "GadgetData", menuName = "AXIOM/Gadgets/Gadget Data")]
     public class GadgetData : ScriptableObject
     {
-        public string displayName = "Acoustic Resonator";
-        [Tooltip("Short name for the HUD gadget wheel slot.")]
-        public string shortName = "Resonator";
-        [Tooltip("How to use it, shown on the HUD until it was used twice (GadgetHintView).")]
-        [TextArea(2, 3)] public string usageHint = "";
+        [Tooltip("Its texts in AXIOM_Texts.csv: <key>.name (HUD panel), <key>.short (gadget wheel) and <key>.hint (how to use it).")]
+        public string textKey = "gadget.resonator";
 
         [Header("Charges")]
         [Min(0)] public int startCharges = 3;
@@ -31,5 +28,9 @@ namespace Axiom.Gadgets
         [Range(0f, 45f)] public float throwUpAngle = 20f;
         [Tooltip("Seconds a thrown gadget lies on the floor before it goes back to the pool.")]
         [Min(0f)] public float lifetime = 8f;
+
+        public string NameKey => textKey + ".name";
+        public string ShortNameKey => textKey + ".short";
+        public string HintKey => textKey + ".hint";
     }
 }

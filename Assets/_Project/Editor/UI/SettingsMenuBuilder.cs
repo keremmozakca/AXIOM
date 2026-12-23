@@ -1,6 +1,6 @@
 // Builds the settings panel in edit mode, in the same style as the pause menu: a dim layer, a brass frame,
 // the title, one row per volume channel (name, slider, percentage), the player-option rows (look sensitivity
-// slider, Invert Y, Quality and Difficulty buttons) and a Back button. The panel starts hidden.
+// slider, Invert Y, Quality, Difficulty and Language buttons) and a Back button. The panel starts hidden.
 using Axiom.Audio;
 using Axiom.Core;
 using Axiom.Player;
@@ -16,7 +16,7 @@ namespace Axiom.EditorTools
     {
         private const float RowHeight = 52f;
         private const float RowSpacing = 14f;
-        private const int OptionRows = 4;
+        private const int OptionRows = 5;
         public const string OptionsPath = "Assets/_Project/Data/Player/PlayerOptions.asset";
 
         public static PlayerOptions LoadOrCreateOptions() => EditorAssetUtils.LoadOrCreate<PlayerOptions>(OptionsPath);
@@ -42,7 +42,7 @@ namespace Axiom.EditorTools
             UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Paper);
             UiKit.Stretch(box.rectTransform, 6f);
 
-            TextMeshProUGUI title = UiKit.Text(box.transform, "Title", "SETTINGS", 56f, UiKit.Ink, style: FontStyles.Bold);
+            TextMeshProUGUI title = UiKit.LocalText(box.transform, "Title", "settings.title", 56f, UiKit.Ink, style: FontStyles.Bold);
             UiKit.Place(title.rectTransform, top, top, new Vector2(0f, -40f), new Vector2(760f, 90f));
 
             RectTransform column = UiKit.ButtonColumn(box.transform, "Volumes", RowSpacing);
@@ -50,16 +50,17 @@ namespace Axiom.EditorTools
 
             var sliders = new UnityEngine.UI.Slider[rows];
             var values = new TextMeshProUGUI[rows];
-            for (int i = 0; i < rows; i++) BuildRow(column, volume.Label(i), out sliders[i], out values[i]);
+            for (int i = 0; i < rows; i++) BuildRow(column, volume.LabelKey(i), out sliders[i], out values[i]);
 
             RectTransform optionColumn = UiKit.ButtonColumn(box.transform, "Options", RowSpacing);
             UiKit.Place(optionColumn, top, top, new Vector2(0f, -160f - rowsHeight - 30f), new Vector2(700f, optionsHeight));
             PlayerOptionsRows optionRows = BuildOptions(optionColumn);
             BuildDifficultyRow(optionColumn, inGame: gameState != null);
+            BuildLanguageRow(optionColumn);
 
             RectTransform backColumn = UiKit.ButtonColumn(box.transform, "Footer", 0f);
             UiKit.Place(backColumn, bottom, bottom, new Vector2(0f, 40f), new Vector2(320f, 64f));
-            UnityEngine.UI.Button back = UiKit.Button(backColumn, "BackButton", "Back");
+            UnityEngine.UI.Button back = UiKit.Button(backColumn, "BackButton", "menu.back");
 
             var view = dim.gameObject.AddComponent<SettingsMenuView>();
             EditorAssetUtils.Wire(view, ("group", group), ("firstSelected", sliders[0]), ("eventSystem", eventSystem),
@@ -76,40 +77,44 @@ namespace Axiom.EditorTools
         // Look sensitivity (a slider like the volumes), then the Invert Y and Quality buttons, which show their state.
         private static PlayerOptionsRows BuildOptions(Transform column)
         {
-            BuildRow(column, "Look", out UnityEngine.UI.Slider sensitivity, out TextMeshProUGUI sensitivityValue);
-            UnityEngine.UI.Button invert = UiKit.Button(column, "InvertYButton", "Invert Y: Off");
+            BuildRow(column, "settings.look", out UnityEngine.UI.Slider sensitivity, out TextMeshProUGUI sensitivityValue);
+            UnityEngine.UI.Button invert = UiKit.Button(column, "InvertYButton", "settings.invert_off");
             invert.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = RowHeight;
-            UnityEngine.UI.Button quality = UiKit.Button(column, "QualityButton", "Quality");
+            UnityEngine.UI.Button quality = UiKit.Button(column, "QualityButton", "");
             quality.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = RowHeight;
             var rows = column.gameObject.AddComponent<PlayerOptionsRows>();
             EditorAssetUtils.Wire(rows, ("options", LoadOrCreateOptions()), ("sensitivitySlider", sensitivity),
                 ("sensitivityLabel", sensitivityValue), ("invertButton", invert),
-                ("invertLabel", invert.GetComponentInChildren<TextMeshProUGUI>()), ("qualityButton", quality),
-                ("qualityLabel", quality.GetComponentInChildren<TextMeshProUGUI>()));
+                ("invertLabel", invert.GetComponentInChildren<LocalizedText>()), ("qualityButton", quality),
+                ("qualityLabel", quality.GetComponentInChildren<LocalizedText>()));
             return rows;
         }
 
         private static void BuildDifficultyRow(Transform column, bool inGame)
         {
-            UnityEngine.UI.Button button = UiKit.Button(column, "DifficultyButton", "Difficulty: Normal");
+            UnityEngine.UI.Button button = UiKit.Button(column, "DifficultyButton", "");
             button.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = RowHeight;
-            var label = button.GetComponentInChildren<TextMeshProUGUI>();
-            label.enableAutoSizing = true; // the note about the next checkpoint makes the text long
-            label.fontSizeMin = 20f;
-            label.fontSizeMax = 32f;
-            label.margin = new Vector4(24f, 0f, 24f, 0f);
             var row = button.gameObject.AddComponent<DifficultyRow>();
-            EditorAssetUtils.Wire(row, ("difficulty", DifficultySetupTool.LoadOrCreateSettings()), ("button", button), ("label", label));
+            EditorAssetUtils.Wire(row, ("difficulty", DifficultySetupTool.LoadOrCreateSettings()), ("button", button),
+                ("label", button.GetComponentInChildren<LocalizedText>()));
             EditorAssetUtils.SetBool(row, "inGame", inGame);
         }
 
-        // Label on the left, slider in the middle, percentage on the right.
-        private static void BuildRow(Transform column, string label, out UnityEngine.UI.Slider slider, out TextMeshProUGUI value)
+        private static void BuildLanguageRow(Transform column)
         {
-            RectTransform row = UiKit.Rect(column, label + "Row");
+            UnityEngine.UI.Button button = UiKit.Button(column, "LanguageButton", "settings.language");
+            button.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = RowHeight;
+            EditorAssetUtils.Wire(button.gameObject.AddComponent<LanguageRow>(), ("language", LocalizationSetupTool.LoadOrCreateSettings()),
+                ("button", button));
+        }
+
+        // Label on the left, slider in the middle, percentage on the right.
+        private static void BuildRow(Transform column, string key, out UnityEngine.UI.Slider slider, out TextMeshProUGUI value)
+        {
+            RectTransform row = UiKit.Rect(column, key.Substring(key.IndexOf('.') + 1) + "Row");
             row.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = RowHeight;
 
-            TextMeshProUGUI name = UiKit.Text(row, "Label", label, 32f, UiKit.Ink, TextAlignmentOptions.Left, FontStyles.Bold);
+            TextMeshProUGUI name = UiKit.LocalText(row, "Label", key, 32f, UiKit.Ink, TextAlignmentOptions.Left, FontStyles.Bold);
             Span(name.rectTransform, 0f, 0.27f);
             slider = UiKit.Slider(row, "Slider");
             Span((RectTransform)slider.transform, 0.29f, 0.85f);

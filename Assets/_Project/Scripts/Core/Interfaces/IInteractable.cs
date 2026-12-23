@@ -9,7 +9,7 @@ namespace Axiom.Core
     public interface IInteractable
     {
         Vector3 Position { get; }       // the point the player must be near and see
-        string Prompt { get; }          // verb shown on the HUD, e.g. "RELEASE WINCH"
+        string PromptKey { get; }       // text key of the verb on the HUD, e.g. "prompt.winch" = RELEASE WINCH
         bool CanInteract { get; }       // false when used up or not needed yet
         void Interact(GameObject interactor);
     }

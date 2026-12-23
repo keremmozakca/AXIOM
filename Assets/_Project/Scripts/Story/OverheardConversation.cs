@@ -16,8 +16,8 @@ namespace Axiom.Story
         [Serializable]
         public struct Line
         {
-            public string speaker;
-            [TextArea(2, 4)] public string text;
+            [Tooltip("Text keys, e.g. speaker.officer and meeting.week.")]
+            public string speakerKey, lineKey;
             [Min(1f)] public float seconds;
         }
 
@@ -61,7 +61,7 @@ namespace Axiom.Story
         {
             foreach (Line line in lines)
             {
-                view.Show(line.speaker, line.text);
+                view.Show(line.speakerKey, line.lineKey);
                 yield return new WaitForSeconds(line.seconds);
                 view.Hide();
                 yield return new WaitForSeconds(gap);

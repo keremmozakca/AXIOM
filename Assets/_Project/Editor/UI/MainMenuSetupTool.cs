@@ -61,20 +61,20 @@ namespace Axiom.EditorTools
             UiKit.Stretch(background.rectTransform);
             var group = background.gameObject.AddComponent<CanvasGroup>();
 
-            TextMeshProUGUI title = UiKit.Text(background.transform, "Title", "AXIOM", 150f, UiKit.Gold, style: FontStyles.Bold);
+            TextMeshProUGUI title = UiKit.LocalText(background.transform, "Title", "menu.title", 150f, UiKit.Gold, style: FontStyles.Bold);
             UiKit.Place(title.rectTransform, new Vector2(0.5f, 0.72f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 180f));
-            TextMeshProUGUI subtitle = UiKit.Text(background.transform, "Subtitle", "Theorem of Rebellion", 44f, UiKit.Paper,
+            TextMeshProUGUI subtitle = UiKit.LocalText(background.transform, "Subtitle", "menu.subtitle", 44f, UiKit.Paper,
                 style: FontStyles.Italic);
             UiKit.Place(subtitle.rectTransform, new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 70f));
 
             RectTransform column = UiKit.ButtonColumn(background.transform, "Buttons", 18f);
             UiKit.Place(column, new Vector2(0.5f, 0.48f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(420f, 4 * 64f + 3 * 18f));
-            UnityEngine.UI.Button start = UiKit.Button(column, "StartButton", "Start");
-            UnityEngine.UI.Button resume = UiKit.Button(column, "ContinueButton", "Continue");
-            UnityEngine.UI.Button settingsButton = UiKit.Button(column, "SettingsButton", "Settings");
-            UnityEngine.UI.Button quit = UiKit.Button(column, "QuitButton", "Quit");
+            UnityEngine.UI.Button start = UiKit.Button(column, "StartButton", "menu.start");
+            UnityEngine.UI.Button resume = UiKit.Button(column, "ContinueButton", "menu.continue");
+            UnityEngine.UI.Button settingsButton = UiKit.Button(column, "SettingsButton", "menu.settings");
+            UnityEngine.UI.Button quit = UiKit.Button(column, "QuitButton", "menu.quit");
 
-            TextMeshProUGUI footer = UiKit.Text(background.transform, "Footer", "CSE 4213 Game Programming · 3D Track", 22f,
+            TextMeshProUGUI footer = UiKit.LocalText(background.transform, "Footer", "menu.footer", 22f,
                 new Color(UiKit.Paper.r, UiKit.Paper.g, UiKit.Paper.b, 0.6f));
             UiKit.Place(footer.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(1000f, 40f));
 

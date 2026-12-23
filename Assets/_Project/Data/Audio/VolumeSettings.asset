@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Audio.VolumeSettings
   mixer: {fileID: 24100000, guid: f2226f28d3d194f4eaa5528dc98e5648, type: 2}
   channels:
-  - label: Master
+  - labelKey: settings.master
     exposedParameter: MasterVolume
     defaultVolume: 1
-  - label: Music
+  - labelKey: settings.music
     exposedParameter: MusicVolume
     defaultVolume: 0.8
-  - label: Effects
+  - labelKey: settings.effects
     exposedParameter: SFXVolume
     defaultVolume: 1
-  - label: Voice
+  - labelKey: settings.voice
     exposedParameter: VoiceVolume
     defaultVolume: 1

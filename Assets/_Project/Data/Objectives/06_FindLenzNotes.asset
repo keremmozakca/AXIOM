@@ -12,6 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8550da67030425f48b94912905d754d9, type: 3}
   m_Name: 06_FindLenzNotes
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Core.Objectives.ObjectiveData
-  text: 'Find Professor Lenz''s hidden notes: one on his desk, two on the reading
-    galleries upstairs.'
+  textKey: objective.notes
   count: 3

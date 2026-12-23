@@ -12,10 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1061eca36c7c5c4a924858348982b4b, type: 3}
   m_Name: GadgetData_VoltaTrap
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Gadgets.GadgetData
-  displayName: Volta Trap
-  shortName: Volta
-  usageHint: Hold [RMB] to see the spot, [LMB] to set it. A guard who steps in falls
-    and lies there for a while. It also opens electric door panels.
+  textKey: gadget.volta
   startCharges: 2
   maxCharges: 3
   effectRadius: 1.5

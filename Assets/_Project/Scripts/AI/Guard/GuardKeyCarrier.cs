@@ -15,14 +15,14 @@ namespace Axiom.AI.Guard
         [SerializeField] private ObjectiveManager objectives;
         [Tooltip("Completed when the key is taken.")]
         [SerializeField] private ObjectiveData objective;
-        [SerializeField] private string prompt = "TAKE ARCHIVE KEY";
+        [SerializeField] private string promptKey = "prompt.take_key";
         [Tooltip("The key model on the belt; hidden once taken.")]
         [SerializeField] private GameObject keyVisual;
         [Tooltip("Where the prompt focuses, above the guard's root (the body lies on the floor).")]
         [SerializeField] private float focusHeight = 0.4f;
 
         public Vector3 Position => transform.position + Vector3.up * focusHeight;
-        public string Prompt => prompt;
+        public string PromptKey => promptKey;
         public bool CanInteract => !taken && brain.IsUnconscious && objectives.IsCurrent(objective);
 
         private bool taken;

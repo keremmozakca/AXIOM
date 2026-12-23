@@ -40,7 +40,7 @@ namespace Axiom.AI.Guard
         {
             body.MarkReported();
             brain.Log($"found a body at {body.Position}");
-            brain.Bark("Man down! Intruder in the Academy!");
+            brain.Bark("guard.alarm");
             brain.ReceiveStimulus(body.Position);
             brain.BroadcastAlert(body.Position);
         }

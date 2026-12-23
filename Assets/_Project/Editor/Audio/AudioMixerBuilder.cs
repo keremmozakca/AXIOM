@@ -60,16 +60,16 @@ namespace Axiom.EditorTools
             var so = new SerializedObject(settings);
             so.FindProperty("mixer").objectReferenceValue = mixer;
             SerializedProperty channels = so.FindProperty("channels");
-            (string label, string parameter, float volume)[] list =
+            (string labelKey, string parameter, float volume)[] list =
             {
-                ("Master", "MasterVolume", 1f), ("Music", "MusicVolume", 0.8f),
-                ("Effects", "SFXVolume", 1f), ("Voice", "VoiceVolume", 1f),
+                ("settings.master", "MasterVolume", 1f), ("settings.music", "MusicVolume", 0.8f),
+                ("settings.effects", "SFXVolume", 1f), ("settings.voice", "VoiceVolume", 1f),
             };
             channels.arraySize = list.Length;
             for (int i = 0; i < list.Length; i++)
             {
                 SerializedProperty channel = channels.GetArrayElementAtIndex(i);
-                channel.FindPropertyRelative("label").stringValue = list[i].label;
+                channel.FindPropertyRelative("labelKey").stringValue = list[i].labelKey;
                 channel.FindPropertyRelative("exposedParameter").stringValue = list[i].parameter;
                 channel.FindPropertyRelative("defaultVolume").floatValue = list[i].volume;
             }

@@ -2,7 +2,6 @@
 // Listens to PlayerInteractor.FocusChanged and shows the focused object's verb; hidden when nothing is focused.
 using Axiom.Core;
 using Axiom.Player;
-using TMPro;
 using UnityEngine;
 
 namespace Axiom.UI
@@ -11,7 +10,7 @@ namespace Axiom.UI
     {
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private CanvasGroup group;
-        [SerializeField] private TextMeshProUGUI label;
+        [SerializeField] private LocalizedText label;
 
         private void OnEnable()
         {
@@ -24,7 +23,7 @@ namespace Axiom.UI
         private void OnFocusChanged(IInteractable focused)
         {
             group.alpha = focused != null ? 1f : 0f;
-            if (focused != null) label.text = $"HOLD [E]   {focused.Prompt}";
+            if (focused != null) label.Show("prompt.hold", new TextKey(focused.PromptKey));
         }
     }
 }

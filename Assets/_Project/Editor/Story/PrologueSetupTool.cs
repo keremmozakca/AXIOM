@@ -12,6 +12,7 @@ using Axiom.Core.Objectives;
 using Axiom.Gadgets;
 using Axiom.Player;
 using Axiom.Story;
+using Axiom.UI;
 using Axiom.World;
 using TMPro;
 using Unity.Cinemachine;
@@ -47,7 +48,7 @@ namespace Axiom.EditorTools
             focus.localPosition = new Vector3(0f, 0.1f, 0f);
             var use = root.AddComponent<ObjectiveInteractable>();
             EditorAssetUtils.Wire(use, ("objectives", manager), ("objective", objective), ("hideWhenUsed", lens), ("focusPoint", focus));
-            WorldPropsBuilder.SetString(use, "prompt", "TAKE LENZ'S LENS");
+            WorldPropsBuilder.SetString(use, "promptKey", "prompt.take_lens");
         }
 
         [MenuItem("AXIOM/Setup/23. Add Prologue (Academy)")]
@@ -181,8 +182,7 @@ namespace Axiom.EditorTools
             go.transform.SetPositionAndRotation(new Vector3(0f, -0.38f, 0.17f), Quaternion.Euler(0f, 180f, 0f));
             var text = go.AddComponent<TextMeshPro>();
             text.font = TMP_Settings.defaultFontAsset;
-            text.text = "MOVE  W A S D      RUN  SHIFT      CROUCH  C      JUMP  SPACE      USE  hold E\n" +
-                        "GADGETS  1 2 3 / wheel      AIM  right mouse      THROW / PLACE  left mouse      MESMER  Q";
+            UiKit.Localized(text, "board.controls");
             text.fontSize = 1.6f;
             text.enableAutoSizing = true;
             text.fontSizeMin = 0.8f;
@@ -199,19 +199,20 @@ namespace Axiom.EditorTools
             UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 70f), new Vector2(1100f, 150f));
             UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
             UiKit.Stretch(box.rectTransform, 3f);
-            TextMeshProUGUI speaker = UiKit.Text(box.transform, "Speaker", "", 24f, UiKit.Gold, TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            TextMeshProUGUI speaker = UiKit.LocalText(box.transform, "Speaker", "", 24f, UiKit.Gold, TextAlignmentOptions.TopLeft, FontStyles.Bold);
             UiKit.Stretch(speaker.rectTransform, 18f);
-            TextMeshProUGUI line = UiKit.Text(box.transform, "Line", "", 28f, UiKit.Paper, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI line = UiKit.LocalText(box.transform, "Line", "", 28f, UiKit.Paper, TextAlignmentOptions.MidlineLeft);
             UiKit.Stretch(line.rectTransform, 18f);
             line.rectTransform.offsetMax = new Vector2(-18f, -44f);
             var group = frame.gameObject.AddComponent<CanvasGroup>();
             group.interactable = false;
             group.blocksRaycasts = false;
             var view = frame.gameObject.AddComponent<DialogueBoxView>();
-            EditorAssetUtils.Wire(view, ("group", group), ("speakerLabel", speaker), ("lineLabel", line));
+            EditorAssetUtils.Wire(view, ("group", group), ("speakerLabel", speaker.GetComponent<LocalizedText>()),
+                ("lineLabel", line.GetComponent<LocalizedText>()));
 
             var corner = new Vector2(1f, 0f);
-            TextMeshProUGUI hint = UiKit.Text(canvas, "SkipHint", "ENTER   SKIP", 20f, UiKit.Paper, TextAlignmentOptions.BottomRight, FontStyles.Bold);
+            TextMeshProUGUI hint = UiKit.LocalText(canvas, "SkipHint", "prompt.skip", 20f, UiKit.Paper, TextAlignmentOptions.BottomRight, FontStyles.Bold);
             UiKit.Place(hint.rectTransform, corner, corner, new Vector2(-40f, 24f), new Vector2(300f, 32f));
             skipHint = hint.gameObject;
             skipHint.SetActive(false);

@@ -35,7 +35,7 @@ namespace Axiom.AI.Guard
             arrived = false;
             IsDone = false;
             brain.Suspicion.Clear();
-            brain.Bark(Order == MesmerOrder.ForgetAndSleep ? "...so tired..." : "Yes... at once.");
+            brain.Bark(Order == MesmerOrder.ForgetAndSleep ? "guard.sleep" : "guard.obey");
             if (Order == MesmerOrder.ForgetAndSleep) Move.Stop();
             else Move.MoveTo(Point, Profile.walkSpeed, 0.6f);
         }
