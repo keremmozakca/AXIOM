@@ -794,7 +794,7 @@ def wardrobe():
 
 
 def wardrobe_cloak():
-    """AXIOM's cloak and mask on a hanger, in the open half of PROP_Wardrobe (same origin). Hidden once worn."""
+    """AXIOM's cloak on a hanger, in the open half of PROP_Wardrobe (same origin). Hidden once worn. Unity hangs the mask on it (MaskProp)."""
     p = Prop("WardrobeCloak")
     cx = 0.26
     p.tube([(cx, 0.02, 1.7), (cx, 0.02, 1.62), (cx, 0.02, 1.58)], 0.006, "Brass", 5)
@@ -818,7 +818,17 @@ def wardrobe_cloak():
     bm.faces.new(rings[-1])
     p.add(bm, "Black")
     p.lathe([(0.07, 0), (0.1, 0.07), (0.09, 0.075)], (cx, 0.02, 1.52), "ConcordatRed", 14, (0, 0, 0), (1, 0.7, 1))
-    p.lathe([(0.0, 0), (0.055, 0.012), (0.085, 0.04), (0.09, 0.06)], (cx, -0.16, 1.28), "Ceramic", 14, (-90, 0, 0), (0.95, 1.3, 1))   # the mask
+    return p.done()
+
+
+def lens():
+    """Lenz's lens on its little foot, for the opening film: a brass ring of 9 cm with a thick glass. Origin = under the foot."""
+    p = Prop("Lens")
+    c = (0, 0, 0.082)
+    p.ring(0.046, 0.0048, c, "Brass", 40, "Y", 8)
+    p.lathe([(0.0, -0.011), (0.018, -0.0095), (0.034, -0.005), (0.044, 0.0), (0.034, 0.005), (0.018, 0.0095), (0.0, 0.011)], c, "LampGlass", 40, (90, 0, 0))
+    p.tube([(0, 0, 0.034), (0, 0, 0.008)], 0.004, "Brass", 8)
+    p.lathe([(0.0, 0), (0.03, 0), (0.031, 0.004), (0.014, 0.01), (0.005, 0.014)], (0, 0, 0), "Brass", 28)
     return p.done()
 
 
@@ -886,7 +896,7 @@ def hand_lantern():
 MODULES = [hand_lantern, wall_gas_lamp, chandelier, chandelier_rod, street_gas_lamp, torch_stand, notice_board, banner, wall_map, chalkboard,
            blackboard, flagpole_concordat, flagpole_academy,
            radiator, fireplace, bust_plinth, display_case_instruments, vitrine_radium, bench, chair, professor_desk,
-           globe_stand, filing_cabinet, meeting_table, bunk_bed, wardrobe, wardrobe_cloak, trunk, carpet_runner,
+           globe_stand, filing_cabinet, meeting_table, bunk_bed, wardrobe, wardrobe_cloak, lens, trunk, carpet_runner,
            loose_papers] + [(lambda i=i: portrait(i)) for i in range(8)]
 
 

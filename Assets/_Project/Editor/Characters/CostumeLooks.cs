@@ -39,7 +39,7 @@ namespace Axiom.EditorTools
             var materials = new Dictionary<string, Material>
             {
                 { "AXIOM_Mask", CostumeKit.Lit("M_AXIOM_Porcelain", new Color(0.93f, 0.92f, 0.88f), 0f, 0.75f) },
-                { "AXIOM_MaskMark", CostumeKit.Glow(CostumeKit.Lit("M_AXIOM_Gold", new Color(1f, 0.72f, 0.36f), 1f, 0.7f), new Color(1f, 0.72f, 0.36f) * 1.5f) },
+                { "AXIOM_MaskMark", CostumeKit.Glow(CostumeKit.Lit("M_AXIOM_Gold", new Color(0.8f, 0.42f, 0.08f), 0.6f, 0.6f), new Color(0.85f, 0.36f, 0.04f)) },
                 { "AXIOM_Collar", CostumeKit.Lit("M_AXIOM_Cloak", new Color(0.03f, 0.03f, 0.04f), 0f, 0.15f) },
                 { "AXIOM_Cape", CostumeKit.Lit("M_AXIOM_Cloak", new Color(0.03f, 0.03f, 0.04f), 0f, 0.15f) },
                 { "AXIOM_Buttons", CostumeKit.Lit("M_AXIOM_Silver", new Color(0.8f, 0.82f, 0.86f), 1f, 0.8f) },

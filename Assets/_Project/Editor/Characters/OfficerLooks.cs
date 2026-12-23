@@ -59,21 +59,34 @@ namespace Axiom.EditorTools
         public static void GiveLantern(Animator model, GuardBrain brain, GuardProfile profile)
         {
             model.runtimeAnimatorController = NpcAnimatorBuilder.EnsureLantern(profile);
+            GameObject pivot = LanternInHand(model, brain.transform, out Light flame);
+            if (pivot == null) return;
+            LightGameplayBuilder.Zone(brain.transform, "LanternLight", Vector3.zero, new Vector3(4.5f, 3f, 5f));
+            Transform pool = brain.transform.Find("LanternLight");
+            pool.SetLocalPositionAndRotation(new Vector3(0f, 1.2f, 2f), Quaternion.identity); // from 0.5 m behind him to 4.5 m ahead
+            EditorAssetUtils.Wire(pivot.AddComponent<HangingLantern>(), ("brain", brain), ("animator", model), ("flame", flame), ("lightPool", pool.gameObject),
+                ("beltHook", GuardArmory.OnBelt(model, "LanternHook", -62f)));
+        }
+
+        // Only the lantern and its light; somebody has to keep it upright (HangingLantern, PosedActor).
+        public static GameObject LanternInHand(Animator model, Transform owner, out Light flame)
+        {
+            flame = null;
             Transform hand = Find(model.transform, "hand_r"), knuckle = Find(model.transform, "middle_01_r");
             if (hand == null || knuckle == null)
             {
                 Debug.LogWarning("[AXIOM] No right hand found for the lantern.");
-                return;
+                return null;
             }
-            var pivot = new GameObject("Lantern") { layer = brain.gameObject.layer };
+            var pivot = new GameObject("Lantern") { layer = owner.gameObject.layer };
             pivot.transform.SetParent(hand, false);
             pivot.transform.position = Vector3.Lerp(hand.position, knuckle.position, 0.85f) + Vector3.down * 0.035f;
-            pivot.transform.rotation = brain.transform.rotation;
+            pivot.transform.rotation = owner.rotation;
             Vector3 size = hand.lossyScale;
             pivot.transform.localScale = new Vector3(1f / size.x, 1f / size.y, 1f / size.z);
             PropKit.Place(pivot.transform, "PROP_HandLantern", Vector3.zero);
 
-            var flame = new GameObject("Flame") { layer = brain.gameObject.layer }.AddComponent<Light>();
+            flame = new GameObject("Flame") { layer = owner.gameObject.layer }.AddComponent<Light>();
             flame.transform.SetParent(pivot.transform, false);
             flame.transform.localPosition = new Vector3(0f, -0.28f, 0f);
             flame.type = LightType.Point;
@@ -81,11 +94,7 @@ namespace Axiom.EditorTools
             flame.intensity = 3.5f;
             flame.range = 6.5f;
             flame.shadows = LightShadows.None;
-            LightGameplayBuilder.Zone(brain.transform, "LanternLight", Vector3.zero, new Vector3(4.5f, 3f, 5f));
-            Transform pool = brain.transform.Find("LanternLight");
-            pool.SetLocalPositionAndRotation(new Vector3(0f, 1.2f, 2f), Quaternion.identity); // from 0.5 m behind him to 4.5 m ahead
-            EditorAssetUtils.Wire(pivot.AddComponent<HangingLantern>(), ("brain", brain), ("animator", model), ("flame", flame), ("lightPool", pool.gameObject),
-                ("beltHook", GuardArmory.OnBelt(model, "LanternHook", -62f)));
+            return pivot;
         }
 
         private static Transform Find(Transform root, string name)
