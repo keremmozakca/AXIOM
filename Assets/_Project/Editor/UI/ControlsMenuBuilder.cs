@@ -26,25 +26,19 @@ namespace Axiom.EditorTools
             UiKit.Stretch(dim.rectTransform);
             var group = dim.gameObject.AddComponent<CanvasGroup>();
             var centre = new Vector2(0.5f, 0.5f);
-            var top = new Vector2(0.5f, 1f);
-            var bottom = new Vector2(0.5f, 0f);
-            float tableHeight = (Rows.Length + 1) * RowHeight;
 
             UnityEngine.UI.Image frame = UiKit.Image(dim.transform, "Frame", UiKit.Brass);
-            UiKit.Place(frame.rectTransform, centre, centre, Vector2.zero, new Vector2(1040f, 160f + tableHeight + 130f));
-            UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Paper);
-            UiKit.Stretch(box.rectTransform, 6f);
+            UiKit.Place(frame.rectTransform, centre, centre, Vector2.zero, Vector2.zero);
+            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Paper, 6f, new RectOffset(56, 56, 40, 40), 26f, minWidth: 1000f);
             TextMeshProUGUI title = UiKit.LocalText(box.transform, "Title", "controls.title", 56f, UiKit.Ink, style: FontStyles.Bold);
-            UiKit.Place(title.rectTransform, top, top, new Vector2(0f, -40f), new Vector2(960f, 90f));
+            UiLayout.Fitted(title, wraps: false);
 
-            RectTransform table = UiKit.Rect(box.transform, "Table");
-            UiKit.Place(table, top, top, new Vector2(0f, -150f), new Vector2(940f, tableHeight));
-            Row(table, 0, "header");
-            for (int i = 0; i < Rows.Length; i++) Row(table, i + 1, Rows[i]);
-
-            RectTransform footer = UiKit.ButtonColumn(box.transform, "Footer", 0f);
-            UiKit.Place(footer, bottom, bottom, new Vector2(0f, 40f), new Vector2(320f, 64f));
-            UnityEngine.UI.Button back = UiKit.Button(footer, "BackButton", "menu.back");
+            RectTransform table = UiLayout.Row(box.transform, "Table", 48f);
+            Column(table, "Action", FontStyles.Bold);
+            Column(table, "Keys", FontStyles.Normal);
+            Column(table, "Pad", FontStyles.Normal);
+            UnityEngine.UI.Button back = UiLayout.Footer(box.transform, "BackButton", "menu.back");
+            UiLayout.Apply(frame);
 
             var view = dim.gameObject.AddComponent<ControlsMenuView>();
             EditorAssetUtils.Wire(view, ("group", group), ("firstSelected", back), ("eventSystem", eventSystem),
@@ -53,29 +47,20 @@ namespace Axiom.EditorTools
             return view;
         }
 
-        private static void Row(RectTransform table, int index, string name)
+        // The table is built column by column: a column is as wide as its longest cell, and the row height is fixed, so the
+        // cells of a row stay on one line.
+        private static void Column(RectTransform table, string name, FontStyles style)
         {
-            bool header = index == 0;
-            RectTransform row = UiKit.Rect(table, $"Row_{index}");
-            row.anchorMin = new Vector2(0f, 1f);
-            row.anchorMax = new Vector2(1f, 1f);
-            row.pivot = new Vector2(0.5f, 1f);
-            row.anchoredPosition = new Vector2(0f, -index * RowHeight);
-            row.sizeDelta = new Vector2(0f, RowHeight);
-            Color colour = header ? UiKit.Brass : UiKit.Ink;
-            FontStyles style = header ? FontStyles.Bold : FontStyles.Normal;
-            Cell(row, "Action", $"controls.{name}.action", 0f, 0.36f, colour, FontStyles.Bold);
-            Cell(row, "Keyboard", $"controls.{name}.keys", 0.38f, 0.68f, colour, style);
-            Cell(row, "Gamepad", $"controls.{name}.pad", 0.70f, 1f, colour, style);
-        }
-
-        private static void Cell(RectTransform row, string name, string key, float from, float to, Color colour, FontStyles style)
-        {
-            TextMeshProUGUI label = UiKit.LocalText(row, name, key, 26f, colour, TextAlignmentOptions.MidlineLeft, style);
-            label.rectTransform.anchorMin = new Vector2(from, 0f);
-            label.rectTransform.anchorMax = new Vector2(to, 1f);
-            label.rectTransform.offsetMin = Vector2.zero;
-            label.rectTransform.offsetMax = Vector2.zero;
+            RectTransform column = UiKit.ButtonColumn(table, name, 0f);
+            for (int i = 0; i <= Rows.Length; i++)
+            {
+                bool header = i == 0;
+                string key = $"controls.{(header ? "header" : Rows[i - 1])}.{name.ToLowerInvariant()}";
+                TextMeshProUGUI label = UiKit.LocalText(column, $"Row_{i}", key, 24f, header ? UiKit.Brass : UiKit.Ink,
+                    TextAlignmentOptions.MidlineLeft, header ? FontStyles.Bold : style);
+                UiLayout.Fitted(label, wraps: false);
+                UiLayout.Height(label.gameObject, RowHeight);
+            }
         }
     }
 }

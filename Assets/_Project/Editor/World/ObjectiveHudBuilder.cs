@@ -31,18 +31,16 @@ namespace Axiom.EditorTools
             Remove(hud, "ObjectivePanel");
             var topLeft = new Vector2(0f, 1f);
             Image edge = UiKit.Image(hud, "ObjectivePanel", UiKit.Brass);
-            UiKit.Place(edge.rectTransform, topLeft, topLeft, new Vector2(36f, -36f), new Vector2(600f, 132f));
-            Image card = UiKit.Image(edge.transform, "Card", new Color(0.09f, 0.1f, 0.13f, 0.82f));
-            UiKit.Stretch(card.rectTransform, 2f);
+            UiKit.Place(edge.rectTransform, topLeft, topLeft, new Vector2(36f, -36f), Vector2.zero);
+            Image card = UiLayout.FitBox(edge, new Color(0.09f, 0.1f, 0.13f, 0.82f), 2f, new RectOffset(18, 18, 12, 14), 4f, fixedWidth: 600f, name: "Card");
 
             TextMeshProUGUI header = UiKit.LocalText(card.transform, "Header", "hud.objective", 17f, UiKit.Gold,
                 TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            UiKit.Place(header.rectTransform, topLeft, topLeft, new Vector2(18f, -10f), new Vector2(520f, 24f));
+            UiLayout.Fitted(header, wraps: false);
             header.characterSpacing = 8f;
             TextMeshProUGUI body = UiKit.LocalText(card.transform, "Text", "", 21f, UiKit.Paper,
                 TextAlignmentOptions.TopLeft);
-            UiKit.Place(body.rectTransform, topLeft, topLeft, new Vector2(18f, -38f), new Vector2(564f, 88f));
-            body.textWrappingMode = TextWrappingModes.Normal;
+            UiLayout.Fitted(body, wraps: true); // the box grows downwards with the lines
 
             var group = edge.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
@@ -57,12 +55,11 @@ namespace Axiom.EditorTools
             Remove(hud, "InteractPrompt");
             var bottom = new Vector2(0.5f, 0f);
             Image frame = UiKit.Image(hud, "InteractPrompt", UiKit.Gold);
-            UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 160f), new Vector2(420f, 52f));
-            Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
-            UiKit.Stretch(box.rectTransform, 3f);
+            UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 160f), Vector2.zero);
+            Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(28, 28, 6, 6), minWidth: 360f, minHeight: 46f);
             TextMeshProUGUI label = UiKit.LocalText(box.transform, "Label", "", 24f, UiKit.Paper,
                 TextAlignmentOptions.Center, FontStyles.Bold);
-            UiKit.Stretch(label.rectTransform);
+            UiLayout.Fitted(label, wraps: false);
 
             var group = frame.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
@@ -79,15 +76,12 @@ namespace Axiom.EditorTools
             Remove(hud, "NoteView");
             var centre = new Vector2(0.5f, 0.5f);
             Image edge = UiKit.Image(hud, "NoteView", UiKit.Brass);
-            UiKit.Place(edge.rectTransform, centre, centre, new Vector2(0f, -40f), new Vector2(760f, 240f));
-            Image paper = UiKit.Image(edge.transform, "Paper", UiKit.Paper);
-            UiKit.Stretch(paper.rectTransform, 4f);
+            UiKit.Place(edge.rectTransform, centre, centre, new Vector2(0f, -40f), Vector2.zero);
+            Image paper = UiLayout.FitBox(edge, UiKit.Paper, 4f, new RectOffset(36, 36, 26, 30), 14f, fixedWidth: 820f, name: "Paper");
             TextMeshProUGUI title = UiKit.LocalText(paper.transform, "Title", "", 24f, UiKit.Ink, TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            UiKit.Stretch(title.rectTransform, 22f);
+            UiLayout.Fitted(title, wraps: false);
             TextMeshProUGUI body = UiKit.LocalText(paper.transform, "Body", "", 24f, UiKit.Ink, TextAlignmentOptions.TopLeft, FontStyles.Italic);
-            UiKit.Stretch(body.rectTransform, 22f);
-            body.rectTransform.offsetMax = new Vector2(-22f, -60f);
-            body.textWrappingMode = TextWrappingModes.Normal;
+            UiLayout.Fitted(body, wraps: true);
             var group = edge.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
             group.interactable = false;

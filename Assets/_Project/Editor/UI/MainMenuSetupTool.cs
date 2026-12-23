@@ -62,17 +62,22 @@ namespace Axiom.EditorTools
             var group = background.gameObject.AddComponent<CanvasGroup>();
 
             TextMeshProUGUI title = UiKit.LocalText(background.transform, "Title", "menu.title", 150f, UiKit.Gold, style: FontStyles.Bold);
-            UiKit.Place(title.rectTransform, new Vector2(0.5f, 0.72f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 180f));
+            UiKit.Place(title.rectTransform, new Vector2(0.5f, 0.72f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1400f, 200f));
             TextMeshProUGUI subtitle = UiKit.LocalText(background.transform, "Subtitle", "menu.subtitle", 44f, UiKit.Paper,
                 style: FontStyles.Italic);
             UiKit.Place(subtitle.rectTransform, new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 70f));
 
             RectTransform column = UiKit.ButtonColumn(background.transform, "Buttons", 18f);
-            UiKit.Place(column, new Vector2(0.5f, 0.48f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(420f, 4 * 64f + 3 * 18f));
+            UiKit.Place(column, new Vector2(0.5f, 0.48f), new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            var fitter = column.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>(); // as wide as the longest button
+            fitter.horizontalFit = fitter.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+            UiLayout.Min(column.gameObject, 420f);
             UnityEngine.UI.Button start = UiKit.Button(column, "StartButton", "menu.start");
             UnityEngine.UI.Button resume = UiKit.Button(column, "ContinueButton", "menu.continue");
             UnityEngine.UI.Button settingsButton = UiKit.Button(column, "SettingsButton", "menu.settings");
             UnityEngine.UI.Button quit = UiKit.Button(column, "QuitButton", "menu.quit");
+
+            UiLayout.Apply(column);
 
             TextMeshProUGUI footer = UiKit.LocalText(background.transform, "Footer", "menu.footer", 22f,
                 new Color(UiKit.Paper.r, UiKit.Paper.g, UiKit.Paper.b, 0.6f));

@@ -44,8 +44,7 @@ namespace Axiom.EditorTools
             var eventSystem = UiKit.EventSystem(AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
             SetUpQualityLevels();
             GameUiSetupTool.BuildPauseAndSettings(menus, gameState, eventSystem);
-            Transform health = menus.parent.Find("HUD_Canvas/HealthBar/Label"); // the HUD is kept, its label gets its text key
-            if (health != null) UiKit.Localized(health.GetComponent<TMPro.TMP_Text>(), "hud.health");
+            GameUiSetupTool.BuildHealthBar(menus.parent.Find("HUD_Canvas"), EditorAssetUtils.FindOrCreateRoot("Player").GetComponent<Axiom.Player.PlayerHealth>());
             WireOptions();
 
             EditorSceneManager.MarkSceneDirty(scene);

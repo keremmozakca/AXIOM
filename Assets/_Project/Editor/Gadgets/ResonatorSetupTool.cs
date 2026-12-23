@@ -162,6 +162,7 @@ namespace Axiom.EditorTools
             var nameLabel = UiKit.LocalText(box.transform, "Name", data.NameKey, 22f, UiKit.Paper,
                 TMPro.TextAlignmentOptions.Left, TMPro.FontStyles.Bold);
             EditorAssetUtils.SetBool(nameLabel.GetComponent<LocalizedText>(), "upperCase", true);
+            nameLabel.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
             UiKit.Stretch(nameLabel.rectTransform);
             nameLabel.rectTransform.offsetMin = new Vector2(18f, 0f);
             nameLabel.rectTransform.offsetMax = new Vector2(-130f, 0f); // leave the right side to the charges

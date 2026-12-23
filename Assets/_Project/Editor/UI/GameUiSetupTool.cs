@@ -175,8 +175,11 @@ namespace Axiom.EditorTools
             EditorAssetUtils.Wire(view, ("group", panel.Group), ("firstSelected", panel.Buttons[0]), ("eventSystem", eventSystem));
         }
 
-        private static void BuildHealthBar(Transform hud, PlayerHealth health)
+        // Also called by step 12, which keeps the rest of the HUD.
+        public static void BuildHealthBar(Transform hud, PlayerHealth health)
         {
+            Transform old = hud.Find("HealthBar");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
             UnityEngine.UI.Image frame = UiKit.Image(hud, "HealthBar", UiKit.Brass);
             UiKit.Place(frame.rectTransform, Vector2.zero, Vector2.zero, new Vector2(48f, 48f), new Vector2(380f, 30f));
             UnityEngine.UI.Image background = UiKit.Image(frame.transform, "Background", UiKit.Ink);
@@ -186,7 +189,7 @@ namespace Axiom.EditorTools
 
             var label = UiKit.LocalText(frame.transform, "Label", "hud.health", 22f, UiKit.Paper,
                 TMPro.TextAlignmentOptions.BottomLeft, TMPro.FontStyles.Bold);
-            UiKit.Place(label.rectTransform, new Vector2(0f, 1f), Vector2.zero, new Vector2(0f, 6f), new Vector2(200f, 30f));
+            UiKit.Place(label.rectTransform, new Vector2(0f, 1f), Vector2.zero, new Vector2(0f, 6f), new Vector2(380f, 30f));
 
             var view = frame.gameObject.AddComponent<HealthBarView>();
             EditorAssetUtils.Wire(view, ("health", health), ("fill", fill.rectTransform));

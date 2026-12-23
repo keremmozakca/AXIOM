@@ -1,6 +1,6 @@
 // Edit-mode helpers for building uGUI hierarchies: canvases, rect placement, images, TextMeshPro text,
 // buttons and the EventSystem. Colours follow the GDD palette (brass frames, paper panels, ink text).
-// Placeholder font: TextMeshPro's LiberationSans until Cinzel / EB Garamond are imported.
+// Fonts: UiFonts. Boxes that grow with their text: UiLayout.
 using Axiom.Core;
 using Axiom.UI;
 using TMPro;
@@ -88,16 +88,16 @@ namespace Axiom.EditorTools
         }
 
         public static TextMeshProUGUI Text(Transform parent, string name, string text, float size, Color colour,
-            TextAlignmentOptions alignment = TextAlignmentOptions.Center, FontStyles style = FontStyles.Normal)
+            TextAlignmentOptions alignment = TextAlignmentOptions.Center, FontStyles style = FontStyles.Normal, UiFont font = UiFont.Auto)
         {
             RectTransform rect = Rect(parent, name);
             var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            label.font = TMP_Settings.defaultFontAsset;
+            (TMP_FontAsset asset, float scale) = UiFonts.Get(UiFonts.Role(font, style));
+            label.font = asset; // bold and italic are fonts of their own here, not a style
             label.text = text;
-            label.fontSize = size;
+            label.fontSize = size * scale;
             label.color = colour;
             label.alignment = alignment;
-            label.fontStyle = style;
             label.raycastTarget = false;
             return label;
         }
@@ -105,12 +105,12 @@ namespace Axiom.EditorTools
         // A label with words: the text of its key, in the player's language. German is longer than English, so a text that
         // does not fit its box gets smaller (down to SmallestShare of its size).
         public static TextMeshProUGUI LocalText(Transform parent, string name, string key, float size, Color colour,
-            TextAlignmentOptions alignment = TextAlignmentOptions.Center, FontStyles style = FontStyles.Normal)
+            TextAlignmentOptions alignment = TextAlignmentOptions.Center, FontStyles style = FontStyles.Normal, UiFont font = UiFont.Auto)
         {
-            TextMeshProUGUI label = Text(parent, name, "", size, colour, alignment, style);
+            TextMeshProUGUI label = Text(parent, name, "", size, colour, alignment, style, font);
             label.enableAutoSizing = true;
-            label.fontSizeMax = size;
-            label.fontSizeMin = size * SmallestShare;
+            label.fontSizeMax = label.fontSize;
+            label.fontSizeMin = label.fontSize * SmallestShare;
             Localized(label, key);
             return label;
         }
@@ -126,7 +126,8 @@ namespace Axiom.EditorTools
             return text;
         }
 
-        // Brass button with ink text; gold when highlighted or selected (so gamepad focus is visible).
+        // Brass button with ink text; gold when highlighted or selected (so gamepad focus is visible). In a ButtonColumn it
+        // asks for the width of its text, so the column (and the menu around it) follows the longest button of the language.
         public static UnityEngine.UI.Button Button(Transform parent, string name, string labelKey)
         {
             UnityEngine.UI.Image background = Image(parent, name, Color.white, raycastTarget: true);
@@ -141,10 +142,9 @@ namespace Axiom.EditorTools
 
             var layout = background.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
             layout.preferredHeight = 64f;
+            UiLayout.Column(background.gameObject, new RectOffset(32, 32, 4, 4), 0f, TextAnchor.MiddleCenter);
 
             TextMeshProUGUI text = LocalText(background.transform, "Label", labelKey, 32f, Ink, style: FontStyles.Bold);
-            Stretch(text.rectTransform);
-            text.margin = new Vector4(14f, 0f, 14f, 0f);
             text.textWrappingMode = TextWrappingModes.NoWrap;
             return button;
         }
@@ -200,13 +200,7 @@ namespace Axiom.EditorTools
         public static RectTransform ButtonColumn(Transform parent, string name, float spacing)
         {
             RectTransform column = Rect(parent, name);
-            var layout = column.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
-            layout.spacing = spacing;
-            layout.childAlignment = TextAnchor.UpperCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
+            UiLayout.Column(column.gameObject, new RectOffset(), spacing);
             return column;
         }
 

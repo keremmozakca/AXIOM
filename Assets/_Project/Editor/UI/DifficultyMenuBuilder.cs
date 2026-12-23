@@ -21,28 +21,22 @@ namespace Axiom.EditorTools
             UiKit.Stretch(dim.rectTransform);
             var group = dim.gameObject.AddComponent<CanvasGroup>();
             var centre = new Vector2(0.5f, 0.5f);
-            var top = new Vector2(0.5f, 1f);
-            var bottom = new Vector2(0.5f, 0f);
-            float cards = settings.Count * CardHeight + (settings.Count - 1) * CardSpacing;
 
             UnityEngine.UI.Image frame = UiKit.Image(dim.transform, "Frame", UiKit.Brass);
-            UiKit.Place(frame.rectTransform, centre, centre, Vector2.zero, new Vector2(1000f, 160f + cards + 200f));
-            UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Paper);
-            UiKit.Stretch(box.rectTransform, 6f);
+            UiKit.Place(frame.rectTransform, centre, centre, Vector2.zero, Vector2.zero);
+            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Paper, 6f, new RectOffset(56, 56, 40, 40), 26f, minWidth: 980f);
             TextMeshProUGUI title = UiKit.LocalText(box.transform, "Title", "difficulty.title", 56f, UiKit.Ink, style: FontStyles.Bold);
-            UiKit.Place(title.rectTransform, top, top, new Vector2(0f, -40f), new Vector2(920f, 90f));
+            UiLayout.Fitted(title, wraps: false);
 
             RectTransform column = UiKit.ButtonColumn(box.transform, "Levels", CardSpacing);
-            UiKit.Place(column, top, top, new Vector2(0f, -150f), new Vector2(880f, cards));
             var buttons = new Object[settings.Count];
             for (int i = 0; i < settings.Count; i++) buttons[i] = Card(column, settings.Level(i));
 
             TextMeshProUGUI note = UiKit.LocalText(box.transform, "Note", "difficulty.note",
                 21f, UiKit.Ink, style: FontStyles.Italic);
-            UiKit.Place(note.rectTransform, bottom, bottom, new Vector2(0f, 122f), new Vector2(900f, 36f));
-            RectTransform footer = UiKit.ButtonColumn(box.transform, "Footer", 0f);
-            UiKit.Place(footer, bottom, bottom, new Vector2(0f, 40f), new Vector2(320f, 64f));
-            UnityEngine.UI.Button back = UiKit.Button(footer, "BackButton", "menu.back");
+            UiLayout.Fitted(note, wraps: false);
+            UnityEngine.UI.Button back = UiLayout.Footer(box.transform, "BackButton", "menu.back");
+            UiLayout.Apply(frame);
 
             var view = dim.gameObject.AddComponent<DifficultyMenuView>();
             EditorAssetUtils.Wire(view, ("group", group), ("firstSelected", back), ("eventSystem", eventSystem),
@@ -52,17 +46,13 @@ namespace Axiom.EditorTools
             return view;
         }
 
-        // The name in the upper half of the button, the description below it.
+        // The name and the description below it; the button's own layout stacks them.
         private static UnityEngine.UI.Button Card(Transform column, DifficultyProfile level)
         {
             UnityEngine.UI.Button button = UiKit.Button(column, level.name.Replace("Difficulty_", "") + "Button", level.NameKey);
             button.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = CardHeight;
-            RectTransform name = button.GetComponentInChildren<TextMeshProUGUI>().rectTransform;
-            name.anchorMin = new Vector2(0f, 0.45f);
-            TextMeshProUGUI description = UiKit.LocalText(button.transform, "Description", level.DescriptionKey, 23f, UiKit.Ink);
-            UiKit.Stretch(description.rectTransform);
-            description.rectTransform.anchorMin = new Vector2(0.02f, 0.08f);
-            description.rectTransform.anchorMax = new Vector2(0.98f, 0.5f);
+            TextMeshProUGUI description = UiKit.LocalText(button.transform, "Description", level.DescriptionKey, 22f, UiKit.Ink);
+            UiLayout.Fitted(description, wraps: false);
             return button;
         }
     }

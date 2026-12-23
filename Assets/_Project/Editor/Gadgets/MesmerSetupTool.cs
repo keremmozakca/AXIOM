@@ -149,11 +149,10 @@ namespace Axiom.EditorTools
             if (old != null) Object.DestroyImmediate(old.gameObject);
             var bottom = new Vector2(0.5f, 0f);
             UnityEngine.UI.Image frame = UiKit.Image(hud, "MesmerPrompt", UiKit.Gold);
-            UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 222f), new Vector2(520f, 48f));
-            UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
-            UiKit.Stretch(box.rectTransform, 3f);
+            UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 222f), Vector2.zero);
+            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(28, 28, 5, 5), minWidth: 440f, minHeight: 42f);
             TextMeshProUGUI label = UiKit.LocalText(box.transform, "Label", "", 22f, Gold, TextAlignmentOptions.Center, FontStyles.Bold);
-            UiKit.Stretch(label.rectTransform);
+            UiLayout.Fitted(label, wraps: false);
             var group = frame.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
             group.interactable = false;

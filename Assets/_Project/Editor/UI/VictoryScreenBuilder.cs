@@ -72,7 +72,7 @@ namespace Axiom.EditorTools
             page.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
             Transform p = page.transform;
 
-            Text(p, "Masthead", "victory.masthead", 40f, UiKit.Ink, FontStyles.Bold, top, new Vector2(0f, -30f), new Vector2(880f, 56f));
+            Text(p, "Masthead", "victory.masthead", 46f, UiKit.Ink, FontStyles.Normal, top, new Vector2(0f, -24f), new Vector2(880f, 66f), font: UiFont.Newspaper);
             Rule(p, "Rule_Top", -92f, 4f);
             Text(p, "Dateline", "victory.dateline", 18f, UiKit.Ink, FontStyles.Italic, top,
                 new Vector2(0f, -100f), new Vector2(880f, 28f));
@@ -88,7 +88,7 @@ namespace Axiom.EditorTools
             for (int i = 0; i < names.Length; i++)
             {
                 float y = -370f - i * 56f;
-                Text(p, $"Stat_{i}_Name", names[i], 28f, UiKit.Ink, FontStyles.Normal, top, new Vector2(-200f, y), new Vector2(480f, 48f),
+                Text(p, $"Stat_{i}_Name", names[i], 28f, UiKit.Ink, FontStyles.Normal, top, new Vector2(-190f, y), new Vector2(500f, 48f),
                     TextAlignmentOptions.Left);
                 values[i] = Number(p, $"Stat_{i}_Value", 30f, UiKit.Ink, FontStyles.Bold, top, new Vector2(110f, y), new Vector2(100f, 48f),
                     TextAlignmentOptions.Right);
@@ -100,15 +100,16 @@ namespace Axiom.EditorTools
             stampFrame.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 8f);
             UnityEngine.UI.Image stampInside = UiKit.Image(stampFrame.transform, "Inside", UiKit.Paper);
             UiKit.Stretch(stampInside.rectTransform, 6f);
-            TextMeshProUGUI stamp = UiKit.LocalText(stampInside.transform, "Title", "victory.ghost", 44f, UiKit.Blood, style: FontStyles.Bold);
-            UiKit.Stretch(stamp.rectTransform);
+            TextMeshProUGUI stamp = UiKit.LocalText(stampInside.transform, "Title", "victory.ghost", 42f, UiKit.Blood, font: UiFont.Typewriter);
+            UiKit.Stretch(stamp.rectTransform, 8f);
+            stamp.textWrappingMode = TextWrappingModes.NoWrap;
             TextMeshProUGUI titleLine = Text(p, "TitleLine", "", 20f, UiKit.Ink, FontStyles.Italic, top, new Vector2(320f, -515f),
                 new Vector2(260f, 60f));
 
             UnityEngine.UI.Button again = UiKit.Button(p, "PlayAgainButton", "menu.play_again");
-            UiKit.Place((RectTransform)again.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-170f, 40f), new Vector2(300f, 64f));
+            UiKit.Place((RectTransform)again.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-215f, 40f), new Vector2(400f, 64f));
             UnityEngine.UI.Button menu = UiKit.Button(p, "MainMenuButton", "menu.main_menu");
-            UiKit.Place((RectTransform)menu.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(170f, 40f), new Vector2(300f, 64f));
+            UiKit.Place((RectTransform)menu.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(215f, 40f), new Vector2(400f, 64f));
 
             var view = dim.gameObject.AddComponent<VictoryView>();
             EditorAssetUtils.Wire(view, ("group", group), ("firstSelected", again), ("eventSystem", eventSystem),
@@ -127,9 +128,10 @@ namespace Axiom.EditorTools
         }
 
         private static TextMeshProUGUI Text(Transform parent, string name, string key, float size, Color colour, FontStyles style,
-            Vector2 anchor, Vector2 position, Vector2 boxSize, TextAlignmentOptions alignment = TextAlignmentOptions.Center)
+            Vector2 anchor, Vector2 position, Vector2 boxSize, TextAlignmentOptions alignment = TextAlignmentOptions.Center,
+            UiFont font = UiFont.Auto)
         {
-            TextMeshProUGUI label = UiKit.LocalText(parent, name, key, size, colour, alignment, style);
+            TextMeshProUGUI label = UiKit.LocalText(parent, name, key, size, colour, alignment, style, font);
             UiKit.Place(label.rectTransform, anchor, anchor, position, boxSize);
             return label;
         }

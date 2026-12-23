@@ -21,7 +21,6 @@ namespace Axiom.EditorTools
             }
         }
 
-        private const float ButtonHeight = 64f;
         private const float ButtonSpacing = 16f;
 
         public static Panel Build(Transform canvas, string name, string titleKey, Color titleColour, Color boxColour,
@@ -31,25 +30,19 @@ namespace Axiom.EditorTools
             UiKit.Stretch(dim.rectTransform);
             var group = dim.gameObject.AddComponent<CanvasGroup>();
 
-            float columnHeight = buttonSpecs.Length * ButtonHeight + (buttonSpecs.Length - 1) * ButtonSpacing;
             var centre = new Vector2(0.5f, 0.5f);
-            var top = new Vector2(0.5f, 1f);
-
             UnityEngine.UI.Image frame = UiKit.Image(dim.transform, "Frame", UiKit.Brass);
-            UiKit.Place(frame.rectTransform, centre, centre, Vector2.zero, new Vector2(680f, 190f + columnHeight + 50f));
-            UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", boxColour);
-            UiKit.Stretch(box.rectTransform, 6f);
+            UiKit.Place(frame.rectTransform, centre, centre, Vector2.zero, Vector2.zero);
+            UnityEngine.UI.Image box = UiLayout.FitBox(frame, boxColour, 6f, new RectOffset(110, 110, 46, 50), 36f, minWidth: 660f);
 
             TextMeshProUGUI titleText = UiKit.LocalText(box.transform, "Title", titleKey, 56f, titleColour, style: FontStyles.Bold);
-            UiKit.Place(titleText.rectTransform, top, top, new Vector2(0f, -40f), new Vector2(620f, 90f));
-
+            UiLayout.Fitted(titleText, wraps: false);
             RectTransform column = UiKit.ButtonColumn(box.transform, "Buttons", ButtonSpacing);
-            UiKit.Place(column, top, top, new Vector2(0f, -170f), new Vector2(440f, columnHeight));
-
             var buttons = new UnityEngine.UI.Button[buttonSpecs.Length];
             for (int i = 0; i < buttonSpecs.Length; i++)
                 buttons[i] = UiKit.Button(column, buttonSpecs[i].name + "Button", buttonSpecs[i].key);
 
+            UiLayout.Apply(frame);
             return new Panel(dim.gameObject, group, buttons);
         }
     }

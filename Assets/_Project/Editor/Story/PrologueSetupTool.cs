@@ -185,7 +185,8 @@ namespace Axiom.EditorTools
             UiKit.Localized(text, "board.controls");
             text.fontSize = 1.6f;
             text.enableAutoSizing = true;
-            text.fontSizeMin = 0.8f;
+            text.fontSizeMin = 0.6f;
+            text.textWrappingMode = TextWrappingModes.NoWrap; // the two lines of the table stay two lines in every language
             text.fontSizeMax = 1.6f;
             text.alignment = TextAlignmentOptions.Center;
             text.color = new Color(0.92f, 0.9f, 0.82f, 0.9f);
@@ -196,14 +197,12 @@ namespace Axiom.EditorTools
         {
             var bottom = new Vector2(0.5f, 0f);
             UnityEngine.UI.Image frame = UiKit.Image(canvas, "DialogueBox", UiKit.Gold);
-            UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 70f), new Vector2(1100f, 150f));
-            UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
-            UiKit.Stretch(box.rectTransform, 3f);
+            UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 70f), Vector2.zero);
+            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(24, 24, 16, 20), 8f, fixedWidth: 1100f); // grows upwards
             TextMeshProUGUI speaker = UiKit.LocalText(box.transform, "Speaker", "", 24f, UiKit.Gold, TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            UiKit.Stretch(speaker.rectTransform, 18f);
+            UiLayout.Fitted(speaker, wraps: false);
             TextMeshProUGUI line = UiKit.LocalText(box.transform, "Line", "", 28f, UiKit.Paper, TextAlignmentOptions.MidlineLeft);
-            UiKit.Stretch(line.rectTransform, 18f);
-            line.rectTransform.offsetMax = new Vector2(-18f, -44f);
+            UiLayout.Fitted(line, wraps: true);
             var group = frame.gameObject.AddComponent<CanvasGroup>();
             group.interactable = false;
             group.blocksRaycasts = false;
@@ -213,7 +212,7 @@ namespace Axiom.EditorTools
 
             var corner = new Vector2(1f, 0f);
             TextMeshProUGUI hint = UiKit.LocalText(canvas, "SkipHint", "prompt.skip", 20f, UiKit.Paper, TextAlignmentOptions.BottomRight, FontStyles.Bold);
-            UiKit.Place(hint.rectTransform, corner, corner, new Vector2(-40f, 24f), new Vector2(300f, 32f));
+            UiKit.Place(hint.rectTransform, corner, corner, new Vector2(-40f, 24f), new Vector2(460f, 32f));
             skipHint = hint.gameObject;
             skipHint.SetActive(false);
             return view;

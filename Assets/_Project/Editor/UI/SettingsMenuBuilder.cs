@@ -14,9 +14,8 @@ namespace Axiom.EditorTools
 {
     public static class SettingsMenuBuilder
     {
-        private const float RowHeight = 52f;
-        private const float RowSpacing = 14f;
-        private const int OptionRows = 5;
+        private const float RowHeight = 50f;
+        private const float RowSpacing = 12f;
         public const string OptionsPath = "Assets/_Project/Data/Player/PlayerOptions.asset";
 
         public static PlayerOptions LoadOrCreateOptions() => EditorAssetUtils.LoadOrCreate<PlayerOptions>(OptionsPath);
@@ -30,37 +29,28 @@ namespace Axiom.EditorTools
             var group = dim.gameObject.AddComponent<CanvasGroup>();
 
             int rows = volume.Count;
-            float rowsHeight = rows * RowHeight + (rows - 1) * RowSpacing;
-            float optionsHeight = OptionRows * RowHeight + (OptionRows - 1) * RowSpacing;
             var centre = new Vector2(0.5f, 0.5f);
-            var top = new Vector2(0.5f, 1f);
-            var bottom = new Vector2(0.5f, 0f);
 
             UnityEngine.UI.Image frame = UiKit.Image(dim.transform, "Frame", UiKit.Brass);
-            UiKit.Place(frame.rectTransform, centre, centre, Vector2.zero,
-                new Vector2(820f, 170f + rowsHeight + 30f + optionsHeight + 130f));
-            UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Paper);
-            UiKit.Stretch(box.rectTransform, 6f);
+            UiKit.Place(frame.rectTransform, centre, centre, Vector2.zero, Vector2.zero);
+            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Paper, 6f, new RectOffset(56, 56, 40, 40), 26f, minWidth: 820f);
 
             TextMeshProUGUI title = UiKit.LocalText(box.transform, "Title", "settings.title", 56f, UiKit.Ink, style: FontStyles.Bold);
-            UiKit.Place(title.rectTransform, top, top, new Vector2(0f, -40f), new Vector2(760f, 90f));
+            UiLayout.Fitted(title, wraps: false);
 
-            RectTransform column = UiKit.ButtonColumn(box.transform, "Volumes", RowSpacing);
-            UiKit.Place(column, top, top, new Vector2(0f, -160f), new Vector2(700f, rowsHeight));
-
+            SliderGrid grid = BuildGrid(box.transform);
             var sliders = new UnityEngine.UI.Slider[rows];
             var values = new TextMeshProUGUI[rows];
-            for (int i = 0; i < rows; i++) BuildRow(column, volume.LabelKey(i), out sliders[i], out values[i]);
+            for (int i = 0; i < rows; i++) BuildRow(grid, volume.LabelKey(i), out sliders[i], out values[i]);
+            BuildRow(grid, "settings.look", out UnityEngine.UI.Slider look, out TextMeshProUGUI lookValue);
 
             RectTransform optionColumn = UiKit.ButtonColumn(box.transform, "Options", RowSpacing);
-            UiKit.Place(optionColumn, top, top, new Vector2(0f, -160f - rowsHeight - 30f), new Vector2(700f, optionsHeight));
-            PlayerOptionsRows optionRows = BuildOptions(optionColumn);
+            PlayerOptionsRows optionRows = BuildOptions(optionColumn, look, lookValue);
             BuildDifficultyRow(optionColumn, inGame: gameState != null);
             BuildLanguageRow(optionColumn);
 
-            RectTransform backColumn = UiKit.ButtonColumn(box.transform, "Footer", 0f);
-            UiKit.Place(backColumn, bottom, bottom, new Vector2(0f, 40f), new Vector2(320f, 64f));
-            UnityEngine.UI.Button back = UiKit.Button(backColumn, "BackButton", "menu.back");
+            UnityEngine.UI.Button back = UiLayout.Footer(box.transform, "BackButton", "menu.back");
+            UiLayout.Apply(frame);
 
             var view = dim.gameObject.AddComponent<SettingsMenuView>();
             EditorAssetUtils.Wire(view, ("group", group), ("firstSelected", sliders[0]), ("eventSystem", eventSystem),
@@ -74,10 +64,9 @@ namespace Axiom.EditorTools
             return view;
         }
 
-        // Look sensitivity (a slider like the volumes), then the Invert Y and Quality buttons, which show their state.
-        private static PlayerOptionsRows BuildOptions(Transform column)
+        // The Invert Y and Quality buttons, which show their state; the look slider belongs to them as well.
+        private static PlayerOptionsRows BuildOptions(Transform column, UnityEngine.UI.Slider sensitivity, TextMeshProUGUI sensitivityValue)
         {
-            BuildRow(column, "settings.look", out UnityEngine.UI.Slider sensitivity, out TextMeshProUGUI sensitivityValue);
             UnityEngine.UI.Button invert = UiKit.Button(column, "InvertYButton", "settings.invert_off");
             invert.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = RowHeight;
             UnityEngine.UI.Button quality = UiKit.Button(column, "QualityButton", "");
@@ -108,26 +97,37 @@ namespace Axiom.EditorTools
                 ("button", button));
         }
 
-        // Label on the left, slider in the middle, percentage on the right.
-        private static void BuildRow(Transform column, string key, out UnityEngine.UI.Slider slider, out TextMeshProUGUI value)
+        private struct SliderGrid
         {
-            RectTransform row = UiKit.Rect(column, key.Substring(key.IndexOf('.') + 1) + "Row");
-            row.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = RowHeight;
-
-            TextMeshProUGUI name = UiKit.LocalText(row, "Label", key, 32f, UiKit.Ink, TextAlignmentOptions.Left, FontStyles.Bold);
-            Span(name.rectTransform, 0f, 0.27f);
-            slider = UiKit.Slider(row, "Slider");
-            Span((RectTransform)slider.transform, 0.29f, 0.85f);
-            value = UiKit.Text(row, "Value", "100%", 28f, UiKit.Ink, TextAlignmentOptions.Right);
-            Span(value.rectTransform, 0.86f, 1f);
+            public Transform Names, Sliders, Values;
         }
 
-        private static void Span(RectTransform rect, float from, float to)
+        // Three columns: the names are as wide as the longest one of the language, the sliders take the space that is left.
+        private static SliderGrid BuildGrid(Transform box)
         {
-            rect.anchorMin = new Vector2(from, 0f);
-            rect.anchorMax = new Vector2(to, 1f);
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
+            RectTransform grid = UiLayout.Row(box, "Sliders", 28f);
+            var columns = new SliderGrid
+            {
+                Names = UiKit.ButtonColumn(grid, "Names", RowSpacing),
+                Sliders = UiKit.ButtonColumn(grid, "Bars", RowSpacing),
+                Values = UiKit.ButtonColumn(grid, "Values", RowSpacing),
+            };
+            UnityEngine.UI.LayoutElement bars = UiLayout.Min(columns.Sliders.gameObject, 400f);
+            bars.flexibleWidth = 1f;
+            UiLayout.Min(columns.Values.gameObject, 90f);
+            return columns;
+        }
+
+        private static void BuildRow(SliderGrid grid, string key, out UnityEngine.UI.Slider slider, out TextMeshProUGUI value)
+        {
+            string row = key.Substring(key.IndexOf('.') + 1);
+            TextMeshProUGUI name = UiKit.LocalText(grid.Names, row, key, 30f, UiKit.Ink, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+            UiLayout.Fitted(name, wraps: false);
+            UiLayout.Height(name.gameObject, RowHeight);
+            slider = UiKit.Slider(grid.Sliders, row);
+            UiLayout.Height(slider.gameObject, RowHeight);
+            value = UiKit.Text(grid.Values, row, "100%", 28f, UiKit.Ink, TextAlignmentOptions.MidlineRight);
+            UiLayout.Height(value.gameObject, RowHeight);
         }
 
         private static void SetArray(SerializedProperty list, Object[] items)

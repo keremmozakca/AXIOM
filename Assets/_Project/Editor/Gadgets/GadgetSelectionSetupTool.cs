@@ -84,9 +84,8 @@ namespace Axiom.EditorTools
                 UiKit.Stretch(key.rectTransform, 8f);
                 TextMeshProUGUI name = UiKit.LocalText(box.transform, "Name", "gadget.none", 22f, UiKit.Paper, TextAlignmentOptions.Center, FontStyles.Bold);
                 UiKit.Stretch(name.rectTransform, 8f);
-                name.enableAutoSizing = true;
                 name.fontSizeMin = 12f;
-                name.fontSizeMax = 22f;
+                name.textWrappingMode = TextWrappingModes.NoWrap; // one word: it gets smaller, it never breaks
                 TextMeshProUGUI charges = UiKit.Text(box.transform, "Charges", "", 20f, UiKit.Paper,
                     TextAlignmentOptions.BottomRight, FontStyles.Bold);
                 UiKit.Stretch(charges.rectTransform, 8f);
