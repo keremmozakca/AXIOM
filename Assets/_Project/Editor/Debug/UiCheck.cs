@@ -65,7 +65,7 @@ namespace Axiom.EditorTools
         private static async Awaitable Glyphs()
         {
             // The hint above the gadget wheel; the Controls page always shows both devices.
-            TMP_Text hint = Object.FindObjectsByType<TMP_Text>(FindObjectsSortMode.None)
+            TMP_Text hint = Object.FindObjectsByType<TextMeshProUGUI>(FindObjectsSortMode.None)
                 .First(l => l.GetComponentInParent<MenuPanel>() == null && (l.text.Contains("xbox_lt") || l.text.Contains("mouse_right")));
             await Press(false, GamepadButton.North, Key.C);
             bool keyboard = hint.text.Contains("mouse_right");

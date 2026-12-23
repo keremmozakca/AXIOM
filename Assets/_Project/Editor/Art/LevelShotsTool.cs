@@ -44,6 +44,10 @@ namespace Axiom.EditorTools
             ("07o_ServiceWalk_Post", new Vector3(22f, 1.9f, 101f), new Vector3(22f, 1.2f, 84f)),
             ("07p_City_FromTowerRoof", new Vector3(37f, 14f, 38f), new Vector3(110f, 2f, 60f)),
             ("07q_Forest_FromTheatre", new Vector3(-47f, 2.2f, 34f), new Vector3(-80f, 2f, 20f)),
+            ("42_Board_FromLuciansDesk", new Vector3(-5.5f, 0.15f, 11f), new Vector3(-1f, 0.4f, 0f)),
+            ("42_Board_Close", new Vector3(0f, 0.3f, 5f), new Vector3(0f, 0.45f, 0f)),
+            ("42_Flags_FromWestGate", new Vector3(-15.5f, 1.7f, 40.5f), new Vector3(8.5f, 5f, 53f)),
+            ("42_Flags_FromFountain", new Vector3(3f, 1.7f, 43f), new Vector3(9f, 4.6f, 53f)),
             ("08_Library_FromEntrance", new Vector3(0f, 1.7f, 58.5f), new Vector3(0f, 2f, 80f)),
             ("09_Library_FromWestGallery", new Vector3(-13.5f, 5.7f, 68f), new Vector3(4f, 1f, 76f)),
             ("10_Library_ShelfLane", new Vector3(-7f, 1.6f, 64.2f), new Vector3(-7f, 1.2f, 80f)),
@@ -86,6 +90,9 @@ namespace Axiom.EditorTools
 
         [MenuItem("AXIOM/Art/Capture Level Shots")]
         public static void Run() => Capture(string.Empty);
+
+        [MenuItem("AXIOM/Art/Capture Level Shots (Board and Flags)")]
+        public static void RunBoardAndFlags() => Capture("42_");
 
         // Only the main block, the theatre and the Courtyard's new parts (07...): a few seconds instead of the full set.
         [MenuItem("AXIOM/Art/Capture Level Shots (Main Block)")]
