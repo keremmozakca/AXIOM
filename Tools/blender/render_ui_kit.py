@@ -1,14 +1,18 @@
 """AXIOM UI kit: the brass parts of menus and HUD, modelled and rendered in Blender as transparent sprites.
 
-Run inside Blender with __file__ set to this path, then call render_ui_kit(out_dir). Works in its own scene and removes it again.
+Run inside Blender with __file__ set to this path, then call render_ui_kit(out_dir), or without a window:
+  blender -b --python render_ui_kit.py -- <out_dir> [names, separated by commas]
+Works in its own scene and removes it again.
 1 unit = 100 pixels, camera looks straight down (-Z), +Y is up in the picture, light from the upper left.
   UI_Frame             256 x 256, 9-slice border 44 : moulded frame with a boss in every corner, open in the middle
-  UI_Button_*          320 x 96,  9-slice border 34 : name plate with cut corners (Normal, Selected, Pressed)
+  UI_Button_*          320 x 96,  9-slice border 34 : name plate with cut corners (Normal, Selected, Pressed, Disabled);
+                                                      the plates are light, because the writing on them is dark ink
   UI_Slot              160 x 160, 9-slice border 26 : dark enamel in a thin brass rim (gadget slots, prompts, HUD cards)
   UI_Bar               256 x 48,  9-slice border 22 : rim of the health bar, open in the middle
   UI_Knob              64 x 64                      : slider handle
   UI_Seal              256 x 256                    : red wax seal with the three points of AXIOM
   UI_Emblem            512 x 512                    : the three points in a brass ring (main menu)
+  UI_Eye_*             256 x 160                    : the alarm eye of the HUD (Calm shut, Tense half open, Alarm red)
   UI_Icon_*            256 x 256                    : the three gadgets, from the game's own models (the lens is made here)
 """
 import math
@@ -179,20 +183,38 @@ def imported(scene, name, mats, rotation, size):
     pivot.scale = (scale,) * 3
 
 
+def almond(w, up, low, steps=24):
+    """The outline of an eye, counter-clockwise: the lids are two arcs that meet in the corners."""
+    xs = [w / 2 - w * i / steps for i in range(steps + 1)]
+    lid = lambda x: math.cos(math.pi * x / w) ** 1.3 if abs(x) < w / 2 - 1e-6 else 0.0
+    return [(x, up * lid(x)) for x in xs] + [(x, -low * lid(x)) for x in reversed(xs[1:-1])]
+
+
+def eye(scene, rim, inside, open_up, open_low, iris=None, pupil=None, radius=0.0):
+    lids = [(0.0, 0.0), (0.0, 0.1), (0.045, 0.14), (0.09, 0.1), (0.12, 0.02)]
+    rings(scene, [(almond(2.36 - 3.2 * d, max(open_up - d, 0.01) + 0.1, max(open_low - d, 0.01) + 0.1), z) for d, z in lids], rim)
+    rings(scene, [(almond(2.1, open_up + 0.02, open_low + 0.02), 0.0), (almond(2.0, open_up, open_low), 0.01)], inside, True)
+    if iris:
+        ring(scene, 0, 0, radius * 0.82, radius, 0.09, rim, 0.0)
+        dome(scene, 0, 0, radius * 0.84, 0.07, iris, 0.02, collar=False)
+        dome(scene, 0, 0, radius * 0.38, 0.1, pupil, 0.05, collar=False)
+
+
 def render(scene, camera, name, w, h, out_dir):
     camera.data.ortho_scale = max(w, h) / 100
     scene.render.resolution_x, scene.render.resolution_y = w, h
     scene.render.filepath = os.path.join(out_dir, name + ".png")
-    bpy.ops.render.render(write_still=True)
+    bpy.ops.render.render(write_still=True, scene=scene.name)
     for o in [o for o in scene.objects if o.type not in ("CAMERA", "LIGHT")]:
         bpy.data.objects.remove(o, do_unlink=True)
 
 
 def render_ui_kit(out_dir, only=None):
     os.makedirs(out_dir, exist_ok=True)
-    home = bpy.context.window.scene
+    window = bpy.context.window or bpy.context.window_manager.windows[0]
+    home = window.scene
     scene = bpy.data.scenes.new("UIKIT")
-    bpy.context.window.scene = scene
+    window.scene = scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 64
     scene.cycles.use_denoising = True
@@ -228,6 +250,12 @@ def render_ui_kit(out_dir, only=None):
     brass = material("Brass", (0.56, 0.36, 0.13), roughness=0.34)
     dark = material("DarkBrass", (0.3, 0.19, 0.075), roughness=0.42)
     gold = material("Gold", (0.85, 0.58, 0.2), roughness=0.27, grain=0.03)
+    plate = material("Plate", (0.95, 0.66, 0.32), roughness=0.4, grain=0.04, glow=(0.035, 0.022, 0.008))
+    plate_lit = material("PlateLit", (1.0, 0.8, 0.42), roughness=0.36, grain=0.02, glow=(0.15, 0.1, 0.035))
+    plate_down = material("PlateDown", (0.8, 0.53, 0.25), roughness=0.42, grain=0.05)
+    plate_off = material("PlateOff", (0.3, 0.27, 0.23), metallic=0.4, roughness=0.6, grain=0.04)
+    amber = material("Amber", (0.8, 0.45, 0.08), metallic=0.0, roughness=0.2, glow=(0.35, 0.17, 0.02))
+    ruby = material("Ruby", (0.8, 0.03, 0.02), metallic=0.0, roughness=0.2, glow=(0.6, 0.02, 0.01))
     enamel = material("Enamel", (0.012, 0.014, 0.022), metallic=0.0, roughness=0.35)
     wax = material("Wax", (0.36, 0.012, 0.012), metallic=0.0, roughness=0.33, grain=0.03)
     glass = material("Glass", (0.05, 0.11, 0.3), metallic=0.0, roughness=0.1, glow=(0.08, 0.2, 0.6))
@@ -269,9 +297,13 @@ def render_ui_kit(out_dir, only=None):
 
     jobs = {
         "UI_Frame": (frame, 256, 256),
-        "UI_Button_Normal": (lambda: button(brass, dark, 0.05), 320, 96),
-        "UI_Button_Selected": (lambda: button(gold, brass, 0.05), 320, 96),
-        "UI_Button_Pressed": (lambda: button(brass, dark, 0.085), 320, 96),
+        "UI_Button_Normal": (lambda: button(brass, plate, 0.05), 320, 96),
+        "UI_Button_Selected": (lambda: button(gold, plate_lit, 0.05), 320, 96),
+        "UI_Button_Pressed": (lambda: button(brass, plate_down, 0.085), 320, 96),
+        "UI_Button_Disabled": (lambda: button(plate_off, plate_off, 0.05), 320, 96),
+        "UI_Eye_Calm": (lambda: eye(scene, brass, plate_down, 0.17, 0.24), 256, 160),
+        "UI_Eye_Tense": (lambda: eye(scene, gold, enamel, 0.32, 0.36, amber, enamel, 0.33), 256, 160),
+        "UI_Eye_Alarm": (lambda: eye(scene, gold, enamel, 0.6, 0.56, ruby, enamel, 0.46), 256, 160),
         "UI_Slot": (slot, 160, 160),
         "UI_Bar": (bar, 256, 48),
         "UI_Knob": (lambda: dome(scene, 0, 0, 0.29, 0.2, gold), 64, 64),
@@ -288,10 +320,16 @@ def render_ui_kit(out_dir, only=None):
             build()
             render(scene, camera, name, w, h, out_dir)
     finally:
-        bpy.context.window.scene = home
+        window.scene = home
         for o in list(scene.objects):
             bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.scenes.remove(scene)
         bpy.data.worlds.remove(world)
         while _made:
             bpy.data.materials.remove(_made.pop())
+
+
+if __name__ == "__main__" and bpy.app.background:
+    import sys
+    args = sys.argv[sys.argv.index("--") + 1:]
+    render_ui_kit(args[0], args[1].split(",") if len(args) > 1 else None)

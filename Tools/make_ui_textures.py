@@ -1,6 +1,8 @@
 """Flat UI pictures that need no 3D: tintable line ornaments, menu paper, and the fog and vignette of the main menu.
 Usage: python make_ui_textures.py <folder with 3.png 5.png 11.png and Parchment.jpg> <Assets/_Project/Art/UI/Sprites>
+"-" as the first folder makes only the pictures without a source: fog, vignette, shade, stamp edge and the sheet of key icons.
 Sources: Wikimedia Commons (public domain Art Nouveau frames, 1901-1905), "Parchment textures" on OpenGameArt (CC0)."""
+import glob
 import sys
 import numpy as np
 from PIL import Image
@@ -71,7 +73,40 @@ def vignette():
     Image.fromarray(rgba).save(f"{out}/UI_Vignette.png")
 
 
-leaf_frame()
-ornament("5", "UI_FlowerFrame", 640)
-ornament("3", "UI_TitlePlate", 1024)
-paper(); fog(); vignette()
+def shade():  # dark on the left, clear from the middle on: the ground of the main menu's writing
+    x = np.linspace(0, 1, 512)
+    rgba = np.full((4, 512, 4), 255, "uint8")
+    rgba[..., 3] = (np.clip(1 - x / 0.62, 0, 1) ** 0.8 * 255).astype("uint8")
+    Image.fromarray(rgba).save(f"{out}/UI_Shade.png")
+
+
+def stamp():  # the edge of a rubber stamp: two lines with gaps in the ink; 9-slice border 24
+    rng = np.random.default_rng(3)
+    a = np.zeros((128, 128))
+    a[2:126, 2:126] = 255; a[9:119, 9:119] = 0; a[13:115, 13:115] = 255; a[15:113, 15:113] = 0
+    worn = np.asarray(Image.fromarray((rng.random((32, 32)) * 255).astype("uint8")).resize((128, 128), Image.BICUBIC), float) / 255
+    rgba = np.full((128, 128, 4), 255, "uint8")
+    rgba[..., 3] = a * np.clip(worn * 2.2 + 0.1, 0.25, 1)
+    Image.fromarray(rgba).save(f"{out}/UI_Stamp.png")
+
+
+def key_sheet():  # Icons/*.png -> one sheet for TextMeshPro, 8 in a row, in the order of the file names (UiGlyphs.cs reads it so)
+    files = sorted(glob.glob(f"{out}/../Icons/*.png"))
+    sheet = Image.new("RGBA", (1024, 128 * -(-len(files) // 8)), (255, 255, 255, 0))
+    for i, name in enumerate(files):
+        icon = np.asarray(Image.open(name).convert("RGBA")).astype(float)
+        red = (icon[..., 0] > 150) & (icon[..., 1] < 140) & (icon[..., 3] > 60)
+        if red.any():  # the text colour tints an icon, which hides red: the button that is meant stays solid, the rest goes pale
+            icon[..., 3] = np.where(red, icon[..., 3], icon[..., 3] * 0.45)
+        icon[..., :3] = 255
+        sheet.paste(Image.fromarray(icon.astype("uint8")), (i % 8 * 128, i // 8 * 128))
+    sheet.save(f"{out}/UI_KeyIcons.png")
+    print("UI_KeyIcons", sheet.size, len(files))
+
+
+if src != "-":
+    leaf_frame()
+    ornament("5", "UI_FlowerFrame", 640)
+    ornament("3", "UI_TitlePlate", 1024)
+    paper()
+fog(); vignette(); shade(); stamp(); key_sheet()
