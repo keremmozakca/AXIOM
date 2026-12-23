@@ -104,10 +104,12 @@ namespace Axiom.EditorTools.Autoplay
             return true;
         }
 
-        // Start has the focus when the main menu opens; Continue is the button below it.
+        // Start has the focus when the main menu opens; Continue is the button below it. After Start the difficulty page has the
+        // focus on the level chosen last.
         private void PressMainMenu()
         {
             if (SceneManager.GetActiveScene().name != "MainMenu") return;
+            pad.Stop(); // a stick still held from the game would move the focus
             if (Time.timeSinceLevelLoad < 1f) menuStep = 0;
             checkpointCheck?.OnMenuOpened();
             bool wantsContinue = checkpointCheck != null && checkpointCheck.WantsContinue;
@@ -120,6 +122,11 @@ namespace Axiom.EditorTools.Autoplay
             else if (menuStep == 1 && Time.timeSinceLevelLoad > 3f)
             {
                 menuStep = 2;
+                pad.Tap(GamepadButton.South);
+            }
+            else if (menuStep == 2 && !wantsContinue && Time.timeSinceLevelLoad > 4f)
+            {
+                menuStep = 3;
                 pad.Tap(GamepadButton.South);
             }
         }
@@ -160,7 +167,7 @@ namespace Axiom.EditorTools.Autoplay
                 return;
             }
             bool chased = AnyGuard(position, float.PositiveInfinity, fighting: true);
-            if (!rush && !chased && Time.time >= nextMesmer && lens.IsReady && MesmerCharges() > 0)
+            if (!rush && !chased && Time.time >= nextMesmer && lens.IsReady && MesmerCharges() > (KeepLastCharge() ? 1 : 0))
             {
                 nextMesmer = Time.time + 1f;
                 log.Write($"Mesmer: {lens.PendingOrder} on {lens.Target.Body.name}");
@@ -169,7 +176,7 @@ namespace Axiom.EditorTools.Autoplay
 
             Vector3 destination = goal.Position;
             if (checkpointCheck != null && checkpointCheck.NeedsDetour(objectives.Current, out Vector3 detour)) destination = detour;
-            if (goal.Takedown != null && !stalker.TryGetPoint(position, goal.Takedown.GetComponent<GuardBrain>(), chased, checkpoints.Current, out destination))
+            if (goal.Takedown != null && !stalker.TryGetPoint(position, goal.Takedown.GetComponent<GuardBrain>(), chased, guards, out destination))
             {
                 pad.Stop(); // he is looking this way: keep still until he turns
                 SetCrouch(true);
@@ -179,6 +186,14 @@ namespace Axiom.EditorTools.Autoplay
             bool sneak = !rush && !chased && (goal.Takedown != null || AnyGuard(position, SneakRange, fighting: false));
             SetCrouch(sneak);
             walker.WalkTo(position, destination, rush || chased, Camera.main != null ? Camera.main.transform : null);
+        }
+
+        // The objective text names the lens for the archivist: the last charge is his as long as he has the key.
+        private bool KeepLastCharge()
+        {
+            foreach (GuardBrain guard in guards)
+                if (!guard.IsUnconscious && guard.TryGetComponent(out GuardKeyCarrier _)) return lens.Target.Body != guard.transform;
+            return false;
         }
 
         private int MesmerCharges() => belt.Gadgets.Count > 2 ? belt.GetCharges(belt.Gadgets[2]) : 0; // slot 3
