@@ -5,6 +5,7 @@
 //   Cameras  : activation tracks switch four fixed CinemachineCameras (higher priority than the follow camera).
 //   Actors   : activation tracks show Lenz, Kessler and the escort; ActorWalkTrack clips walk them on the NavMesh.
 //   Dialogue : one DialogueTrack, one clip per line.
+//   Chalk    : activation tracks light up the formula, the string or the controls on the blackboard (ChalkHighlight).
 //   The lens : appears on Lucian's desk when Lenz reaches it and stays there afterwards.
 using Axiom.Story;
 using UnityEditor;
@@ -24,6 +25,7 @@ namespace Axiom.EditorTools
         {
             public GameObject camLecture, camBoard, camDoor, camLucian, lenz, kessler, escort, lens;
             public DialogueBoxView dialogue;
+            public BlackboardBuilder.Highlights chalk;
         }
 
         public static TimelineAsset Build(PlayableDirector director, Cast c)
@@ -45,6 +47,11 @@ namespace Axiom.EditorTools
             Show(director, timeline, "Kessler", c.kessler, ActivationTrack.PostPlaybackState.Inactive, (12.5f + r, Duration - 12.5f - r));
             Show(director, timeline, "Escort", c.escort, ActivationTrack.PostPlaybackState.Inactive, (12.5f + r, Duration - 12.5f - r));
             Show(director, timeline, "Lens on desk", c.lens, ActivationTrack.PostPlaybackState.Active, (29f + r, Duration - 29f - r));
+
+            // The line of the blackboard that Lenz is talking about.
+            Show(director, timeline, "Chalk Lens", c.chalk.lens, ActivationTrack.PostPlaybackState.Inactive, BlackboardBuilder.LensTime);
+            Show(director, timeline, "Chalk Resonance", c.chalk.resonance, ActivationTrack.PostPlaybackState.Inactive, BlackboardBuilder.ResonanceTime);
+            Show(director, timeline, "Chalk Rules", c.chalk.rules, ActivationTrack.PostPlaybackState.Inactive, BlackboardBuilder.RulesTime);
 
             // Walks (positions are world = Amphitheatre zone; the stage pit is y -2.5, Lucian's tier y -1.0).
             Walk(director, timeline, "Lenz walks", c.lenz,

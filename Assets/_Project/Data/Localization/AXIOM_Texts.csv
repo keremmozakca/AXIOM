@@ -98,7 +98,10 @@ credits.fonts.head;FONTS;SCHRIFTEN;Credits page
 credits.fonts.body;Cinzel (Natanael Gama), EB Garamond (Georg Duffner, Octavio Pardo), UnifrakturMaguntia (j. ‘mach’ wust), La Belle Aurore (Kimberly Geswein), SIL OFL 1.1\nSpecial Elite (Astigmatic), Apache 2.0;Cinzel (Natanael Gama), EB Garamond (Georg Duffner, Octavio Pardo), UnifrakturMaguntia (j. ‘mach’ wust), La Belle Aurore (Kimberly Geswein), SIL OFL 1.1\nSpecial Elite (Astigmatic), Apache 2.0;Credits page
 credits.ornaments.head;ORNAMENTS AND PAPER;ORNAMENTE UND PAPIER;Credits page
 credits.ornaments.body;Art Nouveau frames, 1901 to 1905 (Wikimedia Commons), public domain\nParchment: vwolfdog (opengameart.org), CC0;Jugendstil-Rahmen, 1901 bis 1905 (Wikimedia Commons), gemeinfrei\nPergament: vwolfdog (opengameart.org), CC0;Credits page
-board.controls;MOVE  W A S D      RUN  SHIFT      CROUCH  C      JUMP  SPACE      USE  hold E\nGADGETS  1 2 3 / wheel      AIM  right mouse      THROW / PLACE  left mouse      MESMER  Q;GEHEN  W A S D      RENNEN  UMSCHALT      DUCKEN  C      SPRINGEN  LEERTASTE      BENUTZEN  E halten\nGERÄTE  1 2 3 / Mausrad      ZIELEN  rechte Maustaste      WERFEN / LEGEN  linke Maustaste      MESMER  Q;Chalk on the blackboard
+board.title;Light and Sound;Licht und Schall;Title on the blackboard, over the string
+board.rules;Laboratory rules;Laborordnung;Title on the blackboard, over the controls
+board.rules_move;Move<pos=42%>[MOVE]\nRun<pos=42%>[RUN]\nCrouch<pos=42%>[CROUCH]\nJump<pos=42%>[JUMP]\nUse<pos=42%>[E] hold;Gehen<pos=42%>[MOVE]\nRennen<pos=42%>[RUN]\nDucken<pos=42%>[CROUCH]\nSpringen<pos=42%>[JUMP]\nBenutzen<pos=42%>[E] halten;Chalk on the blackboard. <pos> = where the key picture stands
+board.rules_gadgets;Gadget<pos=46%>[GADGET]\nAim<pos=46%>[RMB]\nThrow<pos=46%>[LMB]\nMesmer<pos=46%>[Q]\nPause<pos=46%>[PAUSE];Gerät<pos=46%>[GADGET]\nZielen<pos=46%>[RMB]\nWerfen<pos=46%>[LMB]\nMesmer<pos=46%>[Q]\nPause<pos=46%>[PAUSE];Chalk on the blackboard. <pos> = where the key picture stands
 hud.health;HEALTH;GESUNDHEIT;Above the health bar
 hud.objective;OBJECTIVE;AUFTRAG;Above the current objective
 alert.calm;CALM;RUHIG;Under the alarm eye. No guard has noticed anything

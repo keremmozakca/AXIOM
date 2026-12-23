@@ -1,7 +1,7 @@
 // Edit-mode tool for ROADMAP 3.7, the prologue. Menu: AXIOM/Setup/23. Add Prologue (Academy).
 //   1. "Prologue" root: Lenz (at the lectern), Kessler and his escort (outside the door, hidden), all PrologueActors
 //      on the NavMesh; four fixed cut cameras; the PlayableDirector with the Timeline (PrologueTimelineBuilder).
-//   2. The controls written in chalk on the blackboard (GDD: the lecture teaches the controls).
+//   2. The writing on the blackboard with the controls (BlackboardBuilder; GDD: the lecture teaches the controls).
 //   3. UI: Prologue_Canvas with the dialogue box and the "ENTER  SKIP" hint; a CanvasGroup on the HUD to hide it.
 //   4. The Mesmer Lens now starts empty: Lenz's book on Lucian's desk (objective 00, built by step 14 through
 //      BuildBook) gives its 3 charges (GadgetGrantOnObjective).
@@ -95,7 +95,7 @@ namespace Axiom.EditorTools
                 camLucian = CutCamera(root, "Cam_Lucian", new Vector3(-2f, 0.3f, 14f), new Vector3(-5f, -0.4f, 10.6f)),
                 lens = lens,
             };
-            BuildBoardText(root);
+            cast.chalk = BlackboardBuilder.Build(root);
 
             Transform oldCanvas = ui.Find("Prologue_Canvas");
             if (oldCanvas != null) Object.DestroyImmediate(oldCanvas.gameObject);
@@ -171,26 +171,6 @@ namespace Axiom.EditorTools
             cam.Lens = lens;
             go.SetActive(false);
             return go;
-        }
-
-        // GDD: "the controls are taught on the blackboard during the lecture". Chalk-coloured text on the slate's
-        // lower band, facing the students (+Z).
-        private static void BuildBoardText(Transform root)
-        {
-            var go = new GameObject("Blackboard_Controls");
-            go.transform.SetParent(root, false);
-            go.transform.SetPositionAndRotation(new Vector3(0f, -0.38f, 0.17f), Quaternion.Euler(0f, 180f, 0f));
-            var text = go.AddComponent<TextMeshPro>();
-            text.font = TMP_Settings.defaultFontAsset;
-            UiKit.Localized(text, "board.controls");
-            text.fontSize = 1.6f;
-            text.enableAutoSizing = true;
-            text.fontSizeMin = 0.6f;
-            text.textWrappingMode = TextWrappingModes.NoWrap; // the two lines of the table stay two lines in every language
-            text.fontSizeMax = 1.6f;
-            text.alignment = TextAlignmentOptions.Center;
-            text.color = new Color(0.92f, 0.9f, 0.82f, 0.9f);
-            text.rectTransform.sizeDelta = new Vector2(7.6f, 0.65f);
         }
 
         private static DialogueBoxView BuildDialogueBox(Transform canvas, out GameObject skipHint)

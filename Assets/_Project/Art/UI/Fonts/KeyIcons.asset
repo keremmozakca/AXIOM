@@ -143,12 +143,12 @@ MonoBehaviour:
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 12
-    m_Scale: 1
+    m_Scale: 1.4
     m_Name: keyboard_shift
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 13
-    m_Scale: 1
+    m_Scale: 1.4
     m_Name: keyboard_space
   - m_ElementType: 2
     m_Unicode: 65534

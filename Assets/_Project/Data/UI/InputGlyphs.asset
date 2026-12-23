@@ -29,3 +29,21 @@ MonoBehaviour:
   - token: ENTER
     keyboardIcon: keyboard_enter
     gamepadIcon: xbox_button_a
+  - token: MOVE
+    keyboardIcon: keyboard_w keyboard_a keyboard_s keyboard_d
+    gamepadIcon: xbox_stick_l
+  - token: RUN
+    keyboardIcon: keyboard_shift
+    gamepadIcon: xbox_stick_l_press
+  - token: CROUCH
+    keyboardIcon: keyboard_c
+    gamepadIcon: xbox_button_b
+  - token: JUMP
+    keyboardIcon: keyboard_space
+    gamepadIcon: xbox_button_a
+  - token: GADGET
+    keyboardIcon: keyboard_1 keyboard_2 keyboard_3
+    gamepadIcon: xbox_dpad_horizontal
+  - token: PAUSE
+    keyboardIcon: keyboard_escape
+    gamepadIcon: xbox_button_menu

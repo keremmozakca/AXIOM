@@ -23,21 +23,30 @@ namespace Axiom.EditorTools
         {
             ("E", "keyboard_e", "xbox_button_y"), ("Q", "keyboard_q", "xbox_rb"), ("LMB", "mouse_left", "xbox_rt"),
             ("RMB", "mouse_right", "xbox_lt"), ("ENTER", "keyboard_enter", "xbox_button_a"),
+            // The controls on the blackboard.
+            ("MOVE", "keyboard_w keyboard_a keyboard_s keyboard_d", "xbox_stick_l"), ("RUN", "keyboard_shift", "xbox_stick_l_press"),
+            ("CROUCH", "keyboard_c", "xbox_button_b"), ("JUMP", "keyboard_space", "xbox_button_a"),
+            ("GADGET", "keyboard_1 keyboard_2 keyboard_3", "xbox_dpad_horizontal"), ("PAUSE", "keyboard_escape", "xbox_button_menu"),
         };
 
         public static TMP_SpriteAsset Icons()
         {
             var asset = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>(IconsPath);
-            return asset != null ? asset : CreateIcons();
+            if (asset == null) asset = CreateIcons();
+            // The wide keys are drawn low in their picture, so their words are smaller than the letters of the other keys.
+            foreach (TMP_SpriteCharacter key in asset.spriteCharacterTable)
+                if (key.name is "keyboard_shift" or "keyboard_space") key.scale = 1.4f;
+            EditorUtility.SetDirty(asset);
+            return asset;
         }
 
         public static InputGlyphs LoadOrCreate()
         {
             var glyphs = AssetDatabase.LoadAssetAtPath<InputGlyphs>(GlyphsPath);
-            if (glyphs != null) return glyphs;
-            Directory.CreateDirectory(Path.GetDirectoryName(GlyphsPath));
-            glyphs = ScriptableObject.CreateInstance<InputGlyphs>();
+            bool isNew = glyphs == null;
+            if (isNew) glyphs = ScriptableObject.CreateInstance<InputGlyphs>();
             var so = new SerializedObject(glyphs);
+            if (!isNew && so.FindProperty("bindings").arraySize == Bindings.Length) return glyphs;
             so.FindProperty("icons").objectReferenceValue = Icons();
             SerializedProperty list = so.FindProperty("bindings");
             list.arraySize = Bindings.Length;
@@ -49,7 +58,11 @@ namespace Axiom.EditorTools
                 entry.FindPropertyRelative("gamepadIcon").stringValue = Bindings[i].pad;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
-            AssetDatabase.CreateAsset(glyphs, GlyphsPath);
+            if (isNew)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(GlyphsPath));
+                AssetDatabase.CreateAsset(glyphs, GlyphsPath);
+            }
             AssetDatabase.SaveAssets();
             return glyphs;
         }

@@ -75,8 +75,8 @@ namespace Axiom.EditorTools
             PropKit.Dress(Box(geo, "Lectern", new Vector3(0f, PitY + 0.55f, 3f), new Vector3(1.2f, 1.1f, 0.6f), "Wood"), "PROP_Lectern");
             Box(geo, "DemoTable", new Vector3(-4f, PitY + 0.45f, 3.5f), new Vector3(4f, 0.9f, 1f), "Wood");
             // Board in front of its frame, both in front of the wall's mouldings (they stick out 8 cm).
-            bool board = PropKit.Dress(Box(geo, "Blackboard_Frame", new Vector3(0f, 0.5f, 0.05f), new Vector3(8.3f, 2.8f, 0.1f), "Wood"), "PROP_Blackboard") != null;
-            GameObject slate = Box(geo, "Blackboard", new Vector3(0f, 0.5f, 0.09f), new Vector3(8f, 2.5f, 0.06f), "Board");
+            bool board = PropKit.Dress(Box(geo, "Blackboard_Frame", new Vector3(0f, 0.5f, 0.11f), new Vector3(8.3f, 2.8f, 0.1f), "Wood"), "PROP_Blackboard") != null;
+            GameObject slate = Box(geo, "Blackboard", new Vector3(0f, 0.5f, 0.15f), new Vector3(8f, 2.5f, 0.06f), "Board");
             if (board) PropKit.Hide(slate);
         }
 
