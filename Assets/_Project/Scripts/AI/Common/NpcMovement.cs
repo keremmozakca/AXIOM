@@ -5,6 +5,7 @@
 //   Stop        : stand still and forget the path (he still brakes over a step).
 //   Halt        : the same, but dead on the spot.
 //   HasArrived  : the path is done (or there is none).
+//   SettleAt    : the last few centimetres onto an exact spot and direction (a chair).
 //   FaceTowards / FaceRotation : turn on the spot at the profile's turn speed.
 using UnityEngine;
 using UnityEngine.AI;
@@ -53,6 +54,17 @@ namespace Axiom.AI
         public void Repath()
         {
             if (agent.hasPath) agent.SetDestination(agent.destination);
+        }
+
+        // Agents stop up to 0.3 m early, which is too far from a chair. True once he is there.
+        public bool SettleAt(Vector3 point, Quaternion rotation, float deltaTime)
+        {
+            const float speed = 0.6f;
+            Vector3 toPoint = point - transform.position;
+            toPoint.y = 0f;
+            agent.Move(Vector3.ClampMagnitude(toPoint, speed * deltaTime));
+            FaceRotation(rotation, deltaTime);
+            return toPoint.magnitude < 0.04f && Quaternion.Angle(transform.rotation, rotation) < 2f;
         }
 
         public void FaceTowards(Vector3 point, float deltaTime)

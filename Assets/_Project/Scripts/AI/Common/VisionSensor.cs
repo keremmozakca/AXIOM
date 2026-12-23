@@ -92,6 +92,9 @@ namespace Axiom.AI
             return !Physics.Linecast(eye.position, point, occlusionMask, QueryTriggerInteraction.Ignore);
         }
 
+        // Is there a wall between two points? (SafePlaces: can AXIOM see this hiding place?)
+        public bool IsBlocked(Vector3 from, Vector3 to) => Physics.Linecast(from, to, occlusionMask, QueryTriggerInteraction.Ignore);
+
         // How far he could see in a direction (yaw in degrees) before a wall. Used to find a sensible way to look (LookAround).
         public float FreeDistance(float yaw)
         {

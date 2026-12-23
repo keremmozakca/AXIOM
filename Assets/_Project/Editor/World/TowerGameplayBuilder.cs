@@ -9,6 +9,7 @@
 //   Escape point   : a trigger at the roof's north-east corner (a rope anchor under a gold flare). Reaching it
 //                    completes the last objective, and GameStateManager switches to Victory.
 using Axiom.AI;
+using Axiom.AI.Civilian;
 using Axiom.AI.Guard;
 using Axiom.Core.Events;
 using Axiom.Core.Objectives;
@@ -120,6 +121,8 @@ namespace Axiom.EditorTools
                 ("bellSound", SoundLibraryBuilder.Set("SS_AlarmBell", "Gadgets/impactBell_heavy", 1f, 0.45f, 0.5f, 10f, 140f)));
             EditorAssetUtils.WireArray(alarm, "guards",
                 EditorAssetUtils.FindOrCreateRoot("NPCs").GetComponentsInChildren<GuardBrain>(true));
+            EditorAssetUtils.WireArray(alarm, "civilians",
+                EditorAssetUtils.FindOrCreateRoot("NPCs").GetComponentsInChildren<CivilianBrain>(true));
             EditorAssetUtils.WireArray(alarm, "rallyPoints", points);
         }
     }

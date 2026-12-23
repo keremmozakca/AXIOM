@@ -2,7 +2,7 @@
 //   1. Creates the shared CivilianProfile (Data/Civilians) and one prefab per look (CivilianCast: students, girls,
 //      Clara, the janitor, Professors Vale, Hale and Marsh), dressed by CostumeLooks and FacultyLooks.
 //   2. Writes each zone's civilian markers (activity routes with wait times, safe points) under its Markers
-//      group, so the level tool keeps them when it rebuilds the geometry.
+//      group (blue: what he looks at there), so the level tool keeps them when it rebuilds the geometry.
 //   3. Places one civilian per entry of CivilianCast.All under NPCs/Civilians. Each instance gets the player, its route, its
 //      zone's safe points and guards, its pose and the camera. No guard in the Amphitheatre, so its students flee; the
 //      others report to the guards of their zone.
@@ -48,12 +48,13 @@ namespace Axiom.EditorTools
             CivilianProfile classmate = ClassmateProfile(profile);
             var noise = AssetDatabase.LoadAssetAtPath<NoiseEventChannel>(NoiseChannelPath);
             var alert = AssetDatabase.LoadAssetAtPath<GuardAlertChannel>(AlertChannelPath);
-            CivilianProfile professor = CivilianRecognitionSetup.ProfessorProfile(profile);
+            CivilianProfile professor = CivilianRecognitionSetup.ProfessorProfile(profile), janitor = CivilianRecognitionSetup.JanitorProfile(profile);
             var prefabs = new Dictionary<CivilianCast.Look, GameObject>();
             foreach (CivilianCast.Look look in System.Enum.GetValues(typeof(CivilianCast.Look)))
             {
-                var (body, dress, isProfessor) = CivilianCast.Wardrobe(look);
-                prefabs[look] = CivilianPrefabBuilder.Build($"Civilian_{look}", body, dress, isProfessor ? professor : profile, noise, alert);
+                var (body, dress, role) = CivilianCast.Wardrobe(look);
+                prefabs[look] = CivilianPrefabBuilder.Build($"Civilian_{look}", body, dress,
+                    role == CivilianRole.Professor ? professor : role == CivilianRole.Janitor ? janitor : profile, noise, alert);
             }
 
             Transform level = EditorAssetUtils.FindOrCreateRoot("Level").transform;
@@ -114,7 +115,11 @@ namespace Axiom.EditorTools
         {
             Transform routeGroup = GreyboxKit.Group(civMarkers, $"Route_{spec.Name}");
             for (int i = 0; i < spec.Points.Length; i++)
-                GreyboxKit.Marker(routeGroup, $"Point_{i}", spec.Points[i], 0f, GreyboxKit.MarkerColor.Teal);
+            {
+                Transform point = GreyboxKit.Marker(routeGroup, $"Point_{i}", spec.Points[i], 0f, GreyboxKit.MarkerColor.Teal);
+                GreyboxKit.Marker(point, GuardSetupTool.LookAtName, spec.LookAts[i] - spec.Points[i], 0f, GreyboxKit.MarkerColor.Blue);
+            }
+            for (int i = routeGroup.childCount - 1; i >= spec.Points.Length; i--) Object.DestroyImmediate(routeGroup.GetChild(i).gameObject);
             return GuardSetupTool.SetUpRoute(routeGroup, spec.Waits);
         }
 
@@ -147,9 +152,9 @@ namespace Axiom.EditorTools
             var civilian = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             civilian.name = spec.Name;
             Vector3 start = route.GetPosition(0);
-            Vector3 toNext = route.GetPosition(1) - start;
-            toNext.y = 0f;
-            civilian.transform.SetPositionAndRotation(start, Quaternion.LookRotation(toNext));
+            Vector3 toWork = spec.LookAts[0] - start;
+            toWork.y = 0f;
+            civilian.transform.SetPositionAndRotation(start, Quaternion.LookRotation(toWork));
 
             var brain = civilian.GetComponent<CivilianBrain>();
             EditorAssetUtils.Wire(brain, ("target", target), ("route", route));

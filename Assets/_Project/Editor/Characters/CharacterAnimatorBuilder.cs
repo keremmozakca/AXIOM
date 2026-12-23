@@ -33,6 +33,7 @@ namespace Axiom.EditorTools
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Art/Animations/Controllers"))
                 AssetDatabase.CreateFolder("Assets/_Project/Art/Animations", "Controllers");
             AssetDatabase.DeleteAsset(NpcAnimatorBuilder.LanternControllerPath); // a copy of the guard's: built again with its prefab
+            AssetDatabase.DeleteAsset(NpcAnimatorBuilder.CivilianControllerPath); // built again with the first civilian prefab (step 17)
             return BuildPlayer(movement) && BuildGuard(guard, GuardControllerPath);
         }
 

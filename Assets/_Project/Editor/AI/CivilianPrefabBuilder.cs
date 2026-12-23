@@ -72,7 +72,9 @@ namespace Axiom.EditorTools
                 if (animator != null)
                 {
                     EditorAssetUtils.Wire(root.AddComponent<NavAgentAnimator>(), ("agent", agent), ("animator", animator));
-                    EditorAssetUtils.Wire(root.AddComponent<NpcPose>(), ("animator", animator)); // talking / sitting, set per instance
+                    var pose = root.AddComponent<NpcPose>(); // talking / sitting, set per instance
+                    EditorAssetUtils.Wire(pose, ("animator", animator));
+                    EditorAssetUtils.Wire(brain, ("pose", pose));
                 }
 
                 BuildAlertMark(root.transform, brain, npcLayer);

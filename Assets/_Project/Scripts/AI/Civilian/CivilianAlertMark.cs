@@ -26,7 +26,7 @@ namespace Axiom.AI.Civilian
 
         private void OnStateChanged(string state)
         {
-            bool scared = state != "Routine" && state != "Calm";
+            bool scared = state != "Routine" && state != "Calm" && state != "Retreat";
             mark.color = state == "Report" ? reportColour : scaredColour;
             Show(scared);
         }

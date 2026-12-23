@@ -1353,6 +1353,7 @@ MonoBehaviour:
   radio: {fileID: 5606114705261000056}
   stuckDetector: {fileID: 949642122970629087}
   animator: {fileID: 5302270313210430653}
+  pose: {fileID: 5932491134356825277}
   target: {fileID: 0}
   route: {fileID: 0}
   safePoints: []
@@ -1404,6 +1405,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.NpcPose
   animator: {fileID: 5302270313210430653}
   pose: 0
+  standUpSeconds: 0.9
 --- !u!1 &8720853270427824848
 GameObject:
   m_ObjectHideFlags: 0

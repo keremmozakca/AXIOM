@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44f601b86da31cf43a6dbc1d7fa4136f, type: 3}
+  m_Name: CivilianProfile_Janitor
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Civilian.CivilianProfile
+  visionAngle: 120
+  visionRange: 12
+  coneEdgeFactor: 0.6
+  sideAngle: 95
+  sideRange: 8
+  sideFactor: 0.3
+  nearRange: 1.8
+  nearAngle: 110
+  darkFactor: 0.35
+  crouchStillFactor: 0.3
+  crouchMoveFactor: 0.5
+  standStillFactor: 0.6
+  sprintFactor: 1.4
+  minVisibility: 0.05
+  darkRangeMultiplier: 0.5
+  suspicionFillRate: 1.6
+  suspicionDrainRate: 0.3
+  suspiciousThreshold: 0.3
+  chaseThreshold: 1
+  hearingMultiplier: 1
+  pathLengthFactor: 1.5
+  role: 2
+  walkSpeed: 1.3
+  runSpeed: 4
+  turnSpeed: 300
+  noticeTime: 1
+  cowerDistance: 4
+  cowerReleaseDistance: 6
+  cowerUnseenTime: 15
+  calmTime: 10
+  hideTime: 20
+  disturbDistance: 6
+  panicRadius: 5
+  shelterRange: 10
+  reportGuardRange: 30
+  reportDistance: 2.5
+  pointTime: 1.6
+  reportRadioRadius: 6
+  reportTimeout: 20

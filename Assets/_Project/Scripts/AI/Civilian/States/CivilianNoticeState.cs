@@ -1,5 +1,5 @@
-// NOTICE — "!": the civilian freezes for noticeTime seconds and stares at what scared it.
-// Leaves when the freeze ends: AXIOM close → Cower; a guard in reach → Report; otherwise → Flee.
+// NOTICE — "!": the civilian freezes for noticeTime seconds and stares at what frightened him. Somebody who sits gets up.
+// Leaves when the freeze ends, by role (CivilianBrain.ChooseReaction): → Shelter, Cower, Report or Flee.
 namespace Axiom.AI.Civilian
 {
     public class CivilianNoticeState : CivilianState
@@ -9,7 +9,7 @@ namespace Axiom.AI.Civilian
         public CivilianNoticeState(CivilianBrain brain) : base(brain) { }
 
         public override string Name => "Notice";
-        public bool IsDone => timer >= Profile.noticeTime;
+        public bool IsDone => timer >= Profile.noticeTime && brain.IsUp;
 
         public override void Enter()
         {
@@ -20,7 +20,7 @@ namespace Axiom.AI.Civilian
         public override void Tick(float deltaTime)
         {
             timer += deltaTime;
-            Move.FaceTowards(brain.ThreatPoint, deltaTime);
+            if (brain.IsUp) Move.FaceTowards(brain.ThreatPoint, deltaTime);
         }
     }
 }

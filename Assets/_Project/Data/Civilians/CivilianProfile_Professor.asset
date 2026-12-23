@@ -33,14 +33,21 @@ MonoBehaviour:
   chaseThreshold: 1
   hearingMultiplier: 1
   pathLengthFactor: 1.5
+  role: 1
   walkSpeed: 1.1
   runSpeed: 4
   turnSpeed: 300
   noticeTime: 1
   cowerDistance: 15
   cowerReleaseDistance: 18
+  cowerUnseenTime: 15
   calmTime: 10
+  hideTime: 20
+  disturbDistance: 6
+  panicRadius: 5
+  shelterRange: 10
   reportGuardRange: 30
   reportDistance: 2.5
+  pointTime: 1.6
   reportRadioRadius: 6
   reportTimeout: 20

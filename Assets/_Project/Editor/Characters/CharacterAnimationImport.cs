@@ -29,6 +29,7 @@ namespace Axiom.EditorTools
             "Jump_Start", "Jump_Loop", "Jump_Land", "Pistol_Idle_Loop", "Pistol_Aim_Neutral", "Pistol_Shoot",
             "Pistol_Aim_Down", "Pistol_Aim_Up", "Sword_Idle", "Sword_Attack",
             "Hit_Chest", "Hit_Head", "Death01", "Interact", "Idle_Talking_Loop", "Sitting_Idle_Loop", "Punch_Cross",
+            "Sitting_Enter", "Sitting_Exit",
         };
 
         private static readonly string[] Ual2Clips =

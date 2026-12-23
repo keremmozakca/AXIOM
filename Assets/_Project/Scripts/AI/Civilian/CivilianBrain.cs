@@ -1,16 +1,16 @@
-// CIVILIAN BRAIN — runs a student's or janitor's state machine (GDD NPC type B, 6 states). Every frame:
-//   1. Sense:  the same VisionSensor + SuspicionMeter as a guard: once suspicion is full the civilian is scared
-//              of AXIOM. A gunshot or a takedown heard, or a knocked-out guard seen, scares it too.
+// CIVILIAN BRAIN — runs the state machine of a student, a professor or a janitor (GDD NPC type B, 8 states). Every frame:
+//   1. Sense:  CivilianPerception (vision + suspicion like a guard's, bodies, fights, other people's panic).
 //   2. Act:    the current state's Tick (walking and turning through NpcMovement).
 //   3. Decide: ChooseNextState() — every transition in one place (the GDD's civilian table).
-// A civilian never fights. It freezes (Notice), then cowers if AXIOM is close, runs to the nearest guard to
-// report (the report goes out on the guards' radio channel), or flees to a safe point; then calms down.
+// A civilian never fights. He freezes (Notice) and then reacts by his role (ChooseReaction): a student runs away and hides
+// (Flee), a professor takes shelter behind a guard (Shelter) or cowers (Cower), a janitor reports to the nearest guard
+// (Report). Everybody calms down later (Calm) and goes back to his place (Routine).
+// The general alarm (Withdraw) sends everybody to a safe place until it is over (Retreat).
 using System;
 using System.Collections.Generic;
 using Axiom.AI.Guard;
 using Axiom.Core.Events;
 using Axiom.Player;
-using Axiom.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -18,7 +18,7 @@ namespace Axiom.AI.Civilian
 {
     public class CivilianBrain : MonoBehaviour
     {
-        private static readonly int CrouchId = Animator.StringToHash("Crouch");
+        private static readonly int CrouchId = Animator.StringToHash("Crouch"), PointId = Animator.StringToHash("Point");
 
         [SerializeField] private CivilianProfile profile;
         [SerializeField] private NavMeshAgent agent;
@@ -27,8 +27,10 @@ namespace Axiom.AI.Civilian
         [SerializeField] private SuspicionMeter suspicion;
         [SerializeField] private AlertBroadcaster radio;
         [SerializeField] private StuckDetector stuckDetector;
-        [Tooltip("Optional. Its Crouch parameter is used for cowering.")]
+        [Tooltip("Optional. Crouch = cowering and hiding, Point = showing a guard where the danger is.")]
         [SerializeField] private Animator animator;
+        [Tooltip("Optional. How he stands or sits at his place.")]
+        [SerializeField] private NpcPose pose;
         [SerializeField] private StealthTarget target;
         [Tooltip("Activity points (desk, shelf, mop). Empty = the civilian stays where it was placed.")]
         [SerializeField] private PatrolRoute route;
@@ -47,87 +49,119 @@ namespace Axiom.AI.Civilian
         public string CurrentStateName => current?.Name ?? "-";
         public Vector3 PostPosition { get; private set; }
         public Quaternion PostRotation { get; private set; }
-        public Vector3 ThreatPoint { get; private set; }   // what scared it (AXIOM, a gunshot, a body)
-        public bool ThreatIsPlayer { get; private set; }
-        public bool IsScared => current != null && current != routine && current != calm;
+        public Vector3 ThreatPoint => perception.ThreatPoint;
+        public Vector3? HidingPlace { get; set; } // the safe place he runs to or hides at, so that others choose another one
+        public bool IsRelaxed => current == null || current == routine || current == retreat;
+        public bool IsScared => !IsRelaxed && current != calm;
+        public bool IsPanicking => (current == notice || current == flee || current == report) && !perception.IsSecondHand;
         public bool IsCowering => current == cower;
+        public Vector3 TargetPosition => target.Position;
         public float DistanceToPlayer => Vector3.Distance(transform.position, target.Position);
 
+        private CivilianPerception perception;
         private CivilianRoutineState routine;
         private CivilianNoticeState notice;
         private CivilianFleeState flee;
         private CivilianReportState report;
+        private CivilianShelterState shelter;
         private CivilianCowerState cower;
         private CivilianCalmState calm;
+        private CivilianRetreatState retreat;
         private IState current;
-        private bool threatNoticed;
-        private float nextBodyCheck;
-        private float blindUntil; // under the Mesmer order "Forget": does not notice AXIOM until then
-        private readonly HashSet<GuardTakedownTarget> seenBodies = new HashSet<GuardTakedownTarget>();
+        private float alarmUntil = float.NegativeInfinity;
 
         private void Awake()
         {
             PostPosition = transform.position;
             PostRotation = transform.rotation;
             Movement = new NpcMovement(agent, transform, profile.turnSpeed);
+            perception = new CivilianPerception(this, vision, suspicion, target);
             routine = new CivilianRoutineState(this);
             notice = new CivilianNoticeState(this);
             flee = new CivilianFleeState(this);
             report = new CivilianReportState(this);
+            shelter = new CivilianShelterState(this);
             cower = new CivilianCowerState(this);
             calm = new CivilianCalmState(this);
+            retreat = new CivilianRetreatState(this);
         }
 
         private void OnEnable()
         {
             hearing.NoiseHeard += OnNoiseHeard;
             stuckDetector.Stuck += Movement.Repath;
+            CivilianCrowd.Join(this);
         }
 
         private void OnDisable()
         {
             hearing.NoiseHeard -= OnNoiseHeard;
             stuckDetector.Stuck -= Movement.Repath;
+            CivilianCrowd.Leave(this);
         }
 
         private void Start() => ChangeState(routine);
 
         private void Update()
         {
-            Sense(Time.deltaTime);
+            perception.Sense(IsRelaxed ? CivilianPerception.Attention.Relaxed
+                : current == calm ? CivilianPerception.Attention.Hiding : CivilianPerception.Attention.Scared, Time.deltaTime);
             current.Tick(Time.deltaTime);
             IState next = ChooseNextState();
-            threatNoticed = false;
+            perception.ClearNewThreat();
             if (next != current) ChangeState(next);
         }
 
         // All transitions of the civilian state machine (same as the GDD table).
         private IState ChooseNextState()
         {
-            if (current == routine || current == calm)
+            if (current == routine || current == retreat || current == calm)
             {
-                if (threatNoticed) return notice;
+                if (perception.HasNewThreat) return notice;
+                bool alarm = Time.time < alarmUntil;
+                if (current == routine && alarm) return retreat;
+                if (current == retreat && !alarm) return routine;
                 if (current == calm && calm.IsDone) return routine;
             }
-            else if (current == notice && notice.IsDone)
+            else if (current == notice)
             {
-                if (ThreatIsPlayer && DistanceToPlayer < profile.cowerDistance) return cower;
-                return NearestGuard() != null ? report : flee;
+                if (notice.IsDone) return ChooseReaction();
             }
             else if (current == flee)
             {
-                if (flee.IsDone) return calm;
+                if (flee.IsCornered) return DistanceToPlayer < profile.cowerReleaseDistance ? cower : CalmFor(profile.hideTime);
+                if (flee.IsDone) return CalmFor(profile.hideTime);
             }
             else if (current == report)
             {
-                if (report.IsDone) return calm;
+                if (report.IsDone) return CalmFor(profile.calmTime);
                 if (report.Failed) return flee;
+            }
+            else if (current == shelter)
+            {
+                if (shelter.IsDone) return cower;
             }
             else if (current == cower)
             {
                 if (DistanceToPlayer > profile.cowerReleaseDistance) return flee;
+                if (cower.IsOver(perception.TimeSinceSeen)) return CalmFor(profile.calmTime);
             }
             return current;
+        }
+
+        // The freeze is over. AXIOM within reach: no use running. Otherwise it depends on the role.
+        private IState ChooseReaction()
+        {
+            if (profile.role == CivilianRole.Professor && shelter.TryFindSpot()) return shelter;
+            if (perception.ThreatIsPlayer && DistanceToPlayer < profile.cowerDistance) return cower;
+            if (profile.role == CivilianRole.Janitor && NearestGuard(profile.reportGuardRange, false) != null) return report;
+            return flee;
+        }
+
+        private CivilianCalmState CalmFor(float seconds)
+        {
+            calm.Seconds = seconds;
+            return calm;
         }
 
         private void ChangeState(IState next)
@@ -139,68 +173,39 @@ namespace Axiom.AI.Civilian
             StateChanged?.Invoke(current.Name);
         }
 
-        private void Sense(float deltaTime)
-        {
-            vision.Sense();
-            bool blind = Time.time < blindUntil;
-            suspicion.Tick(blind ? 0f : vision.Visibility, deltaTime);
-            if (!blind && vision.CanSeeTarget && (suspicion.Value >= profile.chaseThreshold || ThreatIsPlayer && current != routine))
-                SetThreat(target.Position, true); // scared of AXIOM, or keeps track of him while scared
-            if (Time.time >= nextBodyCheck) LookForBodies();
-        }
-
-        // A knocked-out guard is as frightening as AXIOM (a few checks per second are enough: bodies do not move).
-        private void LookForBodies()
-        {
-            nextBodyCheck = Time.time + 0.25f;
-            foreach (GuardTakedownTarget body in GuardTakedownTarget.UnreportedBodies)
-            {
-                Vector3 point = body.Position + Vector3.up * 0.3f;
-                if (seenBodies.Contains(body) || !vision.CanSeePoint(point, LightZone.IsLit(point))) continue;
-                seenBodies.Add(body);
-                SetThreat(body.Position, false);
-                return;
-            }
-        }
-
         private void OnNoiseHeard(NoiseEvent noise)
         {
-            if (noise.Type == NoiseType.Gunshot || noise.Type == NoiseType.Takedown) SetThreat(noise.Position, false);
+            if (IsRelaxed) perception.Hear(noise);
+            else if (current == calm && noise.Type == NoiseType.Gunshot) calm.StartAgain(); // still not safe: he stays hidden
         }
 
         // The masked AXIOM walked into the room (RoomEntryAlert): no need to look twice.
         public void Notice(Vector3 point)
         {
-            if (!IsScared && Time.time >= blindUntil) SetThreat(point, true);
+            if (IsRelaxed) perception.Frighten(point, true);
         }
 
         // The Mesmer order "Forget" (CivilianCommandReceiver): back to work as if nothing had happened.
         public void Forget(float seconds)
         {
-            blindUntil = Time.time + seconds;
-            suspicion.Clear();
-            threatNoticed = false;
-            ThreatIsPlayer = false;
+            perception.Forget(seconds);
             ChangeState(routine);
         }
 
-        private void SetThreat(Vector3 point, bool isPlayer)
-        {
-            ThreatPoint = point;
-            ThreatIsPlayer = isPlayer;
-            threatNoticed = true;
-        }
+        // The general alarm (GeneralAlarm): off the corridors and away from the windows until it is over.
+        public void Withdraw(float seconds) => alarmUntil = Time.time + seconds;
 
         // ---------- Helpers used by the states ----------
 
-        // The nearest guard worth reporting to: awake, in reach, and not already fighting AXIOM (he knows).
-        public GuardBrain NearestGuard()
+        // The nearest guard who is awake. One who fights AXIOM knows already (no report), but he is good shelter.
+        public GuardBrain NearestGuard(float range, bool includeFighting)
         {
             GuardBrain nearest = null;
-            float best = profile.reportGuardRange * profile.reportGuardRange;
+            float best = range * range;
             foreach (GuardBrain guard in guards)
             {
-                if (guard == null || guard.IsUnconscious || guard.IsStunned || guard.IsInCombat) continue;
+                if (guard == null || guard.IsUnconscious || guard.IsStunned || guard.IsAsleep) continue;
+                if (guard.IsInCombat && !includeFighting) continue;
                 float distance = (guard.transform.position - transform.position).sqrMagnitude;
                 if (distance > best) continue;
                 best = distance;
@@ -209,12 +214,32 @@ namespace Axiom.AI.Civilian
             return nearest;
         }
 
+        // Could AXIOM see somebody who crouches at this place, from where he stands now?
+        public bool PlayerCouldSee(Vector3 place) => !vision.IsBlocked(target.Position + Vector3.up * 1.6f, place + Vector3.up * 0.9f);
+
         // The report: "intruder at ThreatPoint", on the radio channel, heard by the guard next to the civilian.
         public void ReportThreat() => radio.Broadcast(ThreatPoint, profile.reportRadioRadius);
 
-        public void SetCowering(bool cowering)
+        public bool IsUp => pose == null || pose.IsUp; // on his feet, ready to walk
+        public bool Sits => pose != null && pose.Sits;
+
+        public void TakePose()
         {
-            if (animator != null) animator.SetBool(CrouchId, cowering);
+            if (pose != null) pose.Take();
+        }
+
+        public void ReleasePose()
+        {
+            if (pose != null) pose.Release();
+        }
+
+        public void SetCrouching(bool crouching) => SetAnimator(CrouchId, crouching);
+
+        public void SetPointing(bool pointing) => SetAnimator(PointId, pointing);
+
+        private void SetAnimator(int parameter, bool value)
+        {
+            if (animator != null) animator.SetBool(parameter, value);
         }
 
         public void Log(string message)

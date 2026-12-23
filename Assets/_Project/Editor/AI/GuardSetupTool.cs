@@ -22,7 +22,7 @@ namespace Axiom.EditorTools
         private const string NoiseSettingsPath = "Assets/_Project/Data/Player/NoiseSettings.asset";
         private const string NoiseChannelPath = "Assets/_Project/Data/Events/NoiseChannel.asset";
         private const string AlertChannelPath = "Assets/_Project/Data/Events/GuardAlertChannel.asset";
-        private const string LookAtName = "LookAt";
+        internal const string LookAtName = "LookAt";
 
         // Names other setup tools ask for (the table itself is GuardCast).
         public const string ArchivistName = GuardCast.ArchivistName;

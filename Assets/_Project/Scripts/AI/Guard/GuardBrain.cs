@@ -208,6 +208,12 @@ namespace Axiom.AI.Guard
             if (IsCalm) perception.Notice(point, startSuspicion);
         }
 
+        // A civilian runs up to report (CivilianReportState): a calm guard stops and turns to him.
+        public void ListenTo(Vector3 speaker)
+        {
+            if (IsCalm) perception.Hear(speaker);
+        }
+
         // A radio call: he comes when it is a short walk, otherwise he only looks that way (the general alarm moves everybody).
         private void OnAlertReceived(Vector3 reportedPoint)
         {

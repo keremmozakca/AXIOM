@@ -5,7 +5,9 @@
 //   - every recallInterval seconds each conscious guard gets a rally point in the tower as a new point of
 //     interest (GuardBrain.ReceiveStimulus), so even the Courtyard guards walk all the way to the tower.
 //     A guard already chasing the player ignores it and keeps chasing.
+//   - the civilians withdraw to a safe place until it is over (CivilianBrain.Withdraw).
 // Then the lamps go off and the guards finish their search on their own. Update runs only during the alarm.
+using Axiom.AI.Civilian;
 using Axiom.AI.Guard;
 using Axiom.Audio;
 using Axiom.Core.Objectives;
@@ -21,6 +23,8 @@ namespace Axiom.AI
         [SerializeField] private AlertLevelManager alertLevel;
         [Tooltip("Every guard in the level.")]
         [SerializeField] private GuardBrain[] guards;
+        [Tooltip("Every civilian in the level.")]
+        [SerializeField] private CivilianBrain[] civilians;
         [Tooltip("Points in the tower the guards are sent to (spread out, so they do not all stand on one spot).")]
         [SerializeField] private Transform[] rallyPoints;
         [SerializeField, Min(1f)] private float seconds = 60f;
@@ -61,6 +65,7 @@ namespace Axiom.AI
             nextBell = Time.time;
             alarmLights.SetActive(true);
             alertLevel.RaiseGeneralAlarm(seconds);
+            foreach (CivilianBrain civilian in civilians) civilian.Withdraw(seconds);
             Debug.Log($"[AXIOM] General alarm for {seconds:0} s");
             enabled = true;
         }

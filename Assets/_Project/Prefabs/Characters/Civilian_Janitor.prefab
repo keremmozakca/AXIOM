@@ -998,7 +998,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8227278a35ef0fb46891279ecd29a0a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.SuspicionMeter
-  profile: {fileID: 11400000, guid: 5a1a899f75b65af4fa5956e8e4398142, type: 2}
+  profile: {fileID: 11400000, guid: 6007068ed79607446b5f56385abcd228, type: 2}
 --- !u!114 &5767382813436537951
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1011,7 +1011,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9eb2ff6155a9c494091357062459d93a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.VisionSensor
-  profile: {fileID: 11400000, guid: 5a1a899f75b65af4fa5956e8e4398142, type: 2}
+  profile: {fileID: 11400000, guid: 6007068ed79607446b5f56385abcd228, type: 2}
   eye: {fileID: 1396649029142182458}
   target: {fileID: 0}
   occlusionMask:
@@ -1029,7 +1029,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b8ef82011382e944b782ec1849975d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.HearingSensor
-  profile: {fileID: 11400000, guid: 5a1a899f75b65af4fa5956e8e4398142, type: 2}
+  profile: {fileID: 11400000, guid: 6007068ed79607446b5f56385abcd228, type: 2}
   noiseChannel: {fileID: 11400000, guid: df9b84813d098ae4495b4829f005384c, type: 2}
 --- !u!114 &1630525321871109563
 MonoBehaviour:
@@ -1072,7 +1072,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e15d4660a51b2c44ac590fbe0053428, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Civilian.CivilianBrain
-  profile: {fileID: 11400000, guid: 5a1a899f75b65af4fa5956e8e4398142, type: 2}
+  profile: {fileID: 11400000, guid: 6007068ed79607446b5f56385abcd228, type: 2}
   agent: {fileID: 4658824232377575044}
   vision: {fileID: 5767382813436537951}
   hearing: {fileID: 8355389127500697118}
@@ -1080,6 +1080,7 @@ MonoBehaviour:
   radio: {fileID: 1630525321871109563}
   stuckDetector: {fileID: 9132388670738502955}
   animator: {fileID: 1933636309344532642}
+  pose: {fileID: 8748647686766970625}
   target: {fileID: 0}
   route: {fileID: 0}
   safePoints: []
@@ -1131,6 +1132,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.NpcPose
   animator: {fileID: 1933636309344532642}
   pose: 0
+  standUpSeconds: 0.9
 --- !u!1 &7911902395603110113
 GameObject:
   m_ObjectHideFlags: 0
