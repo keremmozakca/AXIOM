@@ -67,7 +67,11 @@ namespace Axiom.EditorTools
         public static void ShowOnly(MenuPanel shown)
         {
             foreach (MenuPanel panel in Object.FindObjectsByType<MenuPanel>(FindObjectsSortMode.None))
-                panel.GetComponent<CanvasGroup>().alpha = panel == shown ? 1f : 0f;
+            {
+                var group = panel.GetComponent<CanvasGroup>();
+                group.alpha = panel == shown ? 1f : 0f;
+                group.interactable = panel == shown; // or its buttons are pictured as disabled
+            }
         }
 
         private static string Problem(TMP_Text label)

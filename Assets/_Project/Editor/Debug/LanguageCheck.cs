@@ -7,6 +7,7 @@
 // The player's language is put back at the end. Pictures of the German game: Screenshots/LevelShots/33_...
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Axiom.Core;
 using Axiom.EditorTools.Autoplay;
 using Axiom.UI;
@@ -20,6 +21,7 @@ namespace Axiom.EditorTools
 {
     public static class LanguageCheck
     {
+        private static readonly Regex Tags = new Regex("<[^>]*>"); // key pictures are not words
         private static LanguageSettings settings;
 
         [MenuItem("AXIOM/Debug/Language/English")]
@@ -102,7 +104,7 @@ namespace Axiom.EditorTools
             Dictionary<TMP_Text, string> english = Labels();
             settings.Select(Language.German);
             var same = new HashSet<string>(settings.Table.Entries.Values.Where(e => e.English == e.German).Select(e => e.English));
-            List<TMP_Text> words = english.Keys.Where(l => TextCheck.Words.IsMatch(english[l])).ToList();
+            List<TMP_Text> words = english.Keys.Where(l => TextCheck.Words.IsMatch(Tags.Replace(english[l], ""))).ToList();
             List<string> stuck = words.Where(l => l.text == english[l] && !same.Contains(l.text)).Select(l => $"{LanguageFitCheck.Name(l)} \"{l.text}\"").ToList();
             PlayCheck.Report($"{where}: every label with words changes to German", stuck.Count == 0 && words.Count > 10,
                 $"({words.Count} labels; still English: {LanguageFitCheck.List(stuck)})");
