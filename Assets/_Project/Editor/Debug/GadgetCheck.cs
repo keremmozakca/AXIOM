@@ -156,7 +156,7 @@ namespace Axiom.EditorTools
                 check.Belt.SelectIndex(i);
                 await Seconds(0.8f);
                 if (hint.alpha > 0.9f) shown++;
-                Screen($"Hint_{check.Belt.Gadgets[i].shortName}");
+                Screen($"Hint_{check.Belt.Gadgets[i].name}");
                 await Settle();
             }
             check.Pad.Aim = true;
@@ -188,7 +188,7 @@ namespace Axiom.EditorTools
                 DebugTeleportMenu.Teleport(t.position + t.forward * 0.6f + Vector3.up * 0.05f, t.eulerAngles.y + 180f);
                 await Until(() => check.Belt.GetCharges(gadget) > 0, 1.5f);
                 bool empty = !t.Find("Content").gameObject.activeSelf;
-                Report($"{t.name} gives a charge", check.Belt.GetCharges(gadget) == 1 && empty, $"({gadget.shortName} {check.Belt.GetCharges(gadget)} / {gadget.maxCharges})");
+                Report($"{t.name} gives a charge", check.Belt.GetCharges(gadget) == 1 && empty, $"({gadget.name} {check.Belt.GetCharges(gadget)} / {gadget.maxCharges})");
             }
         }
 

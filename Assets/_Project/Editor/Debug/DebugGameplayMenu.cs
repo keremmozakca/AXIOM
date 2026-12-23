@@ -142,7 +142,7 @@ namespace Axiom.EditorTools
             var belt = Object.FindFirstObjectByType<GadgetBelt>();
             if (belt == null) return;
             belt.SelectNext();
-            Debug.Log($"[AXIOM] Debug: gadget in hand = {belt.Selected.displayName}");
+            Debug.Log($"[AXIOM] Debug: gadget in hand = {belt.Selected.name}");
         }
 
         [MenuItem("AXIOM/Debug/Stun Nearest Guard", true)]

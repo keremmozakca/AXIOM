@@ -45,7 +45,7 @@ namespace Axiom.EditorTools
                 await Real(0.5f);
                 pad.Tap(GamepadButton.South);
                 await Real(3f);
-                Report("Hard is saved and in force", settings.SelectedIndex == 2 && settings.Active == settings.Level(2), $"({settings.Active.displayName}, scene {SceneManager.GetActiveScene().name})");
+                Report("Hard is saved and in force", settings.SelectedIndex == 2 && settings.Active == settings.Level(2), $"({settings.Active.name}, scene {SceneManager.GetActiveScene().name})");
                 await InTheAcademy(settings, pad);
             }
             finally
@@ -81,7 +81,7 @@ namespace Axiom.EditorTools
             row.GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); // Hard -> Easy
             await Real(0.3f);
             Report("a new choice waits for the next checkpoint", settings.Active == settings.Level(2) && label.text.Contains("Easy") && label.text.Contains("checkpoint"),
-                $"(in force: {settings.Active.displayName}, row: \"{label.text}\")");
+                $"(in force: {settings.Active.name}, row: \"{label.text}\")");
             Screen("Settings_Difficulty");
             await Real(0.5f);
 
@@ -91,7 +91,7 @@ namespace Axiom.EditorTools
             DebugTeleportMenu.Teleport(next.SpawnPoint.position, 90f);
             await Real(0.7f);
             Report("the checkpoint puts it into force", settings.Active == settings.Level(0) && !label.text.Contains("checkpoint"),
-                $"(in force: {settings.Active.displayName}, row: \"{label.text}\")");
+                $"(in force: {settings.Active.name}, row: \"{label.text}\")");
         }
 
         // Real time: the pause menu stops the game's clock.

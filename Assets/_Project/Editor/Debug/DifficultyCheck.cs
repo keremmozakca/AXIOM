@@ -97,7 +97,7 @@ namespace Axiom.EditorTools
                 frames++;
             }
             float expected = 1f / (guard.Profile.suspicionFillRate * level.suspicionFill * (visibility / frames));
-            Report($"{level.displayName}: recognised from 6 m", Mathf.Abs(seconds - expected) < 0.15f, $"({seconds:0.00} s, expected {expected:0.00} s)");
+            Report($"{level.name}: recognised from 6 m", Mathf.Abs(seconds - expected) < 0.15f, $"({seconds:0.00} s, expected {expected:0.00} s)");
         }
 
         private static async Awaitable Fight(PlayCheck check, GuardBrain guard, DifficultyProfile level)
@@ -111,18 +111,18 @@ namespace Axiom.EditorTools
             await Until(() => guard.CurrentStateName == "Attack", 5f);
             shots = 0;
             float aimed = await Until(() => shots > 0, 5f);
-            Report($"{level.displayName}: aims before the first shot", Mathf.Abs(aimed - profile.aimTime * level.aimTime) < 0.15f,
+            Report($"{level.name}: aims before the first shot", Mathf.Abs(aimed - profile.aimTime * level.aimTime) < 0.15f,
                 $"({aimed:0.00} s, expected {profile.aimTime * level.aimTime:0.00} s)");
 
             // Until a bullet hits; only the first hit after healing counts.
             float bullet = await FirstHit(check, 20f);
-            Report($"{level.displayName}: a bullet", Mathf.Abs(bullet - profile.pistolDamage * level.guardDamage) < 0.1f,
+            Report($"{level.name}: a bullet", Mathf.Abs(bullet - profile.pistolDamage * level.guardDamage) < 0.1f,
                 $"({bullet:0.0} damage, hit chance {loggedChance:P0} from {Vector3.Distance(guard.transform.position, check.Player.position):0.0} m)");
 
             DebugTeleportMenu.Teleport(guard.transform.position + guard.transform.forward * 1.4f, 180f);
             await Until(() => guard.Weapon.InHand == GuardWeapon.Held.Baton, 4f);
             float blow = await FirstHit(check, 5f);
-            Report($"{level.displayName}: the baton", Mathf.Abs(blow - profile.batonDamage * level.guardDamage) < 0.1f, $"({blow:0.0} damage)");
+            Report($"{level.name}: the baton", Mathf.Abs(blow - profile.batonDamage * level.guardDamage) < 0.1f, $"({blow:0.0} damage)");
             check.Heal();
         }
 
@@ -142,7 +142,7 @@ namespace Axiom.EditorTools
             await Until(() => guard.IsStunned, 5f);
             float lies = await Until(() => !guard.IsStunned, 15f);
             float expected = 7f * level.voltaDuration;
-            Report($"{level.displayName}: lies after a Volta trap", Mathf.Abs(lies - expected) < 0.3f, $"({lies:0.0} s, expected {expected:0.0} s)");
+            Report($"{level.name}: lies after a Volta trap", Mathf.Abs(lies - expected) < 0.3f, $"({lies:0.0} s, expected {expected:0.0} s)");
         }
 
         // The selected gadget is new to the player on Easy and Normal (nothing has been used in this check). On Hard the
@@ -161,8 +161,8 @@ namespace Axiom.EditorTools
             Time.timeScale = 1f;
             bool late = hint.alpha > 0.9f;
             bool ok = level.hints switch { HintMode.Always => early && late, HintMode.UntilLearned => early && !late, _ => !early && !late };
-            Report($"{level.displayName}: hints ({level.hints})", ok, $"(gadget hint at once {early}, after 14 s {late})");
-            Report($"{level.displayName}: objective text", objective.alpha > 0.9f == (level.hints != HintMode.Off), $"(visible: {objective.alpha > 0.9f})");
+            Report($"{level.name}: hints ({level.hints})", ok, $"(gadget hint at once {early}, after 14 s {late})");
+            Report($"{level.name}: objective text", objective.alpha > 0.9f == (level.hints != HintMode.Off), $"(visible: {objective.alpha > 0.9f})");
         }
 
         // The dormitory checkpoint with the mask on: the restart gives back the start charges and the lens.
@@ -178,7 +178,7 @@ namespace Axiom.EditorTools
             int[] charges = belt.Gadgets.Select(belt.GetCharges).ToArray();
             int[] expected = { 3, 2, 3 };
             for (int i = 0; i < 3; i++) expected[i] = Mathf.CeilToInt(expected[i] * settings.Level(level).checkpointCharges);
-            Report($"{settings.Level(level).displayName}: charges after a restart", settings.Active == settings.Level(level) && charges.SequenceEqual(expected),
+            Report($"{settings.Level(level).name}: charges after a restart", settings.Active == settings.Level(level) && charges.SequenceEqual(expected),
                 $"({string.Join(" / ", charges)} at {(checkpoints.Current != null ? checkpoints.Current.Id : "the start")}, expected {string.Join(" / ", expected)})");
         }
 
