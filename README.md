@@ -67,6 +67,15 @@ _TBD: Profiler screenshot._
 | "Long Note One", "Gloom Horizon", "Evil March" ([incompetech.com](https://incompetech.com)) | Kevin MacLeod | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Music layers: calm, tense, alarm |
 | ["Lament"](https://opengameart.org/content/lament) | peastman | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Main menu violin motif |
 | [Piper TTS](https://github.com/rhasspy/piper) voice [en_GB-vctk-medium](https://huggingface.co/rhasspy/piper-voices) (VCTK corpus, speakers p226, p232, p254) | Rhasspy / CSTR, University of Edinburgh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Guard voice lines (generated locally) |
+| [Cinzel](https://fonts.google.com/specimen/Cinzel) | Natanael Gama | [SIL OFL 1.1](https://openfontlicense.org) | Titles, buttons, HUD captions |
+| [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) | Georg Duffner, Octavio Pardo | SIL OFL 1.1 | Body text |
+| [UnifrakturMaguntia](https://fonts.google.com/specimen/UnifrakturMaguntia) | j. 'mach' wust | SIL OFL 1.1 | Name of the newspaper |
+| [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore) | Kimberly Geswein | SIL OFL 1.1 | Chalk on the blackboard (planned) |
+| [Special Elite](https://fonts.google.com/specimen/Special+Elite) | Astigmatic | Apache 2.0 | Red stamp on the last page |
+| [Input Prompts](https://opengameart.org/content/input-prompts) | Kenney | CC0 1.0 | Key and gamepad icons |
+| [Parchment textures](https://opengameart.org/content/parchement-textures) | vwolfdog | CC0 1.0 | Menu paper |
+| Art Nouveau frames [1](https://commons.wikimedia.org/wiki/File:Art_Nouveau_frame.svg), [2](https://commons.wikimedia.org/wiki/File:Art_Nouveau_floral_frame_02.svg), [3](https://commons.wikimedia.org/wiki/File:Art_Nouveau_floral_frame,_Ser%C3%B5es,_1901,_02.svg) | Wikimedia Commons | Public domain | Ornaments of the menus |
+| Brass UI parts, seal, emblem, gadget icons (`Tools/blender/render_ui_kit.py`) | This project | Own work | Menus and HUD |
 | Ambient loops (`Tools/Audio/synth_ambience.py`) | This project | Own work | Wind, room tone, Tesla hum, clock tick, crickets, the far city |
 | Medieval Blocks 02, Plastered Stone Wall, Worn Planks, Herringbone Parquet, Marble 01, Cobblestone Floor 08, Roof Slates 02, Red Brick 03 ([polyhaven.com](https://polyhaven.com/textures)) | Poly Haven | CC0 1.0 | Architecture kit surfaces (colour-graded, mask maps repacked for URP) |
 | Ground037, Bark012 ([ambientcg.com](https://ambientcg.com)) | ambientCG (Lennart Demes) | CC0 1.0 | Forest floor and tree bark |

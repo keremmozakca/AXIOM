@@ -27,7 +27,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **I9** [Z] | Arayüz: ana menü, butonlar, HUD, yazı tipleri | L | UI and HUD (7) |
 | **I10** [Z] | Kara tahta ve avlu bayrakları | S | Level design (10) |
 | **I11** [Z] | Açılış sinematiği → amfideki sıra | L | Animation, Level design |
-| **I12** [Z] | Almanca metinler | S | UI and HUD |
+| **I12** [Z] ✔ | Almanca metinler | S | UI and HUD |
 
 ### Perfection Cycle
 
@@ -432,12 +432,20 @@ Dosya Excel'de açılır; kaydedilince oyun içindeki yazılar da yenilenir (Pla
 - `TextTable` dosyayı okur, `LanguageSettings` seçilen dili tutar (kayıtlı), `LocalizedText` ekrandaki her yazının yanında durur.
 - Görev, alet, zorluk ve ses ayarı dosyalarında cümle yerine anahtar var. Muhafız sesi de anahtarla bulunuyor (`guard.chase`).
 - `AXIOM/Debug/Check Texts`: bilinmeyen anahtar, kullanılmayan metin, anahtarsız yazı ve kodda kalan söz **yok**.
-- `AXIOM/Debug/Check Language` (Play): Almanca sütun geçici olarak "sahte Almanca" ile doldurulur (her metin «» içinde ve %30 uzun).
+- `AXIOM/Debug/Check Language` (Play): ilk turda Almanca sütun geçici olarak "sahte Almanca" ile dolduruldu (her metin «» içinde ve %30 uzun).
   İki sahnede de her yazı dille birlikte değişti, İngilizceye dönünce hepsi aynı kaldı, font ä ö ü ß harflerini taşıyor.
 - Kutusuna sığmayan yazı, boyunun en az %60'ına kadar küçülür.
 
-Bilerek açık bırakılan: Almanca sütun **I12'ye kadar boş**, bu yüzden Deutsch seçilince şimdilik yalnızca dil satırı değişir.
-I9'un yapacağı: kontrol tablosunun hücreleri ve ayar satırlarının adları uzun metinde dar kalıyor.
+**Tamamlandı (23 Aralık, ikinci tur).** İlk turda Almanca sütun boştu; I12'nin çevirisi ve I9'un fontları buraya alındı.
+
+- 187 metnin **hepsi Almanca** (İngilizceden ortalama %15 uzun). Kessler ve muhafızlar "Sie", Lenz öğrencisine "du" der.
+- Fontlar (`UiFonts`): Cinzel başlık ve düğme, EB Garamond metin, Unifraktur gazete adı, Special Elite damga.
+- Kutular metne göre büyür (`UiLayout`: Unity'nin `VerticalLayoutGroup` + `ContentSizeFitter` bileşenleri). Menü en uzun düğmesi kadar geniş,
+  görev / ipucu / diyalog / not kutusu satır sayısı kadar yüksek. Gazete, tahta, alet yuvaları ve can yazısı sabit; orada yazı küçülür.
+- `Check Language` artık gerçek Almancayı dener: HUD'un gösterebildiği 75 metin iki dilde de kutusuna sığıyor, ekran dışına çıkan yok.
+- `AXIOM/Debug/Language` dili tek tıkla değiştirir.
+
+Açık kalan: çeviriyi ana dili Almanca olan biri okumadı. Muhafızların sesi hâlâ İngilizce (**P2**). Yeni sinematiğin metinleri I11'de yazılır.
 
 ### I9 — Arayüz
 
@@ -463,6 +471,17 @@ GDD'nin istediği üç şey bugün eksik: ana menüde Controls ve Credits, HUD'd
 yalnızca müzik değişiyor). Credits ayrıca CC BY kaynaklar için gerekli.
 
 **Bitti sayılır:** 1280×720 ve 1920×1080'de taşma yok; yalnızca klavye ve yalnızca gamepad ile gezilebiliyor; HUD olay tabanlı.
+
+**Hazır olanlar (23 Aralık, I8 ile birlikte):** Materyaller `Art/UI` klasöründe, ekranlara henüz **giydirilmedi**.
+
+| Klasör | İçerik | Kaynak |
+| --- | --- | --- |
+| `Fonts` | Cinzel, EB Garamond, UnifrakturMaguntia, La Belle Aurore (OFL), Special Elite (Apache) | Google Fonts, Fontsource |
+| `Sprites` (pirinç) | Çerçeve, düğme (normal, seçili, basılı), yuva, can çerçevesi, sürgü topuzu, ∴ amblemi, mum mühür, üç alet ikonu | Kendi tasarımımız: `Tools/blender/render_ui_kit.py` |
+| `Sprites` (düz) | Yapraklı çerçeve, çiçekli çerçeve, başlık levhası (1901-1905 Art Nouveau), kâğıt, sis, vinyet | Wikimedia (kamu malı), OpenGameArt (CC0), `Tools/make_ui_textures.py` |
+| `Icons` | Klavye, fare ve Xbox tuşları | Kenney Input Prompts (CC0) |
+
+I9'a kalan: bunları ekranlara giydirmek, ana menü arka planı (oyunun gece görüntüsü), Controls ve Credits sayfaları, alarm göstergesi.
 
 ### I10 — Kara tahta ve bayraklar
 
@@ -500,7 +519,7 @@ Bugünkü prolog (~50 sn) doğrudan derste başlıyor. Önüne ~40 sn'lik bir gi
 
 **Bitti sayılır:** Start → sinematik → ders → kontrol oyuncuda, Lucian sırasında; geçişlerde sıçrama yok.
 
-### I12 — Almanca metinler
+### I12 — Almanca metinler ✔ (I8 ile yapıldı)
 
 I8'deki tablonun Almanca sütunu doldurulur: menüler, HUD, hedefler, diyaloglar, notlar, gazete, tahta, sinematik.
 Almanca cümleler daha uzun olduğu için kutular bu dille denenir. Kısa bir üslup kuralı: Kessler ve muhafızlar "Sie",

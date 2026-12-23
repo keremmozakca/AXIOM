@@ -727,3 +727,12 @@ Short dated log of what was done each session.
 - Checked in Play: `Check Language` 5 of 5, `Check Texts` clean, Mesmer prompts 6 of 6, difficulty menus 5 of 5, hints and spares 7 of 7, weapons 20 of 20; a full autoplay run that dies once at every
   checkpoint: 7 of 7 restored (also the Library, behind the gate that shuts), victory after 313 s, clean Console. Not checked: a German system at the first
   start, editing the file while the game runs, the voices by ear (the recordings are found by their new keys).
+- I8, second round: the game is really in German now. All 187 texts translated; fonts and UI materials for I9 downloaded or made.
+  Fonts by role (`UiFonts`), boxes that take the size of their text (`UiLayout`), menus and HUD rebuilt on them.
+  `Art/UI`: brass parts rendered in Blender, public domain Art Nouveau frames, paper, fog, key icons. Not on the screens yet (I9).
+- `Check Language` plays the real German: 75 HUD texts in both languages fit their boxes, every label changes, back to English without a trace.
+- A full autoplay run in German: victory after 256 s, no exception. Difficulty menus 5/5, hints and spares 7/7, Mesmer 6/6.
+  The difficulty check failed first: a screenshot made one frame 0.22 s long and swallowed the 0.12 s press of the test pad.
+  The menu was fine; `AutoplayPad` now holds every press for at least two frames.
+- Lenz's notes use Garamond Italic: the handwriting font was too fine to read. It waits for the blackboard (I10).
+- Not checked: the German by a native speaker. Guard voices are still English (P2).
