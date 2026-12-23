@@ -27,7 +27,7 @@ namespace Axiom.Story
         [Tooltip("The ∴ mark on AXIOM's mask.")]
         [SerializeField] private Renderer maskMark;
         [Tooltip("The mark's normal emission (same as its material).")]
-        [SerializeField, ColorUsage(false, true)] private Color restGlow = new Color(1.5f, 1.08f, 0.54f);
+        [SerializeField, ColorUsage(false, true)] private Color restGlow = new Color(0.85f, 0.36f, 0.04f);
         [Tooltip("How many times brighter the mark is at the start of the flare.")]
         [SerializeField, Min(1f)] private float flare = 6f;
         [SerializeField] private MusicLayerController music;

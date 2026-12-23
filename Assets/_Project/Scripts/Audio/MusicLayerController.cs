@@ -3,6 +3,7 @@
 // level is audible; when AlertLevelManager.LevelChanged fires, the old layer fades out while the new one fades
 // in over fadeSeconds. The fade uses unscaled time, so it also finishes while the game is paused.
 // Without an AlertLevelManager (main menu) the Calm layer simply plays on its own.
+// Silence(true) is for the opening film, which has its own music: all layers off until Silence(false).
 // Hold(level, seconds) keeps at least that layer for a while (the mask moment holds Tense), unless the alert
 // level is already higher.
 using Axiom.AI;
@@ -24,6 +25,7 @@ namespace Axiom.Audio
         private int activeLayer;
         private int heldLayer;
         private float holdUntil; // unscaled time
+        private bool silent;
 
         private void OnEnable()
         {
@@ -47,6 +49,13 @@ namespace Axiom.Audio
 
         private void OnLevelChanged(AlertLevel level) => activeLayer = Mathf.Min((int)level, layers.Length - 1);
 
+        public void Silence(bool on)
+        {
+            silent = on;
+            if (!on) return; // the layer fades in again
+            foreach (AudioSource layer in layers) layer.volume = 0f;
+        }
+
         public void Hold(AlertLevel level, float seconds)
         {
             heldLayer = Mathf.Min((int)level, layers.Length - 1);
@@ -60,7 +69,7 @@ namespace Axiom.Audio
             int audible = Time.unscaledTime < holdUntil ? Mathf.Max(activeLayer, heldLayer) : activeLayer;
             for (int i = 0; i < layers.Length; i++)
             {
-                float target = i == audible ? layerVolumes[i] : 0f;
+                float target = i == audible && !silent ? layerVolumes[i] : 0f;
                 layers[i].volume = Mathf.MoveTowards(layers[i].volume, target, step * layerVolumes[i]);
             }
         }
