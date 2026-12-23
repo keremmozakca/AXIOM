@@ -8,7 +8,8 @@
 //      Walk -> enter the Clock Tower -> HELIOS plans -> broadcast (general alarm) -> escape from the roof (Victory).
 //   3. Gameplay objects under each zone's "Gameplay" group (the level tool never touches them):
 //      Amphitheatre and Courtyard: objective triggers, the gate winch lever in the east arcade (under a gold
-//      lamp: using it means standing in light), the Library gate (ZoneGate, its barrier sinks into the ground).
+//      lamp: using it means standing in light), the Library gate (ZoneGate, its barrier sinks into the ground and comes
+//      up again behind the player: GateShutsBehindPlayer).
 //      Library: see LibraryGameplayBuilder. Laboratory: see LabGameplayBuilder. Tower: see TowerGameplayBuilder.
 //      GameStateManager gets the ObjectiveManager: the last objective done = Victory.
 //   4. PlayerInteractor on the player; HUD objective text (top left) and interact prompt (lower middle).
@@ -108,9 +109,13 @@ namespace Axiom.EditorTools
             Trigger(yard, "ObjectiveTrigger_EnterCourtyard", CourtyardBuilder.WestGate + new Vector3(1.5f, 1.2f, 0f),
                 new Vector3(1.2f, 2.4f, 4f), manager, courtyard);
             WorldPropsBuilder.BuildLever(yard, "GateWinch", new Vector3(18.9f, 0f, 55.35f), 180f, manager, winch, "RELEASE WINCH", Gold);
-            WorldPropsBuilder.BuildDoor(yard, "LibraryGate", new Vector3(0f, 0f, 56.25f),
+            GameObject libraryGate = WorldPropsBuilder.BuildDoor(yard, "LibraryGate", new Vector3(0f, 0f, 56.25f),
                 new WorldPropsBuilder.DoorSpec(new Vector3(3.2f, 5.4f, 0.3f), "Concordat", new Vector3(0f, -5.6f, 0f), 3f, 14f, true),
                 manager, winch, noise);
+            var shuts = libraryGate.AddComponent<GateShutsBehindPlayer>();
+            EditorAssetUtils.Wire(shuts, ("objectives", manager), ("closesAfter", enter), ("gate", libraryGate.GetComponent<ZoneGate>()),
+                ("player", EditorAssetUtils.FindOrCreateRoot("Player").transform));
+            EditorAssetUtils.SetInt(shuts, "bodies", LayerMask.GetMask("Player", "NPC", "Unconscious"));
             Trigger(yard, "ObjectiveTrigger_EnterLibrary", new Vector3(0f, 1.2f, 58f), new Vector3(4f, 2.4f, 1.5f), manager, enter);
             LibraryGameplayBuilder.Build(Gameplay(level, LibraryBuilder.RootName), manager, library, noise, Gold);
             LabGameplayBuilder.Build(Gameplay(level, LabBuilder.RootName), manager, lab, noise);
