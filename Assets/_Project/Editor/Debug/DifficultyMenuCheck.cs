@@ -32,7 +32,7 @@ namespace Axiom.EditorTools
             try
             {
                 pad.Stop();
-                SceneManager.LoadScene("MainMenu");
+                await SceneManager.LoadSceneAsync("MainMenu"); // the pause starts when the menu is there, however long the loading takes
                 await Real(1.5f);
                 Screen("MainMenu");
                 pad.Tap(GamepadButton.South);

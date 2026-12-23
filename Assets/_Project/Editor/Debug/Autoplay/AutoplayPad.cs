@@ -16,6 +16,7 @@ namespace Axiom.EditorTools.Autoplay
         private const float TapSeconds = 0.12f;
         private const float HoldSeconds = 0.8f;
         private const float ReleaseSeconds = 0.25f;
+        private const int PressFrames = 2; // a slow frame (a screenshot, a loading scene) must not swallow a tap
 
         private readonly Gamepad pad;
         private readonly InputSettings.EditorInputBehaviorInPlayMode oldEditorBehaviour;
@@ -25,6 +26,7 @@ namespace Axiom.EditorTools.Autoplay
         private bool sprint;
         private GamepadButton button;
         private float buttonUntil = float.NegativeInfinity, fireUntil = float.NegativeInfinity;
+        private int framesPressed = PressFrames, lastFrame;
 
         public AutoplayPad()
         {
@@ -42,7 +44,7 @@ namespace Axiom.EditorTools.Autoplay
 
         public void Fire() => fireUntil = Time.realtimeSinceStartup + TapSeconds;
 
-        public bool IsPressing => Time.realtimeSinceStartup < buttonUntil;
+        public bool IsPressing => Time.realtimeSinceStartup < buttonUntil || framesPressed < PressFrames;
 
         public void Tap(GamepadButton which) => Press(which, TapSeconds);
 
@@ -50,9 +52,10 @@ namespace Axiom.EditorTools.Autoplay
 
         private void Press(GamepadButton which, float seconds)
         {
-            if (Time.realtimeSinceStartup < buttonUntil + ReleaseSeconds) return; // let go first, or a second hold never starts
+            if (IsPressing || Time.realtimeSinceStartup < buttonUntil + ReleaseSeconds) return; // let go first, or a second hold never starts
             button = which;
             buttonUntil = Time.realtimeSinceStartup + seconds;
+            framesPressed = 0;
         }
 
         public void Stop()
@@ -82,7 +85,13 @@ namespace Axiom.EditorTools.Autoplay
             var state = new GamepadState { leftStick = leftStick, rightStick = rightStick,
                 leftTrigger = Aim ? 1f : 0f, rightTrigger = Time.realtimeSinceStartup < fireUntil ? 1f : 0f };
             if (sprint) state = state.WithButton(GamepadButton.LeftStick);
-            if (IsPressing) state = state.WithButton(button);
+            if (IsPressing)
+            {
+                state = state.WithButton(button);
+                if (Time.frameCount != lastFrame) framesPressed++;
+                lastFrame = Time.frameCount;
+                buttonUntil = Mathf.Max(buttonUntil, Time.realtimeSinceStartup); // the pause before the next press starts at the real release
+            }
             InputSystem.QueueStateEvent(pad, state);
         }
 
