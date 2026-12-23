@@ -33,6 +33,11 @@ namespace Axiom.EditorTools
             var prologue = Object.FindFirstObjectByType<PrologueDirector>();
             if (prologue != null && prologue.IsPlaying)
             {
+                if (prologue.IsFilm)
+                {
+                    await CheckPause("the opening film", () => prologue.IsFilm);
+                    GameObject.Find("Opening/Director").GetComponent<PlayableDirector>().Stop(); // goes on with the lecture
+                }
                 await CheckPause("the prologue", () => prologue.IsPlaying);
                 var director = prologue.GetComponentInChildren<PlayableDirector>();
                 director.time = director.duration;

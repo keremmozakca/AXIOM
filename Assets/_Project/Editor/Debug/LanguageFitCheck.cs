@@ -27,7 +27,9 @@ namespace Axiom.EditorTools
             int count = 0;
             Texts<ObjectiveTextView>("objective.");
             Texts<GadgetHintView>("gadget.", ".hint");
-            Texts<DialogueBoxView>("prologue.", "", "meeting.", "guard.");
+            Texts<DialogueBoxView>("prologue.", "", "meeting.", "guard.", box: "DialogueBox");
+            Texts<DialogueBoxView>("card.", "_role", box: "Card"); // the opening film
+            Texts<DialogueBoxView>("opening.", box: "Thoughts");
             Texts<InteractPromptView>("prompt.", wrapper: "prompt.hold");
             Texts<TakedownPromptView>("prompt.takedown", wrapper: "prompt.hold");
             Texts<MesmerPromptView>("mesmer.", wrapper: "mesmer.ready");
@@ -36,9 +38,9 @@ namespace Axiom.EditorTools
             note.alpha = showNote ? 1f : 0f;
             PlayCheck.Report($"{language}: every text fits its HUD box", bad.Count == 0, $"({count} texts; {List(bad)})");
 
-            void Texts<T>(string prefix, string suffix = "", string second = "-", string third = "-", string wrapper = null) where T : MonoBehaviour
+            void Texts<T>(string prefix, string suffix = "", string second = "-", string third = "-", string wrapper = null, string box = null) where T : MonoBehaviour
             {
-                var view = Object.FindFirstObjectByType<T>();
+                T view = Object.FindObjectsByType<T>(FindObjectsSortMode.None).First(v => box == null || v.name == box);
                 LocalizedText label = view.GetComponentsInChildren<LocalizedText>().OrderByDescending(l => l.transform.GetSiblingIndex()).First();
                 view.GetComponent<CanvasGroup>().alpha = 1f;
                 label.Label.maxVisibleCharacters = 99999;
@@ -53,6 +55,7 @@ namespace Axiom.EditorTools
                     if (longest == null || settings.Text(key).Length > settings.Text(longest).Length) longest = key;
                 }
                 Put(longest); // for the picture
+                if (view.transform.parent.name == "Opening_Canvas") view.GetComponent<CanvasGroup>().alpha = 0f; // not part of the HUD picture
 
                 void Put(string key)
                 {

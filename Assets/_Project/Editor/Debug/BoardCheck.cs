@@ -30,6 +30,8 @@ namespace Axiom.EditorTools
                 pad.Stop();
                 settings.Select(Language.English);
                 var prologue = Object.FindFirstObjectByType<PrologueDirector>();
+                if (prologue.IsFilm) pad.Tap(GamepadButton.South); // past the opening film
+                await PlayCheck.Until(() => !prologue.IsFilm, 2f);
                 var timeline = prologue.GetComponentInChildren<PlayableDirector>();
                 ChalkHighlight[] chalk = prologue.transform.root.GetComponentsInChildren<ChalkHighlight>(true);
                 if (timeline.time > 11) timeline.time = 11;
