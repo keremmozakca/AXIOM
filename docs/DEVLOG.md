@@ -716,3 +716,14 @@ Short dated log of what was done each session.
 - Checked in Play: difficulty 24 of 24, menus 5 of 5, hints and spares 7 of 7, weapons 20 of 20, teamwork 5 of 5; one full autoplay run per level, each a
   victory with one death (Easy 372 s, Normal 303 s, Hard 298 s). One run per level cannot rank the levels.
   Not checked: a person playing at any level. Left open: crouching onto the side edge of a staircase holds the pilot up for a few seconds.
+- I8, languages. All 187 texts moved from code, scenes and data assets to `Data/Localization/AXIOM_Texts.csv` (key; english; german; note).
+  `TextTable` reads the file, `LanguageSettings` holds the choice, a `LocalizedText` next to every label writes the text of its key.
+  New Language button in Settings; it works in the middle of the game. German system -> German at the first start.
+- Data assets, the prologue Timeline and the guard barks hold text keys now, so a recording is found by its key and can differ per language.
+- The German column is still empty (I12) and falls back to English.
+- Long texts get smaller inside their box (`UiKit.LocalText`, down to 60 %).
+- Found on the way: TextMeshPro's Upper Case style writes "ACOUSTİC" on a Turkish Windows; `LocalizedText.upperCase` does it independent of the system.
+- New Editor checks: `Check Texts` (unknown, unused and missing keys) and `Check Language` (pseudo German in Play mode).
+- Checked in Play: `Check Language` 5 of 5, `Check Texts` clean, Mesmer prompts 6 of 6, difficulty menus 5 of 5; a full autoplay run that dies once at every
+  checkpoint: 7 of 7 restored (also the Library, behind the gate that shuts), victory after 313 s, clean Console. Not checked: a German system at the first
+  start, editing the file while the game runs, the voices by ear (the recordings are found by their new keys).

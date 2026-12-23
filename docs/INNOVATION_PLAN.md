@@ -23,7 +23,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **I5** [Z] ✔ | Bayıltma ve aletler: Rezonatör, Volta, Mesmer | L | 3D physics (8), Animation |
 | **I6** [Z] ✔ | Sivil mantığı: ihbar, kaçış, panik, çevreye tepki | M | NPC AI (25) |
 | **I7** [Z] ✔ | Zorluk seviyeleri: Easy / Normal / Hard + denge | M | Core loop (10) |
-| **I8** [Z] | Dil altyapısı: bütün metinler tek tabloda | M | Code architecture (7), UI |
+| **I8** [Z] ✔ | Dil altyapısı: bütün metinler tek tabloda | M | Code architecture (7), UI |
 | **I9** [Z] | Arayüz: ana menü, butonlar, HUD, yazı tipleri | L | UI and HUD (7) |
 | **I10** [Z] | Kara tahta ve avlu bayrakları | S | Level design (10) |
 | **I11** [Z] | Açılış sinematiği → amfideki sıra | L | Animation, Level design |
@@ -425,6 +425,19 @@ muhafız sözleri, menüler, HUD yazıları. Muhafız sesi, İngilizce cümlenin
 - Eksik çeviri denetimi: bir Editor menüsü boş ya da kullanılmayan anahtarları listeler.
 
 **Bitti sayılır:** Oynanıştaki hiçbir metin kodda kalmaz; oyun eskisi gibi İngilizce çalışır.
+
+**Sonuç (23 Aralık): bitti.** 187 metin `Data/Localization/AXIOM_Texts.csv` dosyasında: anahtar; İngilizce; Almanca; çevirmene not.
+Dosya Excel'de açılır; kaydedilince oyun içindeki yazılar da yenilenir (Play açıkken bile).
+
+- `TextTable` dosyayı okur, `LanguageSettings` seçilen dili tutar (kayıtlı), `LocalizedText` ekrandaki her yazının yanında durur.
+- Görev, alet, zorluk ve ses ayarı dosyalarında cümle yerine anahtar var. Muhafız sesi de anahtarla bulunuyor (`guard.chase`).
+- `AXIOM/Debug/Check Texts`: bilinmeyen anahtar, kullanılmayan metin, anahtarsız yazı ve kodda kalan söz **yok**.
+- `AXIOM/Debug/Check Language` (Play): Almanca sütun geçici olarak "sahte Almanca" ile doldurulur (her metin «» içinde ve %30 uzun).
+  İki sahnede de her yazı dille birlikte değişti, İngilizceye dönünce hepsi aynı kaldı, font ä ö ü ß harflerini taşıyor.
+- Kutusuna sığmayan yazı, boyunun en az %60'ına kadar küçülür.
+
+Bilerek açık bırakılan: Almanca sütun **I12'ye kadar boş**, bu yüzden Deutsch seçilince şimdilik yalnızca dil satırı değişir.
+I9'un yapacağı: kontrol tablosunun hücreleri ve ayar satırlarının adları uzun metinde dar kalıyor.
 
 ### I9 — Arayüz
 

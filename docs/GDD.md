@@ -15,7 +15,7 @@ AXIOM, Unity 6.3 LTS ile yapılan ve **3D track**’te değerlendirilecek üçü
 | Oynanış süresi | 5–10 dakika, tek bölüm, 5 bölge |
 | Esin kaynakları | Code Geass (maskeli strateji dehası), İkinci Dünya Savaşı atmosferi, bilim akademisi |
 | Görsel dil | Stilize-gerçekçi gotik Viktoryen + 1940’lar dieselpunk, low-poly destekli |
-| Oyun içi dil | İngilizce (rubrik İngilizce; Türkçe opsiyonel) |
+| Oyun içi dil | İngilizce ve Almanca, Ayarlar'dan oyun içinde değişir (bütün metinler `Data/Localization/AXIOM_Texts.csv`) |
 
 ### Tasarım sütunları
 
