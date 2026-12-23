@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_PROP_Blackboard
+    second: {fileID: 2100000, guid: e9a13273f16cb2d48b9c78a3eaa04a96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_PROP_Book_Brown
     second: {fileID: 2100000, guid: 04a79f272e337184bb75f7c775c046da, type: 2}
   - first:
