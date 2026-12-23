@@ -760,3 +760,14 @@ Short dated log of what was done each session.
 - New Editor check `Check Blackboard`: the right part is lit at the right time, all texts fit in both languages, with keyboard and gamepad pictures.
 - Also in Play: `Check Language` clean, `Check Texts` 213 of 213, `Check UI` 4 of 4. A full autoplay run from the main menu: victory after 326 s, one death at the archivist, no exception.
   Frame in the Amphitheatre (1080p High): CPU 7.4 ms, GPU 5.8 ms; the Editor itself showed 38 FPS. Not measured in a build.
+- I11, opening film. 64 s, 13 shots, before the lecture; the lecture itself is unchanged. Lucian tells the story as a proof: the facts one by one, "Therefore:", AXIOM.
+  Everything that can be tuned (times, camera moves, lines, name cards, music) is in `Editor/Story/OpeningScript.cs`; step 23 builds the film into the scene.
+- One Cinemachine camera follows a Timeline track (`CameraShotTrack`); the last shot ends exactly where the lecture's first camera stands. People stand in the scene, switched on for their own shot only.
+- Enter skips the film to the lecture, a second Enter skips the lecture. Only a new game has the film.
+- The wardrobe holds the real mask now (it was an egg shape), and the sign on the mask is gold instead of white.
+- Found on the way: Unity's own audio track plays on while the game is paused, so the march ran away from the cuts. `FilmMusicTrack` keeps the music on the film's clock.
+  The film started again after a death at the first checkpoint, now only the lecture does. The autoplay pilot had never tested that checkpoint: it died in the old scene, before the new game was loaded.
+  The language check measured the lecture's texts in the name card of the film; it picks the boxes by name now.
+- New Editor checks `Check Opening`, `Check Opening (German)` and `Check Opening (Skip)`. In Play: all clean, also `Check Blackboard`, `Check Language` (90 texts), `Check UI` and `Check NPC Behaviour`;
+  `Check Texts` 233 of 233. A run that dies at every checkpoint: 7 of 7, victory after 317 s, no exception. A run from the main menu: victory after 262 s, no death, no exception.
+  The Editor showed 32 to 36 FPS during the film. Not checked: a person watching it, the balance of music and sounds by ear, the frame rate in a build.

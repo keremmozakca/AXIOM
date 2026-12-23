@@ -26,7 +26,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **I8** [Z] ✔ | Dil altyapısı: bütün metinler tek tabloda | M | Code architecture (7), UI |
 | **I9** [Z] ✔ | Arayüz: ana menü, butonlar, HUD, yazı tipleri | L | UI and HUD (7) |
 | **I10** [Z] ✔ | Kara tahta ve avlu bayrakları | S | Level design (10) |
-| **I11** [Z] | Açılış sinematiği → amfideki sıra | L | Animation, Level design |
+| **I11** [Z] ✔ | Açılış sinematiği → amfideki sıra | L | Animation, Level design |
 | **I12** [Z] ✔ | Almanca metinler | S | UI and HUD |
 
 ### Perfection Cycle
@@ -527,24 +527,42 @@ yapılır. Bütün semboller kurgusaldır.
 Kontroller (Play modunda): `Check Blackboard` hepsi tamam (doğru anda doğru bölüm yanar, yazılar iki dilde ve iki cihazda yerine sığar),
 `Check Language` ve `Check UI` temiz. Ana menüden tam tur zafer (326 sn, bir ölüm, hatasız).
 
-### I11 — Açılış sinematiği
+### I11 — Açılış sinematiği ✔
 
-Bugünkü prolog (~50 sn) doğrudan derste başlıyor. Önüne ~40 sn'lik bir giriş gelir; ders ~35 sn'ye kısalır.
+Prolog doğrudan derste başlıyordu. Önüne 64 sn'lik bir film geldi. **Ders kısalmadı:** ilk planın "~35 sn'ye iner" maddesi
+kaldırıldı; Lenz'in dersi, tahta ve baskın aynı kaldı.
 
-| # | Çekim | Anlatılan |
+Anlatım bir ispat gibi kurulur: Lucian olguları sırayla sayar, "Öyleyse:" der ve sonuç AXIOM'un kendisidir.
+
+| # | Sn | Çekim | Anlatılan |
+| --- | --- | --- | --- |
+| 1–3 | 0 | İşgal altındaki şehir, kilisedeki "Order is Reason" bayrağı, avludaki iki bayrak | Konkordato şehri aldı, Akademi artık onun |
+| 4 | 13 | Kessler, HELIOS'un kondansatörü önünde | Düşman ve tehdit |
+| 5–6 | 20 | Hale bir subayın karşısında, Marsh masasında | Boyun eğenler |
+| 7 | 27 | Lenz ve elindeki mercek | Boyun eğmeyen öğretmen |
+| 8 | 33,5 | Clara, arkasından yürüyen askerler | Kaybedilecek olan |
+| 9 | 39,5 | Lucian | Anlatan |
+| 10 | 44,5 | Dolapta asılı maske | Bir şehir, bir silah, bir maske |
+| 11–12 | 49 | Ayın önünde AXIOM, sonra oyunun adı ve ∴ | Sonuç |
+| 13 | 57,5 | Kamera amfiye süzülür, dersin ilk karesinde durur | "Ama önce bu dersten sağ çıkmam gerek." |
+
+**Tamamlandı (24 Aralık).**
+
+| Parça | Sonuç | Nerede |
 | --- | --- | --- |
-| 1 | İşgal altındaki şehir, projektörler, Konkordato bayrakları | "Konkordato şehri bir gecede aldı." |
-| 2 | Tepede Akademi, avluda iki bayrak | Bilim artık rejim için çalışıyor |
-| 3 | Kessler, HELIOS planlarının başında | Düşman ve tehdit |
-| 4 | Lenz gece çalışıyor, merceği kitabın içine saklıyor | Öğretmen ve Mesmer |
-| 5 | Hale ile Marsh subayın karşısında; Clara koridorda | Yan karakterler |
-| 6 | Dolaptaki maske → kamera amfiye iner, Lucian'ın sırasında durur | Kahraman; oyun buradan başlar |
+| Senaryo | Bütün süreler, kamera yolları, cümleler, isim yazıları ve müzik tek dosyada | `Editor/Story/OpeningScript.cs` |
+| Kamera | Tek sanal kamera; yolunu Timeline izi verir. Son çekim dersin ilk kamerasının tam yerinde biter | `CameraShotTrack`, `ShotCamera` |
+| Oyuncular ve ışık | Kişiler sahnede hazır durur, yalnızca kendi çekimlerinde açılır | `OpeningSetBuilder`, `PosedActor` |
+| Yazılar | Lucian'ın düşünceleri, beş isim yazısı, oyunun adı; İngilizce ve Almanca | `OpeningUiBuilder`, `opening.*` ve `card.*` metinleri |
+| Müzik | Marş Kessler'de vurur, Lenz'de keman çalar, son vuruş oyunun adına denk gelir; duraklatınca o da durur | `FilmMusicTrack` |
+| Atlama | Enter önce derse, ikinci basış oyuna geçirir | `PrologueDirector` |
 
-- Timeline ve sahnede hazır duran kameralarla yapılır; mevcut mekânlar kullanılır, yeni bölge kurulmaz.
-- Her karakter için kısa isim yazısı. Metinler tabloda (I8), ses P1'de eklenir.
-- Enter ile atlanır; Continue ve "Restart from checkpoint" sinematiği yeniden oynatmaz.
+Kontroller (Play modunda): `Check Opening` iki dilde temiz (13 çekim, yazılar yerine sığar, müzik en çok 0,10 sn kayar,
+filmden derse geçişte kamera en çok 0,001 m oynar); `Check Opening (Skip)`, `Check Blackboard`, `Check Language`, `Check UI`,
+`Check NPC Behaviour` temiz, `Check Texts` 233/233. Her kayıt noktasında ölen tur: 7/7, film yalnızca yeni oyunda oynadı.
+Ana menüden Start ile tam tur: zafer, 262 sn, ölüm yok, hatasız.
 
-**Bitti sayılır:** Start → sinematik → ders → kontrol oyuncuda, Lucian sırasında; geçişlerde sıçrama yok.
+Açık kalan: filmi bir insan henüz baştan sona izlemedi, ses dengesi kulakla denetlenmedi. Seslendirme **P1** ve **P2**'de.
 
 ### I12 — Almanca metinler ✔ (I8 ile yapıldı)
 

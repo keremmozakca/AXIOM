@@ -64,8 +64,8 @@ _TBD: Profiler screenshot._
 | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 1.0 | Footsteps, landing, resonator bell, takedown, hits, glass, gate clang |
 | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 | Guard footsteps, gate winch latch, gate creaks |
 | Pistol shot (`Tools/synth_pistol.py`) | This project | Own work | Guard pistol |
-| "Long Note One", "Gloom Horizon", "Evil March" ([incompetech.com](https://incompetech.com)) | Kevin MacLeod | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Music layers: calm, tense, alarm |
-| ["Lament"](https://opengameart.org/content/lament) | peastman | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Main menu violin motif |
+| "Long Note One", "Gloom Horizon", "Evil March" ([incompetech.com](https://incompetech.com)) | Kevin MacLeod | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Music layers: calm, tense, alarm; the march of the opening film |
+| ["Lament"](https://opengameart.org/content/lament) | peastman | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Main menu violin motif, Lenz in the opening film |
 | [Piper TTS](https://github.com/rhasspy/piper) voice [en_GB-vctk-medium](https://huggingface.co/rhasspy/piper-voices) (VCTK corpus, speakers p226, p232, p254) | Rhasspy / CSTR, University of Edinburgh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Guard voice lines (generated locally) |
 | [Cinzel](https://fonts.google.com/specimen/Cinzel) | Natanael Gama | [SIL OFL 1.1](https://openfontlicense.org) | Titles, buttons, HUD captions |
 | [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) | Georg Duffner, Octavio Pardo | SIL OFL 1.1 | Body text |

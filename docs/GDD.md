@@ -51,7 +51,7 @@ Oyun alternatif bir 1940’larda, kurgusal Aldenmoor ülkesinde geçer. Akademi 
 
 ### Anlatım yöntemi
 
-Ara sahne yerine kapsamı küçük tutan araçlar kullanılır: kısa diyalog kutuları, Lucian’ın alaycı iç sesi (Lelouch tonu), toplanabilir notlar, propaganda afişleri, kara tahta yazıları ve Kessler’in hoparlör anonsları. Prolog Timeline ile yapılan tek kısa sahnedir.
+Ara sahne yerine kapsamı küçük tutan araçlar kullanılır: kısa diyalog kutuları, Lucian’ın alaycı iç sesi (Lelouch tonu), toplanabilir notlar, propaganda afişleri, kara tahta yazıları ve Kessler’in hoparlör anonsları. Yalnızca oyunun başında Timeline ile yapılmış iki sahne vardır: 64 saniyelik **açılış filmi** (işgal altındaki şehir, Kessler ve HELIOS, Hale, Marsh, Lenz, Clara, Lucian ve maske) ve hemen ardından gelen **prolog dersi**. Filmi Lucian bir ispat gibi anlatır: önce olgular, sonra "Öyleyse:" ve AXIOM. Enter filmi, ikinci basışta dersi atlar; film yalnızca yeni oyunda oynar, kayıt noktasından dönüşte oynamaz.
 
 ## Karakterler
 
@@ -301,7 +301,7 @@ Tek bir `GameStateManager` tüm geçişleri yönetir; UI ise her karede değil, 
 | Durum | Giriş | Çıkış |
 | --- | --- | --- |
 | MainMenu | Oyun açılışı, zafer ya da game over sonrası | Başla / Devam → Playing |
-| Playing | Prolog ya da checkpoint’ten yükleme | Esc → Paused; can 0 → GameOver; kaçış → Victory |
+| Playing | Açılış filmi ve prolog ya da checkpoint’ten yükleme | Esc → Paused; can 0 → GameOver; kaçış → Victory |
 | Dialogue | Diyalog tetikleyicisi | Diyalog biter → Playing |
 | Paused | Esc / Start | Devam → Playing; Ana menü → MainMenu |
 | GameOver | Oyuncu canı 0 | Checkpoint / Baştan → Playing; Menü → MainMenu |
@@ -464,7 +464,7 @@ Kod küçük, tek amacı olan bileşenlerden oluşur; veriler ScriptableObject�
 
 ### Paketler
 
-URP, Input System, Cinemachine 3, AI Navigation, ProBuilder, TextMeshPro / uGUI, Timeline (prolog için), Visual Effect Graph (opsiyonel).
+URP, Input System, Cinemachine 3, AI Navigation, ProBuilder, TextMeshPro / uGUI, Timeline (açılış filmi ve prolog için), Visual Effect Graph (opsiyonel).
 
 ### Sahneler
 
