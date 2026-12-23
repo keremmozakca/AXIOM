@@ -3,11 +3,14 @@
 //      on the NavMesh; four fixed cut cameras; the PlayableDirector with the Timeline (PrologueTimelineBuilder).
 //   2. The writing on the blackboard with the controls (BlackboardBuilder; GDD: the lecture teaches the controls).
 //   3. UI: Prologue_Canvas with the dialogue box and the "ENTER  SKIP" hint; a CanvasGroup on the HUD to hide it.
-//   4. The Mesmer Lens now starts empty: Lenz's book on Lucian's desk (objective 00, built by step 14 through
+//   4. The opening film that comes before the lecture (OpeningBuilder).
+//   5. The Mesmer Lens now starts empty: Lenz's book on Lucian's desk (objective 00, built by step 14 through
 //      BuildBook) gives its 3 charges (GadgetGrantOnObjective).
 // Run after steps 2, 5, 14 and 22 (step 15 runs it at the end). Saves Academy.unity. Safe to run again.
 using System.Linq;
+using Axiom.Core;
 using Axiom.AI.Guard;
+using Axiom.Audio;
 using Axiom.Core.Objectives;
 using Axiom.Gadgets;
 using Axiom.Player;
@@ -89,7 +92,7 @@ namespace Axiom.EditorTools
                 lenz = Actor(root, "Lenz", CharacterModelKit.Professor, FacultyLooks.DressLenz, new Vector3(0f, -2.5f, 2f), 0f, npc, true),
                 kessler = Actor(root, "Kessler", CharacterModelKit.Guard, Armed(OfficerLooks.DressKessler), new Vector3(0f, 0f, 22.5f), 180f, npc, false),
                 escort = Actor(root, "Escort", CharacterModelKit.Guard, Armed(OfficerLooks.DressGreatcoat), new Vector3(0.8f, 0f, 23.3f), 180f, npc, false),
-                camLecture = CutCamera(root, "Cam_Lecture", new Vector3(0f, 0.6f, 13f), new Vector3(0f, -1.3f, 2f)),
+                camLecture = CutCamera(root, "Cam_Lecture", OpeningScript.LectureEye, OpeningScript.LectureLook),
                 camBoard = CutCamera(root, "Cam_Board", new Vector3(0f, -0.6f, 6.5f), new Vector3(0f, 0.4f, 0.1f)),
                 camDoor = CutCamera(root, "Cam_Door", new Vector3(0f, -1.0f, 5f), new Vector3(0f, 1.0f, 19.5f)),
                 camLucian = CutCamera(root, "Cam_Lucian", new Vector3(-2f, 0.3f, 14f), new Vector3(-5f, -0.4f, 10.6f)),
@@ -112,20 +115,23 @@ namespace Axiom.EditorTools
             director.playOnAwake = false;
             director.extrapolationMode = DirectorWrapMode.None;
             PrologueTimelineBuilder.Build(director, cast);
+            PlayableDirector opening = OpeningBuilder.Build(ui);
 
             var skip = AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Data/Input/InputSystem_Actions.inputactions")
                 .OfType<InputActionReference>().FirstOrDefault(r => r.action != null && r.action.name == "Submit");
             var prologue = directorGo.AddComponent<PrologueDirector>();
-            EditorAssetUtils.Wire(prologue, ("director", director), ("objectives", objectives), ("firstObjective", book),
+            EditorAssetUtils.Wire(prologue, ("opening", opening), ("checkpoints", Object.FindFirstObjectByType<CheckpointManager>()), ("music", Object.FindFirstObjectByType<MusicLayerController>()), ("director", director), ("objectives", objectives), ("firstObjective", book),
                 ("playerInput", input), ("hud", EditorAssetUtils.GetOrAdd<CanvasGroup>(hud.gameObject)), ("skip", skip),
                 ("skipHint", skipHint));
             EditorAssetUtils.WireArray(prologue, "actors", new Object[] { cast.lenz, cast.kessler, cast.escort });
             EditorAssetUtils.WireArray(prologue, "showWhenDone", new Object[] { lens });
+            Transform patrol = EditorAssetUtils.FindOrCreateRoot("NPCs").transform.Find("Guard_GrandCorridor"); // the soldiers march there
+            EditorAssetUtils.WireArray(prologue, "awayDuringFilm", patrol != null ? new Object[] { patrol.gameObject } : new Object[0]);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[AXIOM] Prologue added: Lenz, Kessler and escort, 4 cut cameras, {PrologueTimelineBuilder.Duration:0} s Timeline, dialogue box, chalk controls, lens in the book.");
+            Debug.Log($"[AXIOM] Prologue added: {OpeningScript.Duration:0} s opening film with {OpeningScript.Shots.Length} shots, Lenz, Kessler and escort, 4 cut cameras, {PrologueTimelineBuilder.Duration:0} s Timeline, dialogue box, chalk controls, lens in the book.");
         }
 
         // Kessler and his escort carry the Concordat's weapons on their belts.
@@ -166,7 +172,7 @@ namespace Axiom.EditorTools
             var cam = go.AddComponent<CinemachineCamera>();
             cam.Priority = 100;
             LensSettings lens = cam.Lens;
-            lens.FieldOfView = 50f;
+            lens.FieldOfView = OpeningScript.LectureFieldOfView;
             lens.NearClipPlane = 0.1f;
             cam.Lens = lens;
             go.SetActive(false);

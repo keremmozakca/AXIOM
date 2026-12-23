@@ -172,6 +172,26 @@ speaker.clara;CLARA;CLARA;Name above the dialogue line
 speaker.officer;OFFICER;OFFIZIER;Name above the dialogue line
 speaker.hale;PROF. HALE;PROF. HALE;Name above the dialogue line
 speaker.marsh;PROF. MARSH;PROF. MARSH;Name above the dialogue line
+opening.city;Fact one. The Iron Concordat took this city in a single night.;Erstens: Das Eiserne Konkordat nahm diese Stadt in einer einzigen Nacht.;Opening film: Lucian's thoughts, told like a proof
+opening.flag;Fact two. Their flag flies over our Academy now.;Zweitens: Über unserer Akademie weht jetzt ihre Flagge.;Opening film: Lucian's thoughts
+opening.helios;Colonel Kessler wants to burn whole cities with sunlight. His weapon is called HELIOS.;Oberst Kessler will ganze Städte mit Sonnenlicht verbrennen. Seine Waffe heißt HELIOS.;Opening film: Lucian's thoughts
+opening.professors;Our professors have to build it. Nobody asked them if they wanted to.;Unsere Professoren müssen sie bauen. Gefragt hat sie niemand.;Opening film: Lucian's thoughts (sie = the weapon)
+opening.lenz;Old Lenz smiles at the soldiers, and hides his best work from them.;Der alte Lenz lächelt die Soldaten an und versteckt seine beste Arbeit vor ihnen.;Opening film: Lucian's thoughts
+opening.clara;Clara says I should keep my head down. She is usually right.;Clara sagt, ich soll nicht auffallen. Meistens hat sie recht.;Opening film: Lucian's thoughts
+opening.lucian;And me? I study physics. I like a problem with a clear solution.;Und ich? Ich studiere Physik. Ich mag Probleme mit einer klaren Lösung.;Opening film: Lucian's thoughts
+opening.mask;One city. One weapon. One mask.;Eine Stadt. Eine Waffe. Eine Maske.;Opening film: Lucian's thoughts
+opening.therefore;Therefore:;Daraus folgt:;Opening film: the last line of the proof, before the sign ∴
+opening.lecture;But first, I have to survive this lecture.;Aber vorher muss ich noch diese Vorlesung überstehen.;Opening film: Lucian's thoughts, then the lecture begins
+card.kessler;COLONEL VIKTOR KESSLER;OBERST VIKTOR KESSLER;Name card in the opening film
+card.kessler_role;Commander of the occupation;Befehlshaber der Besatzung;Under the name
+card.professors;PROFESSORS HALE AND MARSH;PROFESSOREN HALE UND MARSH;Name card in the opening film
+card.professors_role;Forced to work on HELIOS;Zur Arbeit an HELIOS gezwungen;Under the names
+card.lenz;PROFESSOR ALBRECHT LENZ;PROFESSOR ALBRECHT LENZ;Name card in the opening film
+card.lenz_role;Teaches optics. Cannot be bought.;Lehrt Optik. Lässt sich nicht kaufen.;Under the name
+card.clara;CLARA WHITMORE;CLARA WHITMORE;Name card in the opening film
+card.clara_role;Classmate. Notices everything.;Kommilitonin. Ihr entgeht nichts.;Under the name
+card.lucian;LUCIAN VALE;LUCIAN VALE;Name card in the opening film
+card.lucian_role;Physics student, nineteen years old;Physikstudent, neunzehn Jahre alt;Under the name
 prologue.welcome;Good evening, everyone. Tonight we talk about light and sound.;Guten Abend zusammen. Heute sprechen wir über Licht und Schall.;Lenz to the class
 prologue.light;Light travels in straight lines, until a lens bends it. A convex lens collects the light at one point: the focal point.;Licht breitet sich geradlinig aus, bis eine Linse es bricht. Eine Sammellinse bündelt das Licht in einem Punkt: dem Brennpunkt.;Lenz to the class
 prologue.formula;On the board: one over f equals one over u plus one over v. f is the focal length.;An der Tafel: eins durch f gleich eins durch u plus eins durch v. f ist die Brennweite.;Lenz to the class

@@ -144,12 +144,14 @@ namespace Axiom.EditorTools
                 line.FindPropertyRelative("lineKey").stringValue = script[i].lineKey;
                 line.FindPropertyRelative("seconds").floatValue = script[i].seconds;
             }
-            so.FindProperty("view").objectReferenceValue = Object.FindFirstObjectByType<DialogueBoxView>(FindObjectsInactive.Include);
+            so.FindProperty("view").objectReferenceValue = 
+                Object.FindObjectsByType<DialogueBoxView>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(v => v.name == "DialogueBox");
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // A tall wardrobe against the room's west wall, facing the door; AXIOM's cloak and mask hang inside (hidden once worn, MaskMoment).
         private const string CloakName = "HangingCloak";
+        private static readonly Vector3 MaskOnCloak = new Vector3(-0.26f, 1.36f, 0.17f);
 
         private static GameObject BuildWardrobe(Transform gameplay, ObjectiveManager manager, ObjectiveData mask)
         {
@@ -162,7 +164,11 @@ namespace Axiom.EditorTools
             GameObject body = KitPlacer.Box(root.transform, "Body", new Vector3(0f, 1f, 0f), new Vector3(1.1f, 2f, 0.6f), "Wood");
             if (PropKit.Place(body.transform, "PROP_Wardrobe", Vector3.down) != null) PropKit.Hide(body);
             GameObject cloak = PropKit.Place(body.transform, "PROP_WardrobeCloak", Vector3.down);
-            if (cloak != null) cloak.name = CloakName;
+            if (cloak != null)
+            {
+                cloak.name = CloakName;
+                MaskProp.Place(cloak.transform, root.transform.TransformPoint(MaskOnCloak), root.transform.rotation * Quaternion.Euler(-6f, 0f, 0f));
+            }
             var focus = new GameObject("Focus").transform;
             focus.SetParent(root.transform, false);
             focus.localPosition = new Vector3(0f, 1.2f, 0.45f); // in front of the doors (+Z of the root faces the room)

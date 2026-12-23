@@ -83,7 +83,7 @@ namespace Axiom.EditorTools
             return timeline;
         }
 
-        private static void Show(PlayableDirector director, TimelineAsset timeline, string name, GameObject target,
+        internal static void Show(PlayableDirector director, TimelineAsset timeline, string name, GameObject target,
             ActivationTrack.PostPlaybackState after, params (float start, float length)[] spans)
         {
             var track = timeline.CreateTrack<ActivationTrack>(null, name);
@@ -117,7 +117,7 @@ namespace Axiom.EditorTools
             }
         }
 
-        private static void Line(DialogueTrack track, float start, float end, string speakerKey, string lineKey)
+        internal static void Line(DialogueTrack track, float start, float end, string speakerKey, string lineKey)
         {
             TimelineClip clip = track.CreateClip<DialogueClip>();
             clip.start = start;
