@@ -724,6 +724,6 @@ Short dated log of what was done each session.
 - Long texts get smaller inside their box (`UiKit.LocalText`, down to 60 %).
 - Found on the way: TextMeshPro's Upper Case style writes "ACOUSTİC" on a Turkish Windows; `LocalizedText.upperCase` does it independent of the system.
 - New Editor checks: `Check Texts` (unknown, unused and missing keys) and `Check Language` (pseudo German in Play mode).
-- Checked in Play: `Check Language` 5 of 5, `Check Texts` clean, Mesmer prompts 6 of 6, difficulty menus 5 of 5; a full autoplay run that dies once at every
+- Checked in Play: `Check Language` 5 of 5, `Check Texts` clean, Mesmer prompts 6 of 6, difficulty menus 5 of 5, hints and spares 7 of 7, weapons 20 of 20; a full autoplay run that dies once at every
   checkpoint: 7 of 7 restored (also the Library, behind the gate that shuts), victory after 313 s, clean Console. Not checked: a German system at the first
   start, editing the file while the game runs, the voices by ear (the recordings are found by their new keys).
