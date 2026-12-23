@@ -69,6 +69,7 @@ namespace Axiom.EditorTools
 
             UnityEngine.UI.Image page = UiKit.Image(dim.transform, "FrontPage", UiKit.Paper);
             UiKit.Place(page.rectTransform, centre, centre, Vector2.zero, new Vector2(960f, 800f));
+            UiSkin.Dress(page, "UI_Paper");
             page.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
             Transform p = page.transform;
 
@@ -95,15 +96,15 @@ namespace Axiom.EditorTools
             }
 
             // The red stamp with the title, tilted the other way.
-            UnityEngine.UI.Image stampFrame = UiKit.Image(p, "Stamp", UiKit.Blood);
+            UnityEngine.UI.Image stampFrame = UiSkin.Dress(UiKit.Image(p, "Stamp", Color.white), "UI_Stamp", UiKit.Blood);
             UiKit.Place(stampFrame.rectTransform, top, top, new Vector2(320f, -430f), new Vector2(230f, 105f));
             stampFrame.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 8f);
-            UnityEngine.UI.Image stampInside = UiKit.Image(stampFrame.transform, "Inside", UiKit.Paper);
+            UnityEngine.UI.Image stampInside = UiKit.Image(stampFrame.transform, "Inside", Color.clear);
             UiKit.Stretch(stampInside.rectTransform, 6f);
             TextMeshProUGUI stamp = UiKit.LocalText(stampInside.transform, "Title", "victory.ghost", 42f, UiKit.Blood, font: UiFont.Typewriter);
             UiKit.Stretch(stamp.rectTransform, 8f);
             stamp.textWrappingMode = TextWrappingModes.NoWrap;
-            TextMeshProUGUI titleLine = Text(p, "TitleLine", "", 20f, UiKit.Ink, FontStyles.Italic, top, new Vector2(320f, -515f),
+            TextMeshProUGUI titleLine = Text(p, "TitleLine", "", 20f, UiKit.Ink, FontStyles.Italic, top, new Vector2(320f, -562f),
                 new Vector2(260f, 60f));
 
             UnityEngine.UI.Button again = UiKit.Button(p, "PlayAgainButton", "menu.play_again");

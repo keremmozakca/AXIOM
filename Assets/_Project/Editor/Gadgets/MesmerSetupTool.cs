@@ -74,6 +74,7 @@ namespace Axiom.EditorTools
             bool isNew = AssetDatabase.LoadAssetAtPath<GadgetData>(DataPath) == null;
             var data = EditorAssetUtils.LoadOrCreate<GadgetData>(DataPath);
             data.textKey = "gadget.mesmer";
+            data.icon = UiSkin.Sprite("Sprites/UI_Icon_Mesmer");
             EditorUtility.SetDirty(data);
             if (!isNew) return data;
             data.startCharges = 3;
@@ -149,8 +150,9 @@ namespace Axiom.EditorTools
             if (old != null) Object.DestroyImmediate(old.gameObject);
             var bottom = new Vector2(0.5f, 0f);
             UnityEngine.UI.Image frame = UiKit.Image(hud, "MesmerPrompt", UiKit.Gold);
-            UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 222f), Vector2.zero);
-            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(28, 28, 5, 5), minWidth: 440f, minHeight: 42f);
+            UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 232f), Vector2.zero);
+            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(28, 28, 5, 5), minWidth: 440f, minHeight: 54f);
+            UiSkin.Card(frame, box);
             TextMeshProUGUI label = UiKit.LocalText(box.transform, "Label", "", 22f, Gold, TextAlignmentOptions.Center, FontStyles.Bold);
             UiLayout.Fitted(label, wraps: false);
             var group = frame.gameObject.AddComponent<CanvasGroup>();

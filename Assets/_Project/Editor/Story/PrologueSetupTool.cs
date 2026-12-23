@@ -198,7 +198,8 @@ namespace Axiom.EditorTools
             var bottom = new Vector2(0.5f, 0f);
             UnityEngine.UI.Image frame = UiKit.Image(canvas, "DialogueBox", UiKit.Gold);
             UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 70f), Vector2.zero);
-            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(24, 24, 16, 20), 8f, fixedWidth: 1100f); // grows upwards
+            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(34, 34, 20, 24), 8f, fixedWidth: 900f); // grows upwards
+            UiSkin.Card(frame, box);
             TextMeshProUGUI speaker = UiKit.LocalText(box.transform, "Speaker", "", 24f, UiKit.Gold, TextAlignmentOptions.TopLeft, FontStyles.Bold);
             UiLayout.Fitted(speaker, wraps: false);
             TextMeshProUGUI line = UiKit.LocalText(box.transform, "Line", "", 28f, UiKit.Paper, TextAlignmentOptions.MidlineLeft);

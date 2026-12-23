@@ -15,6 +15,7 @@ namespace Axiom.EditorTools
     public static class UiKit
     {
         public static readonly Color Brass = new Color32(0xB0, 0x8D, 0x57, 0xFF);
+        public static readonly Color DarkBrass = new Color32(0x73, 0x52, 0x24, 0xFF); // brass writing on paper
         public static readonly Color Gold = new Color32(0xD9, 0xB7, 0x6A, 0xFF);
         public static readonly Color Paper = new Color32(0xE8, 0xDF, 0xC8, 0xFF);
         public static readonly Color Ink = new Color32(0x2B, 0x2D, 0x31, 0xFF);
@@ -99,6 +100,7 @@ namespace Axiom.EditorTools
             label.color = colour;
             label.alignment = alignment;
             label.raycastTarget = false;
+            label.spriteAsset = UiGlyphs.Icons(); // pictures of keys inside the text
             return label;
         }
 
@@ -120,42 +122,37 @@ namespace Axiom.EditorTools
         {
             LanguageSettings language = LocalizationSetupTool.LoadOrCreateSettings();
             var text = EditorAssetUtils.GetOrAdd<LocalizedText>(label.gameObject);
-            EditorAssetUtils.Wire(text, ("language", language), ("label", label));
+            EditorAssetUtils.Wire(text, ("language", language), ("glyphs", UiGlyphs.LoadOrCreate()), ("label", label));
             WorldPropsBuilder.SetString(text, "key", key);
-            label.text = key.Length > 0 ? language.Table.Get(key, Language.English) : ""; // so the scene looks right in edit mode
+            label.text = key.Length > 0 ? UiGlyphs.LoadOrCreate().Fill(language.Table.Get(key, Language.English)) : ""; // so the scene looks right in edit mode
             return text;
         }
 
-        // Brass button with ink text; gold when highlighted or selected (so gamepad focus is visible). In a ButtonColumn it
+        // Brass plate with ink text; it lights up when highlighted or selected (so gamepad focus is visible). In a ButtonColumn it
         // asks for the width of its text, so the column (and the menu around it) follows the longest button of the language.
         public static UnityEngine.UI.Button Button(Transform parent, string name, string labelKey)
         {
             UnityEngine.UI.Image background = Image(parent, name, Color.white, raycastTarget: true);
             var button = background.gameObject.AddComponent<UnityEngine.UI.Button>();
-            UnityEngine.UI.ColorBlock colours = button.colors;
-            colours.normalColor = Brass;
-            colours.highlightedColor = Gold;
-            colours.selectedColor = Gold;
-            colours.pressedColor = new Color32(0x8A, 0x6C, 0x3F, 0xFF);
-            colours.disabledColor = new Color(0.45f, 0.42f, 0.38f, 0.6f);
-            button.colors = colours;
+            button.targetGraphic = background;
+            UiSkin.Button(button);
 
             var layout = background.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
             layout.preferredHeight = 64f;
-            UiLayout.Column(background.gameObject, new RectOffset(32, 32, 4, 4), 0f, TextAnchor.MiddleCenter);
+            UiLayout.Column(background.gameObject, new RectOffset(44, 44, 4, 4), 0f, TextAnchor.MiddleCenter);
 
             TextMeshProUGUI text = LocalText(background.transform, "Label", labelKey, 32f, Ink, style: FontStyles.Bold);
             text.textWrappingMode = TextWrappingModes.NoWrap;
             return button;
         }
 
-        // Horizontal 0..1 slider: ink track, brass fill, dark brass handle that turns gold when selected (so keyboard and
-        // gamepad focus is visible). Same parts as Unity's default slider, built in code.
+        // Horizontal 0..1 slider: an ink groove with a brass rim, brass fill, and a knob that shines when selected (so keyboard
+        // and gamepad focus is visible). Same parts as Unity's default slider, built in code.
         public static UnityEngine.UI.Slider Slider(Transform parent, string name)
         {
             RectTransform root = Rect(parent, name);
-            var bar = new Vector2(0f, 0.38f);
-            var barTop = new Vector2(1f, 0.62f);
+            var bar = new Vector2(0f, 0.32f);
+            var barTop = new Vector2(1f, 0.68f);
 
             UnityEngine.UI.Image track = Image(root, "Track", Ink, raycastTarget: true);
             SetAnchors(track.rectTransform, bar, barTop);
@@ -163,6 +160,7 @@ namespace Axiom.EditorTools
             SetAnchors(fillArea, bar, barTop);
             UnityEngine.UI.Image fill = Image(fillArea, "Fill", Brass);
             SetAnchors(fill.rectTransform, Vector2.zero, new Vector2(0f, 1f));
+            SetAnchors(UiSkin.Dress(Image(root, "Rim", Color.white), "UI_Bar", border: 0.45f).rectTransform, bar, barTop);
 
             RectTransform handleArea = Rect(root, "HandleArea");
             Stretch(handleArea);
@@ -170,7 +168,9 @@ namespace Axiom.EditorTools
             handleArea.offsetMax = new Vector2(-12f, 0f);
             UnityEngine.UI.Image handle = Image(handleArea, "Handle", Color.white, raycastTarget: true);
             SetAnchors(handle.rectTransform, Vector2.zero, new Vector2(0f, 1f));
-            handle.rectTransform.sizeDelta = new Vector2(24f, 0f);
+            handle.rectTransform.sizeDelta = new Vector2(44f, -6f);
+            handle.sprite = UiSkin.Sprite("Sprites/UI_Knob");
+            handle.preserveAspect = true;
 
             var slider = root.gameObject.AddComponent<UnityEngine.UI.Slider>();
             slider.fillRect = fill.rectTransform;
@@ -180,10 +180,8 @@ namespace Axiom.EditorTools
             slider.minValue = 0f;
             slider.maxValue = 1f;
             UnityEngine.UI.ColorBlock colours = slider.colors;
-            colours.normalColor = new Color32(0x8A, 0x6C, 0x3F, 0xFF); // dark brass: visible on the paper box
-            colours.highlightedColor = Gold;
-            colours.selectedColor = Gold;
-            colours.pressedColor = Gold;
+            colours.normalColor = new Color(0.62f, 0.58f, 0.52f);
+            colours.highlightedColor = colours.selectedColor = colours.pressedColor = Color.white;
             slider.colors = colours;
             return slider;
         }
@@ -211,6 +209,7 @@ namespace Axiom.EditorTools
             var eventSystem = EditorAssetUtils.GetOrAdd<EventSystem>(go);
             var module = EditorAssetUtils.GetOrAdd<InputSystemUIInputModule>(go);
             module.actionsAsset = actions;
+            EditorAssetUtils.Wire(EditorAssetUtils.GetOrAdd<InputDeviceWatcher>(go), ("glyphs", UiGlyphs.LoadOrCreate()));
             return eventSystem;
         }
     }

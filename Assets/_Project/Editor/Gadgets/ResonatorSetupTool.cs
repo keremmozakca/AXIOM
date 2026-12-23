@@ -158,6 +158,7 @@ namespace Axiom.EditorTools
             UiKit.Place(frame.rectTransform, corner, corner, new Vector2(-48f, 48f), new Vector2(460f, 64f));
             UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
             UiKit.Stretch(box.rectTransform, 4f);
+            UiSkin.Card(frame, box);
 
             var nameLabel = UiKit.LocalText(box.transform, "Name", data.NameKey, 22f, UiKit.Paper,
                 TMPro.TextAlignmentOptions.Left, TMPro.FontStyles.Bold);

@@ -29,11 +29,7 @@ namespace Axiom.EditorTools
             var group = dim.gameObject.AddComponent<CanvasGroup>();
 
             int rows = volume.Count;
-            var centre = new Vector2(0.5f, 0.5f);
-
-            UnityEngine.UI.Image frame = UiKit.Image(dim.transform, "Frame", UiKit.Brass);
-            UiKit.Place(frame.rectTransform, centre, centre, Vector2.zero, Vector2.zero);
-            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Paper, 6f, new RectOffset(56, 56, 40, 40), 26f, minWidth: 820f);
+            UnityEngine.UI.Image box = UiSkin.Page(dim.transform, 24f, 820f);
 
             TextMeshProUGUI title = UiKit.LocalText(box.transform, "Title", "settings.title", 56f, UiKit.Ink, style: FontStyles.Bold);
             UiLayout.Fitted(title, wraps: false);
@@ -50,7 +46,7 @@ namespace Axiom.EditorTools
             BuildLanguageRow(optionColumn);
 
             UnityEngine.UI.Button back = UiLayout.Footer(box.transform, "BackButton", "menu.back");
-            UiLayout.Apply(frame);
+            UiLayout.Apply(box.transform.parent);
 
             var view = dim.gameObject.AddComponent<SettingsMenuView>();
             EditorAssetUtils.Wire(view, ("group", group), ("firstSelected", sliders[0]), ("eventSystem", eventSystem),

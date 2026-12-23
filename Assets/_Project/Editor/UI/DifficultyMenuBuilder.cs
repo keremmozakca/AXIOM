@@ -20,11 +20,7 @@ namespace Axiom.EditorTools
             UnityEngine.UI.Image dim = UiKit.Image(canvas, "DifficultyMenu", dimColour, raycastTarget: true);
             UiKit.Stretch(dim.rectTransform);
             var group = dim.gameObject.AddComponent<CanvasGroup>();
-            var centre = new Vector2(0.5f, 0.5f);
-
-            UnityEngine.UI.Image frame = UiKit.Image(dim.transform, "Frame", UiKit.Brass);
-            UiKit.Place(frame.rectTransform, centre, centre, Vector2.zero, Vector2.zero);
-            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Paper, 6f, new RectOffset(56, 56, 40, 40), 26f, minWidth: 980f);
+            UnityEngine.UI.Image box = UiSkin.Page(dim.transform, 24f, 980f);
             TextMeshProUGUI title = UiKit.LocalText(box.transform, "Title", "difficulty.title", 56f, UiKit.Ink, style: FontStyles.Bold);
             UiLayout.Fitted(title, wraps: false);
 
@@ -36,7 +32,7 @@ namespace Axiom.EditorTools
                 21f, UiKit.Ink, style: FontStyles.Italic);
             UiLayout.Fitted(note, wraps: false);
             UnityEngine.UI.Button back = UiLayout.Footer(box.transform, "BackButton", "menu.back");
-            UiLayout.Apply(frame);
+            UiLayout.Apply(box.transform.parent);
 
             var view = dim.gameObject.AddComponent<DifficultyMenuView>();
             EditorAssetUtils.Wire(view, ("group", group), ("firstSelected", back), ("eventSystem", eventSystem),
@@ -53,6 +49,7 @@ namespace Axiom.EditorTools
             button.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = CardHeight;
             TextMeshProUGUI description = UiKit.LocalText(button.transform, "Description", level.DescriptionKey, 22f, UiKit.Ink);
             UiLayout.Fitted(description, wraps: false);
+            description.margin = new Vector4(16f, 0f, 16f, 0f);
             return button;
         }
     }

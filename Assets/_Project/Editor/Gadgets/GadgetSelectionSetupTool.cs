@@ -18,6 +18,7 @@ namespace Axiom.EditorTools
     {
         private const string AcademyScenePath = "Assets/_Project/Scenes/Academy.unity";
         private const int SlotCount = 3;
+        private const float SlotHeight = 146f;
 
         [MenuItem("AXIOM/Setup/19. Add Gadget Selection (Academy)")]
         public static void Run()
@@ -46,11 +47,13 @@ namespace Axiom.EditorTools
             var beltSo = new SerializedObject(belt);
             SerializedProperty gadgets = beltSo.FindProperty("gadgets");
             string[] textKeys = { "gadget.resonator", "gadget.volta" };
+            string[] icons = { "UI_Icon_Resonator", "UI_Icon_Volta" }; // the lens gets its own in step 22
             for (int i = 0; i < gadgets.arraySize && i < textKeys.Length; i++)
             {
                 var data = gadgets.GetArrayElementAtIndex(i).objectReferenceValue as GadgetData;
                 if (data == null) continue;
                 data.textKey = textKeys[i];
+                data.icon = UiSkin.Sprite("Sprites/" + icons[i]);
                 EditorUtility.SetDirty(data);
             }
             AssetDatabase.SaveAssets();
@@ -66,30 +69,34 @@ namespace Axiom.EditorTools
             Transform old = hud.Find("GadgetWheel");
             if (old != null) Object.DestroyImmediate(old.gameObject);
             var corner = new Vector2(1f, 0f);
-            RectTransform wheel = UiKit.Place(UiKit.Rect(hud, "GadgetWheel"), corner, corner, new Vector2(-48f, 124f), new Vector2(460f, 96f));
+            RectTransform wheel = UiKit.Place(UiKit.Rect(hud, "GadgetWheel"), corner, corner, new Vector2(-48f, 122f), new Vector2(460f, SlotHeight));
 
-            const float gap = 10f;
+            const float gap = 8f;
             float width = (460f - gap * (SlotCount - 1)) / SlotCount;
             var slots = new GadgetWheelView.Slot[SlotCount];
             var left = new Vector2(0f, 0.5f);
             for (int i = 0; i < SlotCount; i++)
             {
                 UnityEngine.UI.Image frame = UiKit.Image(wheel, $"Slot_{i + 1}", UiKit.Brass);
-                UiKit.Place(frame.rectTransform, left, left, new Vector2(i * (width + gap), 0f), new Vector2(width, 96f));
+                UiKit.Place(frame.rectTransform, left, left, new Vector2(i * (width + gap), 0f), new Vector2(width, SlotHeight));
                 UnityEngine.UI.Image box = UiKit.Image(frame.transform, "Box", UiKit.Ink);
                 UiKit.Stretch(box.rectTransform, 4f);
+                UiSkin.Card(frame, box);
+                UnityEngine.UI.Image icon = UiKit.Image(box.transform, "Icon", Color.white);
+                UiKit.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(78f, 78f));
+                icon.preserveAspect = true;
 
                 TextMeshProUGUI key = UiKit.Text(box.transform, "Key", (i + 1).ToString(), 20f, UiKit.Gold,
                     TextAlignmentOptions.TopLeft, FontStyles.Bold);
-                UiKit.Stretch(key.rectTransform, 8f);
-                TextMeshProUGUI name = UiKit.LocalText(box.transform, "Name", "gadget.none", 22f, UiKit.Paper, TextAlignmentOptions.Center, FontStyles.Bold);
-                UiKit.Stretch(name.rectTransform, 8f);
+                UiKit.Stretch(key.rectTransform, 13f);
+                TextMeshProUGUI name = UiKit.LocalText(box.transform, "Name", "gadget.none", 19f, UiKit.Paper, TextAlignmentOptions.Bottom, FontStyles.Bold);
+                UiKit.Stretch(name.rectTransform, 13f);
                 name.fontSizeMin = 12f;
                 name.textWrappingMode = TextWrappingModes.NoWrap; // one word: it gets smaller, it never breaks
                 TextMeshProUGUI charges = UiKit.Text(box.transform, "Charges", "", 20f, UiKit.Paper,
-                    TextAlignmentOptions.BottomRight, FontStyles.Bold);
-                UiKit.Stretch(charges.rectTransform, 8f);
-                slots[i] = new GadgetWheelView.Slot { frame = frame, nameLabel = name.GetComponent<LocalizedText>(), chargesLabel = charges };
+                    TextAlignmentOptions.TopRight, FontStyles.Bold);
+                UiKit.Stretch(charges.rectTransform, 13f);
+                slots[i] = new GadgetWheelView.Slot { frame = frame, icon = icon, nameLabel = name.GetComponent<LocalizedText>(), chargesLabel = charges };
             }
 
             var view = wheel.gameObject.AddComponent<GadgetWheelView>();
@@ -101,6 +108,7 @@ namespace Axiom.EditorTools
             {
                 SerializedProperty element = array.GetArrayElementAtIndex(i);
                 element.FindPropertyRelative("frame").objectReferenceValue = slots[i].frame;
+                element.FindPropertyRelative("icon").objectReferenceValue = slots[i].icon;
                 element.FindPropertyRelative("nameLabel").objectReferenceValue = slots[i].nameLabel;
                 element.FindPropertyRelative("chargesLabel").objectReferenceValue = slots[i].chargesLabel;
             }

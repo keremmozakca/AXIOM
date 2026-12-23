@@ -137,8 +137,8 @@ namespace Axiom.EditorTools
 
         private static void BuildGameOver(Transform menus, GameStateManager gameState, EventSystem eventSystem)
         {
-            MenuBuilder.Panel overPanel = MenuBuilder.Build(menus, "GameOverMenu", "menu.game_over", UiKit.Blood,
-                UiKit.Ink, new Color(0.08f, 0.02f, 0.02f, 0.85f), ("LastCheckpoint", "menu.last_checkpoint"),
+            MenuBuilder.Panel overPanel = MenuBuilder.Build(menus, "GameOverMenu", "menu.game_over", new Color32(0xD8, 0x4B, 0x3E, 0xFF),
+                true, new Color(0.08f, 0.02f, 0.02f, 0.85f), ("LastCheckpoint", "menu.last_checkpoint"),
                 ("Restart", "menu.restart"), ("MainMenu", "menu.main_menu"));
             var gameOver = overPanel.Root.AddComponent<GameOverView>();
             WirePanel(gameOver, overPanel, eventSystem);
@@ -153,12 +153,12 @@ namespace Axiom.EditorTools
         public static void BuildPauseAndSettings(Transform menus, GameStateManager gameState, EventSystem eventSystem)
         {
             var volume = AudioMixerBuilder.LoadOrCreateVolumeSettings(AudioMixerBuilder.LoadOrCreateMixer());
-            MenuBuilder.Panel pausePanel = MenuBuilder.Build(menus, "PauseMenu", "menu.paused", UiKit.Ink, UiKit.Paper,
+            MenuBuilder.Panel pausePanel = MenuBuilder.Build(menus, "PauseMenu", "menu.paused", UiKit.Ink, false,
                 new Color(0f, 0f, 0f, 0.6f), ("Resume", "menu.resume"), ("Settings", "menu.settings"), ("Controls", "menu.controls"),
                 ("RestartFromCheckpoint", "menu.restart_checkpoint"), ("MainMenu", "menu.main_menu"));
             SettingsMenuView settings = SettingsMenuBuilder.Build(menus, volume, eventSystem, gameState,
                 new Color(0f, 0f, 0f, 0.6f));
-            ControlsMenuView controls = ControlsMenuBuilder.Build(menus, eventSystem, gameState, new Color(0f, 0f, 0f, 0.6f));
+            MenuPageView controls = ControlsMenuBuilder.Build(menus, eventSystem, gameState, new Color(0f, 0f, 0f, 0.6f));
 
             var pause = pausePanel.Root.AddComponent<PauseMenuView>();
             WirePanel(pause, pausePanel, eventSystem);
@@ -180,12 +180,13 @@ namespace Axiom.EditorTools
         {
             Transform old = hud.Find("HealthBar");
             if (old != null) Object.DestroyImmediate(old.gameObject);
-            UnityEngine.UI.Image frame = UiKit.Image(hud, "HealthBar", UiKit.Brass);
-            UiKit.Place(frame.rectTransform, Vector2.zero, Vector2.zero, new Vector2(48f, 48f), new Vector2(380f, 30f));
+            UnityEngine.UI.Image frame = UiKit.Image(hud, "HealthBar", Color.clear);
+            UiKit.Place(frame.rectTransform, Vector2.zero, Vector2.zero, new Vector2(48f, 48f), new Vector2(400f, 42f));
             UnityEngine.UI.Image background = UiKit.Image(frame.transform, "Background", UiKit.Ink);
-            UiKit.Stretch(background.rectTransform, 4f);
+            UiKit.Stretch(background.rectTransform, 5f);
             UnityEngine.UI.Image fill = UiKit.Image(background.transform, "Fill", UiKit.Blood);
             UiKit.Stretch(fill.rectTransform);
+            UiKit.Stretch(UiSkin.Dress(UiKit.Image(frame.transform, "Rim", Color.white), "UI_Bar", border: 0.85f).rectTransform);
 
             var label = UiKit.LocalText(frame.transform, "Label", "hud.health", 22f, UiKit.Paper,
                 TMPro.TextAlignmentOptions.BottomLeft, TMPro.FontStyles.Bold);

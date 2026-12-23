@@ -139,8 +139,9 @@ namespace Axiom.EditorTools
             if (old != null) Object.DestroyImmediate(old.gameObject);
             var corner = new Vector2(1f, 0f);
             UnityEngine.UI.Image frame = UiKit.Image(hud, "GadgetHint", UiKit.Brass);
-            UiKit.Place(frame.rectTransform, corner, corner, new Vector2(-48f, 232f), Vector2.zero);
-            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(16, 16, 12, 12), fixedWidth: 460f); // grows upwards
+            UiKit.Place(frame.rectTransform, corner, corner, new Vector2(-48f, 278f), Vector2.zero);
+            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(22, 22, 16, 16), fixedWidth: 460f); // grows upwards
+            UiSkin.Card(frame, box, 0.95f);
             TextMeshProUGUI label = UiKit.LocalText(box.transform, "Label", "", 19f, UiKit.Paper, TextAlignmentOptions.MidlineLeft);
             UiLayout.Fitted(label, wraps: true);
             var group = frame.gameObject.AddComponent<CanvasGroup>();

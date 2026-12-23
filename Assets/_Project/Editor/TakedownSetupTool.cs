@@ -59,7 +59,8 @@ namespace Axiom.EditorTools
             var bottom = new Vector2(0.5f, 0f);
             UnityEngine.UI.Image frame = UiKit.Image(hud, "TakedownPrompt", UiKit.Brass);
             UiKit.Place(frame.rectTransform, bottom, bottom, new Vector2(0f, 160f), Vector2.zero);
-            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(28, 28, 6, 6), minWidth: 360f, minHeight: 46f);
+            UnityEngine.UI.Image box = UiLayout.FitBox(frame, UiKit.Ink, 3f, new RectOffset(28, 28, 6, 6), minWidth: 360f, minHeight: 56f);
+            UiSkin.Card(frame, box);
             var label = UiKit.LocalText(box.transform, "Label", "", 24f, UiKit.Paper,
                 TMPro.TextAlignmentOptions.Center, TMPro.FontStyles.Bold);
             UiLayout.Fitted(label, wraps: false);
