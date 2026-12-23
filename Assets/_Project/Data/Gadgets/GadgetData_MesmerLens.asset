@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GadgetData_MesmerLens
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.Gadgets.GadgetData
   textKey: gadget.mesmer
+  icon: {fileID: 21300000, guid: 1152efdbc3985684bbcc9f4527d50dd6, type: 3}
   startCharges: 0
   maxCharges: 3
   effectRadius: 15
