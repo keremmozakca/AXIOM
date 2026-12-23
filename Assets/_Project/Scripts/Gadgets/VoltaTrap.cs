@@ -1,7 +1,7 @@
 // VOLTA TRAP — GDD: "placed on the floor, it stuns the guard who steps into it". One of the pre-placed, disabled
 // traps in Pools/VoltaPool. Place() puts it down; it arms after armDelay (the blue coil light flickers while armed).
 // A guard (IStunnable, on the NPC layers) inside the trigger (GadgetData Effect Radius, 1.5 m) is stunned for
-// Effect Duration (7 s: time to reach him from 6 m away and take him down); the trap discharges with a flash and a crack (a short Machinery noise, so guards nearby
+// Effect Duration x difficulty (7 s on Normal: time to reach him from 6 m away and take him down); the trap discharges with a flash and a crack (a short Machinery noise, so guards nearby
 // hear it) and goes back to the pool. Trigger messages need a Rigidbody on one side: the trap has a kinematic one.
 // The discharge draws a crackling arc to the guard (VoltaArc) and sends a camera impulse that fades with distance.
 using System.Collections;
@@ -18,6 +18,8 @@ namespace Axiom.Gadgets
     public class VoltaTrap : MonoBehaviour
     {
         [SerializeField] private GadgetData data;
+        [Tooltip("Its level multiplies how long the guard lies.")]
+        [SerializeField] private DifficultySettings difficulty;
         [SerializeField] private SphereCollider trigger;
         [Tooltip("Layers that can be stunned (the NPC layer).")]
         [SerializeField] private LayerMask targetLayers;
@@ -55,7 +57,7 @@ namespace Axiom.Gadgets
         private void OnTriggerStay(Collider other)
         {
             if (discharged || Time.time < armedAt || (targetLayers.value & (1 << other.gameObject.layer)) == 0) return;
-            if (!other.TryGetComponent(out IStunnable target) || !target.TryStun(data.effectDuration)) return;
+            if (!other.TryGetComponent(out IStunnable target) || !target.TryStun(data.effectDuration * difficulty.Active.voltaDuration)) return;
             discharged = true;
             StartCoroutine(Discharge(other.bounds.center));
         }

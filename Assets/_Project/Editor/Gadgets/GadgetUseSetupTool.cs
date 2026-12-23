@@ -39,7 +39,7 @@ namespace Axiom.EditorTools
         private static readonly (string gadget, string hint)[] Hints =
         {
             (Resonator, "Hold [RMB] to aim, [LMB] to throw. Guards inside the ring walk over to the sound."),
-            (Volta, "Hold [RMB] to see the spot, [LMB] to set it. A guard who steps in lies there for 7 seconds. It also opens electric door panels."),
+            (Volta, "Hold [RMB] to see the spot, [LMB] to set it. A guard who steps in falls and lies there for a while. It also opens electric door panels."),
             (Mesmer, "[Q] while a guard looks at you, before he raises the alarm: he sleeps. With [RMB] held he goes to search where you aim."),
         };
 
@@ -81,13 +81,14 @@ namespace Axiom.EditorTools
 
         private static GadgetData Data(string gadget) => AssetDatabase.LoadAssetAtPath<GadgetData>($"{DataFolder}{gadget}.asset");
 
-        // Only fills an empty text, so a text edited in the Inspector is kept.
+        // Only fills an empty text, so a text edited in the Inspector is kept. (The old Volta text named 7 seconds, which is
+        // only true on Normal.)
         private static void WriteHints()
         {
             foreach ((string gadget, string hint) in Hints)
             {
                 GadgetData data = Data(gadget);
-                if (data == null || !string.IsNullOrEmpty(data.usageHint)) continue;
+                if (data == null || !string.IsNullOrEmpty(data.usageHint) && !data.usageHint.Contains("7 seconds")) continue;
                 data.usageHint = hint;
                 EditorUtility.SetDirty(data);
             }

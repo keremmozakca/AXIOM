@@ -1,6 +1,6 @@
 // Builds the settings panel in edit mode, in the same style as the pause menu: a dim layer, a brass frame,
 // the title, one row per volume channel (name, slider, percentage), the player-option rows (look sensitivity
-// slider, Invert Y and Quality buttons) and a Back button. The panel starts hidden.
+// slider, Invert Y, Quality and Difficulty buttons) and a Back button. The panel starts hidden.
 using Axiom.Audio;
 using Axiom.Core;
 using Axiom.Player;
@@ -16,7 +16,7 @@ namespace Axiom.EditorTools
     {
         private const float RowHeight = 52f;
         private const float RowSpacing = 14f;
-        private const int OptionRows = 3;
+        private const int OptionRows = 4;
         public const string OptionsPath = "Assets/_Project/Data/Player/PlayerOptions.asset";
 
         public static PlayerOptions LoadOrCreateOptions() => EditorAssetUtils.LoadOrCreate<PlayerOptions>(OptionsPath);
@@ -55,6 +55,7 @@ namespace Axiom.EditorTools
             RectTransform optionColumn = UiKit.ButtonColumn(box.transform, "Options", RowSpacing);
             UiKit.Place(optionColumn, top, top, new Vector2(0f, -160f - rowsHeight - 30f), new Vector2(700f, optionsHeight));
             PlayerOptionsRows optionRows = BuildOptions(optionColumn);
+            BuildDifficultyRow(optionColumn, inGame: gameState != null);
 
             RectTransform backColumn = UiKit.ButtonColumn(box.transform, "Footer", 0f);
             UiKit.Place(backColumn, bottom, bottom, new Vector2(0f, 40f), new Vector2(320f, 64f));
@@ -86,6 +87,20 @@ namespace Axiom.EditorTools
                 ("invertLabel", invert.GetComponentInChildren<TextMeshProUGUI>()), ("qualityButton", quality),
                 ("qualityLabel", quality.GetComponentInChildren<TextMeshProUGUI>()));
             return rows;
+        }
+
+        private static void BuildDifficultyRow(Transform column, bool inGame)
+        {
+            UnityEngine.UI.Button button = UiKit.Button(column, "DifficultyButton", "Difficulty: Normal");
+            button.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = RowHeight;
+            var label = button.GetComponentInChildren<TextMeshProUGUI>();
+            label.enableAutoSizing = true; // the note about the next checkpoint makes the text long
+            label.fontSizeMin = 20f;
+            label.fontSizeMax = 32f;
+            label.margin = new Vector4(24f, 0f, 24f, 0f);
+            var row = button.gameObject.AddComponent<DifficultyRow>();
+            EditorAssetUtils.Wire(row, ("difficulty", DifficultySetupTool.LoadOrCreateSettings()), ("button", button), ("label", label));
+            EditorAssetUtils.SetBool(row, "inGame", inGame);
         }
 
         // Label on the left, slider in the middle, percentage on the right.

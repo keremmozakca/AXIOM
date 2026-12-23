@@ -1,12 +1,19 @@
 // Perception values shared by every NPC type: vision cone, suspicion speed and hearing.
 // GuardProfile (and later CivilianProfile) inherit from this, so VisionSensor, SuspicionMeter and
 // HearingSensor work for any NPC. Values come from the GDD and can be tuned live in the Inspector.
+using Axiom.Core;
 using UnityEngine;
 
 namespace Axiom.AI
 {
     public abstract class PerceptionProfile : ScriptableObject
     {
+        [Header("Difficulty")]
+        [Tooltip("The level in force multiplies some of the values below (see DifficultyProfile). The values here are those of Normal.")]
+        [SerializeField] private DifficultySettings difficulty;
+
+        public DifficultyProfile Difficulty => difficulty.Active;
+
         [Header("Vision: where")]
         [Tooltip("Full width of the clear vision cone (110 = 55 degrees to each side).")]
         [Range(10f, 180f)] public float visionAngle = 110f;

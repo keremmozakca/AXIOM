@@ -15,6 +15,7 @@
 //   19 gadget selection (keys 1-3, wheel, D-pad, HUD gadget wheel)
 //   22 Mesmer Lens (gadget slot 3, Q / RB, a command receiver on every guard; after 14, which makes the door order)
 //   28 using gadgets (spares in the level, throw and place animation, HUD hints, slow motion; after 7, 18, 19 and 22)
+//   29 difficulty (NPC profiles, belt, traps and hints read the chosen level; after 14, 18 and 28, which rebuild them)
 //   23 prologue (Timeline, Lenz, Kessler, dialogue, chalk controls; after 14 and 22: the book and the lens)
 //   24 ambient sound (zone beds, coil / capacitor hum under the lab's powered and live objects, clock tick)
 //   25 guard voices (Piper TTS barks, three voices, a 3D source on each guard)
@@ -46,11 +47,12 @@ namespace Axiom.EditorTools
             VfxSetupTool.Run();
             MesmerSetupTool.Run();
             GadgetUseSetupTool.Run();
+            DifficultySetupTool.Run();
             PrologueSetupTool.Run();
             AmbienceSetupTool.Run();
             VoiceSetupTool.Run();
             OcclusionBakeTool.Run(); // last: the geometry is final now
-            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 27, 4, 17, 5, 9, 13, 14, 16, 7, 18, 19, 21, 22, 28, 23, 24, 25, 26).");
+            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 27, 4, 17, 5, 9, 13, 14, 16, 7, 18, 19, 21, 22, 28, 29, 23, 24, 25, 26).");
         }
     }
 }

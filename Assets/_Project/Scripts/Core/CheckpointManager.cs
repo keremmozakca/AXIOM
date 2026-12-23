@@ -25,6 +25,9 @@ namespace Axiom.Core
         // Set just before a reload; read once in Start of the reloaded scene.
         private static string pendingCheckpointId;
 
+        // True from the reload until Start: this load goes to a checkpoint, not to the beginning (GadgetBelt asks in Awake).
+        public static bool StartsAtCheckpoint => !string.IsNullOrEmpty(pendingCheckpointId);
+
         // Statics are not cleared when Domain Reload is off in the Editor; clear them at every Play.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => pendingCheckpointId = null;

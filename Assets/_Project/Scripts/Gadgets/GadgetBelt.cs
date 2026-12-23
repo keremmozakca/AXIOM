@@ -1,10 +1,12 @@
 // The player's gadget belt: how many charges of each gadget are left.
 // Gadget scripts ask TryUse before using a charge; pickups call AddCharges. Every change fires ChargesChanged,
 // which the HUD listens to (nothing polls the charges).
+// After a restart from a checkpoint the belt starts with the share of the charges that the difficulty allows (CheckpointCharges).
 // Selected = the gadget in hand (the first one at the start). Only the selected gadget reacts to Use Gadget;
 // Select / SelectNext change it and fire SelectionChanged (HUD).
 using System;
 using System.Collections.Generic;
+using Axiom.Core;
 using UnityEngine;
 
 namespace Axiom.Gadgets
@@ -12,6 +14,7 @@ namespace Axiom.Gadgets
     public class GadgetBelt : MonoBehaviour
     {
         [SerializeField] private GadgetData[] gadgets = Array.Empty<GadgetData>();
+        [SerializeField] private DifficultySettings difficulty;
 
         public event Action<GadgetData, int, int> ChargesChanged; // gadget, current, max
         public event Action<GadgetData> SelectionChanged;
@@ -24,7 +27,11 @@ namespace Axiom.Gadgets
         private void Awake()
         {
             charges = new int[gadgets.Length];
-            for (int i = 0; i < gadgets.Length; i++) charges[i] = Mathf.Min(gadgets[i].startCharges, gadgets[i].maxCharges);
+            for (int i = 0; i < gadgets.Length; i++)
+            {
+                int start = CheckpointManager.StartsAtCheckpoint ? CheckpointCharges(gadgets[i].startCharges) : gadgets[i].startCharges;
+                charges[i] = Mathf.Min(start, gadgets[i].maxCharges);
+            }
             Selected = gadgets.Length > 0 ? gadgets[0] : null;
         }
 
@@ -58,6 +65,9 @@ namespace Axiom.Gadgets
             int index = (Array.IndexOf(gadgets, Selected) + direction + gadgets.Length) % gadgets.Length;
             Select(gadgets[index]);
         }
+
+        // Hard: half of them, rounded up, so a gadget that was there never comes back empty.
+        public int CheckpointCharges(int full) => Mathf.CeilToInt(full * difficulty.Active.checkpointCharges);
 
         public int GetCharges(GadgetData gadget)
         {

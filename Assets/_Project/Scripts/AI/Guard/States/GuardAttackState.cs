@@ -8,6 +8,7 @@
 // Fairness: the guard first aims for AimTime, so the player has a moment to react. The next-attack time
 // is kept when the guard leaves and re-enters this state, so flickering line of sight
 // (Attack → Chase → Attack) cannot make it fire faster than its cooldown.
+// The numbers above are those of Normal: the difficulty in force multiplies damage, hit chance and AimTime.
 // GuardWeapon shows all of this (weapon in the hand, animation, shot); the rules are only here.
 // Leaves when: the player is out of sight or beyond pistol range → Chase. A blow that has not landed yet is lost.
 using Axiom.Core.Events;
@@ -30,7 +31,7 @@ namespace Axiom.AI.Guard
             Move.Stop();
             isSwinging = false;
             // Aim first, but never shorten a cooldown that is still running from an earlier attack.
-            nextAttackTime = Mathf.Max(nextAttackTime, Time.time + Profile.aimTime);
+            nextAttackTime = Mathf.Max(nextAttackTime, Time.time + Profile.aimTime * Profile.Difficulty.aimTime);
         }
 
         public override void Exit() => isSwinging = false;
@@ -70,7 +71,7 @@ namespace Axiom.AI.Guard
         {
             isSwinging = false;
             bool hit = distance <= Profile.batonReach;
-            if (hit) brain.Target.Damageable.TakeDamage(Profile.batonDamage, Transform.position);
+            if (hit) brain.Target.Damageable.TakeDamage(Profile.batonDamage * Profile.Difficulty.guardDamage, Transform.position);
             brain.Log($"baton {(hit ? "hit" : "miss")} at {distance:0.0} m");
         }
 
@@ -82,7 +83,7 @@ namespace Axiom.AI.Guard
             float accuracy = PistolAccuracy(distance);
             bool hit = Random.value <= accuracy;
             brain.Weapon.Fire(hit);
-            if (hit) brain.Target.Damageable.TakeDamage(Profile.pistolDamage, Transform.position);
+            if (hit) brain.Target.Damageable.TakeDamage(Profile.pistolDamage * Profile.Difficulty.guardDamage, Transform.position);
             brain.Log($"pistol {(hit ? "hit" : "miss")} at {distance:0.0} m (chance {accuracy:P0})");
         }
 
@@ -92,7 +93,7 @@ namespace Axiom.AI.Guard
             float t = Mathf.InverseLerp(Profile.batonRange, Profile.pistolRange, distance);
             float accuracy = Mathf.Lerp(Profile.pistolAccuracy, Profile.pistolAccuracyAtMaxRange, t);
             if (brain.Target.Speed > Profile.fastTargetSpeed) accuracy *= Profile.movingTargetAccuracy;
-            return accuracy;
+            return Mathf.Clamp01(accuracy * Profile.Difficulty.pistolAccuracy);
         }
     }
 }

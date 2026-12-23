@@ -12,12 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76bcac35ed22f104682554a43422de50, type: 3}
   m_Name: GuardProfile_Concordat
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Guard.GuardProfile
+  difficulty: {fileID: 11400000, guid: 6cf427ba01101384b8b64cb5cc6d9100, type: 2}
   visionAngle: 110
   visionRange: 16
-  crouchVisibility: 0.5
+  coneEdgeFactor: 0.6
+  sideAngle: 95
+  sideRange: 8
+  sideFactor: 0.3
+  nearRange: 1.8
+  nearAngle: 110
+  darkFactor: 0.35
+  crouchStillFactor: 0.3
+  crouchMoveFactor: 0.5
+  standStillFactor: 0.6
+  sprintFactor: 1.4
+  minVisibility: 0.05
+  darkRangeMultiplier: 0.5
   suspicionFillRate: 0.9
   suspicionDrainRate: 0.2
-  distanceFillMultiplier: {x: 0.4, y: 2.5}
   suspiciousThreshold: 0.3
   chaseThreshold: 1
   hearingMultiplier: 1
@@ -27,12 +39,18 @@ MonoBehaviour:
   runSpeed: 4.5
   turnSpeed: 240
   visionBonusAfterSearch: 1.2
+  noiseResponders: 2
+  listenSeconds: 4
+  radioWalkDistance: 40
+  postRadioWalkDistance: 15
   investigateLookTime: 3
   searchRadius: 8
   searchPointCount: 3
   searchDuration: 15
   loseSightTime: 4
   radioRadius: 25
+  aimTime: 0.8
+  engageRange: 8
   batonRange: 2
   batonReach: 2.4
   batonHitDelay: 0.46
@@ -43,6 +61,7 @@ MonoBehaviour:
   pistolDamage: 10
   pistolCooldown: 1.5
   pistolAccuracy: 0.7
+  pistolAccuracyAtMaxRange: 0.3
   movingTargetAccuracy: 0.4
   fastTargetSpeed: 3.5
   gunshotNoiseRadius: 25

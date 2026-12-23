@@ -1,6 +1,6 @@
 // Edit-mode tool. Menu: AXIOM/Setup/6. Build Main Menu Scene.
 // Opens MainMenu.unity and builds: a night-blue background, the title, Start / Continue / Settings / Quit buttons
-// driven by MainMenuView, the settings panel, and an "Audio" object that loads the saved volumes.
+// driven by MainMenuView, the difficulty page that follows Start, the settings panel, and an "Audio" object that loads the saved volumes.
 // Saves the scene and returns to Academy.unity.
 // The canvas is built only if it is missing (delete "MainMenu_Canvas" to rebuild it, or pass rebuild: true).
 using Axiom.Audio;
@@ -79,12 +79,13 @@ namespace Axiom.EditorTools
             UiKit.Place(footer.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(1000f, 40f));
 
             SettingsMenuView settings = SettingsMenuBuilder.Build(canvas.transform, volume, eventSystem, null, UiKit.Night);
+            DifficultyMenuView difficulty = DifficultyMenuBuilder.Build(canvas.transform, eventSystem, UiKit.Night);
 
             var view = background.gameObject.AddComponent<MainMenuView>();
             GameUiSetupTool.WirePanel(view, new MenuBuilder.Panel(background.gameObject, group,
                 new[] { start, resume, settingsButton, quit }), eventSystem);
             EditorAssetUtils.Wire(view, ("startButton", start), ("continueButton", resume), ("quitButton", quit),
-                ("settingsButton", settingsButton), ("settings", settings));
+                ("settingsButton", settingsButton), ("settings", settings), ("difficultyMenu", difficulty));
         }
     }
 }

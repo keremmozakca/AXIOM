@@ -1,10 +1,12 @@
 // HUD gadget hint (above the gadget wheel): one or two lines on how the selected gadget is used. It teaches and then keeps
 // quiet: each gadget's text is gone for good once the gadget was used `usesToLearn` times.
 // It appears for `showSeconds` when another gadget is selected, when a charge is picked up and when a new objective starts.
-// Everything arrives as an event (GadgetBelt, ObjectiveManager). The number of uses is kept in a static table, so a restart
+// The difficulty decides how much it helps: Easy = always there, Normal = as above, Hard = never.
+// Everything arrives as an event (GadgetBelt, ObjectiveManager, DifficultySettings). The number of uses is kept in a static table, so a restart
 // from a checkpoint does not teach the same thing again.
 using System.Collections;
 using System.Collections.Generic;
+using Axiom.Core;
 using Axiom.Core.Objectives;
 using Axiom.Gadgets;
 using TMPro;
@@ -16,6 +18,7 @@ namespace Axiom.UI
     {
         [SerializeField] private GadgetBelt belt;
         [SerializeField] private ObjectiveManager objectives;
+        [SerializeField] private DifficultySettings difficulty;
         [SerializeField] private CanvasGroup group;
         [SerializeField] private TextMeshProUGUI label;
         [SerializeField, Min(1)] private int usesToLearn = 2;
@@ -35,6 +38,7 @@ namespace Axiom.UI
             belt.SelectionChanged += Show;
             belt.ChargesChanged += OnChargesChanged;
             objectives.ObjectiveChanged += OnObjectiveChanged;
+            difficulty.Changed += OnDifficultyChanged;
             group.alpha = 0f;
         }
 
@@ -43,9 +47,12 @@ namespace Axiom.UI
             belt.SelectionChanged -= Show;
             belt.ChargesChanged -= OnChargesChanged;
             objectives.ObjectiveChanged -= OnObjectiveChanged;
+            difficulty.Changed -= OnDifficultyChanged;
         }
 
         private void OnObjectiveChanged(ObjectiveData objective) => Show(belt.Selected);
+
+        private void OnDifficultyChanged() => Show(belt.Selected);
 
         private void OnChargesChanged(GadgetData gadget, int current, int max)
         {
@@ -55,16 +62,23 @@ namespace Axiom.UI
             if (current < last)
             {
                 uses[gadget] = UsesOf(gadget) + 1;
-                if (gadget == belt.Selected && UsesOf(gadget) >= usesToLearn) Hide();
+                if (gadget == belt.Selected && !Wanted(gadget)) Hide();
             }
             else if (gadget == belt.Selected) Show(gadget);
         }
 
         private static int UsesOf(GadgetData gadget) => uses.TryGetValue(gadget, out int count) ? count : 0;
 
+        private bool Wanted(GadgetData gadget) => belt.GetCharges(gadget) > 0 && difficulty.Active.hints switch
+        {
+            HintMode.Always => true,
+            HintMode.UntilLearned => UsesOf(gadget) < usesToLearn,
+            _ => false,
+        };
+
         private void Show(GadgetData gadget)
         {
-            if (gadget == null || UsesOf(gadget) >= usesToLearn || belt.GetCharges(gadget) <= 0 || gadget.usageHint.Length == 0)
+            if (gadget == null || gadget.usageHint.Length == 0 || !Wanted(gadget))
             {
                 Hide();
                 return;
@@ -83,6 +97,7 @@ namespace Axiom.UI
         private IEnumerator ShowForAWhile()
         {
             group.alpha = 1f;
+            if (difficulty.Active.hints == HintMode.Always) yield break;
             yield return new WaitForSeconds(showSeconds);
             for (float t = 0f; t < fadeSeconds; t += Time.deltaTime)
             {

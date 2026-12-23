@@ -1,4 +1,5 @@
-// Main menu (MainMenu.unity): Start a new game, Continue from the saved checkpoint, Settings, or Quit.
+// Main menu (MainMenu.unity): Start a new game (after choosing the difficulty), Continue from the saved checkpoint,
+// Settings, or Quit. Continue keeps the difficulty chosen last; it can be changed in Settings.
 // Continue is only clickable when a checkpoint was saved. The cursor is freed here, because the
 // Academy scene leaves it locked.
 using Axiom.Core;
@@ -15,18 +16,35 @@ namespace Axiom.UI
         [SerializeField] private UnityEngine.UI.Button settingsButton;
         [SerializeField] private UnityEngine.UI.Button quitButton;
         [SerializeField] private SettingsMenuView settings;
+        [SerializeField] private DifficultyMenuView difficultyMenu;
 
         private void Awake()
         {
-            startButton.onClick.AddListener(OnStart);
+            startButton.onClick.AddListener(OpenDifficulty);
             continueButton.onClick.AddListener(OnContinue);
             quitButton.onClick.AddListener(Application.Quit);
             settingsButton.onClick.AddListener(OpenSettings);
         }
 
-        private void OnEnable() => settings.Closed += OnSettingsClosed;
+        private void OnEnable()
+        {
+            settings.Closed += OnPageClosed;
+            difficultyMenu.Closed += OnPageClosed;
+            difficultyMenu.Chosen += StartNewGame;
+        }
 
-        private void OnDisable() => settings.Closed -= OnSettingsClosed;
+        private void OnDisable()
+        {
+            settings.Closed -= OnPageClosed;
+            difficultyMenu.Closed -= OnPageClosed;
+            difficultyMenu.Chosen -= StartNewGame;
+        }
+
+        private void OpenDifficulty()
+        {
+            Show(false);
+            difficultyMenu.Open();
+        }
 
         private void OpenSettings()
         {
@@ -34,7 +52,7 @@ namespace Axiom.UI
             settings.Open();
         }
 
-        private void OnSettingsClosed() => Show(true);
+        private void OnPageClosed() => Show(true);
 
         private void Start()
         {
@@ -45,7 +63,7 @@ namespace Axiom.UI
             Show(true);
         }
 
-        private void OnStart()
+        private void StartNewGame()
         {
             CheckpointManager.StartNewGame();
             SceneManager.LoadScene(gameScene);

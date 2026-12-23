@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44f601b86da31cf43a6dbc1d7fa4136f, type: 3}
   m_Name: CivilianProfile_Janitor
   m_EditorClassIdentifier: Assembly-CSharp::Axiom.AI.Civilian.CivilianProfile
+  difficulty: {fileID: 11400000, guid: 6cf427ba01101384b8b64cb5cc6d9100, type: 2}
   visionAngle: 120
   visionRange: 12
   coneEdgeFactor: 0.6
