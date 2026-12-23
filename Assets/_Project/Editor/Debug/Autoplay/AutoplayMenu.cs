@@ -61,10 +61,17 @@ namespace Axiom.EditorTools.Autoplay
             pilot = null;
         }
 
+        private static CheckpointManager oldScene; // destroyed (null) once the new game is loaded
+
         private static void Begin(bool rush, bool newGame, bool checkCheckpoints = false, string savedCheckpoint = null)
         {
             Stop();
-            if (newGame) Object.FindFirstObjectByType<CheckpointManager>().ReloadFromStart();
+            oldScene = null;
+            if (newGame)
+            {
+                oldScene = Object.FindFirstObjectByType<CheckpointManager>();
+                oldScene.ReloadFromStart();
+            }
             pad = new AutoplayPad();
             var log = new AutoplayLog();
             pilot = new AutoplayPilot(pad, log, rush, checkCheckpoints ? new AutoplayCheckpointCheck(log, savedCheckpoint) : null);
@@ -75,6 +82,7 @@ namespace Axiom.EditorTools.Autoplay
 
         private static void Tick()
         {
+            if (oldScene != null) return; // the reload happens at the end of the frame: the pilot must not act before it
             pilot.Tick();
             pad.Send();
             if (pilot.IsDone) Stop();

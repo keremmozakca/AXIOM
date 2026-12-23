@@ -38,6 +38,7 @@ namespace Axiom.EditorTools.Autoplay
         private GameStateManager game;
         private ObjectiveManager objectives;
         private PrologueDirector prologue;
+        private bool filmReported;
         private PlayerHealth health;
         private PlayerStance stance;
         private PlayerInteractor interactor;
@@ -75,6 +76,11 @@ namespace Axiom.EditorTools.Autoplay
                 return;
             }
             log.Watch(health);
+            if (!filmReported && Time.timeSinceLevelLoad > 1f)
+            {
+                filmReported = true; // a new game has the film; Continue and "Restart from checkpoint" must not
+                log.Write($"scene loaded at {objectives.Current?.name}: opening film {(prologue != null && prologue.IsFilm ? "plays" : "does not play")}");
+            }
             if (checkpointCheck != null && game.State == GameState.Playing && !health.IsDead) checkpointCheck.Tick(checkpoints, health);
 
             if (game.State == GameState.Victory) Finish("VICTORY");
@@ -100,6 +106,7 @@ namespace Axiom.EditorTools.Autoplay
             goals = new AutoplayGoals();
             log.Listen(guards);
             deathCounted = false;
+            filmReported = false;
             walker.ResetProgress(health.transform.position);
             return true;
         }
