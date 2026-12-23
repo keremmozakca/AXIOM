@@ -1,0 +1,188 @@
+﻿key;english;german;note
+menu.title;AXIOM;;Name of the game, stays the same
+menu.subtitle;Theorem of Rebellion;;Subtitle of the game
+menu.start;Start;;Button
+menu.continue;Continue;;Button
+menu.settings;Settings;;Button
+menu.controls;Controls;;Button
+menu.quit;Quit;;Button
+menu.back;Back;;Button
+menu.resume;Resume;;Button
+menu.restart_checkpoint;Restart from Checkpoint;;Button
+menu.last_checkpoint;Last Checkpoint;;Button
+menu.restart;Restart;;Button
+menu.main_menu;Main Menu;;Button
+menu.play_again;Play Again;;Button
+menu.paused;PAUSED;;Title of the pause menu
+menu.game_over;AXIOM HAS FALLEN;;Title of the Game Over screen
+menu.footer;CSE 4213 Game Programming · 3D Track;;Small line in the main menu
+settings.title;SETTINGS;;Page title
+settings.master;Master;;Slider. Total volume
+settings.music;Music;;Slider.
+settings.effects;Effects;;Slider. Sound effects
+settings.voice;Voice;;Slider.
+settings.look;Look;;Slider. Mouse and stick sensitivity
+settings.invert_on;Invert Y: On;;Button
+settings.invert_off;Invert Y: Off;;Button
+settings.quality;Quality: {0};;"Button; {0} = quality.low or quality.high"
+quality.low;Low;;Graphics quality
+quality.high;High;;Graphics quality
+settings.difficulty;Difficulty: {0};;"Button; {0} = difficulty.easy.name ..."
+settings.difficulty_waits;Difficulty: {0}  (from the next checkpoint);;The same button when the new level is not in force yet
+settings.language;Language: English;Sprache: Deutsch;"Button; each language names itself"
+difficulty.title;DIFFICULTY;;Page title
+difficulty.easy.name;Easy;;Level name
+difficulty.easy.description;Guards are slower to notice you and hurt you less. Hints stay on.;;One line under the name
+difficulty.normal.name;Normal;;Level name
+difficulty.normal.description;The balance the game was made for. A hint goes once you know the gadget.;;One line under the name
+difficulty.hard.name;Hard;;Level name
+difficulty.hard.description;Guards notice you fast and hit hard. Fewer charges after a restart, no hints.;;One line under the name
+difficulty.note;The way through the Academy is the same at every level. You can change this later in Settings.;;Under the three levels
+controls.title;CONTROLS;;Page title
+controls.header.action;ACTION;;Table header
+controls.header.keys;KEYS + MOUSE;;Table header
+controls.header.pad;GAMEPAD;;Table header
+controls.move.action;Move;;Controls table
+controls.move.keys;W A S D;;Controls table
+controls.move.pad;Left stick;;Controls table
+controls.look.action;Look;;Controls table
+controls.look.keys;Mouse;;Controls table
+controls.look.pad;Right stick;;Controls table
+controls.run.action;Run;;Controls table
+controls.run.keys;Left Shift (hold);;Controls table
+controls.run.pad;Left stick press;;Controls table
+controls.crouch.action;Crouch;;Controls table
+controls.crouch.keys;C / Left Ctrl;;Controls table
+controls.crouch.pad;B / Circle;;Controls table
+controls.jump.action;Jump;;Controls table
+controls.jump.keys;Space;;Controls table
+controls.jump.pad;A / Cross;;Controls table
+controls.interact.action;Interact, takedown;;Controls table
+controls.interact.keys;E (hold);;Controls table
+controls.interact.pad;Y / Triangle (hold);;Controls table
+controls.aim.action;Aim;;Controls table
+controls.aim.keys;Right mouse (hold);;Controls table
+controls.aim.pad;LT;;Controls table
+controls.throw.action;Throw / place gadget;;Controls table
+controls.throw.keys;Left mouse;;Controls table
+controls.throw.pad;RT;;Controls table
+controls.choose.action;Choose gadget;;Controls table
+controls.choose.keys;1, 2, 3 / mouse wheel;;Controls table
+controls.choose.pad;D-pad left / right;;Controls table
+controls.mesmer.action;Mesmer Lens;;Controls table
+controls.mesmer.keys;Q;;Controls table
+controls.mesmer.pad;RB;;Controls table
+controls.pause.action;Pause;;Controls table
+controls.pause.keys;Esc;;Controls table
+controls.pause.pad;Start;;Controls table
+controls.skip.action;Skip the prologue;;Controls table
+controls.skip.keys;Enter / Space;;Controls table
+controls.skip.pad;A / Cross;;Controls table
+board.controls;MOVE  W A S D      RUN  SHIFT      CROUCH  C      JUMP  SPACE      USE  hold E\nGADGETS  1 2 3 / wheel      AIM  right mouse      THROW / PLACE  left mouse      MESMER  Q;;Chalk on the blackboard
+hud.health;HEALTH;;Above the health bar
+hud.objective;OBJECTIVE;;Above the current objective
+prompt.hold;HOLD [E]   {0};;"HUD; {0} = one of the verbs below"
+prompt.takedown;TAKEDOWN;;Verb: knock the guard out from behind
+prompt.skip;ENTER   SKIP;;While the prologue plays
+prompt.take_lens;TAKE LENZ'S LENS;;Verb
+prompt.mask;PUT ON THE MASK;;Verb
+prompt.winch;RELEASE WINCH;;Verb
+prompt.read_note;READ NOTE;;Verb
+prompt.take_key;TAKE ARCHIVE KEY;;Verb
+prompt.unlock_archive;UNLOCK ARCHIVE;;Verb
+prompt.bolt;RELEASE BOLT;;Verb
+prompt.cut_power;CUT POWER;;Verb
+prompt.open_panel;OPEN PANEL DOOR;;Verb
+prompt.overload;OVERLOAD CAPACITOR;;Verb
+prompt.take_plans;TAKE HELIOS PLANS;;Verb
+prompt.broadcast;BROADCAST MANIFESTO;;Verb
+mesmer.ready;[Q]   MESMER: {0};;"HUD; {0} = one of the four orders below"
+mesmer.open_door;OPEN THE DOOR;;Order given to a guard or student
+mesmer.search_there;SEARCH THERE;;Order given to a guard or student
+mesmer.forget;FORGET;;Order given to a guard or student
+mesmer.forget_and_sleep;FORGET AND SLEEP;;Order given to a guard or student
+mesmer.blocked;MESMER: {0};;"HUD; {0} = one of the reasons below"
+mesmer.used;ALREADY USED ON THIS PERSON;;Reason why the lens does nothing
+mesmer.alarmed;TOO LATE, ALREADY ALARMED;;Reason why the lens does nothing
+mesmer.no_eyes;NO EYE CONTACT;;Reason why the lens does nothing
+mesmer.empty;LENS EMPTY;;Reason why the lens does nothing
+gadget.resonator.name;Acoustic Resonator;;Gadget panel
+gadget.resonator.short;Resonator;;Gadget wheel, short
+gadget.resonator.hint;Hold [RMB] to aim, [LMB] to throw. Guards inside the ring walk over to the sound.;;Hint above the wheel, 3 to 4 short lines
+gadget.volta.name;Volta Trap;;Gadget panel
+gadget.volta.short;Volta;;Gadget wheel, short
+gadget.volta.hint;Hold [RMB] to see the spot, [LMB] to set it. A guard who steps in falls and lies there for a while. It also opens electric door panels.;;Hint above the wheel, 3 to 4 short lines
+gadget.mesmer.name;Mesmer Lens;;Gadget panel
+gadget.mesmer.short;Mesmer;;Gadget wheel, short
+gadget.mesmer.hint;[Q] while a guard looks at you, before he raises the alarm: he sleeps. With [RMB] held he goes to search where you aim.;;Hint above the wheel, 3 to 4 short lines
+gadget.none;-;;Empty slot of the gadget wheel
+objective.book;Professor Lenz left something in your book. Pick it up from your desk.;;Objective
+objective.mask;Go to your dormitory room at the end of the east corridor. Tonight, Lucian becomes AXIOM.;;Objective
+objective.leave_block;Cross the professors' corridor without being seen. Leave through the west door.;;Objective
+objective.courtyard;Cross the old open-air theatre. Enter the courtyard through the west gate.;;Objective
+objective.winch;The Library gate is locked. Release the gate winch in the east arcade.;;Objective
+objective.library;Enter the Great Library.;;Objective
+objective.notes;Find Professor Lenz's hidden notes: one on his desk, two on the reading galleries upstairs.;;Objective
+objective.key;The archivist on the gallery carries the archive key. Knock him out from behind, or use the Mesmer Lens on him.;;Objective
+objective.archive;Unlock the archive door under the north gallery.;;Objective
+objective.bolt;Pull the bolt release at the back of the archive. It opens the Laboratory wing.;;Objective
+objective.laboratory;Enter the Laboratory wing.;;Objective
+objective.power;A magnetic lock seals the capacitor hall. Cut the power at the fuse box on the west wall.;;Objective
+objective.panel;The lock has no power now. Open the panel door before the guards switch it back on.;;Objective
+objective.overload;Overload the HELIOS capacitor at its console. Then get away before it blows.;;Objective
+objective.return;Leave by the east service door. Follow the outer wall back to the courtyard.;;Objective
+objective.tower;Get into the Clock Tower.;;Objective
+objective.plans;Climb to the first gallery and take the HELIOS plans.;;Objective
+objective.broadcast;Broadcast the manifesto from the radio under the clock face. Every guard will hear it.;;Objective
+objective.escape;The general alarm is ringing. Climb to the roof and escape.;;Objective
+objective.progress;{0}  ({1}/{2});;Objective with a count, e.g. notes (1/3)
+note.title;Professor Lenz's note;;Title of all three notes
+note.helios;HELIOS is not a lamp. It is a weapon. Mirrors focus sunlight, and a capacitor stores the energy. Without the capacitor, the mirrors are useless.;;Written by Lenz
+note.lock;The capacitor sits behind a magnetic lock. A magnetic lock needs power. No power, no lock.;;Written by Lenz
+note.overload;If the capacitor charges too fast, it overloads. Kessler's men call that a failure. I call it a chance.;;Written by Lenz
+speaker.lenz;PROF. LENZ;;Name above the dialogue line
+speaker.kessler;COLONEL KESSLER;;Name above the dialogue line
+speaker.clara;CLARA;;Name above the dialogue line
+speaker.officer;OFFICER;;Name above the dialogue line
+speaker.hale;PROF. HALE;;Name above the dialogue line
+speaker.marsh;PROF. MARSH;;Name above the dialogue line
+prologue.welcome;Good evening, everyone. Tonight we talk about light and sound.;;Lenz to the class
+prologue.light;Light travels in straight lines, until a lens bends it. A convex lens collects the light at one point: the focal point.;;Lenz to the class
+prologue.formula;On the board: one over f equals one over u plus one over v. f is the focal length.;;Lenz to the class
+prologue.resonance;Sound is a wave, too. Every object has a natural frequency. If you hit it at that frequency, it rings. We call this resonance.;;Lenz to the class
+prologue.far;A small sound, at the right frequency, can travel very far. Remember that.;;Lenz to the class
+prologue.board;The board, please. Copy it down. One day you will need every line of it.;;Lenz to the class
+prologue.over;Professor Lenz. Your lecture is over.;;Kessler to Lenz
+prologue.no_crime;Colonel. Optics is not a crime.;;Lenz to Kessler
+prologue.hands;Resonance is. The laboratory needs your hands, Professor. Now.;;Kessler to Lenz
+prologue.page;(quietly) Page forty-two, Lucian. Look through it. Reason cannot be chained.;;Lenz to Lucian, quietly
+prologue.book;Lucian... what did he leave in your book?;;Clara to Lucian
+meeting.week;The Concordat does not ask twice. HELIOS will be ready in a week.;;Officer to the professors
+meeting.burn;The capacitor cannot hold that much charge. It will burn.;;Hale to the officer
+meeting.hold;Then make it hold, Professor. Or we find someone who can.;;Officer to Hale
+meeting.optics;Without Lenz, nobody here understands the optics.;;Marsh
+guard.suspicious;Who's there?;;Spoken by a guard: sees something
+guard.investigate;I'd better check that.;;Spoken by a guard: goes to look
+guard.chase;Intruder! Stop right there!;;Spoken by a guard: shouts
+guard.alarm;Man down! Intruder in the Academy!;;Spoken by a guard: finds a body, shouts
+guard.attack;Take that!;;Spoken by a guard: shoots or strikes
+guard.stunned;Argh!;;Spoken by a guard: Volta trap
+guard.knocked_out;Ugh...;;Spoken by a guard: takedown
+guard.search;Where did they go?;;Spoken by a guard: lost him
+guard.sleep;...so tired...;;Spoken by a guard: under the Mesmer Lens
+guard.obey;Yes... at once.;;Spoken by a guard: under the Mesmer Lens
+guard.wake;Hey! On your feet!;;Spoken by a guard: to a sleeping guard
+victory.masthead;THE ALDENMOOR HERALD;;Name of the newspaper
+victory.dateline;EXTRA EDITION  ·  THE NIGHT HELIOS FELL  ·  ONE PENNY;;Newspaper
+victory.headline;AXIOM SPEAKS FROM THE CLOCK TOWER;;Newspaper headline
+victory.subhead;“Reason cannot be chained.”;;"Newspaper; the same sentence as in prologue.page"
+victory.time;Time in the Academy;;Newspaper, the numbers of the run
+victory.alarms;Times the alarm was raised;;Newspaper, the numbers of the run
+victory.takedowns;Guards left sleeping;;Newspaper, the numbers of the run
+victory.gadgets;Gadgets used;;Newspaper, the numbers of the run
+victory.ghost;GHOST;;Red stamp, one word
+victory.ghost.line;No guard ever saw the face behind the mask.;;Under the stamp
+victory.strategist;STRATEGIST;;Red stamp, one word
+victory.strategist.line;Seen, but never caught: every move was planned.;;Under the stamp
+victory.brute;BRUTE;;Red stamp, one word
+victory.brute.line;The Concordat will remember the noise.;;Under the stamp
