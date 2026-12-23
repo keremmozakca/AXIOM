@@ -736,3 +736,18 @@ Short dated log of what was done each session.
   The menu was fine; `AutoplayPad` now holds every press for at least two frames.
 - Lenz's notes use Garamond Italic: the handwriting font was too fine to read. It waits for the blackboard (I10).
 - Not checked: the German by a native speaker. Guard voices are still English (P2).
+
+## 2026-12-24
+
+- I9, the interface. `UiSkin` puts the brass and paper pictures on every menu, button, slider and HUD box; the builders only ask for a page, a card or a button.
+- Main menu: a moving night picture of the Academy in four layers, rendered from the level itself (`AXIOM/Art/Render Main Menu Backdrop`),
+  with drifting layers, fog and flickering windows (`MenuBackdrop`). New Controls and Credits pages (`MenuPageView`, before: `ControlsMenuView`).
+- HUD: the alarm eye at the top centre (`AlertLevelView`, only on `AlertLevelManager.LevelChanged`), pictures in the gadget wheel, wax seal on notes.
+- Key names in texts are pictures now and follow the device: `[E]` is the E key or the Y button (`InputGlyphs`, `InputDeviceWatcher`).
+- Found on the way: an Image with a simple sprite reports the size of the picture to the layout, so every paper page was at least 768 high. The paper is sliced now.
+- New Editor check `Check UI` (1280 x 720): alarm eye, key pictures, main menu with the gamepad only and with the keyboard only: 4 of 4.
+  Its first run failed on the key pictures, because it read the Controls page instead of the HUD hint. The check was wrong, not the game.
+- Also in Play: `Check Language` clean in both languages, `Check Texts` 210 of 210, difficulty menus 5 of 5, hints and spares 7 of 7, Mesmer 6 of 6.
+  A full autoplay run from the main menu: victory after 330 s, one death at the archivist, no exception.
+  Frame in the Amphitheatre (1080p High): CPU 8.2 ms, GPU 6.5 ms, inside the budget of 10 / 9 ms; the Editor itself showed 34 FPS. Not measured in a build.
+- Not checked: a person playing, the pause and last pages with the keyboard only.

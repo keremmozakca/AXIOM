@@ -24,7 +24,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **I6** [Z] ✔ | Sivil mantığı: ihbar, kaçış, panik, çevreye tepki | M | NPC AI (25) |
 | **I7** [Z] ✔ | Zorluk seviyeleri: Easy / Normal / Hard + denge | M | Core loop (10) |
 | **I8** [Z] ✔ | Dil altyapısı: bütün metinler tek tabloda | M | Code architecture (7), UI |
-| **I9** [Z] | Arayüz: ana menü, butonlar, HUD, yazı tipleri | L | UI and HUD (7) |
+| **I9** [Z] ✔ | Arayüz: ana menü, butonlar, HUD, yazı tipleri | L | UI and HUD (7) |
 | **I10** [Z] | Kara tahta ve avlu bayrakları | S | Level design (10) |
 | **I11** [Z] | Açılış sinematiği → amfideki sıra | L | Animation, Level design |
 | **I12** [Z] ✔ | Almanca metinler | S | UI and HUD |
@@ -109,7 +109,7 @@ Durdurmayan bulgular, düzeltileceği madde:
 - **I7:** Arşivci oyunun en zor yeri; koşarak oynayan pilot kütüphaneyi geçemedi.
 - **P4:** Merdiven rampalarının yan kenarına sürtünen oyuncu ~2 sn takılıyor (kütüphane batı, kule alt merdivenleri).
 - **P4:** AXIOM'un lacivert bedeni uyluklarda pantolondan taşıyor.
-- **I9:** Zafer sayfasında damganın altındaki açıklama yazısı damgayla üst üste biniyor.
+- **I9:** Zafer sayfasında damganın altındaki açıklama yazısı damgayla üst üste biniyordu (24 Aralık'ta düzeltildi).
 
 ### I2 — Muhafız algısı
 
@@ -481,7 +481,20 @@ yalnızca müzik değişiyor). Credits ayrıca CC BY kaynaklar için gerekli.
 | `Sprites` (düz) | Yapraklı çerçeve, çiçekli çerçeve, başlık levhası (1901-1905 Art Nouveau), kâğıt, sis, vinyet | Wikimedia (kamu malı), OpenGameArt (CC0), `Tools/make_ui_textures.py` |
 | `Icons` | Klavye, fare ve Xbox tuşları | Kenney Input Prompts (CC0) |
 
-I9'a kalan: bunları ekranlara giydirmek, ana menü arka planı (oyunun gece görüntüsü), Controls ve Credits sayfaları, alarm göstergesi.
+**Tamamlandı (24 Aralık).**
+
+| Parça | Sonuç | Nerede |
+| --- | --- | --- |
+| Görünüm | Bütün menüler pirinç çerçeveli kâğıt, düğmeler pirinç levha, HUD kutuları koyu mine kart | `Editor/UI/UiSkin.cs` (hangi görsel nereye, tek yerde) |
+| Ana menü arka planı | Oyunun kendi sahnesinden dört katman: gökyüzü, şehir, Akademi, yanan pencereler; kayma, sis, titreme | `AXIOM/Art/Render Main Menu Backdrop`, `MenuBackdrop` |
+| Ana menü | Altı düğme; Controls ve Credits sayfaları eklendi | `MainMenuView`, `MenuPageView`, `CreditsMenuBuilder` |
+| Alarm göstergesi | Üst ortada göz: kapalı (sakin), yarı açık (tetikte), kırmızı (alarm); yalnızca `LevelChanged` olayıyla değişir | `AlertLevelView` |
+| Alet çarkı | Her alette kendi ikonu; şarj bitince ikon soluk | `GadgetWheelView`, `GadgetData.icon` |
+| Tuş resimleri | Metinde `[E]` yazar, ekranda tuş görünür; gamepad kullanılınca Xbox düğmesine döner | `InputGlyphs`, `InputDeviceWatcher` |
+
+Kontroller (Play modunda): `Check UI` 4/4 (1280×720; ana menü yalnızca gamepad ve yalnızca klavye ile; alarm gözü; tuş resimleri),
+`Check Language` iki dilde temiz, `Check Texts` 210/210,
+ana menüden tam tur zafer (330 sn, bir ölüm, hatasız). Akademi değişince arka planı yeniden çekmek için menü öğesi bir kez çalıştırılır.
 
 ### I10 — Kara tahta ve bayraklar
 

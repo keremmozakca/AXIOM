@@ -76,6 +76,7 @@ _TBD: Profiler screenshot._
 | [Parchment textures](https://opengameart.org/content/parchement-textures) | vwolfdog | CC0 1.0 | Menu paper |
 | Art Nouveau frames [1](https://commons.wikimedia.org/wiki/File:Art_Nouveau_frame.svg), [2](https://commons.wikimedia.org/wiki/File:Art_Nouveau_floral_frame_02.svg), [3](https://commons.wikimedia.org/wiki/File:Art_Nouveau_floral_frame,_Ser%C3%B5es,_1901,_02.svg) | Wikimedia Commons | Public domain | Ornaments of the menus |
 | Brass UI parts, seal, emblem, gadget icons (`Tools/blender/render_ui_kit.py`) | This project | Own work | Menus and HUD |
+| Main menu picture (four layers, rendered from the game's own level by `AXIOM/Art/Render Main Menu Backdrop`) | This project | Own work | Main menu |
 | Ambient loops (`Tools/Audio/synth_ambience.py`) | This project | Own work | Wind, room tone, Tesla hum, clock tick, crickets, the far city |
 | Medieval Blocks 02, Plastered Stone Wall, Worn Planks, Herringbone Parquet, Marble 01, Cobblestone Floor 08, Roof Slates 02, Red Brick 03 ([polyhaven.com](https://polyhaven.com/textures)) | Poly Haven | CC0 1.0 | Architecture kit surfaces (colour-graded, mask maps repacked for URP) |
 | Ground037, Bark012 ([ambientcg.com](https://ambientcg.com)) | ambientCG (Lennart Demes) | CC0 1.0 | Forest floor and tree bark |
