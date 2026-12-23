@@ -26,6 +26,7 @@ namespace Axiom.EditorTools
             BuildArcades(geo);
             BuildCover(geo);
             BuildPosters(Group(geo, "Posters"));
+            FlagsBuilder.Build(Group(geo, "Flags"));
         }
 
         // GDD: Concordat propaganda on the occupied courtyard. Posters on the north wall either side of the gate and on

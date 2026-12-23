@@ -74,6 +74,10 @@ namespace Axiom.EditorTools
             Lamp(group, "SandbagLamp_W", new Vector3(-5f, 1.15f, 51.5f), ConcordatRed, 8f, 6f, redGlow, LightShadows.None);
             Lamp(group, "SandbagLamp_E", new Vector3(5f, 1.15f, 51.5f), ConcordatRed, 8f, 6f, redGlow, LightShadows.None);
 
+            // The Concordat lights its flag at night; the Academy's gets what is left. The lamp stands on the ground between the poles.
+            Spot(group, "FlagLight", FlagsBuilder.Concordat + new Vector3(-0.2f, 0.4f, -2.8f),
+                FlagsBuilder.Concordat + new Vector3(2.3f, 6.6f, -1.8f), Candle, 70f, 13f, 75f, LightShadows.None);
+
             BuildSearchlight(group);
         }
 
