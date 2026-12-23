@@ -751,3 +751,12 @@ Short dated log of what was done each session.
   A full autoplay run from the main menu: victory after 330 s, one death at the archivist, no exception.
   Frame in the Amphitheatre (1080p High): CPU 8.2 ms, GPU 6.5 ms, inside the budget of 10 / 9 ms; the Editor itself showed 34 FPS. Not measured in a build.
 - Not checked: a person playing, the pause and last pages with the keyboard only.
+- I10, blackboard and flags. New board model without the old chalk geometry; lens construction, string, `1/f = 1/u + 1/v`, `f = v / 2L` and the
+  therefore sign are one picture (`Tools/make_board_and_flags.py`). The titles and the controls are texts (`BlackboardBuilder`), so they follow the language and the device.
+- While Lenz speaks about the formula, resonance or the board, that part lights up in warm chalk (`ChalkHighlight`, activation tracks "Chalk ..." in the prologue Timeline).
+- Two flagpoles right of the Library gate (`FlagsBuilder`): the Concordat's flag is bigger and hangs higher. The cloth waves in the vertex shader `AXIOM/Flag`.
+- Found on the way: the moulding of the wall came through the slate (board moved 6 cm forward); the cloth, which is not static, was culled when seen
+  from the west gate (`allowOcclusionWhenDynamic` off); poles in one line hid each other from there (now on a slant).
+- New Editor check `Check Blackboard`: the right part is lit at the right time, all texts fit in both languages, with keyboard and gamepad pictures.
+- Also in Play: `Check Language` clean, `Check Texts` 213 of 213, `Check UI` 4 of 4. A full autoplay run from the main menu: victory after 326 s, one death at the archivist, no exception.
+  Frame in the Amphitheatre (1080p High): CPU 7.4 ms, GPU 5.8 ms; the Editor itself showed 38 FPS. Not measured in a build.

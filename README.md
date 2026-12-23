@@ -70,7 +70,7 @@ _TBD: Profiler screenshot._
 | [Cinzel](https://fonts.google.com/specimen/Cinzel) | Natanael Gama | [SIL OFL 1.1](https://openfontlicense.org) | Titles, buttons, HUD captions |
 | [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) | Georg Duffner, Octavio Pardo | SIL OFL 1.1 | Body text |
 | [UnifrakturMaguntia](https://fonts.google.com/specimen/UnifrakturMaguntia) | j. 'mach' wust | SIL OFL 1.1 | Name of the newspaper |
-| [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore) | Kimberly Geswein | SIL OFL 1.1 | Chalk on the blackboard (planned) |
+| [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore) | Kimberly Geswein | SIL OFL 1.1 | Chalk on the blackboard |
 | [Special Elite](https://fonts.google.com/specimen/Special+Elite) | Astigmatic | Apache 2.0 | Red stamp on the last page |
 | [Input Prompts](https://opengameart.org/content/input-prompts) | Kenney | CC0 1.0 | Key and gamepad icons |
 | [Parchment textures](https://opengameart.org/content/parchement-textures) | vwolfdog | CC0 1.0 | Menu paper |
@@ -80,6 +80,7 @@ _TBD: Profiler screenshot._
 | Ambient loops (`Tools/Audio/synth_ambience.py`) | This project | Own work | Wind, room tone, Tesla hum, clock tick, crickets, the far city |
 | Medieval Blocks 02, Plastered Stone Wall, Worn Planks, Herringbone Parquet, Marble 01, Cobblestone Floor 08, Roof Slates 02, Red Brick 03 ([polyhaven.com](https://polyhaven.com/textures)) | Poly Haven | CC0 1.0 | Architecture kit surfaces (colour-graded, mask maps repacked for URP) |
 | Ground037, Bark012 ([ambientcg.com](https://ambientcg.com)) | ambientCG (Lennart Demes) | CC0 1.0 | Forest floor and tree bark |
+| Blackboard drawings, Concordat and Academy flags (`Tools/make_board_and_flags.py`), flag shader (`Art/Shaders/AxiomFlag.shader`) | This project (scripts written with Claude Code) | Own work | Lecture hall, Courtyard |
 | Architecture kit, interior props, trees, city, character clothes and guard weapons (`Tools/blender/*.py`); portrait / map / carpet atlas and leaf cards (`Tools/make_interior_atlas.py`, `Tools/make_foliage_textures.py`) | This project (scripts written with Claude Code) | Own work | Academy buildings, furniture, lamps, paintings |
 
 ### AI tools

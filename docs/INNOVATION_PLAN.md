@@ -25,7 +25,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **I7** [Z] ✔ | Zorluk seviyeleri: Easy / Normal / Hard + denge | M | Core loop (10) |
 | **I8** [Z] ✔ | Dil altyapısı: bütün metinler tek tabloda | M | Code architecture (7), UI |
 | **I9** [Z] ✔ | Arayüz: ana menü, butonlar, HUD, yazı tipleri | L | UI and HUD (7) |
-| **I10** [Z] | Kara tahta ve avlu bayrakları | S | Level design (10) |
+| **I10** [Z] ✔ | Kara tahta ve avlu bayrakları | S | Level design (10) |
 | **I11** [Z] | Açılış sinematiği → amfideki sıra | L | Animation, Level design |
 | **I12** [Z] ✔ | Almanca metinler | S | UI and HUD |
 
@@ -496,7 +496,7 @@ Kontroller (Play modunda): `Check UI` 4/4 (1280×720; ana menü yalnızca gamepa
 `Check Language` iki dilde temiz, `Check Texts` 210/210,
 ana menüden tam tur zafer (330 sn, bir ölüm, hatasız). Akademi değişince arka planı yeniden çekmek için menü öğesi bir kez çalıştırılır.
 
-### I10 — Kara tahta ve bayraklar
+### I10 — Kara tahta ve bayraklar ✔
 
 **Tahta — bugün:** Tahta modelinde zaten tebeşir çizimleri var. Kontroller iki uzun satır hâlinde **bunların üstüne**, varsayılan
 yazı tipiyle basılmış; bu yüzden oturmamış duruyor.
@@ -512,6 +512,20 @@ içeren özgün arma). Rejim bayrağı biraz daha yüksekte: işgali tek bakış
 yapılır. Bütün semboller kurgusaldır.
 
 **Bitti sayılır:** Tahta, oyuncunun sırasından okunur; bayraklar avlunun girişinden ikisi birden görünür.
+
+**Tamamlandı (24 Aralık).**
+
+| Parça | Sonuç | Nerede |
+| --- | --- | --- |
+| Tahta modeli | Meşe çerçeve, pirinç köşeler, tebeşir rafı; üstünde artık çizim geometrisi yok | `blackboard()`, `build_interior_props.py` |
+| Çizimler | Doğru ölçülü mercek çizimi, telin temel titreşimi, iki formül ve ∴ tek dokuda; silinmiş eski dersin izleri | `Tools/make_board_and_flags.py` |
+| Yazılar | Başlıklar ve on satır kontrol; dile ve cihaza (klavye / gamepad) göre değişir | `BlackboardBuilder`, `board.*` metinleri |
+| Parlama | Lenz formülü, rezonansı ve tahtayı anlatırken yalnızca o bölüm altın tebeşirle yanar | `ChalkHighlight`, Timeline'da "Chalk ..." izleri |
+| Bayraklar | Kütüphane kapısının sağında iki direk; Konkordato bayrağı 1,4 m daha yüksek ve daha büyük | `FlagsBuilder` |
+| Rüzgâr | Köşe noktalarını oynatan, ışık ve gölge alan kumaş gölgelendiricisi | `Art/Shaders/AxiomFlag.shader` |
+
+Kontroller (Play modunda): `Check Blackboard` hepsi tamam (doğru anda doğru bölüm yanar, yazılar iki dilde ve iki cihazda yerine sığar),
+`Check Language` ve `Check UI` temiz. Ana menüden tam tur zafer (326 sn, bir ölüm, hatasız).
 
 ### I11 — Açılış sinematiği
 
