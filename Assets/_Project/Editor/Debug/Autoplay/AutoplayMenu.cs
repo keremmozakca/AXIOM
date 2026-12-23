@@ -28,11 +28,7 @@ namespace Axiom.EditorTools.Autoplay
         private static void Rush() => Begin(rush: true, newGame: true);
 
         [MenuItem(Root + "Sneak (from the main menu)")]
-        private static void SneakFromMainMenu()
-        {
-            Begin(rush: false, newGame: false);
-            SceneManager.LoadScene("MainMenu");
-        }
+        private static void SneakFromMainMenu() => Begin(rush: false, newGame: false, loadsMenu: true);
 
         [MenuItem(Root + "Sneak And Die At Every Checkpoint")]
         private static void DieAtCheckpoints() => Begin(rush: false, newGame: true, checkCheckpoints: true);
@@ -44,8 +40,7 @@ namespace Axiom.EditorTools.Autoplay
             string saved = SessionState.GetString(AutoplayCheckpointCheck.LastPassedKey, "library");
             PlayerPrefs.SetString(CheckpointManager.SaveKey, saved);
             PlayerPrefs.SetInt(AutoplayCheckpointCheck.ObjectiveIndexKey, SessionState.GetInt(AutoplayCheckpointCheck.ObjectiveIndexKey, 6));
-            Begin(rush: false, newGame: false, checkCheckpoints: true, saved);
-            SceneManager.LoadScene("MainMenu");
+            Begin(rush: false, newGame: false, checkCheckpoints: true, saved, loadsMenu: true);
         }
 
         [MenuItem(Root + "Sneak From Here")]
@@ -61,17 +56,14 @@ namespace Axiom.EditorTools.Autoplay
             pilot = null;
         }
 
-        private static CheckpointManager oldScene; // destroyed (null) once the new game is loaded
+        private static CheckpointManager oldScene; // destroyed (null) once the next scene is loaded
 
-        private static void Begin(bool rush, bool newGame, bool checkCheckpoints = false, string savedCheckpoint = null)
+        private static void Begin(bool rush, bool newGame, bool checkCheckpoints = false, string savedCheckpoint = null, bool loadsMenu = false)
         {
             Stop();
-            oldScene = null;
-            if (newGame)
-            {
-                oldScene = Object.FindFirstObjectByType<CheckpointManager>();
-                oldScene.ReloadFromStart();
-            }
+            oldScene = loadsMenu || newGame ? Object.FindFirstObjectByType<CheckpointManager>() : null;
+            if (loadsMenu) SceneManager.LoadScene("MainMenu");
+            else if (newGame) oldScene.ReloadFromStart();
             pad = new AutoplayPad();
             var log = new AutoplayLog();
             pilot = new AutoplayPilot(pad, log, rush, checkCheckpoints ? new AutoplayCheckpointCheck(log, savedCheckpoint) : null);
@@ -82,7 +74,7 @@ namespace Axiom.EditorTools.Autoplay
 
         private static void Tick()
         {
-            if (oldScene != null) return; // the reload happens at the end of the frame: the pilot must not act before it
+            if (oldScene != null) return; // the scene is loaded at the end of the frame: the pilot must not act before it
             pilot.Tick();
             pad.Send();
             if (pilot.IsDone) Stop();
