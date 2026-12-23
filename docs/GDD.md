@@ -224,18 +224,20 @@ muhafızın şüphesi 0,35'ten başlar. Çömelerek girerse kimse başını çev
 
 Takedown ile bayıltılan muhafız **Baygın** olur ve oyun sonuna kadar kalkmaz; ancak görülürse diğerlerini alarma geçirir.
 
-### NPC tipi B: Öğrenci / Hademe (6 durum)
+### NPC tipi B: Öğrenci / Hoca / Hademe (8 durum)
 
 Siviller oyuncunun düşmanı değildir ama korktukları için onu ele verebilirler. Rubrikteki “tehlikeye tepki veren sivil” örneğinin karşılığıdır.
 
 | Durum | Davranış | Çıkış koşulu |
 | --- | --- | --- |
-| Rutin | Sahnede yerleştirilmiş aktivite noktaları arasında dolaşır: kitap okur, sohbet eder, yer siler. | AXIOM’u, baygın muhafızı görür ya da silah sesi duyar → Fark etme |
-| Fark etme | 1 sn donar, başının üstünde “!” belirir. | Tehdit yakın → Siper alma; uzak → Kaçış ya da İhbar |
-| Kaçış | Tehditten uzaktaki en yakın güvenli noktaya koşar. | Güvenli noktaya ulaşır → Sakinleşme |
-| İhbar | En yakın muhafıza koşar; muhafız ihbar edilen noktaya Araştırma’ya gider. | İhbar tamamlanır → Sakinleşme |
-| Siper alma | Çömelip başını kapatır. Mesmer ile “Unut” emri verilebilir. | Tehdit 6 m’den uzaklaşır → Kaçış |
-| Sakinleşme | 10 sn bekler, sonra rutine döner. | → Rutin |
+| Rutin | Sahnede yerleştirilmiş aktivite noktaları arasında dolaşır ve orada yaptığı işe bakar: kitap okur, sohbet eder, yer siler, masasında oturur. | AXIOM’u, baygın ya da dövüşen muhafızı, paniğe kapılan birini (5 m) görür ya da silah sesi duyar → Fark etme; genel alarm → Çekilme |
+| Fark etme | 1 sn donar, başının üstünde “!” belirir; oturan ayağa kalkar. | Role göre: hoca → Sığınma ya da Siper alma; hademe → İhbar; öğrenci → Kaçış. AXIOM 4 m içindeyse herkes → Siper alma |
+| Kaçış | AXIOM’un göremediği ve yolu onun yanından geçmeyen en yakın güvenli noktaya koşar. | Ulaşır → Sakinleşme; çıkış yok → Siper alma |
+| İhbar | En yakın muhafıza koşar. Muhafız durup ona döner, hademe eliyle yönü gösterir; muhafız cevap verip Araştırma’ya gider. | Gösterme biter → Sakinleşme; muhafız devre dışı → Kaçış |
+| Sığınma | 10 m içindeki muhafızın arkasına koşar. | Ulaşır → Siper alma |
+| Siper alma | Çömelip başını kapatır. Mesmer ile “Unut” emri verilebilir. | AXIOM uzaklaşır (öğrenci 6 m, hoca 18 m) → Kaçış; 15 sn görmez → Sakinleşme |
+| Sakinleşme | Kaçtıysa 20 sn saklanır, değilse 10 sn bekler. Saklanırken onu yalnızca 6 m’den yakın görünen AXIOM yeniden korkutur. | Süre biter → Rutin |
+| Çekilme | Genel alarmda güvenli bir yere gider ve alarm bitene kadar orada kalır. | Alarm biter → Rutin; korkar → Fark etme |
 
 ### NPC tipi C: Mekanik Av Köpeği (vakit kalırsa)
 
@@ -471,7 +473,7 @@ Assets/_Project/
                   GuardAttack, GuardSearch, GuardStunned, GuardCommanded, GuardCombat,
                   GuardPost, GuardListen, LookAround, GuardSquad, GuardIdlePose
       Civilian/   CivilianRoutine, CivilianNotice, CivilianFlee, CivilianReport,
-                  CivilianCower, CivilianCalm
+                  CivilianCower, CivilianCalm, CivilianShelter, CivilianRetreat
     World/        Door, FuseBox, LightZone, Pickup, ObjectiveItem, BroadcastConsole, Checkpoint
     UI/           HUD views, SuspicionIndicator, InteractionPrompt, menus
     Audio/        AudioSettings, MusicLayerController, BarkPlayer, FootstepAudio
@@ -504,7 +506,7 @@ Her rubrik kriterinin “Excellent” seviyesi oyunda somut bir özellikle karş
 
 | Kriter | Puan | AXIOM’da nasıl karşılanıyor | Videoda / demoda gösterilecek an |
 | --- | --- | --- | --- |
-| NPC and enemy AI | 25 | 2 NavMesh NPC türü (muhafız 10 durum, sivil 6 durum); görüş konisi + 3 noktalı LOS Raycast + duyma + telsizle ve ihbarla uyarma; `NavAgentAnimator`; `StuckDetector`; tüm değerler `GuardProfile` / `CivilianProfile` SO’larında | Kütüphane: rezonatör → araştırma, öğrenci → ihbar, kovalama → telsizle iki muhafız daha gelir, kaybedince arama. Gizmos ile görüş konisi açık |
+| NPC and enemy AI | 25 | 2 NavMesh NPC türü (muhafız 10 durum, sivil 8 durum); görüş konisi + 3 noktalı LOS Raycast + duyma + telsizle ve ihbarla uyarma; `NavAgentAnimator`; `StuckDetector`; tüm değerler `GuardProfile` / `CivilianProfile` SO’larında | Kütüphane: rezonatör → araştırma, öğrenci → ihbar, kovalama → telsizle iki muhafız daha gelir, kaybedince arama. Gizmos ile görüş konisi açık |
 | Player control and camera | 15 | CharacterController + Input System; yürüme, koşma, çömelme, zıplama, 45° eğim; Cinemachine 3 omuz kamerası ve çarpışma çözümü | Dar koridorda duvara sırtını verip kamerayı çevirmek; merdiven ve rampa |
 | Core loop and game state | 10 | `GameStateManager`; ana menü, duraklatma, game over, restart, checkpoint, zafer; net kazanma/kaybetme | Yakalanıp ölmek → game over → checkpoint’ten devam; final yayını → zafer ekranı |
 | Level and environment design | 10 | ProBuilder ile 5 ayrı bölge; üç renkli ışık dili; tek parça bake edilmiş NavMesh | Kamera turu: avludan kuleye; NavMesh görselleştirmesi açık bir kare |

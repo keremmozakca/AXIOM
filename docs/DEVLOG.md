@@ -690,3 +690,16 @@ Short dated log of what was done each session.
 - Checked in Play: takedown 6 of 6, resonator and Volta 4 of 4, Mesmer 6 of 6, students 3 of 3, hints and spares 7 of 7, the older
   checks 13 of 13, 5 of 5 and 20 of 20, two full autoplay runs (victory after 365 s with two deaths and 328 s with one, all in the Library).
   Not checked: mouse and keyboard, a person playing, the lens with the camera squeezed into a corner after its fix.
+- I6, civilians. `CivilianPerception` (new, like the guard's) decides how easily somebody is frightened: relaxed, hiding or scared.
+  A person who hides stays 20 s and is only disturbed by AXIOM in sight within 6 m; before, any glimpse started the flee, calm,
+  notice loop again. `SafePlaces` picks a place AXIOM cannot see, on a way that does not lead past him.
+- Reactions by role (`CivilianProfile.role`): students run and hide, professors take shelter behind a guard (new state Shelter)
+  or cower, the janitor reports. Panic spreads once within 5 m, never further. A fighting guard frightens people too. In the
+  general alarm everybody withdraws until it is over (new state Retreat).
+- The report can be seen now: the guard stops and turns, the janitor points (new Animator layer on the right arm), the guard
+  answers and goes. Prof. Vale gets up from her chair (`Sitting_Exit`) and sits down on the same spot again. Every activity
+  point has a "Look At", so readers face their shelf and students the blackboard.
+- Janitors have their own profile (`CivilianProfile_Janitor`). New Editor checks: `Check Civilians in the Main Block`, `... Library`, `... Alarm`.
+- Checked in Play: civilians 13 of 13, the older checks 13 of 13 (behaviour), 5 of 5 (teamwork) and 3 of 3 (Mesmer on students), one
+  full autoplay run (victory after 307 s, one death at the Library entrance). Not run again: weapons, gadgets, takedown.
+  Not checked: a person playing.

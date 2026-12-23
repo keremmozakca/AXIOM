@@ -4,7 +4,7 @@ Tarih: 22 Aralık 2026. Teslim: 28 Aralık 2026.
 Yeri: `REDESIGN_PLAN.md` R1–R5 bitti → **bu plan (I1–I12, P1–P4)** → R6 (dondurma, build, README, video) → teslim.
 
 Bu belge, istenen geliştirmelerin sırasını ve her birinin ayrıntısını tutar. Bulgular **kod okunarak** çıkarıldı;
-I1–I5 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
+I1–I6 dışındakiler oyunda henüz tek tek denenmedi. Her madde, Play'de doğrulanınca bitmiş sayılır.
 
 ---
 
@@ -21,7 +21,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **I3** [Z] ✔ | Muhafız davranışı: nöbet yerleri, anlamlı bakış, toplantı salonu, tepki | L | NPC AI (25) |
 | **I4** [Z] ✔ | Görünen silahlar ve inandırıcı çatışma | L | Animation (8), NPC AI |
 | **I5** [Z] ✔ | Bayıltma ve aletler: Rezonatör, Volta, Mesmer | L | 3D physics (8), Animation |
-| **I6** [Z] | Sivil mantığı: ihbar, kaçış, panik, çevreye tepki | M | NPC AI (25) |
+| **I6** [Z] ✔ | Sivil mantığı: ihbar, kaçış, panik, çevreye tepki | M | NPC AI (25) |
 | **I7** [Z] | Zorluk seviyeleri: Easy / Normal / Hard + denge | M | Core loop (10) |
 | **I8** [Z] | Dil altyapısı: bütün metinler tek tabloda | M | Code architecture (7), UI |
 | **I9** [Z] | Arayüz: ana menü, butonlar, HUD, yazı tipleri | L | UI and HUD (7) |
@@ -341,6 +341,27 @@ kimse çevresiyle ilgilenmiyor.
 
 **Bitti sayılır:** Toplantı salonuna maskeyle girilince: subay saldırır, hocalar kaçar ya da siner, koridordaki muhafız gelir;
 kaçış–fark etme döngüsü olmaz.
+
+**Sonuç (23 Aralık): bitti.** Döngünün nedeni: sakinleşen kişi AXIOM'u bir an görünce şüphesi dolmadan yeniden korkuyordu.
+Ölçümler Play'de yapıldı.
+
+| Denetim | Sonuç |
+| --- | --- |
+| Toplantı salonu: subay 1,7 sn sonra saldırıyor, iki hoca 4 sn'de onun arkasında siniyor, koridor muhafızı 14 sn'de geliyor; 25 sn'de döngü yok | 4 / 4 |
+| Prof. Vale kalkıyor, siniyor, sonra aynı sandalyeye (0 cm sapma) oturuyor | 1 / 1 |
+| Kütüphane: öğrenci AXIOM'un göremediği yerde 20 sn saklanıyor; 4 m'deki arkadaşı da korkuyor, onu gören üçüncü kişi korkmuyor | 5 / 5 |
+| Hademe muhafıza koşup eliyle gösteriyor; muhafız ona dönüyor, "I'd better check that." deyip o noktaya gidiyor | 1 / 1 |
+| Genel alarm: 15 sivilin hepsi güvenli yerde, alarm bitince hepsi rutinde | 2 / 2 |
+| Eski denetimler: davranış, ekip, öğrencide "Unut" | 13 / 13, 5 / 5, 3 / 3 |
+| Tam tur | zafer 307 sn, uyarı ve hata yok, **1 ölüm** (kütüphane girişi, bir avlu muhafızı görünce) |
+
+Plandan farklar:
+
+- İki yeni durum var: **Sığınma** (hoca muhafızın arkasına koşar) ve **Çekilme** (genel alarm). Toplam 8 durum.
+- Öğrenci artık ihbar etmiyor, yalnızca hademe ediyor. Panik bir kişiden ötekine geçer ama ikinci kişi onu yaymaz; yoksa bütün salon zincirleme kaçardı.
+- Dövüşen bir muhafızı gören sivil de korkar.
+
+Açık kalan: sivillerin sesi yok (**P1**).
 
 ### I7 — Zorluk seviyeleri
 
