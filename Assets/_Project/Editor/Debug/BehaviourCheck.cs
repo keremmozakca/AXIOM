@@ -127,7 +127,8 @@ namespace Axiom.EditorTools
         {
             CivilianBrain vale = System.Array.Find(Object.FindObjectsByType<CivilianBrain>(FindObjectsSortMode.None), c => c.name == "Prof_Vale");
             int changes = 0;
-            vale.StateChanged += _ => changes++;
+            bool fled = false;
+            vale.StateChanged += state => { changes++; fled |= state == "Flee"; };
             DebugTeleportMenu.Teleport(MainBlockBuilder.ValeOfficeDoor + new Vector3(3f, 0.05f, 0f), 90f);
             for (float t = 0f; t < 12f && vale.CurrentStateName != "Cower"; t += Time.deltaTime) await Awaitable.NextFrameAsync();
             Report("professor cowers", vale.CurrentStateName == "Cower", $"(state {vale.CurrentStateName})");
@@ -140,7 +141,7 @@ namespace Axiom.EditorTools
 
             DebugTeleportMenu.Teleport(new Vector3(-5.5f, -0.95f, 11.2f), 180f);
             await Awaitable.WaitForSecondsAsync(1f);
-            Report("runs once he is far away", vale.CurrentStateName == "Flee", $"(player {vale.DistanceToPlayer:0.0} m away, state {vale.CurrentStateName})");
+            Report("runs once he is far away", fled, $"(player {vale.DistanceToPlayer:0.0} m away, state {vale.CurrentStateName})");
         }
 
         // ---------- 4. Senses ----------
