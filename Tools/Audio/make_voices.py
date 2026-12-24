@@ -32,6 +32,8 @@ MODELS = os.environ.get("AXIOM_VOICES", os.path.expanduser("~/axiom-voices"))
 os.environ.setdefault("HF_HOME", os.path.join(MODELS, "hf"))
 PROJECT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "_Project")
 RATE = 24000
+TEMPO = {"DE": 4.4}  # syllables per second, pauses not counted: the German models read faster than the English ones (about 4.2)
+THOUGHTS = {"EN": -18.0, "DE": -16.0}   # dB: Lucian speaks over the music of the film, so he is louder; his German voice is deep
 ECHO = 0.35   # seconds of echo after the last word; they count when a line must fit its time
 
 VCTK, MLS = "en_GB-vctk-medium", "de_DE-mls-medium"
@@ -110,7 +112,22 @@ class Voices:
         audio, rate = getattr(self, model)(text, voice, speed * faster / pitch, take)
         audio = np.asarray(audio, dtype=np.float64).squeeze()
         audio = trim(change_rate(audio, rate * pitch, RATE))
-        return tighten(audio, 0.2) if isinstance(voice, tuple) and voice[0] == MLS else audio  # LibriVox readers rest long
+        return tighten(audio, 0.35) if isinstance(voice, tuple) and voice[0] == MLS else audio  # LibriVox readers rest long
+
+    def calm(self, text, who, take=0):
+        """The line at the TEMPO of its language: Piper reads it again more slowly. (Pocket TTS has no speed; main() stretches it.)"""
+        audio, wanted = self.speak(text, who, take), TEMPO.get(self.language)
+        if wanted is None:
+            return audio
+        best, faster = audio, 1.0
+        for _ in range(5):   # no reading is like the one before; the one closest to the tempo stays, a slow one is left alone
+            faster = min(1.0, faster * wanted / tempo(audio, text))
+            if faster == 1.0:
+                break
+            audio = self.speak(text, who, take, faster)
+            if abs(tempo(audio, text) - wanted) < abs(tempo(best, text) - wanted):
+                best = audio
+        return best
 
     def kokoro(self, text, voice, speed, take):
         if "kokoro" not in self.models:
@@ -125,7 +142,8 @@ class Voices:
             self.models[name] = PiperVoice.load(f"{MODELS}/piper/{name}.onnx")
         config = SynthesisConfig(speaker_id=speaker, length_scale=1 / speed)
         chunks = list(self.models[name].synthesize(text, syn_config=config))
-        return np.concatenate([c.audio_float_array for c in chunks]), chunks[0].sample_rate
+        rest = np.zeros(int(0.12 * chunks[0].sample_rate))   # a breath between two sentences
+        return np.concatenate([part for c in chunks for part in (c.audio_float_array, rest)]), chunks[0].sample_rate
 
     def pocket(self, text, voice, speed, take):
         import torch
@@ -160,6 +178,40 @@ def trim(audio, level=0.012, keep=0.05):
     loud = np.flatnonzero(np.abs(audio) > level * np.max(np.abs(audio)) / 0.5)
     pad = int(keep * RATE)
     return audio[max(0, loud[0] - pad):loud[-1] + pad]
+
+
+def syllables(text):
+    """German syllables: one for every group of vowels, two where two vowels meet that are no diphthong."""
+    groups = re.findall(r"[aeiouyäöü]+", text.lower().replace("qu", "k"))
+    return max(1, sum(1 if len(g) == 1 or g in ("ei", "ai", "au", "eu", "äu", "ie", "aa", "ee", "oo") else 2 for g in groups))
+
+
+def tempo(audio, text):
+    """Syllables per second of speech; silences of more than 0.15 s are not speech."""
+    n = int(0.01 * RATE)
+    loud = np.flatnonzero(np.array([np.max(np.abs(audio[i:i + n])) for i in range(0, len(audio) - n, n)]) > 0.04 * np.max(np.abs(audio)))
+    gaps = np.diff(loud) - 1
+    return syllables(text) / ((loud[-1] - loud[0] + 1 - gaps[gaps > 15].sum()) * 0.01)
+
+
+def stretch(audio, factor):
+    """Slower without a deeper voice (WSOLA): overlapping pieces are laid farther apart, each one where it fits the wave before it."""
+    size, hop, search = int(0.04 * RATE), int(0.02 * RATE), int(0.012 * RATE)
+    window = np.hanning(size + 1)[:size]
+    padded = np.concatenate([np.zeros(search), audio, np.zeros(size + hop + 2 * search)])
+    count = int(len(audio) * factor / hop)
+    out, start = np.zeros(count * hop + size), search
+    for i in range(count):
+        if i > 0:
+            goes_on = padded[start + hop:start + hop + size]   # what would follow if nothing were stretched
+            middle = search + int(i * hop / factor)
+            area = padded[middle - search:middle + search + size]
+            if len(area) < size + 2 * search or len(goes_on) < size:
+                break
+            energy = np.sqrt(np.convolve(area ** 2, np.ones(size), "valid")) + 1e-6
+            start = middle - search + int(np.argmax(np.correlate(area, goes_on, "valid") / energy))
+        out[i * hop:i * hop + size] += padded[start:start + size] * window
+    return out[:int(len(audio) * factor)]
 
 
 def tighten(audio, longest=0.28):
@@ -233,6 +285,12 @@ PLACES = {
 }
 
 
+def clear(audio):
+    """A deep voice is hard to follow over music: less below 200 Hz, more of the consonants above 1500 Hz."""
+    low, high = lowpass(audio, 200), sosfilt(butter(2, 1500, "highpass", fs=RATE, output="sos"), audio)
+    return audio - 0.4 * low + 0.7 * high
+
+
 def level(audio, rms_db=-20.0, peak_db=-1.5):
     """The same loudness for everybody, measured where somebody speaks; soft limit at the peak."""
     n = int(0.05 * RATE)
@@ -292,26 +350,29 @@ def main():
             wrong = control.get("last")
             control["last"] = plain
             for take in range(3):
-                audio = tighten(voices.speak(text, who, take))
+                audio = tighten(voices.speak(text, who, take), 0.28 if language == "EN" else 0.35)
                 far = distance(features(audio), plain)
                 if best is None or far < best[0]:
                     best = (far, audio)
+            if language in TEMPO:
+                best = (best[0], stretch(best[1], min(1.4, max(1.0, tempo(best[1], text) / TEMPO[language]))))
             if wrong is not None:
                 n = min(len(wrong), len(plain))
                 other = distance(features(best[1])[:n], wrong[:n])
         else:
-            audio = voices.speak(text, who)
+            audio = voices.calm(text, who)
             too_long = (len(audio) / RATE + tail) / limit
-            if too_long > 1:
+            if too_long > 1 and language not in TEMPO:   # there the film must wait instead: "TOO LONG" is printed
                 audio = voices.speak(text, who, faster=min(1.2, too_long * 1.02))
             best = (0.0, audio)
-        audio = level(PLACES[place](best[1]))
+        audio = PLACES[place](clear(best[1]) if place == "thought" and language == "DE" else best[1])
+        audio = level(audio, THOUGHTS[language] if place == "thought" else -20.0)
         sf.write(os.path.join(folder, f"VO_{key}.wav"), audio, RATE, subtype="PCM_16")
         spoken = len(best[1]) / RATE
         mark = "  TOO LONG" if spoken + tail > limit else ""
         if other and best[0] > 0.85 * other:
             mark += "  LISTEN TO THIS ONE"
-        print(f"{key:24s} {who:9s} {spoken:5.1f} s of {limit:4.1f}  match {best[0]:.2f} (wrong text {other:.2f})  {len(text) / spoken:4.1f} letters/s{mark}", flush=True)
+        print(f"{key:24s} {who:9s} {spoken:5.1f} s of {limit:4.1f}  match {best[0]:.2f} (wrong text {other:.2f})  {tempo(best[1], text):3.1f} syllables/s{mark}", flush=True)
 
     if language == "DE":
         guards = os.path.join(PROJECT, "Audio", "Voice", "Guards", "DE")
