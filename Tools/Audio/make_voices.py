@@ -5,10 +5,15 @@ voice of its own, and the groups use different models, so that no two people sou
     Lenz, Kessler           Pocket TTS (Kyutai), ready voices from LibriVox readers (CC0)       CC BY 4.0
     Lucian, Clara           Kokoro-82M, ready voices                                            Apache 2.0
     officer, Hale, Marsh    Piper, en_GB vctk, one speaker each (like the guards)               CC BY 4.0
+and in German:
+    Lenz, Kessler           Pocket TTS, German model, the same two voices as in English         CC BY 4.0
+    Lucian                  Piper, thorsten (Thorsten Müller gave his voice to everybody)       CC0
+    Clara                   Piper, kerstin                                                      CC0
+    officer, Hale, Marsh    Piper, mls (LibriVox readers), one speaker each (like the guards)   CC BY 4.0
 Only ready voices are used, nobody's voice is copied. The places (hall, room, loudspeaker) are effects made here with numpy.
 
 The models live outside the project (MODELS). Run with their Python:
-    env/Scripts/python.exe Tools/Audio/make_voices.py [part of a key ...]      then in Unity: AXIOM/Setup/25
+    env/Scripts/python.exe Tools/Audio/make_voices.py [EN|DE] [part of a key ...]      then in Unity: AXIOM/Setup/25
 A line must fit the time it is shown: the limits are read from OpeningScript.cs and PrologueTimelineBuilder.cs.
 """
 import csv
@@ -29,17 +34,28 @@ PROJECT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "
 RATE = 24000
 ECHO = 0.35   # seconds of echo after the last word; they count when a line must fit its time
 
-# character -> (model, voice, speed, pitch): pitch below 1 = deeper and a little slower
-CAST = {
+VCTK, MLS = "en_GB-vctk-medium", "de_DE-mls-medium"
+
+# language -> character -> (model, voice, speed, pitch): pitch below 1 = deeper and a little slower
+CASTS = {"EN": {
     "lucian": ("kokoro", "bm_fable", 0.86, 1.0),
     "clara": ("kokoro", "bf_isabella", 0.8, 1.0),
     "lenz": ("pocket", "stuart_bell", 1.0, 1.0),
     "kessler": ("pocket", "peter_yearsley", 1.0, 0.96),
-    "officer": ("piper", 60, 0.74, 0.94),   # the officer's own barks use this speaker, too
-    "hale": ("piper", 12, 0.92, 0.95),      # p270
-    "marsh": ("piper", 9, 0.86, 0.93),      # p286
-    "guard_95": ("piper", 95, 1.05, 1.0), "guard_60": ("piper", 60, 1.05, 1.0), "guard_76": ("piper", 76, 1.05, 1.0),
-}
+    "officer": ("piper", (VCTK, 60), 0.74, 0.94),   # the officer's own barks use this speaker, too
+    "hale": ("piper", (VCTK, 12), 0.92, 0.95),      # p270
+    "marsh": ("piper", (VCTK, 9), 0.86, 0.93),      # p286
+    "guard_95": ("piper", (VCTK, 95), 1.05, 1.0), "guard_60": ("piper", (VCTK, 60), 1.05, 1.0), "guard_76": ("piper", (VCTK, 76), 1.05, 1.0),
+}, "DE": {
+    "lucian": ("piper", ("de_DE-thorsten-medium", None), 0.9, 1.0),
+    "clara": ("piper", ("de_DE-kerstin-medium", None), 0.82, 1.0),
+    "lenz": ("pocket", "stuart_bell", 1.0, 1.0),
+    "kessler": ("pocket", "peter_yearsley", 1.0, 0.96),
+    "officer": ("piper", (MLS, 20), 1.4, 0.94),
+    "hale": ("piper", (MLS, 7), 1.2, 1.0),
+    "marsh": ("piper", (MLS, 112), 0.74, 0.97),
+    "guard_95": ("piper", (MLS, 95), 1.4, 1.0), "guard_20": ("piper", (MLS, 20), 1.4, 1.0), "guard_81": ("piper", (MLS, 81), 1.2, 1.0),
+}}
 
 SPEAKERS = {  # who says it, and where
     "opening.": ("lucian", "thought"), "announce.": ("kessler", "loudspeaker"), "note.": ("lenz", "memory"),
@@ -48,21 +64,24 @@ SPEAKERS = {  # who says it, and where
     "meeting.week": ("officer", "room"), "meeting.hold": ("officer", "room"), "meeting.burn": ("hale", "room"), "meeting.optics": ("marsh", "room"),
 }
 
-SPOKEN = {  # where the ear needs other words than the eye
+SPOKEN = {"EN": {  # where the ear needs other words than the eye
     "prologue.formula": "On the board: one over F, equals one over U, plus one over V. F is the focal length.",
     "opening.therefore": "Therefore...",
-}
+}, "DE": {
+    "prologue.formula": "An der Tafel: eins durch eff gleich eins durch uh plus eins durch fau. Eff ist die Brennweite.",
+    "opening.therefore": "Daraus folgt.",
+}}
 
 
-def read_lines():
+def read_lines(language):
     with open(os.path.join(PROJECT, "Data", "Localization", "AXIOM_Texts.csv"), encoding="utf-8-sig", newline="") as f:
-        texts = {row[0]: row[1] for row in csv.reader(f, delimiter=";") if row}
+        texts = {row[0]: row[1 if language == "EN" else 2] for row in csv.reader(f, delimiter=";") if row}
     lines = []
     for key, text in texts.items():
         match = max((p for p in SPEAKERS if key.startswith(p)), key=len, default=None)
         if match is None or key == "note.title":
             continue
-        spoken = SPOKEN.get(key) or re.sub(r"\([^)]*\)\s*", "", text).replace("HELIOS", "Helios")
+        spoken = SPOKEN[language].get(key) or re.sub(r"\([^)]*\)\s*", "", text).replace("HELIOS", "Helios")
         lines.append((key, spoken, *SPEAKERS[match]))
     return lines, texts
 
@@ -82,14 +101,16 @@ def limits():
 # ---------- The three models ----------
 
 class Voices:
-    def __init__(self):
+    def __init__(self, language):
         self.models = {}
+        self.language = language
 
     def speak(self, text, who, take=0, faster=1.0):
-        model, voice, speed, pitch = CAST[who]
+        model, voice, speed, pitch = CASTS[self.language][who]
         audio, rate = getattr(self, model)(text, voice, speed * faster / pitch, take)
         audio = np.asarray(audio, dtype=np.float64).squeeze()
-        return trim(change_rate(audio, rate * pitch, RATE))
+        audio = trim(change_rate(audio, rate * pitch, RATE))
+        return tighten(audio, 0.2) if isinstance(voice, tuple) and voice[0] == MLS else audio  # LibriVox readers rest long
 
     def kokoro(self, text, voice, speed, take):
         if "kokoro" not in self.models:
@@ -97,25 +118,34 @@ class Voices:
             self.models["kokoro"] = Kokoro(f"{MODELS}/kokoro/kokoro-v1.0.onnx", f"{MODELS}/kokoro/voices-v1.0.bin")
         return self.models["kokoro"].create(text, voice=voice, speed=speed, lang="en-gb")
 
-    def piper(self, text, speaker, speed, take):
+    def piper(self, text, voice, speed, take):
         from piper_tts import PiperVoice, SynthesisConfig
-        if "piper" not in self.models:
-            self.models["piper"] = PiperVoice.load(f"{MODELS}/piper/en_GB-vctk-medium.onnx")
+        name, speaker = voice
+        if name not in self.models:
+            self.models[name] = PiperVoice.load(f"{MODELS}/piper/{name}.onnx")
         config = SynthesisConfig(speaker_id=speaker, length_scale=1 / speed)
-        chunks = list(self.models["piper"].synthesize(text, syn_config=config))
+        chunks = list(self.models[name].synthesize(text, syn_config=config))
         return np.concatenate([c.audio_float_array for c in chunks]), chunks[0].sample_rate
 
     def pocket(self, text, voice, speed, take):
         import torch
         if "pocket" not in self.models:
             from pocket_tts import TTSModel
-            model = TTSModel.load_model(language="english")
+            model = TTSModel.load_model(language="english" if self.language == "EN" else "german")
             self.models["pocket"] = (model, {})
         model, states = self.models["pocket"]
         if voice not in states:
             states[voice] = model.get_state_for_audio_prompt(voice)
         torch.manual_seed(4213 + take)
         return model.generate_audio(states[voice], text).numpy(), model.sample_rate
+
+    def plain(self, text):
+        """The same words in a calm standard voice, to compare Pocket TTS with."""
+        if self.language == "EN":
+            audio, rate = self.kokoro(text, "bm_george", 1.0, 0)
+        else:
+            audio, rate = self.piper(text, ("de_DE-thorsten-medium", None), 1.0, 0)
+        return trim(change_rate(np.asarray(audio, dtype=np.float64), rate, RATE))
 
 
 # ---------- Sound ----------
@@ -242,11 +272,13 @@ def distance(a, b):
 
 def main():
     wanted = sys.argv[1:]
-    lines, texts = read_lines()
+    language = wanted.pop(0) if wanted and wanted[0] in CASTS else "EN"
+    cast = CASTS[language]
+    lines, texts = read_lines(language)
     allowed = limits()
-    voices = Voices()
+    voices = Voices(language)
     control = {}  # model Pocket only: the plain reading of the line before, as an example of a wrong text
-    folder = os.path.join(PROJECT, "Audio", "Voice", "Lines", "EN")
+    folder = os.path.join(PROJECT, "Audio", "Voice", "Lines", language)
     os.makedirs(folder, exist_ok=True)
     for key, text, who, place in lines:
         if wanted and not any(w in key for w in wanted):
@@ -254,9 +286,9 @@ def main():
         limit = allowed.get(key, 99.0)
         tail = 0.0 if place == "thought" else ECHO
         best, other = None, 0.0
-        if CAST[who][0] == "pocket":
+        if cast[who][0] == "pocket":
             # This model invents its reading: three takes, the one closest to the plain reading of the same words wins.
-            plain = features(trim(voices.kokoro(text, "bm_george", 1.0, 0)[0].astype(np.float64)))
+            plain = features(voices.plain(text))
             wrong = control.get("last")
             control["last"] = plain
             for take in range(3):
@@ -281,7 +313,15 @@ def main():
             mark += "  LISTEN TO THIS ONE"
         print(f"{key:24s} {who:9s} {spoken:5.1f} s of {limit:4.1f}  match {best[0]:.2f} (wrong text {other:.2f})  {len(text) / spoken:4.1f} letters/s{mark}", flush=True)
 
-    if not wanted or "guard.wake" in wanted:
+    if language == "DE":
+        guards = os.path.join(PROJECT, "Audio", "Voice", "Guards", "DE")
+        os.makedirs(guards, exist_ok=True)
+        for key in [k for k in texts if k.startswith("guard.") and (not wanted or any(w in k for w in wanted))]:
+            for who in [w for w in cast if w.startswith("guard_")]:
+                audio = level(voices.speak(SPOKEN["DE"].get(key, texts[key]), who), -18.0)
+                sf.write(os.path.join(guards, f"VO_{key}_{who[6:]}.wav"), audio, RATE, subtype="PCM_16")
+                print(f"{key:24s} {who:9s} {len(audio) / RATE:5.1f} s", flush=True)
+    elif not wanted or "guard.wake" in wanted:
         for speaker in (95, 60, 76):
             audio = level(voices.speak(texts["guard.wake"], f"guard_{speaker}"), -18.0)
             sf.write(os.path.join(PROJECT, "Audio", "Voice", "Guards", f"VO_Wake_{speaker}.wav"), audio, RATE, subtype="PCM_16")
