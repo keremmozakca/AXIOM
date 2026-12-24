@@ -52,6 +52,7 @@ namespace Axiom.EditorTools
                 TMP_Text[] texts = GameObject.Find("Opening_Canvas").GetComponentsInChildren<TMP_Text>(true);
                 OpeningScript.Shot[] shots = OpeningScript.Shots;
                 float drift = 0f;
+                var sound = new FilmSoundCheck();
                 for (int i = 0; i < shots.Length; i++)
                 {
                     float start = shots[i].Start, end = i + 1 < shots.Length ? shots[i + 1].Start : OpeningScript.Duration, length = end - start;
@@ -65,6 +66,7 @@ namespace Axiom.EditorTools
                         frames++;
                         seconds += Time.unscaledDeltaTime;
                         drift = Mathf.Max(drift, Drift(film.time));
+                        sound.Listen((float)film.time);
                         if (film.time > start + 0.1f) worst = Mathf.Max(worst, Off(eye.position, shots[i].Camera, (float)film.time - start, length));
                         if (taken >= at.Length || film.time < at[taken]) continue;
                         fits &= texts.All(Fits);
@@ -76,6 +78,7 @@ namespace Axiom.EditorTools
                 }
 
                 PlayCheck.Report("the music keeps time", drift < 0.3f, $"at most {drift:0.00} s off (after its first half second)");
+                sound.Report();
 
                 Vector3 last = eye.position;
                 float jump = 0f, turn = 0f;
