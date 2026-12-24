@@ -34,12 +34,12 @@ namespace Axiom.EditorTools
                 await PlayCheck.Until(() => !prologue.IsFilm, 2f);
                 var timeline = prologue.GetComponentInChildren<PlayableDirector>();
                 ChalkHighlight[] chalk = prologue.transform.root.GetComponentsInChildren<ChalkHighlight>(true);
-                if (timeline.time > 11) timeline.time = 11;
+                if (timeline.time > BlackboardBuilder.LensTime.start) timeline.time = BlackboardBuilder.LensTime.start - 0.5f;
 
-                await Lit(timeline, chalk, 14.2, "Chalk_Lens");
-                await Lit(timeline, chalk, 21.2, "Chalk_Resonance");
-                await Lit(timeline, chalk, 26.5, null);
-                await Lit(timeline, chalk, 30.6, "Chalk_Rules");
+                await Lit(timeline, chalk, Middle(BlackboardBuilder.LensTime), "Chalk_Lens");
+                await Lit(timeline, chalk, Middle(BlackboardBuilder.ResonanceTime), "Chalk_Resonance");
+                await Lit(timeline, chalk, BlackboardBuilder.RulesTime.start - 2, null);
+                await Lit(timeline, chalk, BlackboardBuilder.RulesTime.start + 1.4, "Chalk_Rules");
                 Fits(chalk[0], "English");
                 pad.Tap(GamepadButton.East);
                 await PlayCheck.Seconds(0.4f);
@@ -48,7 +48,7 @@ namespace Axiom.EditorTools
                 await PlayCheck.Seconds(0.3f);
                 Fits(chalk[0], "German, second device");
                 Shot("German_Gamepad");
-                await PlayCheck.Until(() => timeline.time > 36 || !prologue.IsPlaying, 8f);
+                await PlayCheck.Until(() => timeline.time > BlackboardBuilder.RulesTime.start + BlackboardBuilder.RulesTime.length + 1 || !prologue.IsPlaying, 8f);
                 PlayCheck.Report("nothing stays lit", !chalk.Any(c => c.gameObject.activeInHierarchy), "");
             }
             finally
@@ -59,6 +59,8 @@ namespace Axiom.EditorTools
                 Debug.Log("[CHECK] end of report");
             }
         }
+
+        private static double Middle((float start, float length) span) => span.start + span.length * 0.5;
 
         private static async Awaitable Lit(PlayableDirector timeline, ChalkHighlight[] chalk, double when, string expected)
         {

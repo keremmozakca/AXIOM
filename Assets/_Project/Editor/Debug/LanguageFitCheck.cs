@@ -28,6 +28,7 @@ namespace Axiom.EditorTools
             Texts<ObjectiveTextView>("objective.");
             Texts<GadgetHintView>("gadget.", ".hint");
             Texts<DialogueBoxView>("prologue.", "", "meeting.", "guard.", box: "DialogueBox");
+            Texts<DialogueBoxView>("announce.", box: "DialogueBox");
             Texts<DialogueBoxView>("card.", "_role", box: "Card"); // the opening film
             Texts<DialogueBoxView>("opening.", box: "Thoughts");
             Texts<InteractPromptView>("prompt.", wrapper: "prompt.hold");
