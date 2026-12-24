@@ -2,7 +2,7 @@
 // change the film, change the numbers here and run setup step 23 again. All times are seconds from the start of the film.
 //   Lucian tells it as a proof: the facts first (city, flag, weapon, people), then "Therefore:" and the sign of AXIOM.
 //   Last shot: the camera glides over his shoulder and stops exactly where the lecture's first camera stands, so the lecture
-//   (PrologueTimelineBuilder, unchanged) goes on from there without a cut.
+//   (PrologueTimelineBuilder) goes on from there without a cut.
 using Axiom.Story;
 using UnityEngine;
 

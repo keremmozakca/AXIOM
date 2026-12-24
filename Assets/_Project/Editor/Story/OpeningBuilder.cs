@@ -91,6 +91,7 @@ namespace Axiom.EditorTools
                     asset.music = piece;
                     asset.from = from;
                     asset.volume = march ? 0.8f : 0.95f;
+                    asset.spoken = OpeningScript.Lines.Select(line => Spoken(line.key, line.start, line.end) - Vector2.one * start).ToArray();
                     EditorUtility.SetDirty(asset);
                     clip.easeInDuration = fadeIn;
                     clip.easeOutDuration = fadeOut;
@@ -98,6 +99,13 @@ namespace Axiom.EditorTools
             }
             EditorUtility.SetDirty(timeline);
             AssetDatabase.SaveAssets();
+        }
+
+        // From the first to the last word of a line; without a recording, as long as it is shown.
+        private static Vector2 Spoken(string key, float start, float end)
+        {
+            AudioClip voice = StoryVoiceBuilder.English(key);
+            return new Vector2(start, voice != null ? start + voice.length : end);
         }
 
         private static TimelineClip Clip<T>(TrackAsset track, float start, float length, string name) where T : ScriptableObject, IPlayableAsset

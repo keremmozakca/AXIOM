@@ -1,4 +1,5 @@
-// Edit-mode tool for the guards' spoken lines (Faz 4). Menu: AXIOM/Setup/25. Add Guard Voices (Academy).
+// Edit-mode tool for everything that is spoken. Menu: AXIOM/Setup/25. Add Voices (Academy). The guards are made here, the story's
+// lines (film, lecture, meeting, notes, loudspeaker) by StoryVoiceBuilder.
 // The recordings (Audio/Voice/Guards/VO_<key>_<speaker>.wav) were made with Piper TTS, voice en_GB-vctk-medium
 // (CC BY 4.0), VCTK speakers p226 (95), p232 (60) and p254 (76); see docs/DEVLOG.md for the command.
 //   1. Data/Audio/GuardVoiceSet: each bark key of the guard AI -> its three recordings.
@@ -19,16 +20,17 @@ namespace Axiom.EditorTools
         private const string SetPath = "Assets/_Project/Data/Audio/GuardVoiceSet.asset";
         private static readonly int[] Speakers = { 95, 60, 76 };
 
-        // Name of the recording -> the text key GuardBrain.Bark raises (the states' Enter methods). guard.wake has no recording yet.
+        // Name of the recording -> the text key GuardBrain.Bark raises (the states' Enter methods). 
         private static readonly (string file, string key)[] Lines =
         {
             ("Suspicious", "guard.suspicious"), ("Investigate", "guard.investigate"),
             ("Chase", "guard.chase"), ("Alarm", "guard.alarm"),
             ("Attack", "guard.attack"), ("Stunned", "guard.stunned"), ("KnockedOut", "guard.knocked_out"),
             ("Search", "guard.search"), ("Sleep", "guard.sleep"), ("Obey", "guard.obey"),
+            ("Wake", "guard.wake"),
         };
 
-        [MenuItem("AXIOM/Setup/25. Add Guard Voices (Academy)")]
+        [MenuItem("AXIOM/Setup/25. Add Voices (Academy)")]
         public static void Run()
         {
             var scene = EditorSceneManager.GetActiveScene();
@@ -52,12 +54,14 @@ namespace Axiom.EditorTools
                 source.pitch = 0.94f; // a little deeper than the raw voice
                 var voice = EditorAssetUtils.GetOrAdd<GuardVoice>(guards[i].gameObject);
                 EditorAssetUtils.Wire(voice, ("brain", guards[i]), ("voices", set), ("source", source));
-                EditorAssetUtils.SetInt(voice, "voice", i % Speakers.Length);
+                bool officer = guards[i].name == GuardSetupTool.MeetingOfficerName; // his lines in the meeting are spoken by speaker 60
+                EditorAssetUtils.SetInt(voice, "voice", officer ? 1 : i % Speakers.Length);
             }
 
+            int story = StoryVoiceBuilder.Build();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log($"[AXIOM] Guard voices added: {Lines.Length} lines x {Speakers.Length} voices, {guards.Length} guards speak.");
+            Debug.Log($"[AXIOM] Guard voices added: {Lines.Length} lines x {Speakers.Length} voices, {guards.Length} guards speak. Story lines: {story}.");
         }
 
         private static GuardVoiceSet BuildSet()

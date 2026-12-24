@@ -1,10 +1,10 @@
 // Writes the prologue Timeline (Data/Story/Prologue.playable) for setup step 23 and binds its tracks on the
-// PlayableDirector. About 62 s, GDD prologue: Lenz's last lecture (optics and resonance, the lens formula and the
+// PlayableDirector. About 68 s, GDD prologue: Lenz's last lecture (optics and resonance, the lens formula and the
 // controls on the blackboard; REDESIGN_PLAN §9.2), Kessler's raid,
 // Lenz led away; on his way he slips the Mesmer Lens into Lucian's book.
 //   Cameras  : activation tracks switch four fixed CinemachineCameras (higher priority than the follow camera).
 //   Actors   : activation tracks show Lenz, Kessler and the escort; ActorWalkTrack clips walk them on the NavMesh.
-//   Dialogue : one DialogueTrack, one clip per line.
+//   Dialogue : one DialogueTrack, one clip per line, long enough for its recording (setup step 25 warns if it is not).
 //   Chalk    : activation tracks light up the formula, the string or the controls on the blackboard (ChalkHighlight).
 //   The lens : appears on Lucian's desk when Lenz reaches it and stays there afterwards.
 using Axiom.Story;
@@ -18,8 +18,8 @@ namespace Axiom.EditorTools
     public static class PrologueTimelineBuilder
     {
         public const string TimelinePath = "Assets/_Project/Data/Story/Prologue.playable";
-        public const float Raid = 22f;               // when Kessler comes in, after the old 12.5 s start
-        public const float Duration = 40f + Raid;    // 62 s
+        public const float Raid = 27.5f;             // when Kessler comes in, after the old 12.5 s start
+        public const float Duration = 40f + Raid;    // 67.5 s
 
         public struct Cast
         {
@@ -39,8 +39,8 @@ namespace Axiom.EditorTools
             // REDESIGN_PLAN §9.2: a real lecture first (light, lenses, resonance in plain B2 English), then the raid.
             // Everything after the lecture is the old 40 s cut, moved later by Raid seconds.
             const float r = Raid;
-            Show(director, timeline, "Cam Lecture", c.camLecture, ActivationTrack.PostPlaybackState.Inactive, (0f, 11.4f), (17.4f, 11.6f), (19f + r, 6f));
-            Show(director, timeline, "Cam Board", c.camBoard, ActivationTrack.PostPlaybackState.Inactive, (11.4f, 6f), (29f, 5.5f));
+            Show(director, timeline, "Cam Lecture", c.camLecture, ActivationTrack.PostPlaybackState.Inactive, (0f, 12.8f), (19.7f, 14.6f), (19f + r, 6f));
+            Show(director, timeline, "Cam Board", c.camBoard, ActivationTrack.PostPlaybackState.Inactive, (12.8f, 6.9f), (34.3f, 5.7f));
             Show(director, timeline, "Cam Door", c.camDoor, ActivationTrack.PostPlaybackState.Inactive, (12.5f + r, 6.5f));
             Show(director, timeline, "Cam Lucian", c.camLucian, ActivationTrack.PostPlaybackState.Inactive, (25f + r, 12f));
             Show(director, timeline, "Lenz", c.lenz, ActivationTrack.PostPlaybackState.Inactive, (0f, Duration));
@@ -67,16 +67,16 @@ namespace Axiom.EditorTools
             var talk = timeline.CreateTrack<DialogueTrack>(null, "Dialogue");
             director.SetGenericBinding(talk, c.dialogue);
             Line(talk, 0.5f, 4.5f, "speaker.lenz", "prologue.welcome");
-            Line(talk, 4.8f, 11.2f, "speaker.lenz", "prologue.light");
-            Line(talk, 11.6f, 17f, "speaker.lenz", "prologue.formula");
-            Line(talk, 17.4f, 24.4f, "speaker.lenz", "prologue.resonance");
-            Line(talk, 24.7f, 28.6f, "speaker.lenz", "prologue.far");
-            Line(talk, 29f, 34.3f, "speaker.lenz", "prologue.board");
+            Line(talk, 4.7f, 12.7f, "speaker.lenz", "prologue.light");
+            Line(talk, 12.9f, 19.6f, "speaker.lenz", "prologue.formula");
+            Line(talk, 19.8f, 28.9f, "speaker.lenz", "prologue.resonance");
+            Line(talk, 29.1f, 34.2f, "speaker.lenz", "prologue.far");
+            Line(talk, 34.4f, 39.8f, "speaker.lenz", "prologue.board");
             Line(talk, 14f + r, 18.6f + r, "speaker.kessler", "prologue.over");
-            Line(talk, 19.2f + r, 21.8f + r, "speaker.lenz", "prologue.no_crime");
-            Line(talk, 22f + r, 25f + r, "speaker.kessler", "prologue.hands");
-            Line(talk, 29.5f + r, 33.5f + r, "speaker.lenz", "prologue.page");
-            Line(talk, 34.5f + r, 38.5f + r, "speaker.clara", "prologue.book");
+            Line(talk, 18.8f + r, 21.8f + r, "speaker.lenz", "prologue.no_crime");
+            Line(talk, 22f + r, 27.4f + r, "speaker.kessler", "prologue.hands");
+            Line(talk, 29.3f + r, 34.4f + r, "speaker.lenz", "prologue.page");
+            Line(talk, 35f + r, 38.5f + r, "speaker.clara", "prologue.book");
 
             EditorUtility.SetDirty(timeline);
             AssetDatabase.SaveAssets();

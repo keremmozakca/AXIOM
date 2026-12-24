@@ -18,7 +18,7 @@
 //   29 difficulty (NPC profiles, belt, traps and hints read the chosen level; after 14, 18 and 28, which rebuild them)
 //   23 prologue (Timeline, Lenz, Kessler, dialogue, chalk controls; after 14 and 22: the book and the lens)
 //   24 ambient sound (zone beds, coil / capacitor hum under the lab's powered and live objects, clock tick)
-//   25 guard voices (Piper TTS barks, three voices, a 3D source on each guard)
+//   25 voices (the guards' barks; the story's lines and Kessler's loudspeaker, which need the boxes and actors of 23)
 //   30 texts (language settings, check that every label has its key)
 //   26 occlusion culling bake (last, once the geometry is final)
 //   21 VFX and camera shake (pooled effects, Volta arc, impulses; after 14 and 18, which rebuild what it dresses)
