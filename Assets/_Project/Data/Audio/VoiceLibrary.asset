@@ -15,97 +15,97 @@ MonoBehaviour:
   lines:
   - key: announce.curfew
     english: {fileID: 8300000, guid: 6b22f52b735109e418ef32d12b125177, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 3b3413f745c534547a8bfb0d70c5a014, type: 3}
   - key: announce.lenz
     english: {fileID: 8300000, guid: 8732ee0386be2414dba781f98e003527, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: fea1aa38f7445224fa9f6638fa4c68db, type: 3}
   - key: announce.sabotage
     english: {fileID: 8300000, guid: a7625ee0d1840b24f8ac9d26a430699f, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 4c52019d33c57d54f919a969918b7af4, type: 3}
   - key: announce.transmitter
     english: {fileID: 8300000, guid: dc52f129c6f986041be7a9bce6d73064, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: d052dd98d6fc130429204447df6df582, type: 3}
   - key: meeting.burn
     english: {fileID: 8300000, guid: f4cfcc0ea90e60644b022f3e9d8e0b94, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: b4a122150efa2264aa339b55950464f1, type: 3}
   - key: meeting.hold
     english: {fileID: 8300000, guid: 8568515b765f3da468e033f279942b3c, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 06d3011519753b849b387b048ac12a45, type: 3}
   - key: meeting.optics
     english: {fileID: 8300000, guid: 20f05e75eedc83e4a86137d25da33595, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: c3ab8944a38af4b4698f04bce4ef1ce3, type: 3}
   - key: meeting.week
     english: {fileID: 8300000, guid: 44e8e27fef231d84b87a6b13e39c6a15, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: a72e76b3eb0733942a039109805ebd4f, type: 3}
   - key: note.helios
     english: {fileID: 8300000, guid: 5044f710952ca95428c5b27d965c069d, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 2c02836a7835c08448ee55aa9f9b8c9d, type: 3}
   - key: note.lock
     english: {fileID: 8300000, guid: 1454d0d956368a045b27e13abf11b520, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: fb0fd514dc6168244b98ed752d92dd12, type: 3}
   - key: note.overload
     english: {fileID: 8300000, guid: f061b87b75e64fc439262e49c50c9a60, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: ac0fca96ba4e9fb47a8cdb82c18efdf1, type: 3}
   - key: opening.city
     english: {fileID: 8300000, guid: d39b6efffba51cd49a1d19a4508f95ed, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 6d3aa10bcf32d2241b6eb9ca3cacaa78, type: 3}
   - key: opening.clara
     english: {fileID: 8300000, guid: adec82efaeea95247ad6375afd61b5ce, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 444a7b409f997134ba41dac272981616, type: 3}
   - key: opening.flag
     english: {fileID: 8300000, guid: a839bea7f0b5ab341bf70bbce046e3aa, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 64c950f810ad1cf42beb8af785e8a9b2, type: 3}
   - key: opening.helios
     english: {fileID: 8300000, guid: 70f8ee41f35afb141988f3996407f3e5, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 6faeb0caadfe7554bb22d1bc4ed27cf7, type: 3}
   - key: opening.lecture
     english: {fileID: 8300000, guid: deecead7f945a4b4b8e3cebbcf7a5c13, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 9be267f5b88a5834786f908f4506997d, type: 3}
   - key: opening.lenz
     english: {fileID: 8300000, guid: d3d6761e7e20bd4498e3c601d94eb8e3, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: cd8f001d1799d794b88d38a489cff931, type: 3}
   - key: opening.lucian
     english: {fileID: 8300000, guid: d9c4b5281334f73409bb63cd92b67c58, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: b92386bcb35125c4ab1a8739119ac301, type: 3}
   - key: opening.mask
     english: {fileID: 8300000, guid: dc705c1adb0372742b2e9e34517e8f8b, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 10949860104bd9347a01292ba58c6327, type: 3}
   - key: opening.professors
     english: {fileID: 8300000, guid: 383f61a87f436174fb4d8ad5ae7e8fa2, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 8b5eb4aed6312b343a3fd1aaa4f5c310, type: 3}
   - key: opening.therefore
     english: {fileID: 8300000, guid: 35c3199a2e629a249b9bb703cbaabd83, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 6e60ea0ca508a3e41aed087537d5980c, type: 3}
   - key: prologue.board
     english: {fileID: 8300000, guid: 803fac4a88eea5b4eb00239a4ff60195, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: a846bb64261a18b4e96286fd831f5814, type: 3}
   - key: prologue.book
     english: {fileID: 8300000, guid: 3f04a00be335ba146b42e66634d78270, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 87ff427ca548632449d85ff86d68430b, type: 3}
   - key: prologue.far
     english: {fileID: 8300000, guid: 34c7b12a3ef010b45adfbd56974cd120, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 0606cc872726ab34a860c3a92cdbd967, type: 3}
   - key: prologue.formula
     english: {fileID: 8300000, guid: ef7e9c369cdacda41b7299d0c49ec8e3, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: b6519f7ff72d41b4aa9d857389975e77, type: 3}
   - key: prologue.hands
     english: {fileID: 8300000, guid: fddae2c079892c24a9f2d2a7ed7a610b, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 92931957720451148b77cb263955be8a, type: 3}
   - key: prologue.light
     english: {fileID: 8300000, guid: cb4216445550a854faceda2e8edecef5, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: c30092866bb526c43be669f273959907, type: 3}
   - key: prologue.no_crime
     english: {fileID: 8300000, guid: cf282af3eaa21704cb91443ece97e5c7, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 7b824e0e4f4fcd244b08f5195322c955, type: 3}
   - key: prologue.over
     english: {fileID: 8300000, guid: b79b1e44f7466954087c149ab1eeae44, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: de9ff7587af545c4b9b138a9a8f14ac1, type: 3}
   - key: prologue.page
     english: {fileID: 8300000, guid: 73c14846b40683b44a9a2feb1671f53d, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: c0b930ba3b9ff5b4390cdba75db0f064, type: 3}
   - key: prologue.resonance
     english: {fileID: 8300000, guid: 37338ef89e5e3074cbb54addb87773c4, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: f9f5a38a9536f884b81943a7a70077ca, type: 3}
   - key: prologue.welcome
     english: {fileID: 8300000, guid: 25734041dd8b13349b4d16e2ae19181c, type: 3}
-    german: {fileID: 0}
+    german: {fileID: 8300000, guid: 4481cdf676963544fb18ea7c28d9c678, type: 3}

@@ -2,8 +2,9 @@
 // there?" on Suspicious, "Intruder! Stop right there!" on Chase...) and plays this guard's recording of that line
 // from his own 3D AudioSource, so the player hears where he is. Each guard has a voice index (three voices). A new
 // line cuts the one being spoken (the chase shout matters more than the "Who's there?" before it), but not faster
-// than minimumGap, and the same line is not repeated within repeatCooldown.
+// than minimumGap, and the same line is not repeated within repeatCooldown. He speaks the language of the game.
 using Axiom.AI.Guard;
+using Axiom.Core;
 using UnityEngine;
 
 namespace Axiom.Audio
@@ -12,6 +13,7 @@ namespace Axiom.Audio
     {
         [SerializeField] private GuardBrain brain;
         [SerializeField] private GuardVoiceSet voices;
+        [SerializeField] private LanguageSettings language;
         [SerializeField] private AudioSource source;
         [Tooltip("Which of the voice set's voices this guard has.")]
         [SerializeField, Min(0)] private int voice;
@@ -32,7 +34,7 @@ namespace Axiom.Audio
         {
             if (Time.time < nextLineTime) return;
             if (line == lastLine && Time.time - lastLineTime < repeatCooldown) return;
-            AudioClip clip = voices.Find(line, voice);
+            AudioClip clip = voices.Find(line, voice, language.Current);
             if (clip == null) return;
             source.Stop();
             source.clip = clip;

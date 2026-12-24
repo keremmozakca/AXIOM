@@ -3,7 +3,7 @@
 //   2. "Voices/StoryVoice": one AudioSource with LineVoice, listening to the dialogue boxes and to the notes.
 //   3. "Voices/Loudspeaker": Kessler's announcements after four objectives.
 //   4. The meeting's lines are shown at least as long as they are spoken. A Timeline line that is shorter than its recording
-//      is reported: its times belong to OpeningScript or PrologueTimelineBuilder.
+//      (in either language) is reported: its times belong to OpeningScript or PrologueTimelineBuilder.
 // Run after step 23, which makes the dialogue boxes and the actors.
 using System.Collections.Generic;
 using System.IO;
@@ -31,7 +31,16 @@ namespace Axiom.EditorTools
             ("13_OverloadCapacitor", "announce.sabotage"), ("17_BroadcastManifesto", "announce.transmitter"),
         };
 
-        public static AudioClip English(string key) => AssetDatabase.LoadAssetAtPath<AudioClip>($"{Lines}EN/VO_{key}.wav");
+        public static AudioClip English(string key) => Recording("EN", key);
+
+        public static AudioClip Recording(string language, string key) => AssetDatabase.LoadAssetAtPath<AudioClip>($"{Lines}{language}/VO_{key}.wav");
+
+        // Seconds of the longer recording; 0 for a line without a voice. The times on the screen are the same in both languages.
+        public static float Longest(string key)
+        {
+            AudioClip english = English(key), german = Recording("DE", key);
+            return Mathf.Max(english != null ? english.length : 0f, german != null ? german.length : 0f);
+        }
 
         public static int Build()
         {
@@ -66,7 +75,7 @@ namespace Axiom.EditorTools
             return library.lines.Length;
         }
 
-        private static LanguageSettings Settings() =>
+        internal static LanguageSettings Settings() =>
             AssetDatabase.LoadAssetAtPath<LanguageSettings>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("t:LanguageSettings")[0]));
 
         private static VoiceLibrary BuildLibrary()
@@ -78,7 +87,7 @@ namespace Axiom.EditorTools
                 string key = Path.GetFileNameWithoutExtension(file).Substring(3);
                 Import($"{Lines}EN/VO_{key}.wav");
                 Import($"{Lines}DE/VO_{key}.wav");
-                lines.Add(new VoiceLibrary.Line { key = key, english = English(key), german = AssetDatabase.LoadAssetAtPath<AudioClip>($"{Lines}DE/VO_{key}.wav") });
+                lines.Add(new VoiceLibrary.Line { key = key, english = English(key), german = Recording("DE", key) });
             }
             library.lines = lines.ToArray();
             EditorUtility.SetDirty(library);
@@ -86,8 +95,8 @@ namespace Axiom.EditorTools
             return library;
         }
 
-        // Speech is long and played once: compressed in memory.
-        private static void Import(string path)
+        // Speech is long and played once: compressed in memory, loaded with the scene, so that no shout waits for the disk.
+        internal static void Import(string path)
         {
             if (!(AssetImporter.GetAtPath(path) is AudioImporter importer)) return;
             AudioImporterSampleSettings settings = importer.defaultSampleSettings;
@@ -146,8 +155,8 @@ namespace Axiom.EditorTools
             for (int i = 0; i < array.arraySize; i++)
             {
                 SerializedProperty entry = array.GetArrayElementAtIndex(i), seconds = entry.FindPropertyRelative("seconds");
-                AudioClip clip = English(entry.FindPropertyRelative("lineKey").stringValue);
-                seconds.floatValue = Mathf.Max(atLeast, seconds.floatValue, clip != null ? clip.length + Rest : 0f);
+                float spoken = Longest(entry.FindPropertyRelative("lineKey").stringValue);
+                seconds.floatValue = Mathf.Max(atLeast, seconds.floatValue, spoken > 0f ? spoken + Rest : 0f);
             }
             so.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -157,9 +166,9 @@ namespace Axiom.EditorTools
             var timeline = AssetDatabase.LoadAssetAtPath<TimelineAsset>($"Assets/_Project/Data/Story/{timelineName}.playable");
             foreach (TimelineClip shown in timeline.GetOutputTracks().OfType<DialogueTrack>().SelectMany(t => t.GetClips()))
             {
-                AudioClip clip = English(((DialogueClip)shown.asset).lineKey);
-                if (clip != null && clip.length > shown.duration + 0.05)
-                    Debug.LogWarning($"[AXIOM] {shown.displayName} is shown for {shown.duration:0.0} s, but its recording lasts {clip.length:0.0} s.");
+                float spoken = Longest(((DialogueClip)shown.asset).lineKey);
+                if (spoken > shown.duration + 0.05)
+                    Debug.LogWarning($"[AXIOM] {shown.displayName} is shown for {shown.duration:0.0} s, but its recording lasts {spoken:0.0} s.");
             }
         }
     }

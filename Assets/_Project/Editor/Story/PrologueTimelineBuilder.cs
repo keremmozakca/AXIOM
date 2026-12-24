@@ -75,7 +75,7 @@ namespace Axiom.EditorTools
             Line(talk, 14f + r, 18.6f + r, "speaker.kessler", "prologue.over");
             Line(talk, 18.8f + r, 21.8f + r, "speaker.lenz", "prologue.no_crime");
             Line(talk, 22f + r, 27.4f + r, "speaker.kessler", "prologue.hands");
-            Line(talk, 29.3f + r, 34.4f + r, "speaker.lenz", "prologue.page");
+            Line(talk, 29.3f + r, 34.8f + r, "speaker.lenz", "prologue.page");
             Line(talk, 35f + r, 38.5f + r, "speaker.clara", "prologue.book");
 
             EditorUtility.SetDirty(timeline);

@@ -104,8 +104,8 @@ namespace Axiom.EditorTools
         // From the first to the last word of a line; without a recording, as long as it is shown.
         private static Vector2 Spoken(string key, float start, float end)
         {
-            AudioClip voice = StoryVoiceBuilder.English(key);
-            return new Vector2(start, voice != null ? start + voice.length : end);
+            float spoken = StoryVoiceBuilder.Longest(key);
+            return new Vector2(start, spoken > 0f ? start + spoken : end);
         }
 
         private static TimelineClip Clip<T>(TrackAsset track, float start, float length, string name) where T : ScriptableObject, IPlayableAsset

@@ -18,54 +18,98 @@ MonoBehaviour:
     - {fileID: 8300000, guid: f78e656b1509a8a47ae1c9a74b524fc6, type: 3}
     - {fileID: 8300000, guid: c7ff96eff1a5c56449e716652a9b8280, type: 3}
     - {fileID: 8300000, guid: 3798b948a9a6e474bb6402d836ef0be5, type: 3}
+    german:
+    - {fileID: 8300000, guid: 2313ff00cf3fdb34fb7b7f846bf003e1, type: 3}
+    - {fileID: 8300000, guid: 864a5d9f8b4397647b7f1bfd324b5531, type: 3}
+    - {fileID: 8300000, guid: 220f10e3c2a45dd4a8f1d5679b5a4559, type: 3}
   - key: guard.investigate
     voices:
     - {fileID: 8300000, guid: fb075e571b390d64b93ce82830c7f994, type: 3}
     - {fileID: 8300000, guid: ce693be52554b5d4497e0d73125caa20, type: 3}
     - {fileID: 8300000, guid: 288de1b25ce9aab48a3fc89ab3cca132, type: 3}
+    german:
+    - {fileID: 8300000, guid: 876d9c62bd34d6148a237bce029ea772, type: 3}
+    - {fileID: 8300000, guid: 0b33f190e4659194493acb7acecbe022, type: 3}
+    - {fileID: 8300000, guid: d1984236051c10c49872ecfa0710f1a1, type: 3}
   - key: guard.chase
     voices:
     - {fileID: 8300000, guid: 1550f12f9123245449fc1f2f47e78067, type: 3}
     - {fileID: 8300000, guid: de67e06873fd6eb4cb1b1cf4dc02dc00, type: 3}
     - {fileID: 8300000, guid: 07087889183282b40b30527b888b74f7, type: 3}
+    german:
+    - {fileID: 8300000, guid: b5da2313790c67c428f16169e83423a8, type: 3}
+    - {fileID: 8300000, guid: 4c7fd69ddb2b3364a8537fc120d6078b, type: 3}
+    - {fileID: 8300000, guid: feb1371145724ea46ad59805a70512b0, type: 3}
   - key: guard.alarm
     voices:
     - {fileID: 8300000, guid: 7fb0c0ed491dfe347b33ca1b15267a9e, type: 3}
     - {fileID: 8300000, guid: 1455d0152d59792499460e98541228e4, type: 3}
     - {fileID: 8300000, guid: 552409ec10e5bff479dd57b90f2b3d55, type: 3}
+    german:
+    - {fileID: 8300000, guid: 65b101516d16cf748a0d94da23a10e13, type: 3}
+    - {fileID: 8300000, guid: 63a400d8084caa84488153589674ca5e, type: 3}
+    - {fileID: 8300000, guid: 5e7436f922d1c054997c4e01439f8453, type: 3}
   - key: guard.attack
     voices:
     - {fileID: 8300000, guid: a24fe8d4a65b61d49bf9f2faf2002863, type: 3}
     - {fileID: 8300000, guid: 6605e235c2153d8429f9d65a65464cc2, type: 3}
     - {fileID: 8300000, guid: 8fed3a45d24bdf94dbd8e3b417826c73, type: 3}
+    german:
+    - {fileID: 8300000, guid: 255e60178063c734ba76ae7043dfcf7e, type: 3}
+    - {fileID: 8300000, guid: 1e95efb2196a7d54aa24ffe409987b39, type: 3}
+    - {fileID: 8300000, guid: 0be701f60ffcbbd408e45ec729c5d003, type: 3}
   - key: guard.stunned
     voices:
     - {fileID: 8300000, guid: 19963eba4669c6c4282f4cdeefd6cb5c, type: 3}
     - {fileID: 8300000, guid: 9a06c7a295b92904ca3b8694f9876a17, type: 3}
     - {fileID: 8300000, guid: d2d4556de93433948b248eda383b39ec, type: 3}
+    german:
+    - {fileID: 8300000, guid: df47163dd18e2464a8a2840850eaa5f4, type: 3}
+    - {fileID: 8300000, guid: 93801dbf34574914eb0b135f90b14dd4, type: 3}
+    - {fileID: 8300000, guid: e983de798d76f204bba75766a45f5514, type: 3}
   - key: guard.knocked_out
     voices:
     - {fileID: 8300000, guid: 69a1a2fa0a0a7184db0060aac6d95869, type: 3}
     - {fileID: 8300000, guid: f2dcf1b9c6b043847b26290c327070dc, type: 3}
     - {fileID: 8300000, guid: 8d3e9df94525d3943994de238015335f, type: 3}
+    german:
+    - {fileID: 8300000, guid: 94a9495f2a1c45143a4a3a4dfe8513e8, type: 3}
+    - {fileID: 8300000, guid: 018e02562992b6f4b836b3d7a0cb5d05, type: 3}
+    - {fileID: 8300000, guid: 55a03eefac2fb23489cb5cc0f41cf4b3, type: 3}
   - key: guard.search
     voices:
     - {fileID: 8300000, guid: 0f79b466699d01d4a9da82357ca002cd, type: 3}
     - {fileID: 8300000, guid: cdf14d5749b7b174d8eb16b0f11dd538, type: 3}
     - {fileID: 8300000, guid: 474312258ace0e644ac902ccdf44f004, type: 3}
+    german:
+    - {fileID: 8300000, guid: 90679f21a0ee1de43baf0e05c3a4370c, type: 3}
+    - {fileID: 8300000, guid: 9babf901241f04a4fb9cb3c8970bd84b, type: 3}
+    - {fileID: 8300000, guid: 0cb7bfd23a4ba4c47b354115b00128fc, type: 3}
   - key: guard.sleep
     voices:
     - {fileID: 8300000, guid: 6512d2d4d4fdf9f469934919f3010d7d, type: 3}
     - {fileID: 8300000, guid: e9654e83491d1af4e95fd04cc23add58, type: 3}
     - {fileID: 8300000, guid: d92fc9cd78d93d948bcb1c9c0558dec8, type: 3}
+    german:
+    - {fileID: 8300000, guid: e5c1e28ed9c0d094b84e4bb604a6d5ba, type: 3}
+    - {fileID: 8300000, guid: 72263ca12da5b194c93f696ce8e7ef82, type: 3}
+    - {fileID: 8300000, guid: c5971a3cbb207464e8d2db1312e60702, type: 3}
   - key: guard.obey
     voices:
     - {fileID: 8300000, guid: fe2825683c540ac4ba2d43a42c00030a, type: 3}
     - {fileID: 8300000, guid: 81bb44741fa7fee43996672b09a6dc14, type: 3}
     - {fileID: 8300000, guid: 1a283d90aeb5e3e4fbbeeaceef7eb63d, type: 3}
+    german:
+    - {fileID: 8300000, guid: eb4e1608e2cf07f4cb9f2c9672df51e6, type: 3}
+    - {fileID: 8300000, guid: f5c6aa2eca82fcb49b5b1d80da656908, type: 3}
+    - {fileID: 8300000, guid: 810c2832dcf677144853c77e6014b104, type: 3}
   - key: guard.wake
     voices:
     - {fileID: 8300000, guid: 3eae190949dd201429aa751d2433ec3b, type: 3}
     - {fileID: 8300000, guid: 9cdf3a3ef0386f544b0d1adaa615cfa2, type: 3}
     - {fileID: 8300000, guid: 566d9cca54abe294aba385dab8196df5, type: 3}
+    german:
+    - {fileID: 8300000, guid: bc4f5bc1d389e0f4d84be35e641882c8, type: 3}
+    - {fileID: 8300000, guid: 799de1ccbbe943e4aafa9a4a306f46ec, type: 3}
+    - {fileID: 8300000, guid: de1babd7c6687cc47933a259b1c229c5, type: 3}
   voiceCount: 3
