@@ -796,5 +796,5 @@ Short dated log of what was done each session.
 - The guards' recordings were read from the disk when they were first said; they are loaded with the scene now.
 - `Check Voices (German)`, and both checks test all 11 lines of all 15 guards: 38 of 38 in both languages. One earlier run said that the officer's "investigate"
   line was not playing one frame after it began. The cause is not certain; the test stood on one guard whose own AI was awake, now it is off and all are tested.
-- Also in Play: `Check Language` clean. A run in German that dies at every checkpoint: 7 of 7, victory after 326 s, no warning, no exception.
+- Also in Play: `Check Language`, `Check Opening (German)` and `Check Blackboard` clean; `Check Texts` 237 of 237. A run in German that dies at every checkpoint: 7 of 7, victory after 326 s, no warning, no exception.
   Not checked: how natural the voices sound, by ear or by a native speaker.
