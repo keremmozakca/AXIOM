@@ -85,7 +85,7 @@ credits.game.body;A solo student project for CSE 4213 Game Programming;Ein Stude
 credits.music.head;MUSIC;MUSIK;Credits page
 credits.music.body;“Long Note One”, “Gloom Horizon”, “Evil March”: Kevin MacLeod (incompetech.com), CC BY 4.0\n“Lament”: peastman (opengameart.org), CC BY 3.0\ncreativecommons.org/licenses/by/4.0 and /by/3.0;„Long Note One“, „Gloom Horizon“, „Evil March“: Kevin MacLeod (incompetech.com), CC BY 4.0\n„Lament“: peastman (opengameart.org), CC BY 3.0\ncreativecommons.org/licenses/by/4.0 und /by/3.0;Credits page. The licences must stay
 credits.voices.head;VOICES;STIMMEN;Credits page
-credits.voices.body;Piper TTS by Rhasspy, voice en_GB-vctk-medium. VCTK corpus: CSTR, University of Edinburgh, CC BY 4.0;Piper TTS von Rhasspy, Stimme en_GB-vctk-medium. VCTK-Korpus: CSTR, University of Edinburgh, CC BY 4.0;Credits page. The licence must stay
+credits.voices.body;Synthetic voices, no actors.\nLenz, Kessler: Pocket TTS (Kyutai), CC BY 4.0\nLucian, Clara: Kokoro-82M (hexgrad), Apache 2.0\nGuards, Hale, Marsh: Piper TTS, VCTK corpus (CSTR, University of Edinburgh), CC BY 4.0;Künstliche Stimmen, keine Schauspieler.\nLenz, Kessler: Pocket TTS (Kyutai), CC BY 4.0\nLucian, Clara: Kokoro-82M (hexgrad), Apache 2.0\nWachen, Hale, Marsh: Piper TTS, VCTK-Korpus (CSTR, University of Edinburgh), CC BY 4.0;Credits page. The licences must stay
 credits.tools.head;MADE WITH;ERSTELLT MIT;Credits page
 credits.tools.body;Unity 6, Blender, Claude Code (scripts and models);Unity 6, Blender, Claude Code (Skripte und Modelle);Credits page
 credits.characters.head;CHARACTERS AND ANIMATIONS;FIGUREN UND ANIMATIONEN;Credits page
@@ -207,6 +207,10 @@ meeting.week;The Concordat does not ask twice. HELIOS will be ready in a week.;D
 meeting.burn;The capacitor cannot hold that much charge. It will burn.;So viel Ladung hält der Kondensator nicht aus. Er wird durchbrennen.;Hale to the officer
 meeting.hold;Then make it hold, Professor. Or we find someone who can.;Dann sorgen Sie dafür, dass er hält, Professor. Oder wir finden jemanden, der es kann.;Officer to Hale
 meeting.optics;Without Lenz, nobody here understands the optics.;Ohne Lenz versteht hier niemand etwas von der Optik.;Marsh
+announce.curfew;Attention. The curfew has begun. Every student found outside will be arrested.;Achtung. Die Ausgangssperre hat begonnen. Wer draußen angetroffen wird, wird verhaftet.;Kessler on the loudspeakers
+announce.lenz;Professor Lenz works for us now. Forget his lectures.;Professor Lenz arbeitet jetzt für uns. Vergessen Sie seine Vorlesungen.;Kessler on the loudspeakers
+announce.sabotage;Sabotage in the laboratory! Close every gate. I want the man in the mask alive.;Sabotage im Labor! Schließen Sie alle Tore. Ich will den Mann mit der Maske lebend.;Kessler on the loudspeakers
+announce.transmitter;Cut the transmitter! All guards to the Clock Tower!;Schalten Sie den Sender ab! Alle Wachen zum Uhrturm!;Kessler on the loudspeakers
 guard.suspicious;Who's there?;Wer ist da?;Spoken by a guard: sees something
 guard.investigate;I'd better check that.;Das sehe ich mir besser an.;Spoken by a guard: goes to look
 guard.chase;Intruder! Stop right there!;Eindringling! Bleiben Sie stehen!;Spoken by a guard: shouts

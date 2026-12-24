@@ -1,0 +1,292 @@
+"""Speaks AXIOM's story lines (P1) with three open text-to-speech models and writes one WAV per line.
+
+The words come from Data/Localization/AXIOM_Texts.csv, so a changed text only needs this script again. Every character has a
+voice of its own, and the groups use different models, so that no two people sound alike:
+    Lenz, Kessler           Pocket TTS (Kyutai), ready voices from LibriVox readers (CC0)       CC BY 4.0
+    Lucian, Clara           Kokoro-82M, ready voices                                            Apache 2.0
+    officer, Hale, Marsh    Piper, en_GB vctk, one speaker each (like the guards)               CC BY 4.0
+Only ready voices are used, nobody's voice is copied. The places (hall, room, loudspeaker) are effects made here with numpy.
+
+The models live outside the project (MODELS). Run with their Python:
+    env/Scripts/python.exe Tools/Audio/make_voices.py [part of a key ...]      then in Unity: AXIOM/Setup/25
+A line must fit the time it is shown: the limits are read from OpeningScript.cs and PrologueTimelineBuilder.cs.
+"""
+import csv
+import os
+
+os.environ.setdefault("OMP_NUM_THREADS", "4")  # Unity is open next to it
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
+import re
+import sys
+
+import numpy as np
+import soundfile as sf
+from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
+
+MODELS = os.environ.get("AXIOM_VOICES", os.path.expanduser("~/axiom-voices"))
+os.environ.setdefault("HF_HOME", os.path.join(MODELS, "hf"))
+PROJECT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "_Project")
+RATE = 24000
+ECHO = 0.35   # seconds of echo after the last word; they count when a line must fit its time
+
+# character -> (model, voice, speed, pitch): pitch below 1 = deeper and a little slower
+CAST = {
+    "lucian": ("kokoro", "bm_fable", 0.86, 1.0),
+    "clara": ("kokoro", "bf_isabella", 0.8, 1.0),
+    "lenz": ("pocket", "stuart_bell", 1.0, 1.0),
+    "kessler": ("pocket", "peter_yearsley", 1.0, 0.96),
+    "officer": ("piper", 60, 0.74, 0.94),   # the officer's own barks use this speaker, too
+    "hale": ("piper", 12, 0.92, 0.95),      # p270
+    "marsh": ("piper", 9, 0.86, 0.93),      # p286
+    "guard_95": ("piper", 95, 1.05, 1.0), "guard_60": ("piper", 60, 1.05, 1.0), "guard_76": ("piper", 76, 1.05, 1.0),
+}
+
+SPEAKERS = {  # who says it, and where
+    "opening.": ("lucian", "thought"), "announce.": ("kessler", "loudspeaker"), "note.": ("lenz", "memory"),
+    "prologue.": ("lenz", "hall"), "prologue.over": ("kessler", "hall"), "prologue.hands": ("kessler", "hall"),
+    "prologue.page": ("lenz", "near"), "prologue.book": ("clara", "near"),
+    "meeting.week": ("officer", "room"), "meeting.hold": ("officer", "room"), "meeting.burn": ("hale", "room"), "meeting.optics": ("marsh", "room"),
+}
+
+SPOKEN = {  # where the ear needs other words than the eye
+    "prologue.formula": "On the board: one over F, equals one over U, plus one over V. F is the focal length.",
+    "opening.therefore": "Therefore...",
+}
+
+
+def read_lines():
+    with open(os.path.join(PROJECT, "Data", "Localization", "AXIOM_Texts.csv"), encoding="utf-8-sig", newline="") as f:
+        texts = {row[0]: row[1] for row in csv.reader(f, delimiter=";") if row}
+    lines = []
+    for key, text in texts.items():
+        match = max((p for p in SPEAKERS if key.startswith(p)), key=len, default=None)
+        if match is None or key == "note.title":
+            continue
+        spoken = SPOKEN.get(key) or re.sub(r"\([^)]*\)\s*", "", text).replace("HELIOS", "Helios")
+        lines.append((key, spoken, *SPEAKERS[match]))
+    return lines, texts
+
+
+def limits():
+    """Seconds each line may last, from the scripts that show it."""
+    found = {}
+    number = r"([\d.]+)f(?: \+ r)?"
+    for name in ("OpeningScript.cs", "PrologueTimelineBuilder.cs"):
+        with open(os.path.join(PROJECT, "Editor", "Story", name), encoding="utf-8-sig") as f:
+            source = f.read()
+        for start, end, key in re.findall(r"\((?:talk, )?" + number + ", " + number + r', (?:"speaker\.\w+", )?"((?:opening|prologue)\.\w+)"\)', source):
+            found[key] = float(end) - float(start)
+    return found
+
+
+# ---------- The three models ----------
+
+class Voices:
+    def __init__(self):
+        self.models = {}
+
+    def speak(self, text, who, take=0, faster=1.0):
+        model, voice, speed, pitch = CAST[who]
+        audio, rate = getattr(self, model)(text, voice, speed * faster / pitch, take)
+        audio = np.asarray(audio, dtype=np.float64).squeeze()
+        return trim(change_rate(audio, rate * pitch, RATE))
+
+    def kokoro(self, text, voice, speed, take):
+        if "kokoro" not in self.models:
+            from kokoro_onnx import Kokoro
+            self.models["kokoro"] = Kokoro(f"{MODELS}/kokoro/kokoro-v1.0.onnx", f"{MODELS}/kokoro/voices-v1.0.bin")
+        return self.models["kokoro"].create(text, voice=voice, speed=speed, lang="en-gb")
+
+    def piper(self, text, speaker, speed, take):
+        from piper_tts import PiperVoice, SynthesisConfig
+        if "piper" not in self.models:
+            self.models["piper"] = PiperVoice.load(f"{MODELS}/piper/en_GB-vctk-medium.onnx")
+        config = SynthesisConfig(speaker_id=speaker, length_scale=1 / speed)
+        chunks = list(self.models["piper"].synthesize(text, syn_config=config))
+        return np.concatenate([c.audio_float_array for c in chunks]), chunks[0].sample_rate
+
+    def pocket(self, text, voice, speed, take):
+        import torch
+        if "pocket" not in self.models:
+            from pocket_tts import TTSModel
+            model = TTSModel.load_model(language="english")
+            self.models["pocket"] = (model, {})
+        model, states = self.models["pocket"]
+        if voice not in states:
+            states[voice] = model.get_state_for_audio_prompt(voice)
+        torch.manual_seed(4213 + take)
+        return model.generate_audio(states[voice], text).numpy(), model.sample_rate
+
+
+# ---------- Sound ----------
+
+def change_rate(audio, source, target):
+    ratio = int(round(source)), int(target)
+    divisor = np.gcd(*ratio)
+    return resample_poly(audio, ratio[1] // divisor, ratio[0] // divisor)
+
+
+def trim(audio, level=0.012, keep=0.05):
+    loud = np.flatnonzero(np.abs(audio) > level * np.max(np.abs(audio)) / 0.5)
+    pad = int(keep * RATE)
+    return audio[max(0, loud[0] - pad):loud[-1] + pad]
+
+
+def tighten(audio, longest=0.28):
+    """The readers of long books rest between sentences; in a game the pauses are cut to `longest` seconds."""
+    n = int(0.01 * RATE)
+    frames = np.array([np.max(np.abs(audio[i:i + n])) for i in range(0, len(audio) - n, n)])
+    quiet = frames < 0.03 * np.max(np.abs(audio))
+    out, start, i = [], 0, 0
+    while i < len(quiet):
+        j = i
+        while j < len(quiet) and quiet[j]:
+            j += 1
+        if (j - i) * n > longest * RATE:
+            half = int(longest * RATE / 2)
+            out.append(audio[start:i * n + half])
+            start = j * n - half
+        i = j + 1
+    joined = out.pop(0) if out else np.zeros(0)
+    fade = int(0.01 * RATE)
+    ramp = np.linspace(0, 1, fade)
+    for part in out + [audio[start:]]:   # soft joints, no clicks
+        if len(joined):
+            part = np.concatenate([joined[-fade:] * (1 - ramp) + part[:fade] * ramp, part[fade:]])
+            joined = joined[:-fade]
+        joined = np.concatenate([joined, part])
+    return joined
+
+
+def band(audio, low, high, order=2):
+    return sosfilt(butter(order, [low, high], "bandpass", fs=RATE, output="sos"), audio)
+
+
+def lowpass(audio, cut):
+    return sosfilt(butter(2, cut, "lowpass", fs=RATE, output="sos"), audio)
+
+
+def reverb(audio, seconds, wet, predelay=0.02, dark=4000):
+    rng = np.random.default_rng(4213)
+    n = int(seconds * RATE)
+    tail = lowpass(rng.standard_normal(n), dark) * np.exp(-6.9 * np.arange(n) / n)
+    tail = np.concatenate([np.zeros(int(predelay * RATE)), tail / np.sqrt(np.sum(tail ** 2))])
+    padded = np.concatenate([audio, np.zeros(int(ECHO * RATE))])
+    out = padded + wet * fftconvolve(padded, tail)[:len(padded)]
+    fade = int(0.15 * RATE)
+    out[-fade:] *= np.linspace(1, 0, fade)
+    return out
+
+
+def loudspeaker(audio):
+    """Two tones, a click, a narrow horn that overdrives, and the echo from the walls of the courtyard."""
+    t = np.arange(int(0.38 * RATE)) / RATE
+    tones = [np.sin(2 * np.pi * f * t) * np.exp(-5 * t) * 0.35 for f in (659.3, 523.3)]
+    chime = np.concatenate([tones[0][:int(0.26 * RATE)], tones[1]])
+    signal = np.concatenate([chime, np.zeros(int(0.12 * RATE)), audio / np.max(np.abs(audio)), np.zeros(int(0.5 * RATE))])
+    signal = np.tanh(2.6 * band(signal, 380, 3300))
+    hiss = band(np.random.default_rng(1).standard_normal(len(signal)), 900, 3000) * 0.006
+    out = signal + hiss
+    for delay, gain in ((0.17, 0.32), (0.31, 0.16), (0.48, 0.07)):
+        d = int(delay * RATE)
+        out[d:] += lowpass(signal, 2200)[:-d] * gain
+    return out
+
+
+PLACES = {
+    "thought": lambda a: a,
+    "near": lambda a: reverb(a, 0.5, 0.05),
+    "hall": lambda a: reverb(a, 1.1, 0.16),
+    "room": lambda a: reverb(lowpass(a, 3600), 0.6, 0.14),   # heard through a half-open door
+    "memory": lambda a: reverb(a, 0.9, 0.12),
+    "loudspeaker": loudspeaker,
+}
+
+
+def level(audio, rms_db=-20.0, peak_db=-1.5):
+    """The same loudness for everybody, measured where somebody speaks; soft limit at the peak."""
+    n = int(0.05 * RATE)
+    frames = np.sqrt(np.array([np.mean(audio[i:i + n] ** 2) for i in range(0, len(audio) - n, n)]))
+    speech = np.sqrt(np.mean(frames[frames > 0.15 * frames.max()] ** 2))
+    audio = audio * 10 ** (rms_db / 20) / speech
+    top = 10 ** (peak_db / 20)
+    return top * np.tanh(audio / top)
+
+
+# ---------- Is it the right text? ----------
+
+def features(audio):
+    n, hop = 600, 240
+    window = np.hanning(n)
+    spectrum = np.abs(np.fft.rfft(np.stack([audio[i:i + n] * window for i in range(0, len(audio) - n, hop)]))) ** 2
+    mel = 700 * (10 ** (np.linspace(0, 2595 * np.log10(1 + 8000 / 700), 28) / 2595) - 1)
+    freqs = np.fft.rfftfreq(n, 1 / RATE)
+    bank = np.stack([np.interp(freqs, mel[i:i + 3], [0, 1, 0]) for i in range(26)])
+    logs = np.log(spectrum @ bank.T + 1e-6)
+    cepstrum = logs @ np.cos(np.pi * np.outer(np.arange(26) + 0.5, np.arange(1, 13)) / 26)
+    return (cepstrum - cepstrum.mean(0)) / (cepstrum.std(0) + 1e-6)
+
+
+def distance(a, b):
+    """Dynamic time warping: how far two recordings are apart when the same sounds are laid over each other."""
+    cost = np.sqrt(((a[:, None] - b[None]) ** 2).sum(-1))
+    total = np.full((len(a) + 1, len(b) + 1), np.inf)
+    total[0, 0] = 0
+    for i in range(1, len(a) + 1):
+        row, before = total[i], total[i - 1]
+        best = np.minimum(before[1:], before[:-1])
+        for j in range(1, len(b) + 1):
+            row[j] = cost[i - 1, j - 1] + min(best[j - 1], row[j - 1])
+    return total[-1, -1] / (len(a) + len(b))
+
+
+def main():
+    wanted = sys.argv[1:]
+    lines, texts = read_lines()
+    allowed = limits()
+    voices = Voices()
+    control = {}  # model Pocket only: the plain reading of the line before, as an example of a wrong text
+    folder = os.path.join(PROJECT, "Audio", "Voice", "Lines", "EN")
+    os.makedirs(folder, exist_ok=True)
+    for key, text, who, place in lines:
+        if wanted and not any(w in key for w in wanted):
+            continue
+        limit = allowed.get(key, 99.0)
+        tail = 0.0 if place == "thought" else ECHO
+        best, other = None, 0.0
+        if CAST[who][0] == "pocket":
+            # This model invents its reading: three takes, the one closest to the plain reading of the same words wins.
+            plain = features(trim(voices.kokoro(text, "bm_george", 1.0, 0)[0].astype(np.float64)))
+            wrong = control.get("last")
+            control["last"] = plain
+            for take in range(3):
+                audio = tighten(voices.speak(text, who, take))
+                far = distance(features(audio), plain)
+                if best is None or far < best[0]:
+                    best = (far, audio)
+            if wrong is not None:
+                n = min(len(wrong), len(plain))
+                other = distance(features(best[1])[:n], wrong[:n])
+        else:
+            audio = voices.speak(text, who)
+            too_long = (len(audio) / RATE + tail) / limit
+            if too_long > 1:
+                audio = voices.speak(text, who, faster=min(1.2, too_long * 1.02))
+            best = (0.0, audio)
+        audio = level(PLACES[place](best[1]))
+        sf.write(os.path.join(folder, f"VO_{key}.wav"), audio, RATE, subtype="PCM_16")
+        spoken = len(best[1]) / RATE
+        mark = "  TOO LONG" if spoken + tail > limit else ""
+        if other and best[0] > 0.85 * other:
+            mark += "  LISTEN TO THIS ONE"
+        print(f"{key:24s} {who:9s} {spoken:5.1f} s of {limit:4.1f}  match {best[0]:.2f} (wrong text {other:.2f})  {len(text) / spoken:4.1f} letters/s{mark}", flush=True)
+
+    if not wanted or "guard.wake" in wanted:
+        for speaker in (95, 60, 76):
+            audio = level(voices.speak(texts["guard.wake"], f"guard_{speaker}"), -18.0)
+            sf.write(os.path.join(PROJECT, "Audio", "Voice", "Guards", f"VO_Wake_{speaker}.wav"), audio, RATE, subtype="PCM_16")
+        print("guard.wake               3 voices")
+
+
+if __name__ == "__main__":
+    main()
