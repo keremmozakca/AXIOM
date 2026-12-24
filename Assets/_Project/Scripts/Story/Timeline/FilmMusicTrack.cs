@@ -1,7 +1,7 @@
 // Timeline track for the opening film's music. Unity's own audio track goes on playing while the game is paused, and then the
 // beats no longer fall on the cuts; this one keeps the music on the film's clock:
 //   the bound AudioSource plays the clip from the second that belongs to the playhead, louder and softer with the clip's ease in
-//   and ease out; it stands still while the film stands still, and is set right when it is more than MaxDrift away.
+//   and ease out; it steps back under the spoken lines, stands still while the film stands still, and is set right when it is more than MaxDrift away.
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
@@ -40,7 +40,7 @@ namespace Axiom.Story
 
         private void Follow(FilmMusicBehaviour part, float time, float weight, bool running)
         {
-            source.volume = weight * part.volume;
+            source.volume = weight * part.volume * part.SpeechFactor(time);
             if (!running)
             {
                 source.Pause();

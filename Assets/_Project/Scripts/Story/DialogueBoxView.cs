@@ -1,5 +1,6 @@
 // A name above a line of text, shown and hidden by the Timeline's DialogueTrack: the dialogue box at the bottom of the screen
 // (prologue), and in the opening film Lucian's thoughts (no name) and the name cards (name and role).
+using System;
 using System.Collections;
 using Axiom.UI;
 using UnityEngine;
@@ -15,6 +16,10 @@ namespace Axiom.Story
         [Tooltip("0 = appears and disappears at once.")]
         [SerializeField, Min(0f)] private float fadeSeconds;
 
+        // For the voice (LineVoice): this box, the speaker's key and the line's key.
+        public event Action<DialogueBoxView, string, string> LineShown;
+        public event Action<DialogueBoxView> LineHidden;
+
         private void Awake() => group.alpha = 0f;
 
         public void Show(string speakerKey, string lineKey)
@@ -22,9 +27,14 @@ namespace Axiom.Story
             if (speakerLabel != null) speakerLabel.Show(speakerKey);
             lineLabel.Show(lineKey);
             FadeTo(1f);
+            LineShown?.Invoke(this, speakerKey, lineKey);
         }
 
-        public void Hide() => FadeTo(0f);
+        public void Hide()
+        {
+            FadeTo(0f);
+            LineHidden?.Invoke(this);
+        }
 
         private void FadeTo(float alpha)
         {

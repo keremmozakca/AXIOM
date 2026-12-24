@@ -13,6 +13,9 @@ namespace Axiom.Story
         [Tooltip("Second of the piece at the start of this clip.")]
         public float from;
         [Range(0f, 1f)] public float volume = 0.8f;
+        [Tooltip("While somebody speaks (seconds from the start of this clip: from, to) the music steps back.")]
+        public Vector2[] spoken = Array.Empty<Vector2>();
+        [Range(0f, 1f)] public float volumeUnderSpeech = 0.3f;
 
         public ClipCaps clipCaps => ClipCaps.Blending; // needed for ease in and ease out
 
@@ -23,6 +26,8 @@ namespace Axiom.Story
             behaviour.music = music;
             behaviour.from = from;
             behaviour.volume = volume;
+            behaviour.spoken = spoken;
+            behaviour.volumeUnderSpeech = volumeUnderSpeech;
             return playable;
         }
     }
@@ -30,6 +35,17 @@ namespace Axiom.Story
     public class FilmMusicBehaviour : PlayableBehaviour
     {
         public AudioClip music;
-        public float from, volume;
+        public float from, volume, volumeUnderSpeech;
+        public Vector2[] spoken;
+
+        // 1 between the lines, volumeUnderSpeech under them, and a soft way between both.
+        public float SpeechFactor(float time)
+        {
+            const float fade = 0.35f;
+            float under = 0f;
+            foreach (Vector2 line in spoken)
+                under = Mathf.Max(under, Mathf.Clamp01(Mathf.Min(time - line.x, line.y - time) / fade + 1f));
+            return Mathf.Lerp(1f, volumeUnderSpeech, under);
+        }
     }
 }

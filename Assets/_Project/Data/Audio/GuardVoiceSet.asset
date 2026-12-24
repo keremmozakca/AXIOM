@@ -63,4 +63,9 @@ MonoBehaviour:
     - {fileID: 8300000, guid: fe2825683c540ac4ba2d43a42c00030a, type: 3}
     - {fileID: 8300000, guid: 81bb44741fa7fee43996672b09a6dc14, type: 3}
     - {fileID: 8300000, guid: 1a283d90aeb5e3e4fbbeeaceef7eb63d, type: 3}
+  - key: guard.wake
+    voices:
+    - {fileID: 8300000, guid: 3eae190949dd201429aa751d2433ec3b, type: 3}
+    - {fileID: 8300000, guid: 9cdf3a3ef0386f544b0d1adaa615cfa2, type: 3}
+    - {fileID: 8300000, guid: 566d9cca54abe294aba385dab8196df5, type: 3}
   voiceCount: 3

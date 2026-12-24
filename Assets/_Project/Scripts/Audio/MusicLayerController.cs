@@ -6,6 +6,7 @@
 // Silence(true) is for the opening film, which has its own music: all layers off until Silence(false).
 // Hold(level, seconds) keeps at least that layer for a while (the mask moment holds Tense), unless the alert
 // level is already higher.
+// UnderSpeech is set by LineVoice while somebody speaks: the music steps back so that the words are understood.
 using Axiom.AI;
 using Axiom.Core;
 using UnityEngine;
@@ -21,6 +22,11 @@ namespace Axiom.Audio
         [Tooltip("Full volume of each layer, same order (some tracks are mastered louder than others).")]
         [SerializeField] private float[] layerVolumes = { 0.8f, 0.8f, 0.8f };
         [SerializeField, Min(0.1f)] private float fadeSeconds = 2.5f;
+
+        [Tooltip("Part of the volume that is left while a line of the story is spoken.")]
+        [SerializeField, Range(0f, 1f)] private float volumeUnderSpeech = 0.45f;
+
+        public bool UnderSpeech { get; set; }
 
         private int activeLayer;
         private int heldLayer;
@@ -66,10 +72,12 @@ namespace Axiom.Audio
         private void Update()
         {
             float step = Time.unscaledDeltaTime / fadeSeconds;
+            if (UnderSpeech) step *= 4f; // out of the way before the second word
+            float speech = UnderSpeech ? volumeUnderSpeech : 1f;
             int audible = Time.unscaledTime < holdUntil ? Mathf.Max(activeLayer, heldLayer) : activeLayer;
             for (int i = 0; i < layers.Length; i++)
             {
-                float target = i == audible && !silent ? layerVolumes[i] : 0f;
+                float target = i == audible && !silent ? layerVolumes[i] * speech : 0f;
                 layers[i].volume = Mathf.MoveTowards(layers[i].volume, target, step * layerVolumes[i]);
             }
         }

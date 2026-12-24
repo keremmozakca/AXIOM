@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76ff78a2f03720341a1b421c54e32aee, type: 3}
+  m_Name: VoiceLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::Axiom.Audio.VoiceLibrary
+  lines:
+  - key: announce.curfew
+    english: {fileID: 8300000, guid: 6b22f52b735109e418ef32d12b125177, type: 3}
+    german: {fileID: 0}
+  - key: announce.lenz
+    english: {fileID: 8300000, guid: 8732ee0386be2414dba781f98e003527, type: 3}
+    german: {fileID: 0}
+  - key: announce.sabotage
+    english: {fileID: 8300000, guid: a7625ee0d1840b24f8ac9d26a430699f, type: 3}
+    german: {fileID: 0}
+  - key: announce.transmitter
+    english: {fileID: 8300000, guid: dc52f129c6f986041be7a9bce6d73064, type: 3}
+    german: {fileID: 0}
+  - key: meeting.burn
+    english: {fileID: 8300000, guid: f4cfcc0ea90e60644b022f3e9d8e0b94, type: 3}
+    german: {fileID: 0}
+  - key: meeting.hold
+    english: {fileID: 8300000, guid: 8568515b765f3da468e033f279942b3c, type: 3}
+    german: {fileID: 0}
+  - key: meeting.optics
+    english: {fileID: 8300000, guid: 20f05e75eedc83e4a86137d25da33595, type: 3}
+    german: {fileID: 0}
+  - key: meeting.week
+    english: {fileID: 8300000, guid: 44e8e27fef231d84b87a6b13e39c6a15, type: 3}
+    german: {fileID: 0}
+  - key: note.helios
+    english: {fileID: 8300000, guid: 5044f710952ca95428c5b27d965c069d, type: 3}
+    german: {fileID: 0}
+  - key: note.lock
+    english: {fileID: 8300000, guid: 1454d0d956368a045b27e13abf11b520, type: 3}
+    german: {fileID: 0}
+  - key: note.overload
+    english: {fileID: 8300000, guid: f061b87b75e64fc439262e49c50c9a60, type: 3}
+    german: {fileID: 0}
+  - key: opening.city
+    english: {fileID: 8300000, guid: d39b6efffba51cd49a1d19a4508f95ed, type: 3}
+    german: {fileID: 0}
+  - key: opening.clara
+    english: {fileID: 8300000, guid: adec82efaeea95247ad6375afd61b5ce, type: 3}
+    german: {fileID: 0}
+  - key: opening.flag
+    english: {fileID: 8300000, guid: a839bea7f0b5ab341bf70bbce046e3aa, type: 3}
+    german: {fileID: 0}
+  - key: opening.helios
+    english: {fileID: 8300000, guid: 70f8ee41f35afb141988f3996407f3e5, type: 3}
+    german: {fileID: 0}
+  - key: opening.lecture
+    english: {fileID: 8300000, guid: deecead7f945a4b4b8e3cebbcf7a5c13, type: 3}
+    german: {fileID: 0}
+  - key: opening.lenz
+    english: {fileID: 8300000, guid: d3d6761e7e20bd4498e3c601d94eb8e3, type: 3}
+    german: {fileID: 0}
+  - key: opening.lucian
+    english: {fileID: 8300000, guid: d9c4b5281334f73409bb63cd92b67c58, type: 3}
+    german: {fileID: 0}
+  - key: opening.mask
+    english: {fileID: 8300000, guid: dc705c1adb0372742b2e9e34517e8f8b, type: 3}
+    german: {fileID: 0}
+  - key: opening.professors
+    english: {fileID: 8300000, guid: 383f61a87f436174fb4d8ad5ae7e8fa2, type: 3}
+    german: {fileID: 0}
+  - key: opening.therefore
+    english: {fileID: 8300000, guid: 35c3199a2e629a249b9bb703cbaabd83, type: 3}
+    german: {fileID: 0}
+  - key: prologue.board
+    english: {fileID: 8300000, guid: 803fac4a88eea5b4eb00239a4ff60195, type: 3}
+    german: {fileID: 0}
+  - key: prologue.book
+    english: {fileID: 8300000, guid: 3f04a00be335ba146b42e66634d78270, type: 3}
+    german: {fileID: 0}
+  - key: prologue.far
+    english: {fileID: 8300000, guid: 34c7b12a3ef010b45adfbd56974cd120, type: 3}
+    german: {fileID: 0}
+  - key: prologue.formula
+    english: {fileID: 8300000, guid: ef7e9c369cdacda41b7299d0c49ec8e3, type: 3}
+    german: {fileID: 0}
+  - key: prologue.hands
+    english: {fileID: 8300000, guid: fddae2c079892c24a9f2d2a7ed7a610b, type: 3}
+    german: {fileID: 0}
+  - key: prologue.light
+    english: {fileID: 8300000, guid: cb4216445550a854faceda2e8edecef5, type: 3}
+    german: {fileID: 0}
+  - key: prologue.no_crime
+    english: {fileID: 8300000, guid: cf282af3eaa21704cb91443ece97e5c7, type: 3}
+    german: {fileID: 0}
+  - key: prologue.over
+    english: {fileID: 8300000, guid: b79b1e44f7466954087c149ab1eeae44, type: 3}
+    german: {fileID: 0}
+  - key: prologue.page
+    english: {fileID: 8300000, guid: 73c14846b40683b44a9a2feb1671f53d, type: 3}
+    german: {fileID: 0}
+  - key: prologue.resonance
+    english: {fileID: 8300000, guid: 37338ef89e5e3074cbb54addb87773c4, type: 3}
+    german: {fileID: 0}
+  - key: prologue.welcome
+    english: {fileID: 8300000, guid: 25734041dd8b13349b4d16e2ae19181c, type: 3}
+    german: {fileID: 0}
