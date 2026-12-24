@@ -66,7 +66,9 @@ _TBD: Profiler screenshot._
 | Pistol shot (`Tools/synth_pistol.py`) | This project | Own work | Guard pistol |
 | "Long Note One", "Gloom Horizon", "Evil March" ([incompetech.com](https://incompetech.com)) | Kevin MacLeod | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Music layers: calm, tense, alarm; the march of the opening film |
 | ["Lament"](https://opengameart.org/content/lament) | peastman | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Main menu violin motif, Lenz in the opening film |
-| [Piper TTS](https://github.com/rhasspy/piper) voice [en_GB-vctk-medium](https://huggingface.co/rhasspy/piper-voices) (VCTK corpus, speakers p226, p232, p254) | Rhasspy / CSTR, University of Edinburgh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Guard voice lines (generated locally) |
+| [Pocket TTS](https://huggingface.co/kyutai/pocket-tts), ready voices "stuart_bell" and "peter_yearsley" (LibriVox readers, CC0) | Kyutai | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Synthetic voices of Lenz and Kessler (generated locally) |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voices "bm_fable" and "bf_isabella" | hexgrad | Apache 2.0 | Synthetic voices of Lucian and Clara (generated locally) |
+| [Piper TTS](https://github.com/rhasspy/piper) voice [en_GB-vctk-medium](https://huggingface.co/rhasspy/piper-voices) (VCTK corpus, speakers p226, p232, p254, p270, p286) | Rhasspy / CSTR, University of Edinburgh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Synthetic voices of the guards, the officer, Hale and Marsh (generated locally) |
 | [Cinzel](https://fonts.google.com/specimen/Cinzel) | Natanael Gama | [SIL OFL 1.1](https://openfontlicense.org) | Titles, buttons, HUD captions |
 | [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) | Georg Duffner, Octavio Pardo | SIL OFL 1.1 | Body text |
 | [UnifrakturMaguntia](https://fonts.google.com/specimen/UnifrakturMaguntia) | j. 'mach' wust | SIL OFL 1.1 | Name of the newspaper |

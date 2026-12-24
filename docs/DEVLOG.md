@@ -771,3 +771,15 @@ Short dated log of what was done each session.
 - New Editor checks `Check Opening`, `Check Opening (German)` and `Check Opening (Skip)`. In Play: all clean, also `Check Blackboard`, `Check Language` (90 texts), `Check UI` and `Check NPC Behaviour`;
   `Check Texts` 233 of 233. A run that dies at every checkpoint: 7 of 7, victory after 317 s, no exception. A run from the main menu: victory after 262 s, no death, no exception.
   The Editor showed 32 to 36 FPS during the film. Not checked: a person watching it, the balance of music and sounds by ear, the frame rate in a build.
+- P1, English voices. 32 story lines (film, lecture, meeting, notes, four new loudspeaker announcements) and the guards' "waking up" line in three voices.
+  Three models, so that no two people sound alike: Lenz and Kessler Pocket TTS, Lucian and Clara Kokoro-82M, officer, Hale, Marsh and guards Piper (VCTK).
+  Only ready voices whose licence allows commercial use. The models stand outside the project in `~/axiom-voices` (Python 3.12, `tokenizers<1` for Pocket TTS).
+- `Tools/Audio/make_voices.py` reads the words from the text table, adds hall, room or loudspeaker, evens the loudness and says whether a line fits its time.
+  Pocket TTS reads every line three times; the take closest to a plain Kokoro reading of the same words wins (distance about 1.6, a wrong text 2.2).
+- In the game: `VoiceLibrary` (key -> recording), `LineVoice` (hears the boxes and the notes, speaks from the speaker's mouth), `LoudspeakerAnnouncer`
+  (Kessler after four objectives). The music steps back under speech, in the film and in the game. German texts have the English voice until P2.
+- The lecture is 5.5 s longer (67.5 s), because Lenz needs more time to speak than a reader to read. Long pauses in the recordings are cut to 0.28 s.
+- New Editor check `Check Voices`: every line sounds, from the right place; pause, skip, announcements, quieter music (0.80 -> 0.36). All clean.
+  Two failures of its first version were its own: it listened to a line that was already over, and it waited on the game's clock during the pause.
+- Also in Play: `Check Opening`, `Check Blackboard`, `Check NPC Behaviour`, `Check Language` clean, `Check Texts` 237 of 237. A run that dies at every checkpoint:
+  7 of 7, victory after 319 s, no exception. Not checked: how natural the voices sound and the balance by ear, the meeting overheard by a walking player with sound.

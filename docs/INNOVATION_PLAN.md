@@ -33,7 +33,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 
 | # | Konu | Boy |
 | --- | --- | --- |
-| **P1** [Z] | İngilizce seslendirme (2–3 model) | M |
+| **P1** [Z] ✔ | İngilizce seslendirme (3 model) | M |
 | **P2** [O] | Almanca seslendirme | M |
 | **P3** [O] | Bayılan muhafızı sürükleyip saklama | M |
 | **P4** [O] | Kalan süsler: gaz maskesi, kütüphaneci, dekan, zeplin, kamyon | M |
@@ -578,7 +578,7 @@ biri okur; ben çevirebilirim ama ana dil denetimi yerine geçmez.
 
 ## 4. Perfection Cycle ayrıntıları
 
-### P1 — İngilizce seslendirme
+### P1 — İngilizce seslendirme ✔ (24 Aralık)
 
 Her karakter ayrı bir sesle, gruplar ayrı modellerle konuşur; böylece iki kişi aynı kişiymiş gibi duyulmaz.
 
@@ -593,6 +593,11 @@ ticari kullanıma kapalı.
 
 Metinler tablodan toplu üretilir; Kessler'in anonsuna hoparlör, uzaktakilere oda yankısı eklenir. Gerçek bir kişinin sesi
 **taklit edilmez**, yalnızca hazır sesler kullanılır. Yapay ses kullanıldığı README'de ve Credits'te yazılır.
+
+Yapılan: 32 hikâye satırı (film 10, ders 11, toplantı 4, not 3, yeni hoparlör anonsu 4) ve muhafızların uyanma sözü (3 ses).
+`Tools/Audio/make_voices.py` metinleri tablodan okur, kaydı üretir, satır süresine sığıp sığmadığını yazar; Unity'de 25. adım bağlar.
+`LineVoice` kutulardan ve notlardan gelen olayı dinler, sesi konuşanın ağzına koyar. Lenz'in sözleri sığsın diye ders 62 sn'den 67,5 sn'ye uzadı.
+Denetim: `Check Voices`. Açık kalan: seslerin doğallığını ve ses dengesini bir insan kulağıyla denetlemedi. Sivillerin alarm çığlığı yok (**P4** adayı).
 
 ### P2 — Almanca seslendirme
 

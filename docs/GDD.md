@@ -432,7 +432,8 @@ Katmanlar aynı tempoda ve tonda hazırlanır; ses seviyeleri arasında yumuşak
 - **Aletler:** Rezonatör çınlaması, Volta arkı ve patlaması, Mesmer’in cam gibi rezonans sesi.
 - **NPC’ler (3D):** Muhafız replikleri (“Who’s there?”, “Must have been a rat.”, “Intruder sighted!”), telsiz cızırtısı, öğrenci çığlığı, cop ve tabanca, sersemleme inlemesi.
 - **Ortam (3D):** Avluda rüzgar ve uzaktan bombardıman (savaş atmosferi), kütüphanede saat tik takları ve sayfa hışırtıları, laboratuvarda Tesla bobinlerinin vızıltısı, kulede dev çan.
-- **Anonslar:** Kessler’in hoparlörden gelen yankılı anonsları.
+- **Anonslar:** Kessler’in hoparlörden gelen yankılı anonsları: avluya çıkınca, kütüphaneye girince, kondansatör patlayınca ve yayından sonra (`LoudspeakerAnnouncer`).
+- **Seslendirme (İngilizce):** Film, ders, toplantı ve Lenz’in notları konuşur (`LineVoice`, `VoiceLibrary`). Sesler yapaydır: Lenz ve Kessler Pocket TTS, Lucian ve Clara Kokoro, muhafızlar ve profesörler Piper. Biri konuşurken müzik kısılır. Almanca kayıt yoksa İngilizce ses, Almanca altyazı.
 
 ### Teknik
 
