@@ -37,6 +37,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **P2** [O] | Almanca seslendirme | M |
 | **P3** [O] | Bayılan muhafızı sürükleyip saklama | M |
 | **P4** [O] | Kalan süsler: gaz maskesi, kütüphaneci, dekan, zeplin, kamyon | M |
+| **P5** [Z] | Kapanış sahnesi: şehrin üstünde manifesto, ardından zafer ekranı | M |
 
 ### Neden bu sıra?
 
@@ -579,11 +580,16 @@ biri okur; ben çevirebilirim ama ana dil denetimi yerine geçmez.
 
 ### P1 — İngilizce seslendirme
 
-| Rol | Öneri | Lisans |
+Her karakter ayrı bir sesle, gruplar ayrı modellerle konuşur; böylece iki kişi aynı kişiymiş gibi duyulmaz.
+
+| Rol | Model | Lisans |
 | --- | --- | --- |
-| Muhafızlar (var olan 3 ses) | Piper, en_GB vctk | CC BY 4.0 (kredide) |
-| Lucian, Lenz, Kessler, Clara, anlatıcı | Kokoro-82M: daha doğal, birçok hazır ses | Apache 2.0 |
-| Vale, Hale, Marsh, öğrenciler | vctk'nin başka konuşmacıları | CC BY 4.0 |
+| Lenz, Kessler | Pocket TTS (Kyutai), yalnızca CC0 ya da CC BY olan hazır sesler | CC BY 4.0 |
+| Lucian (AXIOM), Clara | Kokoro-82M | Apache 2.0 |
+| Muhafızlar, subay, Hale, Marsh | Piper, en_GB vctk'nin farklı konuşmacıları | CC BY 4.0 |
+
+Elenenler: Qwen3-TTS (4,5 GB) ve Parler (3,8 GB) bu bilgisayarın belleğine sığmıyor; Pocket TTS'in "cosette" ve "jean" sesleri
+ticari kullanıma kapalı.
 
 Metinler tablodan toplu üretilir; Kessler'in anonsuna hoparlör, uzaktakilere oda yankısı eklenir. Gerçek bir kişinin sesi
 **taklit edilmez**, yalnızca hazır sesler kullanılır. Yapay ses kullanıldığı README'de ve Credits'te yazılır.
@@ -603,6 +609,19 @@ Bayılan muhafız sürüklenip gölgeye çekilir. Bulunmasını geciktirdiği i�
 
 R5'ten kalan isteğe bağlı parçalar: gaz maskesi, kütüphaneci, dekan, zeplin, kamyon.
 
+### P5 — Kapanış sahnesi
+
+Oyuncu çatıdan kaçınca zafer ekranı hemen açılmaz; önce ~25–30 sn'lik kısa bir film oynar.
+
+- **Görüntü:** Saat kulesinden şehre bakış, yanan pencereler, rüzgârda dalgalanan bayraklar. I11'in araçları yeniden kullanılır
+  (`CameraShotTrack`, `FilmMusicTrack`, `FadeTrack`, siyah bantlar); yeni bölge kurulmaz.
+- **Ses:** AXIOM manifestoyu okur; ses bir radyodan geliyormuş gibi dar bantlı ve hafif cızırtılıdır. Metin altyazı olarak da geçer.
+  Son cümle: "Reason cannot be chained."
+- **Metin:** 4–6 kısa cümle, İngilizce ve Almanca, tabloda (`closing.*`). Ses P1'in düzeniyle üretilir (`Tools/Audio/make_voices.py`).
+- **Akış:** kaçış → film → zafer ekranı. Enter filmi atlar. Zafer ekranındaki süre, film başlamadan durur.
+
+**Bitti sayılır:** Çatıdan kaçış → film → manifesto baştan sona duyulur → zafer ekranı; Enter ile atlanınca da zafer ekranı gelir.
+
 ---
 
 ## 5. Takvim ve kesme sırası
@@ -618,7 +637,7 @@ Hedef tarihler teslimden geriye doğru konuldu; iş uzarsa kesme sırası uygula
 | 27 Aralık | sabah I12, P1 · **öğlen dondurma** · öğleden sonra R6 (build, README, video) |
 | 28 Aralık | son build, demo provası, teslim |
 
-**Önce kesilecekler (sırayla):** P4 → P3 → P2 → sinematik çekimleri 3 ve 5 → Mesmer'in sivil emri → menüdeki katman kayması → P1'de
+**Önce kesilecekler (sırayla):** P4 → P3 → P2 → P5 → sinematik çekimleri 3 ve 5 → Mesmer'in sivil emri → menüdeki katman kayması → P1'de
 yan karakterler. **Kesilmez:** I1, I2, I3, silahların görünmesi, bayıltma, zorluk seviyeleri, yeni menü, R6.
 
 **En büyük risk:** Bu liste altı gün için yoğun. Her madde bittiğinde oyun oynanabilir durumda bırakılır; böylece nerede
