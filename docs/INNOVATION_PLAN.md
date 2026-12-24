@@ -34,7 +34,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | # | Konu | Boy |
 | --- | --- | --- |
 | **P1** [Z] ✔ | İngilizce seslendirme (3 model) | M |
-| **P2** [O] | Almanca seslendirme | M |
+| **P2** [O] ✔ | Almanca seslendirme | M |
 | **P3** [O] | Bayılan muhafızı sürükleyip saklama | M |
 | **P4** [O] | Kalan süsler: gaz maskesi, kütüphaneci, dekan, zeplin, kamyon | M |
 | **P5** [Z] | Kapanış sahnesi: şehrin üstünde manifesto, ardından zafer ekranı | M |
@@ -599,12 +599,20 @@ Yapılan: 32 hikâye satırı (film 10, ders 11, toplantı 4, not 3, yeni hoparl
 `LineVoice` kutulardan ve notlardan gelen olayı dinler, sesi konuşanın ağzına koyar. Lenz'in sözleri sığsın diye ders 62 sn'den 67,5 sn'ye uzadı.
 Denetim: `Check Voices`. Açık kalan: seslerin doğallığını ve ses dengesini bir insan kulağıyla denetlemedi. Sivillerin alarm çığlığı yok (**P4** adayı).
 
-### P2 — Almanca seslendirme
+### P2 — Almanca seslendirme ✔ (24 Aralık)
 
-Aday: Piper [de_DE-thorsten](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD)
-(model kartında veri seti lisansı CC0). Diğer roller için çok konuşmacılı `mls` sesi; lisansı üçüncü taraf bir kaynakta CC BY 4.0
-görünüyor, **indirmeden önce kendi model kartından doğrulanacak**. Kokoro'nun Almanca desteği doğrulanamadı.
-Yetişmezse Almanca oyun İngilizce ses ve Almanca altyazıyla gider; bu eksik sayılmaz.
+| Rol | Model | Lisans |
+| --- | --- | --- |
+| Lenz, Kessler | Pocket TTS'in Almanca modeli, İngilizcedekiyle aynı iki ses | CC BY 4.0 |
+| Lucian | Piper `thorsten` (Thorsten Müller sesini herkese bağışladı) | CC0 |
+| Clara | Piper `kerstin` | CC0 |
+| Muhafızlar, subay, Hale, Marsh | Piper `mls`, beş ayrı konuşmacı | CC BY 4.0 (model kartından doğrulandı) |
+
+Elenenler: Kokoro'nun Almanca "Martin" ve "Victoria" sesleri başka bir ses aracının ürettiği kayıtlarla eğitilmiş, hangisi olduğu
+yazmıyor; `thorsten-high` İngilizce lessac sesinden türetilmiş; `pavoque` ticari kullanıma kapalı.
+
+Yapılan: 32 hikâye satırı ve 11 muhafız sözü × 3 ses (`make_voices.py DE`). `GuardVoice` da artık oyunun dilini konuşur. Filmin ve
+dersin süreleri iki dilde ortaktır; 25. adım iki kaydın uzununa göre ölçer. Denetim: `Check Voices (German)`.
 
 ### P3 — Baygın muhafızı saklama
 

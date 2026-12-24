@@ -783,3 +783,18 @@ Short dated log of what was done each session.
   Two failures of its first version were its own: it listened to a line that was already over, and it waited on the game's clock during the pause.
 - Also in Play: `Check Opening`, `Check Blackboard`, `Check NPC Behaviour`, `Check Language` clean, `Check Texts` 237 of 237. A run that dies at every checkpoint:
   7 of 7, victory after 319 s, no exception. Not checked: how natural the voices sound and the balance by ear, the meeting overheard by a walking player with sound.
+
+## 2026-12-25
+
+- P2, German voices: the same 32 story lines and the guards' 11 lines in three voices (`make_voices.py DE`). Lenz and Kessler are Pocket TTS's German model with
+  the same two voices as in English; Lucian is Piper thorsten, Clara Piper kerstin (both CC0); officer, Hale, Marsh and guards are five speakers of Piper mls
+  (CC BY 4.0), chosen from 120 measured ones by pitch and by how close they are to a plain reading.
+- Not used: the German Kokoro voices "Martin" and "Victoria" (trained on recordings that another, unnamed speech tool made), thorsten-high (made from the
+  English lessac voice), pavoque (non-commercial).
+- `GuardVoice` follows the language of the game now. Film, lecture and announcements keep one set of times; step 25 measures the longer of the two recordings.
+  Only one line needed more time (Lenz's page 42, 0.4 s).
+- The guards' recordings were read from the disk when they were first said; they are loaded with the scene now.
+- `Check Voices (German)`, and both checks test all 11 lines of all 15 guards: 38 of 38 in both languages. One earlier run said that the officer's "investigate"
+  line was not playing one frame after it began. The cause is not certain; the test stood on one guard whose own AI was awake, now it is off and all are tested.
+- Also in Play: `Check Language` clean. A run in German that dies at every checkpoint: 7 of 7, victory after 326 s, no warning, no exception.
+  Not checked: how natural the voices sound, by ear or by a native speaker.
