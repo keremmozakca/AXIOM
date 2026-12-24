@@ -798,3 +798,12 @@ Short dated log of what was done each session.
   line was not playing one frame after it began. The cause is not certain; the test stood on one guard whose own AI was awake, now it is off and all are tested.
 - Also in Play: `Check Language`, `Check Opening (German)` and `Check Blackboard` clean; `Check Texts` 237 of 237. A run in German that dies at every checkpoint: 7 of 7, victory after 326 s, no warning, no exception.
   Not checked: how natural the voices sound, by ear or by a native speaker.
+- After listening: German was spoken too fast and the film's music covered the voice. Measured: 4.9 syllables/s against 3.9 in English; between 300 and 4000 Hz
+  the German narrator was only 2-7 dB over the music.
+- Tempo: `make_voices.py` has a `TEMPO` for German (4.4 syllables/s without the pauses; 3.7 with them). Piper reads a fast line again more slowly, Pocket TTS
+  has no speed and is stretched without changing the pitch (WSOLA). The guards' shouts were slow enough and stay.
+- The film is 2 s longer (65.5 s, Lucian's own shot), the lecture 5.7 s (73.2 s); the cuts still fall on the beats of the march.
+- Film sound: under a line the music is softer and muffled (`FilmMusicClip.volumeUnderSpeech`, `cutoffUnderSpeech` 600 Hz, a low-pass filter on the two music
+  sources) and comes back between the lines. Lucian is louder (English +2 dB, the same readings), his German voice has less bass and clearer consonants.
+- `Check Opening` measures it now while the film plays (`FilmSoundCheck`): the voice is 11-26 dB in front in German, 13-23 dB in English.
+  `Check Voices (German)` 38 of 38, `Check Blackboard` clean.
