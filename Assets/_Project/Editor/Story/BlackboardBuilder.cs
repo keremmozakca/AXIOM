@@ -24,7 +24,7 @@ namespace Axiom.EditorTools
         private const float FacesStudents = 180f;
 
         // Seconds in the Timeline: when Lenz speaks about the formula, resonance and "the board, please".
-        public static readonly (float start, float length) LensTime = (12.9f, 6.7f), ResonanceTime = (20.1f, 8.6f), RulesTime = (34.6f, 5.2f);
+        public static readonly (float start, float length) LensTime = (14.6f, 6.7f), ResonanceTime = (21.8f, 10.3f), RulesTime = (38f, 6.4f);
 
         public static Highlights Build(Transform root)
         {

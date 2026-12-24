@@ -76,7 +76,7 @@ namespace Axiom.EditorTools
 
             Fade(director, timeline, "Black", screen.black, OpeningScript.Black);
             Fade(director, timeline, "Bars", screen.bars, (0f, end, 0f, 1.6f));
-            Fade(director, timeline, "Title", screen.title, (OpeningScript.TitleAt, 57.5f, 0.12f, 0.3f));
+            Fade(director, timeline, "Title", screen.title, (OpeningScript.TitleAt, OpeningScript.TitleEnd, 0.12f, 0.3f));
 
             foreach (var part in OpeningScript.Music.GroupBy(m => m.source))
             {
@@ -91,6 +91,7 @@ namespace Axiom.EditorTools
                     asset.music = piece;
                     asset.from = from;
                     asset.volume = march ? 0.8f : 0.95f;
+                    asset.volumeUnderSpeech = march ? 0.06f : 0.08f; // the voice stays more than 10 dB in front (Check Opening)
                     asset.spoken = OpeningScript.Lines.Select(line => Spoken(line.key, line.start, line.end) - Vector2.one * start).ToArray();
                     EditorUtility.SetDirty(asset);
                     clip.easeInDuration = fadeIn;
@@ -200,6 +201,7 @@ namespace Axiom.EditorTools
             source.playOnAwake = false;
             source.spatialBlend = 0f;
             source.volume = 0f; // FilmMusicTrack
+            source.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 22000f; // closes under the spoken lines
             source.outputAudioMixerGroup = AudioMixerBuilder.Group(AudioMixerBuilder.LoadOrCreateMixer(), "Music");
             return source;
         }
