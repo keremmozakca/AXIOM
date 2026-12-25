@@ -6,6 +6,7 @@ namespace Axiom.Core
         Playing,
         Paused,
         GameOver,
-        Victory, // the last objective is done: AXIOM escaped from the Clock Tower roof
+        Victory, // the newspaper, after the closing film
+        Closing, // the last objective is done (AXIOM escaped from the Clock Tower roof): the closing film plays
     }
 }

@@ -29,7 +29,15 @@ namespace Axiom.Story
 
         private void OnEnable() => objectives.ObjectiveCompleted += OnObjectiveCompleted;
 
-        private void OnDisable() => objectives.ObjectiveCompleted -= OnObjectiveCompleted;
+        private bool speaking;
+
+        // Switched off for the closing film: he must not go on talking into it.
+        private void OnDisable()
+        {
+            objectives.ObjectiveCompleted -= OnObjectiveCompleted;
+            if (speaking && gameObject.scene.isLoaded) view.Hide();
+            speaking = false;
+        }
 
         private void OnObjectiveCompleted(ObjectiveData objective, bool instant)
         {
@@ -46,9 +54,11 @@ namespace Axiom.Story
         private IEnumerator Announce(Announcement announcement)
         {
             yield return new WaitForSeconds(delay);
+            speaking = true;
             view.Show(speakerKey, announcement.lineKey);
             yield return new WaitForSeconds(announcement.seconds);
             view.Hide();
+            speaking = false;
         }
     }
 }

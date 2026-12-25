@@ -1,4 +1,4 @@
-// LINE VOICE — says out loud what the story writes on the screen. It listens to the dialogue boxes (opening film, lecture,
+// LINE VOICE — says out loud what the story writes on the screen. It listens to the dialogue boxes (the two films, lecture,
 // meeting room, loudspeaker) and to Lenz's notes; when one of them shows a line, the recording with the same key is played.
 //   One line at a time : a new line cuts the old one, and a box that hides takes its voice with it (Enter skips the scene).
 //                        A note may be spoken to its end after the paper has faded.
@@ -100,7 +100,7 @@ namespace Axiom.Story
 
         private void OnStateChanged(GameState state)
         {
-            if (state == GameState.Playing) source.UnPause();
+            if (state == GameState.Playing || state == GameState.Closing) source.UnPause();
             else source.Pause();
         }
 

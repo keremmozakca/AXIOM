@@ -1,5 +1,5 @@
 // A name above a line of text, shown and hidden by the Timeline's DialogueTrack: the dialogue box at the bottom of the screen
-// (prologue), and in the opening film Lucian's thoughts (no name) and the name cards (name and role).
+// (prologue), in the opening film Lucian's thoughts (no name) and the name cards (name and role), in the closing film the manifesto.
 using System;
 using System.Collections;
 using Axiom.UI;
@@ -44,11 +44,12 @@ namespace Axiom.Story
             else group.alpha = alpha;
         }
 
+        // Real time: the victory screen stops the game's clock while the last line of a skipped film is still fading.
         private IEnumerator Fade(float alpha)
         {
             while (!Mathf.Approximately(group.alpha, alpha))
             {
-                group.alpha = Mathf.MoveTowards(group.alpha, alpha, Time.deltaTime / fadeSeconds);
+                group.alpha = Mathf.MoveTowards(group.alpha, alpha, Time.unscaledDeltaTime / fadeSeconds);
                 yield return null;
             }
         }

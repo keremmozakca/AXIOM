@@ -6,6 +6,7 @@
 // Silence(true) is for the opening film, which has its own music: all layers off until Silence(false).
 // Hold(level, seconds) keeps at least that layer for a while (the mask moment holds Tense), unless the alert
 // level is already higher.
+// EndCalmly is for the newspaper after the closing film: only the Calm layer from now on, whatever the alert level was.
 // UnderSpeech is set by LineVoice while somebody speaks: the music steps back so that the words are understood.
 using Axiom.AI;
 using Axiom.Core;
@@ -60,6 +61,14 @@ namespace Axiom.Audio
             silent = on;
             if (!on) return; // the layer fades in again
             foreach (AudioSource layer in layers) layer.volume = 0f;
+        }
+
+        public void EndCalmly()
+        {
+            if (alertLevel != null) alertLevel.LevelChanged -= OnLevelChanged;
+            activeLayer = (int)AlertLevel.Calm;
+            holdUntil = 0f;
+            Silence(false);
         }
 
         public void Hold(AlertLevel level, float seconds)

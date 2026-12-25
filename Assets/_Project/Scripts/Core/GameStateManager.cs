@@ -1,7 +1,7 @@
 // GAME STATE MANAGER — the one place that decides whether the game is Playing, Paused or Game Over.
 //   Esc / Start (Pause action) → toggles Playing ⇄ Paused.
 //   Player health reaches 0     → after a short delay, Game Over.
-//   Last objective done (escape) → Victory.
+//   Last objective done (escape) → Closing (the film, ClosingDirector) → Victory (the newspaper).
 // Every change goes through SetState, which applies the rules of that state in one place:
 // time scale (0 = frozen world), player input on/off, cursor locked/free. Then StateChanged fires,
 // and the menus show or hide themselves. Nothing polls the state every frame.
@@ -24,12 +24,16 @@ namespace Axiom.Core
         [SerializeField] private CheckpointManager checkpoints;
         [Tooltip("When its last objective is done, the game is won.")]
         [SerializeField] private ObjectiveManager objectives;
+        [Tooltip("Off: the newspaper comes at once, without the closing film.")]
+        [SerializeField] private bool closingFilm = true;
         [SerializeField] private string mainMenuScene = "MainMenu";
         [Tooltip("Seconds between the player's death and the Game Over screen (real time).")]
         [SerializeField, Min(0f)] private float gameOverDelay = 1.5f;
 
         public GameState State { get; private set; } = GameState.Playing;
         public event Action<GameState> StateChanged;
+
+        private GameState pausedFrom = GameState.Playing; // the closing film can be paused, too
 
         private void OnEnable()
         {
@@ -55,7 +59,15 @@ namespace Axiom.Core
 
         public void Resume()
         {
-            if (State == GameState.Paused) SetState(GameState.Playing);
+            if (State == GameState.Paused) SetState(pausedFrom);
+        }
+
+        // Called by ClosingDirector when the film is over or skipped.
+        public void FinishClosing()
+        {
+            if (State != GameState.Closing) return;
+            Debug.Log("[AXIOM] Victory");
+            SetState(GameState.Victory);
         }
 
         public void RestartFromCheckpoint() => checkpoints.ReloadAtLastCheckpoint();
@@ -72,21 +84,26 @@ namespace Axiom.Core
 
         private void OnPausePressed(InputAction.CallbackContext context)
         {
-            if (State == GameState.Playing) SetState(GameState.Paused);
-            else if (State == GameState.Paused) SetState(GameState.Playing);
+            if (State == GameState.Playing || State == GameState.Closing)
+            {
+                pausedFrom = State;
+                SetState(GameState.Paused);
+            }
+            else Resume();
         }
 
         private void OnPlayerDied()
         {
+            if (State == GameState.Closing) return; // he has escaped: a last bullet does not count
             playerInput.SetGameplayAllowed(false); // stop moving at once; the screen comes a moment later
             StartCoroutine(ShowGameOverAfterDelay());
         }
 
         private void OnAllObjectivesCompleted()
         {
-            if (State == GameState.GameOver || State == GameState.Victory) return; // (also wins from Paused)
-            Debug.Log("[AXIOM] Victory");
-            SetState(GameState.Victory);
+            if (State != GameState.Playing && State != GameState.Paused || playerHealth.IsDead) return;
+            SetState(GameState.Closing);
+            if (!closingFilm) FinishClosing();
         }
 
         private IEnumerator ShowGameOverAfterDelay()
@@ -99,9 +116,10 @@ namespace Axiom.Core
         {
             State = next;
             bool playing = next == GameState.Playing;
-            Time.timeScale = playing ? 1f : 0f;
+            bool running = playing || next == GameState.Closing;
+            Time.timeScale = running ? 1f : 0f;
             playerInput.SetGameplayAllowed(playing);
-            cursorLock.SetLocked(playing);
+            cursorLock.SetLocked(running);
             StateChanged?.Invoke(next);
         }
     }

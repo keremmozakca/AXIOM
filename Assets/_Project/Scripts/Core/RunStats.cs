@@ -1,5 +1,6 @@
 // RUN STATS — what the victory screen reports about this run, and the title it earns.
-//   Time       : seconds actually played (paused time does not count: Time.timeSinceLevelLoad follows timeScale).
+//   Time       : seconds actually played (paused time does not count: Time.timeSinceLevelLoad follows timeScale). Time and all
+//                counters stop when the last objective is done, so the closing film does not count.
 //   Detections : how often the world went to Alarm because a guard was chasing the player (the tower's general
 //                alarm does not count).
 //   Takedowns  : guards knocked out (PlayerTakedown.Performed).
@@ -9,6 +10,7 @@
 // they start from zero when a run begins from the start (no checkpoint restored). Everything arrives as an event.
 using System.Collections.Generic;
 using Axiom.AI;
+using Axiom.Core.Objectives;
 using Axiom.Gadgets;
 using Axiom.Player;
 using UnityEngine;
@@ -20,6 +22,8 @@ namespace Axiom.Core
     public class RunStats : MonoBehaviour
     {
         [SerializeField] private CheckpointManager checkpoints;
+        [Tooltip("The run ends with its last objective.")]
+        [SerializeField] private ObjectiveManager objectives;
         [SerializeField] private AlertLevelManager alertLevel;
         [SerializeField] private PlayerTakedown takedown;
         [SerializeField] private GadgetBelt belt;
@@ -29,9 +33,11 @@ namespace Axiom.Core
         private static float carriedTime; // seconds played in earlier loads of this run
         private static int detections, takedowns, gadgetsUsed;
 
+        private float finishedAt = -1f; // seconds of this load; -1 = the run goes on
+
         private readonly Dictionary<GadgetData, int> lastCharges = new Dictionary<GadgetData, int>();
 
-        public float Seconds => carriedTime + Time.timeSinceLevelLoad;
+        public float Seconds => carriedTime + (finishedAt >= 0f ? finishedAt : Time.timeSinceLevelLoad);
         public int Detections => detections;
         public int Takedowns => takedowns;
         public int GadgetsUsed => gadgetsUsed;
@@ -52,9 +58,22 @@ namespace Axiom.Core
             alertLevel.LevelChanged += OnAlertLevelChanged;
             takedown.Performed += OnTakedown;
             belt.ChargesChanged += OnChargesChanged;
+            objectives.AllCompleted += OnRunFinished;
         }
 
         private void OnDisable()
+        {
+            objectives.AllCompleted -= OnRunFinished;
+            StopCounting();
+        }
+
+        private void OnRunFinished()
+        {
+            finishedAt = Time.timeSinceLevelLoad;
+            StopCounting();
+        }
+
+        private void StopCounting()
         {
             alertLevel.LevelChanged -= OnAlertLevelChanged;
             takedown.Performed -= OnTakedown;
