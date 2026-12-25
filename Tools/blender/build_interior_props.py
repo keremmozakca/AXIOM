@@ -31,7 +31,7 @@ COLOURS = {  # viewport only; Unity has the real values
     "Book_Red": (0.3, 0.05, 0.04), "Book_Green": (0.05, 0.16, 0.08), "Book_Brown": (0.2, 0.1, 0.05), "Book_Navy": (0.04, 0.07, 0.2),
     "Steel": (0.6, 0.62, 0.64), "GreenGlass": (0.1, 0.5, 0.3), "ClearGlass": (0.7, 0.85, 0.9), "LampGlass": (1.0, 0.75, 0.4),
     "Flame": (1.0, 0.6, 0.15), "Ember": (1.0, 0.25, 0.04), "Radium": (0.3, 1.0, 0.45),
-    "Blackboard": (0.12, 0.18, 0.15),
+    "Blackboard": (0.12, 0.18, 0.15), "Canvas": (0.2, 0.19, 0.12),
 }
 
 
@@ -879,6 +879,66 @@ def loose_papers():
     return p.done()
 
 
+def canvas(name, height, half=(0.62, 1.12), step=0.04):
+    """A sheet of heavy canvas (P3) as a height field: height(x, y) in metres. The long side runs along Y."""
+    p = Prop(name)
+    nx, ny = int(2 * half[0] / step), int(2 * half[1] / step)
+    bm = bmesh.new()
+    grid = []
+    for i in range(nx + 1):
+        row = []
+        for j in range(ny + 1):
+            x, y = half[0] * (2 * i / nx - 1), half[1] * (2 * j / ny - 1)
+            wx, wy = x * (1 + 0.035 * math.sin(3.1 * y + 0.7)), y * (1 + 0.025 * math.sin(4.3 * x + 1.9))
+            row.append(bm.verts.new((wx, wy, height(i, j, nx, ny, x, y))))
+        grid.append(row)
+    for i in range(nx):
+        for j in range(ny):
+            bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+    p.add(bm, "Canvas", recalc=False)
+    return p
+
+
+def folds(x, y, seed):
+    """Creases of an old sheet: a few straight ridges in different directions."""
+    rnd = random.Random(seed)
+    z = 0.0
+    for _ in range(9):
+        a, at, width, high = rnd.uniform(0, math.pi), rnd.uniform(-0.8, 0.8), rnd.uniform(0.03, 0.07), rnd.uniform(0.012, 0.035)
+        d = x * math.cos(a) + y * math.sin(a) - at + 0.03 * math.sin(5 * (y * math.cos(a) - x * math.sin(a)))
+        z += high * math.exp(-(d / width) ** 2)
+    return z
+
+
+def canvas_flat():
+    """The free sheet: flat on the floor, creased, one corner turned over."""
+    def height(i, j, nx, ny, x, y):
+        corner = max(0.0, (x - 0.25) + (y - 0.75))
+        return 0.012 + folds(x, y, 3) + 0.16 * min(1.0, corner / 0.45) * math.sin(math.pi * min(1.0, corner / 0.75))
+    return canvas("Canvas_Flat", height).done(60)
+
+
+def canvas_covered():
+    """The sheet over a man on his back: it hangs like a membrane from head, chest, arms, knees and boots."""
+    half, step = (0.62, 1.12), 0.04
+    nx, ny = int(2 * half[0] / step), int(2 * half[1] / step)
+    lumps = [(0, 0.80, 0.11, 0.12, 0.25), (0, 0.42, 0.21, 0.25, 0.27), (0, 0.05, 0.19, 0.24, 0.24), (0.33, 0.25, 0.07, 0.3, 0.13),
+             (-0.31, 0.3, 0.07, 0.26, 0.13), (0.12, -0.35, 0.09, 0.3, 0.18), (-0.12, -0.35, 0.09, 0.3, 0.18),
+             (0.13, -0.86, 0.06, 0.1, 0.24), (-0.14, -0.84, 0.06, 0.1, 0.23)]  # x, y, half width, half length, height
+    def body(x, y):
+        return max(h * math.sqrt(max(0.0, 1 - min(1.0, ((x - cx) / (1.25 * w)) ** 2 + ((y - cy) / (1.25 * l)) ** 2)))
+                   for cx, cy, w, l, h in lumps)
+    solid = [[body(half[0] * (2 * i / nx - 1), half[1] * (2 * j / ny - 1)) for j in range(ny + 1)] for i in range(nx + 1)]
+    z = [row[:] for row in solid]
+    for _ in range(260):
+        z = [[solid[i][j] if i in (0, nx) or j in (0, ny) else
+              max(solid[i][j], 0.25 * (z[i - 1][j] + z[i + 1][j] + z[i][j - 1] + z[i][j + 1]) - 0.0022) for j in range(ny + 1)] for i in range(nx + 1)]
+    def height(i, j, nx, ny, x, y):
+        edge = max(abs(x) / half[0], abs(y) / half[1])
+        return 0.012 + max(0.0, z[i][j]) + folds(x, y, 8) * (0.6 if edge > 0.7 else 0.35)
+    return canvas("Canvas_Covered", height, half, step).done(60)
+
+
 def hand_lantern():
     """The guards' gas lantern (R5). Origin = the grip in the hand; it hangs 0.42 m below, the light is 0.3 m down."""
     p = Prop("HandLantern")
@@ -898,6 +958,9 @@ MODULES = [hand_lantern, wall_gas_lamp, chandelier, chandelier_rod, street_gas_l
            radiator, fireplace, bust_plinth, display_case_instruments, vitrine_radium, bench, chair, professor_desk,
            globe_stand, filing_cabinet, meeting_table, bunk_bed, wardrobe, wardrobe_cloak, lens, trunk, carpet_runner,
            loose_papers] + [(lambda i=i: portrait(i)) for i in range(8)]
+
+
+MODULES += [canvas_flat, canvas_covered]
 
 
 def build_props(out_dir=OUT_DIR, only=None):

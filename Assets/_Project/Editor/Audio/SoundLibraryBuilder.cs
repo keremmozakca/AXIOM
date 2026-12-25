@@ -18,7 +18,7 @@ namespace Axiom.EditorTools
         public struct Library
         {
             public SoundSet PlayerFootstep, GuardFootstep, Landing, Resonator, Glass, Gunshot,
-                TakedownPunch, TakedownBody, PlayerHurt;
+                TakedownPunch, TakedownBody, PlayerHurt, Drag;
         }
 
         public static Library Build()
@@ -38,6 +38,7 @@ namespace Axiom.EditorTools
                 TakedownPunch = Set("SS_Takedown_Punch", "Combat/impactPunch_heavy_", 0.9f, 0.9f, 1.0f, 1f, 20f),
                 TakedownBody = Set("SS_Takedown_Body", "Impacts/impactSoft_heavy_", 0.9f, 0.85f, 0.95f, 1f, 20f),
                 PlayerHurt = Set("SS_PlayerHurt", "Combat/impactPunch_medium_", 0.8f, 0.95f, 1.05f, 2f, 10f),
+                Drag = Set("SS_BodyDrag", "World/body_drag_", 0.8f, 0.92f, 1.08f, 1f, 12f),
             };
             AssetDatabase.SaveAssets();
             return library;

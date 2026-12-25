@@ -30,7 +30,7 @@ namespace Axiom.EditorTools
             { "M_PROP_Bronze", (new Color(0.70f, 0.58f, 0.41f), 1f, 0.55f) }, { "M_PROP_GreenLeather", (new Color(0.31f, 0.51f, 0.38f), 0f, 0.5f) },
             { "M_PROP_Book_Red", (new Color(0.55f, 0.16f, 0.13f), 0f, 0.4f) }, { "M_PROP_Book_Green", (new Color(0.18f, 0.38f, 0.24f), 0f, 0.4f) },
             { "M_PROP_Book_Brown", (new Color(0.45f, 0.30f, 0.18f), 0f, 0.4f) }, { "M_PROP_Book_Navy", (new Color(0.16f, 0.22f, 0.42f), 0f, 0.4f) },
-            { "M_PROP_Book_Ochre", (new Color(0.72f, 0.55f, 0.25f), 0f, 0.4f) },
+            { "M_PROP_Canvas", (new Color(0.42f, 0.41f, 0.32f), 0f, 0.12f) }, { "M_PROP_Book_Ochre", (new Color(0.72f, 0.55f, 0.25f), 0f, 0.4f) },
         };
 
         // Hides a placeholder box that a prop replaces as a whole (its collider stays).
