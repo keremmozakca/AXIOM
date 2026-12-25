@@ -25,6 +25,24 @@ MonoBehaviour:
   - key: announce.transmitter
     english: {fileID: 8300000, guid: dc52f129c6f986041be7a9bce6d73064, type: 3}
     german: {fileID: 8300000, guid: d052dd98d6fc130429204447df6df582, type: 3}
+  - key: closing.ask
+    english: {fileID: 8300000, guid: 322bd18f8cf8eac4eb9c1e2f2a38b05a, type: 3}
+    german: {fileID: 8300000, guid: 4103577b65fa280438de6be86051e920, type: 3}
+  - key: closing.books
+    english: {fileID: 8300000, guid: e8304aab1478c1b4590bcea893abb5e6, type: 3}
+    german: {fileID: 8300000, guid: 50f815dd0412f6e48bceac8f8aacefbe, type: 3}
+  - key: closing.chained
+    english: {fileID: 8300000, guid: 05f982b9eebdaf24999115cfcee3ca46, type: 3}
+    german: {fileID: 8300000, guid: 881cf03743f2f6e478f11aa2cda2e62e, type: 3}
+  - key: closing.fear
+    english: {fileID: 8300000, guid: 769a7176c5bcf75439a0853f7875ba08, type: 3}
+    german: {fileID: 8300000, guid: e52f4bf12dff31947b181a0d6bf25ca2, type: 3}
+  - key: closing.law
+    english: {fileID: 8300000, guid: 007108f20567b8d4c8cd1d7fdd56a9d5, type: 3}
+    german: {fileID: 8300000, guid: 6a43c77be055c94438e5bcaad756eba9, type: 3}
+  - key: closing.order
+    english: {fileID: 8300000, guid: 6018a64711ba3f1428597be59066a9dd, type: 3}
+    german: {fileID: 8300000, guid: a3b1250104e269b419d3832d84dea3d1, type: 3}
   - key: meeting.burn
     english: {fileID: 8300000, guid: f4cfcc0ea90e60644b022f3e9d8e0b94, type: 3}
     german: {fileID: 8300000, guid: b4a122150efa2264aa339b55950464f1, type: 3}
