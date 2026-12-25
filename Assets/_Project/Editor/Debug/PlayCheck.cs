@@ -18,7 +18,8 @@ namespace Axiom.EditorTools
     public sealed class PlayCheck : IDisposable
     {
         public readonly AutoplayPad Pad = new AutoplayPad();
-        public readonly GuardBrain[] Guards = Object.FindObjectsByType<GuardBrain>(FindObjectsSortMode.None);
+        // The inactive ones too: some guards are switched off while the opening film plays.
+        public readonly GuardBrain[] Guards = Object.FindObjectsByType<GuardBrain>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         public readonly PlayerHealth Health = Object.FindFirstObjectByType<PlayerHealth>();
         public readonly GadgetBelt Belt;
         public readonly PlayerStance Stance;

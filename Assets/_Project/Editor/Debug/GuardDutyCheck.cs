@@ -132,12 +132,17 @@ namespace Axiom.EditorTools
         // Courtyard_B calls from the Library gate: A comes, the guard at the winch (24 m away) stays at his post.
         private static async Awaitable CheckRadio()
         {
-            GuardBrain patrol = Guard("Guard_Courtyard_A"), post = Guard("Guard_Courtyard_Tower");
+            GuardBrain patrol = Guard("Guard_Courtyard_A"), post = Guard("Guard_Courtyard_Tower"), caller = Guard("Guard_Courtyard_B");
             for (float t = 0f; t < 20f && !(patrol.IsCalm && post.IsCalm); t += Time.deltaTime) await Awaitable.NextFrameAsync();
+            // The radio reaches 25 m and both walk their rounds: wait until A is near enough to hear it.
+            float Apart() => Vector3.Distance(patrol.transform.position, caller.transform.position);
+            float atFirst = Apart();
+            for (float t = 0f; t < 45f && Apart() > 22f; t += Time.deltaTime) await Awaitable.NextFrameAsync();
+            float apart = Apart();
             Vector3 before = post.transform.position;
-            Guard("Guard_Courtyard_B").BroadcastAlert(new Vector3(0f, 0f, 52f));
+            caller.BroadcastAlert(new Vector3(0f, 0f, 52f));
             await Awaitable.WaitForSecondsAsync(0.3f);
-            string details = $"(patrol {patrol.CurrentStateName}, post {post.CurrentStateName}";
+            string details = $"({apart:0.0} m from the caller, at first {atFirst:0.0} m; patrol {patrol.CurrentStateName}, post {post.CurrentStateName}";
             bool ok = patrol.CurrentStateName == "Investigate" && post.CurrentStateName == "Listen";
             await Awaitable.WaitForSecondsAsync(6f);
             Report("a post is held on a far radio call", ok && post.CurrentStateName == "Post", $"{details}, then {post.CurrentStateName}, " +
