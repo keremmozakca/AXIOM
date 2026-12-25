@@ -807,3 +807,18 @@ Short dated log of what was done each session.
   sources) and comes back between the lines. Lucian is louder (English +2 dB, the same readings), his German voice has less bass and clearer consonants.
 - `Check Opening` measures it now while the film plays (`FilmSoundCheck`): the voice is 11-26 dB in front in German, 13-23 dB in English.
   `Check Voices (German)` 38 of 38, `Check Blackboard` clean.
+## 2026-12-26
+
+- P3, hiding a knocked-out guard. Hold E at his shoulders: AXIOM steps to the head end, crouches and pulls him backwards at 1.3 m/s. The scraping is heard at
+  2.5 m; no gadget, takedown or jump while he drags. E lays him down; running, a hit, a fall or caught legs let go too.
+- Beside a free canvas sheet E hides him for good: 12 sheets, one body each (step 31, now part of step 15). In the dark he is only found from half the distance.
+- New: `PlayerBodyDrag`, `PlayerDragPose` (hands by IK), `GuardBody` (`IDraggable`: the feet move on the NavMesh, the shoulders follow the hands), `HidingPlace`,
+  `BodyHintView` (always on Easy, the first two bodies on Normal, never on Hard). Canvas models from Blender, sounds from `Tools/Audio/synth_drag.py`.
+- Found while testing: the feet hung behind the gallery railing and he lost the body at the top of the Library stairs; now they go round a corner along the
+  NavMesh path. The first hit of a game did not let go of the body. The hint covered the body and stands above the health bar now.
+- In Play: `Check Body Hiding` 11 of 11 and the new `Check Body Hiding (Key and Hit)` 2 of 2 (the archive key can be taken from a hidden body), `Check Takedown`,
+  `Check Gadgets`, `Check NPC Behaviour`, `Check Language` clean, `Check Texts` 241 of 241. A run from the lecture: victory after 274 s, no death, no exception
+  (the pilot does not drag anybody).
+- `Check Guard Teamwork` failed once on the far radio call and passed the next time. Probably the patrol was out of the radio's 25 m; the test logs the distance
+  and waits for him now. Not proven, because the failed run did not log it.
+- Not checked: a person dragging with mouse and keyboard, the sounds by ear, the balance of the 12 places.

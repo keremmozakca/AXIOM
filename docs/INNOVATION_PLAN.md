@@ -35,7 +35,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | --- | --- | --- |
 | **P1** [Z] ✔ | İngilizce seslendirme (3 model) | M |
 | **P2** [O] ✔ | Almanca seslendirme | M |
-| **P3** [O] | Bayılan muhafızı sürükleyip saklama | M |
+| **P3** [O] ✔ | Bayılan muhafızı sürükleyip saklama | M |
 | **P4** [O] | Kalan süsler: gaz maskesi, kütüphaneci, dekan, zeplin, kamyon | M |
 | **P5** [Z] | Kapanış sahnesi: şehrin üstünde manifesto, ardından zafer ekranı | M |
 
@@ -614,9 +614,20 @@ yazmıyor; `thorsten-high` İngilizce lessac sesinden türetilmiş; `pavoque` ti
 Yapılan: 32 hikâye satırı ve 11 muhafız sözü × 3 ses (`make_voices.py DE`). `GuardVoice` da artık oyunun dilini konuşur. Filmin ve
 dersin süreleri iki dilde ortaktır; 25. adım iki kaydın uzununa göre ölçer. Denetim: `Check Voices (German)`.
 
-### P3 — Baygın muhafızı saklama
+### P3 — Baygın muhafızı saklama ✔ (26 Aralık)
 
-Bayılan muhafız sürüklenip gölgeye çekilir. Bulunmasını geciktirdiği için I5'i tamamlar; ama yeni bir oyuncu durumu ister.
+Bayılan muhafız sürüklenip gölgeye ya da bir brandanın altına çekilir. Bulunmasını geciktirdiği için I5'i tamamlar.
+
+| Kural | Değer | Nerede |
+| --- | --- | --- |
+| Çekme hızı | 1,3 m/sn, geri geri, çömelik | `PlayerMovementSettings` |
+| Sürtme sesi | 0,8 sn'de bir, 2,5 m | `NoiseSettings` |
+| Karanlıkta bulunma | görüş mesafesinin yarısı | `GuardProfile` (`darkRangeMultiplier`) |
+| Branda | 12 yer, birer beden, 1,9 m'den | 31. adımdaki tablo, `PlayerBodyDrag` |
+| Bırakma | E, koşma, darbe, düşme, bacakların takılması | `PlayerBodyDrag` |
+
+İpucu Kolay'da hep, Normal'de ilk iki bedende çıkar, Zor'da hiç çıkmaz. Denetim: `Check Body Hiding` ve
+`Check Body Hiding (Key and Hit)`. Siviller de sürüklenen bedeni görür ve haber verir; branda altındakini görmezler.
 
 ### P4 — Kalan süsler
 

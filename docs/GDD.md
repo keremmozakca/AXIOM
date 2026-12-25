@@ -127,7 +127,7 @@ aynıdır, yani her seviye bitirilebilir.
 | Koş | Left Shift (basılı) | Sol çubuğa bas |
 | Çömel | C / Left Ctrl | B / Daire |
 | Zıpla | Space | A / Çarpı |
-| Etkileşim, takedown | E (basılı) | Y / Üçgen (basılı) |
+| Etkileşim, takedown, sürükleme | E (basılı) | Y / Üçgen (basılı) |
 | Nişan al | Sağ tık (basılı) | LT |
 | Alet kullan / fırlat | Sol tık | RT |
 | Alet seç | 1–3 / tekerlek | D-pad sol-sağ |
@@ -240,6 +240,11 @@ Diyagram demoda kodu anlatırken de kullanılabilir: her kutu bir durum sınıf�
 muhafızın şüphesi 0,35'ten başlar. Çömelerek girerse kimse başını çevirmez.
 
 Takedown ile bayıltılan muhafız **Baygın** olur ve oyun sonuna kadar kalkmaz; ancak görülürse diğerlerini alarma geçirir.
+
+**Bedeni saklama** (`PlayerBodyDrag`, `GuardBody`, `HidingPlace`): Oyuncu baygın muhafızın omuzlarında E'yi basılı tutar ve onu geri geri,
+1,3 m/sn ile çeker. Sürtme sesi 2,5 m'den duyulur; sürüklerken alet, takedown ve zıplama yoktur. Koşmak, darbe almak ya da bacakların
+takılması bedeni bıraktırır. Karanlıktaki beden yalnızca yarı mesafeden (8 m) görülür. Yanında boş bir **branda** varsa E ile altına saklanır ve
+bir daha bulunmaz. Haritada 12 branda vardır, her biri tek beden alır. Saklanan arşivcinin anahtarı yine alınabilir.
 
 ### NPC tipi B: Öğrenci / Hoca / Hademe (8 durum)
 

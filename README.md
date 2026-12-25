@@ -20,7 +20,7 @@ rebellion against the army that occupied his academy. One night, five zones, 5â€
 | Sprint | Left Shift (hold) | Left stick press |
 | Crouch | C / Left Ctrl | B / Circle |
 | Jump | Space | A / Cross |
-| Interact, takedown | E (hold) | Y / Triangle (hold) |
+| Interact, takedown, drag a body | E (hold) | Y / Triangle (hold) |
 | Aim | Right mouse (hold) | LT |
 | Use / throw gadget | Left mouse | RT |
 | Select gadget | 1â€“3 / mouse wheel | D-pad left / right |
@@ -81,6 +81,7 @@ _TBD: Profiler screenshot._
 | Art Nouveau frames [1](https://commons.wikimedia.org/wiki/File:Art_Nouveau_frame.svg), [2](https://commons.wikimedia.org/wiki/File:Art_Nouveau_floral_frame_02.svg), [3](https://commons.wikimedia.org/wiki/File:Art_Nouveau_floral_frame,_Ser%C3%B5es,_1901,_02.svg) | Wikimedia Commons | Public domain | Ornaments of the menus |
 | Brass UI parts, seal, emblem, gadget icons (`Tools/blender/render_ui_kit.py`) | This project | Own work | Menus and HUD |
 | Main menu picture (four layers, rendered from the game's own level by `AXIOM/Art/Render Main Menu Backdrop`) | This project | Own work | Main menu |
+| Dragging and canvas sounds (`Tools/Audio/synth_drag.py`) | This project | Own work | Pulling a knocked-out guard, covering him |
 | Ambient loops (`Tools/Audio/synth_ambience.py`) | This project | Own work | Wind, room tone, Tesla hum, clock tick, crickets, the far city |
 | Medieval Blocks 02, Plastered Stone Wall, Worn Planks, Herringbone Parquet, Marble 01, Cobblestone Floor 08, Roof Slates 02, Red Brick 03 ([polyhaven.com](https://polyhaven.com/textures)) | Poly Haven | CC0 1.0 | Architecture kit surfaces (colour-graded, mask maps repacked for URP) |
 | Ground037, Bark012 ([ambientcg.com](https://ambientcg.com)) | ambientCG (Lennart Demes) | CC0 1.0 | Forest floor and tree bark |
