@@ -77,7 +77,7 @@ namespace Axiom.EditorTools
             return made;
         }
 
-        private static void Actor(Transform set, string name, CharacterModelKit.CharacterLook look, Action<Animator> dress, Vector3 place, float yaw,
+        internal static void Actor(Transform set, string name, CharacterModelKit.CharacterLook look, Action<Animator> dress, Vector3 place, float yaw,
             string pose, float startAt, float walkSpeed = 0f, bool lantern = false)
         {
             var root = new GameObject(name);
@@ -114,14 +114,14 @@ namespace Axiom.EditorTools
                 r.sharedMaterials = Array.ConvertAll(r.sharedMaterials, m => m.name.Contains("LampGlass") ? glass : m);
         }
 
-        private static Action<Animator> Armed(Action<Animator> dress) => model =>
+        internal static Action<Animator> Armed(Action<Animator> dress) => model =>
         {
             dress(model);
             GuardArmory.Equip(model);
         };
 
         // A soft lamp of the film crew: no shadows, only there during the shot.
-        private static void Lamp(Transform set, Vector3 place, Color colour, float intensity, float range)
+        internal static void Lamp(Transform set, Vector3 place, Color colour, float intensity, float range)
         {
             var lamp = new GameObject("Lamp").AddComponent<Light>();
             lamp.transform.SetParent(set, false);
@@ -134,7 +134,7 @@ namespace Axiom.EditorTools
         }
 
         // One state per pose, named after its clip: PosedActor plays the one it wants.
-        private static void EnsureController()
+        internal static void EnsureController()
         {
             if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath) != null) return;
             AnimatorController controller = CharacterAnimatorBuilder.CreateController(ControllerPath);

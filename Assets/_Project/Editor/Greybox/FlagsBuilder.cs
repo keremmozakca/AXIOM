@@ -24,10 +24,16 @@ namespace Axiom.EditorTools
         {
             GameObject step = Box(group, "Flag_" + name, foot + Vector3.up * 0.24f, new Vector3(0.8f, 0.48f, 0.8f), "Stone");
             if (PropKit.Dress(step, "PROP_Flagpole_" + name) == null) return;
+            Cloth(step.transform, name, foot + Vector3.up * (poleHeight - 0.3f), size, WindYaw);
+        }
+
+        // corner: on the pole, at the upper edge. yaw: the cloth's +X blows away from the pole, its front looks to -Z. Also for the closing film.
+        internal static void Cloth(Transform parent, string name, Vector3 corner, Vector2 size, float yaw)
+        {
             Mesh cloth = SheetMesh.Make("Flag_Cloth_" + name, size, new Rect(0f, 0f, 1f, 1f), 28, 10, 0.4f);
-            Vector3 away = Quaternion.Euler(0f, WindYaw, 0f) * Vector3.right;
+            Vector3 away = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
             // Not static: static batching would melt it into other meshes, and the shader needs its own space for the waves.
-            MeshRenderer flag = SheetMesh.Place(step.transform, "Cloth", cloth, Material(name), foot + Vector3.up * (poleHeight - 0.3f) + away * 0.05f, WindYaw);
+            MeshRenderer flag = SheetMesh.Place(parent, "Cloth", cloth, Material(name), corner + away * 0.05f, yaw);
             flag.allowOcclusionWhenDynamic = false; // otherwise it disappears when seen from the west gate
         }
 

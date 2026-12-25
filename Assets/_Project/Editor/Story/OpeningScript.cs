@@ -76,9 +76,9 @@ namespace Axiom.EditorTools
             ("March", 0f, 27.6f, 14.9f, 1.5f, 1.8f), ("Violin", 26.2f, 49.5f, 13f, 1.5f, 2f), ("March", 48f, 58.8f, 56.9f, 1.2f, 0.5f),
         };
 
-        private static Vector3 At(float x, float y, float z) => new Vector3(x, y, z);
+        internal static Vector3 At(float x, float y, float z) => new Vector3(x, y, z);
 
-        private static CameraShot Move(Vector3 from, Vector3 to, Vector3 lookFrom, Vector3 lookTo, float viewFrom, float viewTo,
+        internal static CameraShot Move(Vector3 from, Vector3 to, Vector3 lookFrom, Vector3 lookTo, float viewFrom, float viewTo,
             float blur, float focusFrom = 10f, float focusTo = 10f, bool soft = false) => new CameraShot
         {
             from = from, to = to, lookFrom = lookFrom, lookTo = lookTo, soft = soft, blur = blur,

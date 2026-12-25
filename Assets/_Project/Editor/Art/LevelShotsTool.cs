@@ -105,7 +105,9 @@ namespace Axiom.EditorTools
         private static void Capture(string prefix) => Capture(Shots.Concat(CharacterShots()).Where(s => s.Item1.StartsWith(prefix)).ToArray());
 
         // Also used by the checks in Play mode (GuardWeaponCheck). Names that end in _Front or _Back get a soft light.
-        internal static void Capture(params (string name, Vector3 eye, Vector3 look)[] shots)
+        internal static void Capture(params (string name, Vector3 eye, Vector3 look)[] shots) => Capture(60f, shots);
+
+        internal static void Capture(float fieldOfView, params (string name, Vector3 eye, Vector3 look)[] shots)
         {
             Camera source = Camera.main;
             string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Screenshots", "LevelShots"));
@@ -114,7 +116,7 @@ namespace Axiom.EditorTools
             var go = new GameObject("LevelShotCamera") { hideFlags = HideFlags.HideAndDontSave };
             var camera = go.AddComponent<Camera>();
             if (source != null) camera.CopyFrom(source);
-            camera.fieldOfView = 60f;
+            camera.fieldOfView = fieldOfView;
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             var target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);

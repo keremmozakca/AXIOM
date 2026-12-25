@@ -46,7 +46,7 @@ namespace Axiom.EditorTools
             }
 
             var stats = EditorAssetUtils.GetOrAdd<RunStats>(systems);
-            EditorAssetUtils.Wire(stats, ("checkpoints", checkpoints), ("alertLevel", alertLevel), ("takedown", takedown), ("belt", belt));
+            EditorAssetUtils.Wire(stats, ("checkpoints", checkpoints), ("objectives", Object.FindFirstObjectByType<Axiom.Core.Objectives.ObjectiveManager>()), ("alertLevel", alertLevel), ("takedown", takedown), ("belt", belt));
 
             Transform old = menus.Find(PanelName);
             if (old != null) Object.DestroyImmediate(old.gameObject);

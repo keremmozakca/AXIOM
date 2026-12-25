@@ -1,15 +1,12 @@
 // OPENING CHECK — watches the opening film once in real time. Menu: AXIOM/Debug/Check Opening (Play mode, Academy, at the start
-// of a new game). Saves a picture of every shot (soon after its start, in its middle, near its end) to Screenshots/Opening and
-// writes "[CHECK]" lines: does every shot stand where the script says, is every text inside its box, how many pictures per
-// second, and does the camera go over into the lecture without a jump.
+// of a new game). FilmWatch looks at the shots, the texts and the sound; this file adds: does the camera go over into the
+// lecture without a jump, and is the game as it was afterwards.
 // "Check Opening (German)" is the same in German. "Check Opening (Skip)" tests the skip key: film -> lecture -> game.
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using Axiom.Core;
 using Axiom.EditorTools.Autoplay;
 using Axiom.Story;
-using TMPro;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEngine;
@@ -20,8 +17,6 @@ namespace Axiom.EditorTools
 {
     public static class OpeningCheck
     {
-        private static string Folder => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Screenshots", "Opening"));
-
         [MenuItem("AXIOM/Debug/Check Opening", true), MenuItem("AXIOM/Debug/Check Opening (German)", true), MenuItem("AXIOM/Debug/Check Opening (Skip)", true)]
         private static bool CanRun() => Application.isPlaying;
 
@@ -36,7 +31,6 @@ namespace Axiom.EditorTools
             Application.runInBackground = true;
             LanguageSettings settings = LocalizationSetupTool.LoadOrCreateSettings();
             Language chosen = settings.Current;
-            Directory.CreateDirectory(Folder);
             try
             {
                 var prologue = Object.FindFirstObjectByType<PrologueDirector>();
@@ -49,36 +43,11 @@ namespace Axiom.EditorTools
                 settings.Select(language);
                 film.time = 0;
                 Transform eye = Camera.main.transform;
-                TMP_Text[] texts = GameObject.Find("Opening_Canvas").GetComponentsInChildren<TMP_Text>(true);
-                OpeningScript.Shot[] shots = OpeningScript.Shots;
-                float drift = 0f;
-                var sound = new FilmSoundCheck();
-                for (int i = 0; i < shots.Length; i++)
+                await new FilmWatch
                 {
-                    float start = shots[i].Start, end = i + 1 < shots.Length ? shots[i + 1].Start : OpeningScript.Duration, length = end - start;
-                    float worst = 0f, seconds = 0f;
-                    int frames = 0, taken = 0;
-                    float[] at = { start + 0.3f, start + length * 0.5f, end - 0.35f };
-                    bool fits = true;
-                    while (prologue.IsFilm && film.time < end - 0.05f)
-                    {
-                        await Awaitable.EndOfFrameAsync();
-                        frames++;
-                        seconds += Time.unscaledDeltaTime;
-                        drift = Mathf.Max(drift, Drift(film.time));
-                        sound.Listen((float)film.time);
-                        if (film.time > start + 0.1f) worst = Mathf.Max(worst, Off(eye.position, shots[i].Camera, (float)film.time - start, length));
-                        if (taken >= at.Length || film.time < at[taken]) continue;
-                        fits &= texts.All(Fits);
-                        ScreenCapture.CaptureScreenshot(Path.Combine(Folder, $"{(language == Language.German ? "de" : "en")}_{i + 1:00}{(char)('a' + taken)}.png"));
-                        taken++;
-                    }
-                    PlayCheck.Report($"shot {i + 1} {shots[i].Set}", worst < 0.3f && fits && taken == at.Length,
-                        $"camera at most {worst:0.00} m off its path, texts {(fits ? "fit" : "do not fit")}, {frames / Mathf.Max(seconds, 0.01f):0} FPS in the Editor");
-                }
-
-                PlayCheck.Report("the music keeps time", drift < 0.3f, $"at most {drift:0.00} s off (after its first half second)");
-                sound.Report();
+                    Shots = OpeningScript.Shots, Duration = OpeningScript.Duration, Lines = OpeningScript.Lines, Music = OpeningScript.Music,
+                    Root = "Opening", Pictures = language == Language.German ? "de" : "en",
+                }.Run(() => prologue.IsFilm);
 
                 Vector3 last = eye.position;
                 float jump = 0f, turn = 0f;
@@ -161,36 +130,11 @@ namespace Axiom.EditorTools
                 $"loudness playing {playing:0.000}, paused {paused:0.000}, after it {after:0.000}; film at {before:0.0} s, then {film.time:0.0} s");
         }
 
-        // Seconds between what the music plays and what the script asks for at this moment.
-        private static float Drift(double time)
-        {
-            float worst = 0f;
-            foreach ((string source, float start, float end, float from, float _, float _) in OpeningScript.Music)
-                if (time > start + 0.5f && time < end - 0.2f)
-                    worst = Mathf.Max(worst, Mathf.Abs(GameObject.Find("Opening/Music_" + source).GetComponent<AudioSource>().time - (from + (float)time - start)));
-            return worst;
-        }
-
-        private static float Loudness(AudioSource source)
+        internal static float Loudness(AudioSource source)
         {
             var samples = new float[1024];
             source.GetOutputData(samples, 0);
             return Mathf.Sqrt(samples.Average(s => s * s));
-        }
-
-        // How far the camera is from its path at this moment.
-        private static float Off(Vector3 eye, CameraShot shot, float time, float length)
-        {
-            float t = Mathf.Clamp01(time / length);
-            if (shot.soft) t = Mathf.SmoothStep(0f, 1f, t);
-            return Vector3.Distance(eye, Vector3.Lerp(shot.from, shot.to, t));
-        }
-
-        private static bool Fits(TMP_Text text)
-        {
-            if (string.IsNullOrEmpty(text.text)) return true;
-            Vector2 drawn = text.textBounds.size, box = text.rectTransform.rect.size;
-            return !text.isTextOverflowing && drawn.x <= box.x + 1f && drawn.y <= box.y + 1f;
         }
     }
 }

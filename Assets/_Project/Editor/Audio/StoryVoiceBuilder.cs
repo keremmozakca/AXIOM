@@ -3,8 +3,8 @@
 //   2. "Voices/StoryVoice": one AudioSource with LineVoice, listening to the dialogue boxes and to the notes.
 //   3. "Voices/Loudspeaker": Kessler's announcements after four objectives.
 //   4. The meeting's lines are shown at least as long as they are spoken. A Timeline line that is shorter than its recording
-//      (in either language) is reported: its times belong to OpeningScript or PrologueTimelineBuilder.
-// Run after step 23, which makes the dialogue boxes and the actors.
+//      (in either language) is reported: its times belong to OpeningScript, ClosingScript or PrologueTimelineBuilder.
+// Run after steps 23 and 32, which make the dialogue boxes and the actors.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -47,7 +47,8 @@ namespace Axiom.EditorTools
             VoiceLibrary library = BuildLibrary();
             Transform root = EditorAssetUtils.FindOrCreateRoot("Voices").transform;
             DialogueBoxView[] boxes = Object.FindObjectsByType<DialogueBoxView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            DialogueBoxView dialogue = boxes.First(b => b.name == "DialogueBox"), thoughts = boxes.First(b => b.name == "Thoughts");
+            DialogueBoxView dialogue = boxes.First(b => b.name == "DialogueBox"), thoughts = boxes.First(b => b.name == "Thoughts"),
+                manifesto = boxes.First(b => b.name == "Manifesto");
 
             GameObject mouth = EditorAssetUtils.FindOrCreateChild(root, "StoryVoice").gameObject;
             var source = EditorAssetUtils.GetOrAdd<AudioSource>(mouth);
@@ -61,7 +62,7 @@ namespace Axiom.EditorTools
             var voice = EditorAssetUtils.GetOrAdd<LineVoice>(mouth);
             EditorAssetUtils.Wire(voice, ("library", library), ("source", source), ("language", Settings()), ("music", Object.FindFirstObjectByType<MusicLayerController>()),
                 ("gameState", Object.FindFirstObjectByType<GameStateManager>()), ("note", Object.FindFirstObjectByType<NoteView>(FindObjectsInactive.Include)));
-            EditorAssetUtils.WireArray(voice, "boxes", new Object[] { dialogue, thoughts });
+            EditorAssetUtils.WireArray(voice, "boxes", new Object[] { dialogue, thoughts, manifesto });
             WireSpeakers(voice);
 
             var announcer = EditorAssetUtils.GetOrAdd<LoudspeakerAnnouncer>(EditorAssetUtils.FindOrCreateChild(root, "Loudspeaker").gameObject);
@@ -72,6 +73,7 @@ namespace Axiom.EditorTools
                 FitToRecordings(new SerializedObject(talk), "lines");
             ReportShortLines("Prologue");
             ReportShortLines("Opening");
+            ReportShortLines("Closing");
             return library.lines.Length;
         }
 

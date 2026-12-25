@@ -52,11 +52,12 @@ namespace Axiom.EditorTools
             BodyHidingSetupTool.Run();
             DifficultySetupTool.Run();
             PrologueSetupTool.Run();
+            ClosingSetupTool.Run();
             AmbienceSetupTool.Run();
             VoiceSetupTool.Run();
             LocalizationSetupTool.Run();
             OcclusionBakeTool.Run(); // last: the geometry is final now
-            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 27, 4, 17, 5, 9, 13, 14, 16, 7, 18, 19, 21, 22, 28, 31, 29, 23, 24, 25, 30, 26).");
+            Debug.Log("[AXIOM] Academy zones rebuilt and rewired (steps 3, 27, 4, 17, 5, 9, 13, 14, 16, 7, 18, 19, 21, 22, 28, 31, 29, 23, 32, 24, 25, 30, 26).");
         }
     }
 }

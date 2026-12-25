@@ -23,25 +23,10 @@ namespace Axiom.EditorTools
             Transform old = ui.Find("Opening_Canvas");
             if (old != null) Object.DestroyImmediate(old.gameObject);
             Transform canvas = UiKit.ScreenCanvas(ui, "Opening_Canvas", 4).transform;
-            var screen = new Screen { bars = Group(canvas, "Bars") };
-            foreach (float edge in new[] { 0f, 1f })
-            {
-                RectTransform bar = UiKit.Image(screen.bars.transform, edge > 0f ? "Top" : "Bottom", Color.black).rectTransform;
-                bar.anchorMin = new Vector2(0f, edge);
-                bar.anchorMax = new Vector2(1f, edge);
-                bar.pivot = new Vector2(0.5f, edge);
-                bar.anchoredPosition = Vector2.zero;
-                bar.sizeDelta = new Vector2(0f, BarHeight);
-            }
+            var screen = new Screen { bars = Bars(canvas) };
             screen.title = Title(canvas);
-            screen.black = Group(canvas, "Black");
-            UiKit.Stretch(UiKit.Image(screen.black.transform, "Fill", Color.black).rectTransform);
-
-            var bottom = new Vector2(0.5f, 0f);
-            CanvasGroup thoughts = Group(canvas, "Thoughts");
-            TextMeshProUGUI line = UiKit.LocalText(thoughts.transform, "Line", "", 34f, UiKit.Paper, TextAlignmentOptions.Center, FontStyles.Italic);
-            UiKit.Place(line.rectTransform, bottom, bottom, new Vector2(0f, 14f), new Vector2(1300f, BarHeight - 28f));
-            screen.thoughts = View(thoughts, null, line, 0.25f);
+            screen.black = Black(canvas);
+            screen.thoughts = Subtitles(canvas, "Thoughts");
 
             CanvasGroup card = Group(canvas, "Card");
             var left = new Vector2(0f, 0f);
@@ -57,16 +42,49 @@ namespace Axiom.EditorTools
             return screen;
         }
 
-        // ∴ in gold, three dots; under it the name of the game.
-        private static CanvasGroup Title(Transform canvas)
+        internal static CanvasGroup Bars(Transform canvas)
+        {
+            CanvasGroup bars = Group(canvas, "Bars");
+            foreach (float edge in new[] { 0f, 1f })
+            {
+                RectTransform bar = UiKit.Image(bars.transform, edge > 0f ? "Top" : "Bottom", Color.black).rectTransform;
+                bar.anchorMin = new Vector2(0f, edge);
+                bar.anchorMax = new Vector2(1f, edge);
+                bar.pivot = new Vector2(0.5f, edge);
+                bar.anchoredPosition = Vector2.zero;
+                bar.sizeDelta = new Vector2(0f, BarHeight);
+            }
+            return bars;
+        }
+
+        internal static CanvasGroup Black(Transform canvas)
+        {
+            CanvasGroup black = Group(canvas, "Black");
+            UiKit.Stretch(UiKit.Image(black.transform, "Fill", Color.black).rectTransform);
+            return black;
+        }
+
+        // One or two lines in the lower bar.
+        internal static DialogueBoxView Subtitles(Transform canvas, string name)
+        {
+            var bottom = new Vector2(0.5f, 0f);
+            CanvasGroup group = Group(canvas, name);
+            TextMeshProUGUI line = UiKit.LocalText(group.transform, "Line", "", 34f, UiKit.Paper, TextAlignmentOptions.Center, FontStyles.Italic);
+            UiKit.Place(line.rectTransform, bottom, bottom, new Vector2(0f, 14f), new Vector2(1300f, BarHeight - 28f));
+            return View(group, null, line, 0.25f);
+        }
+
+        private static CanvasGroup Title(Transform canvas) => Title(canvas, new Vector2(0.66f, 0.5f), "menu.title", "menu.subtitle");
+
+        // ∴ in gold, three dots; under it a word (the name of the game) and a line.
+        internal static CanvasGroup Title(Transform canvas, Vector2 middle, string nameKey, string lineKey)
         {
             CanvasGroup title = Group(canvas, "Title");
-            var middle = new Vector2(0.66f, 0.5f);
             foreach (Vector2 dot in new[] { new Vector2(0f, 205f), new Vector2(-42f, 133f), new Vector2(42f, 133f) })
                 UiKit.Place(UiSkin.Dress(UiKit.Image(title.transform, "Dot", Color.white), "UI_Knob").rectTransform, middle, new Vector2(0.5f, 0.5f), dot, Vector2.one * 38f);
-            TextMeshProUGUI name = UiKit.LocalText(title.transform, "Name", "menu.title", 150f, UiKit.Gold, style: FontStyles.Bold);
+            TextMeshProUGUI name = UiKit.LocalText(title.transform, "Name", nameKey, 150f, UiKit.Gold, style: FontStyles.Bold);
             UiKit.Place(name.rectTransform, middle, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(900f, 170f));
-            TextMeshProUGUI under = UiKit.LocalText(title.transform, "Subtitle", "menu.subtitle", 46f, UiKit.Paper, style: FontStyles.Italic);
+            TextMeshProUGUI under = UiKit.LocalText(title.transform, "Subtitle", lineKey, 46f, UiKit.Paper, style: FontStyles.Italic);
             UiKit.Place(under.rectTransform, middle, new Vector2(0.5f, 0.5f), new Vector2(0f, -100f), new Vector2(900f, 70f));
             return title;
         }

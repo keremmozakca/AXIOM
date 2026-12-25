@@ -84,6 +84,7 @@ namespace Axiom.EditorTools.Autoplay
             if (checkpointCheck != null && game.State == GameState.Playing && !health.IsDead) checkpointCheck.Tick(checkpoints, health);
 
             if (game.State == GameState.Victory) Finish("VICTORY");
+            else if (game.State == GameState.Closing) { pad.Stop(); pad.Tap(GamepadButton.South); } // skips the closing film
             else if (health.IsDead || game.State == GameState.GameOver) HandleDeath();
             else if (prologue != null && prologue.IsPlaying) { pad.Stop(); if (Time.timeSinceLevelLoad > 3f) pad.Tap(GamepadButton.South); }
             else if (game.State == GameState.Playing) Play();
