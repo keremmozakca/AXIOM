@@ -1,7 +1,7 @@
 // Builds the Concordat guard prefab (Prefabs/Characters/Guard_Concordat.prefab) in edit mode:
 // a NavMeshAgent with a capsule collider, the animated body (or, before the art is set up, a placeholder
 // capsule with a red visor that shows where it looks) driven by NavAgentAnimator,
-// an Eye point for the vision raycasts, the world-space suspicion indicator, the takedown target and body
+// an Eye point for the vision raycasts, the world-space suspicion indicator, the takedown target, the body that can be dragged away and the body
 // detector, footstep sounds (once the sound sets exist), and all AI components wired to the shared assets.
 // Scene-specific references (the player, the patrol route) are set on each scene instance by GuardSetupTool.
 using Axiom.AI;
@@ -85,6 +85,7 @@ namespace Axiom.EditorTools
                 EditorAssetUtils.Wire(bodyDetector, ("brain", brain), ("vision", vision));
                 EditorAssetUtils.Wire(root.AddComponent<GuardSleeperCheck>(), ("brain", brain), ("vision", vision));
 
+                Behaviour footsteps = null;
                 // Footstep sounds once "11. Add Sound Effects" has created the sound sets.
                 var steps = AssetDatabase.LoadAssetAtPath<Axiom.Audio.SoundSet>(SoundLibraryBuilder.GuardFootstepPath);
                 if (steps != null)
@@ -95,7 +96,7 @@ namespace Axiom.EditorTools
                     var mixer = AssetDatabase.LoadAssetAtPath<UnityEngine.Audio.AudioMixer>(AudioMixerBuilder.MixerPath);
                     AudioSource source = AudioSetupTool.Configure3D(feet.AddComponent<AudioSource>(),
                         mixer != null ? AudioMixerBuilder.Group(mixer, "SFX") : null);
-                    var footsteps = root.AddComponent<Axiom.Audio.NpcFootsteps>();
+                    footsteps = root.AddComponent<Axiom.Audio.NpcFootsteps>();
                     EditorAssetUtils.Wire(footsteps, ("agent", agent), ("source", source), ("steps", steps));
                 }
 
@@ -103,6 +104,8 @@ namespace Axiom.EditorTools
                 {
                     var navAnimator = root.AddComponent<NavAgentAnimator>();
                     EditorAssetUtils.Wire(navAnimator, ("agent", agent), ("animator", animator));
+                    EditorAssetUtils.Wire(root.AddComponent<GuardBody>(), ("brain", brain), ("target", takedown), ("animator", animator),
+                        ("footsteps", footsteps)); // knocked out: can be dragged away
                 }
 
                 EditorAssetUtils.Wire(root.AddComponent<GuardStateLabel>(), ("brain", brain));

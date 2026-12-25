@@ -70,7 +70,8 @@ namespace Axiom.EditorTools
             group.interactable = false;
             group.blocksRaycasts = false;
             EditorAssetUtils.Wire(frame.gameObject.AddComponent<InteractPromptView>(),
-                ("interactor", interactor), ("group", group), ("label", label.GetComponent<LocalizedText>()));
+                ("interactor", interactor), ("drag", EditorAssetUtils.GetOrAdd<PlayerBodyDrag>(interactor.gameObject)),
+                ("group", group), ("label", label.GetComponent<LocalizedText>()));
         }
 
         public static NoteView BuildNoteView()

@@ -181,7 +181,7 @@ namespace Axiom.EditorTools
                 return null;
             }
             var interactor = EditorAssetUtils.GetOrAdd<PlayerInteractor>(player);
-            EditorAssetUtils.Wire(interactor, ("input", input), ("takedown", takedown));
+            EditorAssetUtils.Wire(interactor, ("input", input), ("takedown", takedown), ("motor", player.GetComponent<PlayerMotor>()));
             EditorAssetUtils.SetInt(interactor, "blockingLayers", LayerMask.GetMask("Environment", "VisionBlocker"));
             return interactor;
         }

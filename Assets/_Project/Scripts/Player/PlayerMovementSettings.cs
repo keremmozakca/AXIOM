@@ -12,6 +12,8 @@ namespace Axiom.Player
         [Min(0f)] public float walkSpeed = 2.6f;
         [Min(0f)] public float sprintSpeed = 5.5f;
         [Min(0f)] public float crouchSpeed = 2f;
+        [Tooltip("Pulling a knocked-out guard, backwards and bent down.")]
+        [Min(0f)] public float dragSpeed = 1.3f;
 
         [Header("Acceleration (m/s²)")]
         [Tooltip("How fast the player reaches the target speed on the ground.")]
@@ -24,6 +26,8 @@ namespace Axiom.Player
         [Header("Rotation")]
         [Tooltip("Seconds the character needs to turn towards the move direction.")]
         [Min(0f)] public float rotationSmoothTime = 0.08f;
+        [Tooltip("The same while he drags a body: turning takes longer.")]
+        [Min(0f)] public float dragTurnTime = 0.3f;
 
         [Header("Jump and gravity")]
         [Min(0f)] public float jumpHeight = 1.2f;

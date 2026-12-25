@@ -57,7 +57,7 @@ namespace Axiom.Player
             motor.MovementLocked = false;
         }
 
-        private void Update() => SetTarget(busy ? null : FindTarget());
+        private void Update() => SetTarget(busy || motor.IsDragging ? null : FindTarget());
 
         // A short list (only the guards of this level), so checking all of them every frame is cheap.
         private ITakedownable FindTarget()

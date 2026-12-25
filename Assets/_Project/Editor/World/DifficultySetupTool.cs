@@ -32,12 +32,13 @@ namespace Axiom.EditorTools
             GameObject systems = EditorAssetUtils.FindOrCreateRoot("Systems");
             var belt = Object.FindFirstObjectByType<GadgetBelt>();
             var hint = Object.FindFirstObjectByType<GadgetHintView>();
+            var bodyHint = Object.FindFirstObjectByType<BodyHintView>();
             var objectiveText = Object.FindFirstObjectByType<ObjectiveTextView>();
             VoltaTrap[] traps = Object.FindObjectsByType<VoltaTrap>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            if (belt == null || hint == null || objectiveText == null || traps.Length == 0 ||
+            if (belt == null || hint == null || bodyHint == null || objectiveText == null || traps.Length == 0 ||
                 !systems.TryGetComponent(out CheckpointManager checkpoints) || !systems.TryGetComponent(out GameStateManager gameState))
             {
-                Debug.LogError("[AXIOM] Belt, Volta traps, hints, objective text or checkpoints missing. Run setup steps 5, 14, 18 and 28 first.");
+                Debug.LogError("[AXIOM] Belt, Volta traps, hints, objective text or checkpoints missing. Run setup steps 5, 14, 18, 28 and 31 first.");
                 return;
             }
 
@@ -53,6 +54,7 @@ namespace Axiom.EditorTools
             EditorAssetUtils.Wire(EditorAssetUtils.GetOrAdd<DifficultyDirector>(systems), ("difficulty", settings), ("checkpoints", checkpoints));
             EditorAssetUtils.Wire(belt, ("difficulty", settings));
             EditorAssetUtils.Wire(hint, ("difficulty", settings));
+            EditorAssetUtils.Wire(bodyHint, ("difficulty", settings));
             EditorAssetUtils.Wire(objectiveText, ("difficulty", settings), ("gameState", gameState));
             foreach (VoltaTrap trap in traps) EditorAssetUtils.Wire(trap, ("difficulty", settings));
 

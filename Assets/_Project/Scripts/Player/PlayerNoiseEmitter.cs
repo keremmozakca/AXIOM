@@ -1,5 +1,5 @@
 // Turns the player's movement into noise events: a footstep noise every step interval while moving on the
-// ground (walk 3 m, sprint 8 m, crouch silent) and a louder one when landing hard.
+// ground (walk 3 m, sprint 8 m, crouch silent, dragging a body 2.5 m) and a louder one when landing hard.
 // The events go to the NoiseEventChannel, where the guards' HearingSensor listens.
 using Axiom.Core.Events;
 using UnityEngine;
@@ -29,10 +29,16 @@ namespace Axiom.Player
                 return;
             }
 
-            float interval = motor.IsSprinting ? settings.sprintStepInterval : settings.walkStepInterval;
+            float interval = motor.IsDragging ? settings.dragInterval
+                : motor.IsSprinting ? settings.sprintStepInterval : settings.walkStepInterval;
             stepTimer += Time.deltaTime;
             if (stepTimer < interval) return;
             stepTimer = 0f;
+            if (motor.IsDragging)
+            {
+                Emit(settings.dragRadius, NoiseType.Drag);
+                return;
+            }
 
             float radius = stance.IsCrouching ? settings.crouchRadius
                 : motor.IsSprinting ? settings.sprintRadius

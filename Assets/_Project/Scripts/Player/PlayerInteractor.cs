@@ -3,8 +3,10 @@
 //   - within reach (feet to the object's point),
 //   - roughly in front of the player (so you use what you face, not what is behind you), and
 //   - in clear view: a Linecast from the player's chest to the object must not hit a wall.
+// An object that gives way (a body on the floor) is only picked when nothing else can be used here.
 // A takedown always wins: while PlayerTakedown has a target, nothing is focused, so the two HUD prompts never
-// overlap and one press never does both. FocusChanged fires only when the focused object changes (HUD prompt).
+// overlap and one press never does both. The same while he drags a body: his hands are full.
+// FocusChanged fires only when the focused object changes (HUD prompt).
 using System;
 using Axiom.Core;
 using UnityEngine;
@@ -15,6 +17,7 @@ namespace Axiom.Player
     {
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private PlayerTakedown takedown;
+        [SerializeField] private PlayerMotor motor;
         [Tooltip("Furthest distance (m) from the player's feet to an interactable's point.")]
         [SerializeField, Min(0.5f)] private float reach = 2f;
         [Tooltip("How far (degrees) to either side of the player's facing an interactable may be.")]
@@ -32,7 +35,7 @@ namespace Axiom.Player
 
         private void OnDisable() => input.InteractPerformed -= OnInteractPerformed;
 
-        private void Update() => SetFocus(takedown != null && takedown.HasTarget ? null : FindBest());
+        private void Update() => SetFocus(takedown.HasTarget || motor.IsDragging ? null : FindBest());
 
         private IInteractable FindBest()
         {
@@ -46,7 +49,8 @@ namespace Axiom.Player
                 Vector3 toTarget = candidate.Position - feet;
                 Vector3 flat = new Vector3(toTarget.x, 0f, toTarget.z);
                 float distance = flat.magnitude;
-                if (distance > bestDistance) continue;
+                if (distance > reach) continue;
+                if (best != null && (best.GivesWay == candidate.GivesWay ? distance > bestDistance : candidate.GivesWay)) continue;
                 if (distance > 0.3f && Vector3.Angle(transform.forward, flat) > maxAngle) continue;
                 if (Physics.Linecast(eye, candidate.Position, blockingLayers, QueryTriggerInteraction.Ignore)) continue;
                 best = candidate;

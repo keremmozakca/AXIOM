@@ -3,6 +3,7 @@
 // (JumpPressed, CrouchPressed, CrouchReleased, UseGadgetPressed, InteractPerformed, GadgetSlotPressed,
 // NextGadgetPressed, PreviousGadgetPressed, MesmerPressed). Other player scripts listen
 // to this class, so bindings can change in the Input Actions asset without touching gameplay code.
+// HandsFull (he drags a body) keeps the gadgets quiet: no aiming, throwing, placing or Mesmer Lens.
 // Disabling this component switches the gameplay actions off. Two owners decide about that, so neither can undo the other:
 //   SetGameplayAllowed : GameStateManager (false while paused, dead or after the victory);
 //   SetCutscene        : the prologue and the mask moment (true while the scene plays, also after a pause in it).
@@ -47,7 +48,8 @@ namespace Axiom.Player
         public Vector2 Move => move.action.ReadValue<Vector2>();
         public Vector2 Look => look.action.ReadValue<Vector2>();
         public bool SprintHeld => sprint.action.IsPressed();
-        public bool AimHeld => aim.action.IsPressed();
+        public bool AimHeld => !HandsFull && aim.action.IsPressed();
+        public bool HandsFull { get; set; }
 
         // Mouse delta is already "per frame", stick values are "per second". PlayerCameraLook needs to know which.
         public bool LookIsFromPointer => look.action.activeControl?.device is Pointer;
@@ -136,12 +138,20 @@ namespace Axiom.Player
 
         private void OnNextGadget(InputAction.CallbackContext context) => NextGadgetPressed?.Invoke();
         private void OnPreviousGadget(InputAction.CallbackContext context) => PreviousGadgetPressed?.Invoke();
-        private void OnMesmer(InputAction.CallbackContext context) => MesmerPressed?.Invoke();
+        private void OnMesmer(InputAction.CallbackContext context)
+        {
+            if (!HandsFull) MesmerPressed?.Invoke();
+        }
+
 
         private void OnJumpPerformed(InputAction.CallbackContext context) => JumpPressed?.Invoke();
         private void OnCrouchStarted(InputAction.CallbackContext context) => CrouchPressed?.Invoke();
         private void OnCrouchCanceled(InputAction.CallbackContext context) => CrouchReleased?.Invoke();
-        private void OnUseGadgetPerformed(InputAction.CallbackContext context) => UseGadgetPressed?.Invoke();
+        private void OnUseGadgetPerformed(InputAction.CallbackContext context)
+        {
+            if (!HandsFull) UseGadgetPressed?.Invoke();
+        }
+
         private void OnInteractPerformed(InputAction.CallbackContext context) => InteractPerformed?.Invoke();
     }
 }

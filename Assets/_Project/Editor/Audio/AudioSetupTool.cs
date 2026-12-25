@@ -52,14 +52,7 @@ namespace Axiom.EditorTools
 
             var noisePlayer = EditorAssetUtils.GetOrAdd<NoiseSoundPlayer>(audioRoot);
             EditorAssetUtils.Wire(noisePlayer, ("noiseChannel", noiseChannel), ("pool", pool));
-            SetNoiseSounds(noisePlayer,
-                (NoiseType.Footstep, sounds.PlayerFootstep, noiseSettings.sprintRadius),
-                (NoiseType.Landing, sounds.Landing, noiseSettings.landingRadius),
-                (NoiseType.Resonator, sounds.Resonator, 0f),
-                (NoiseType.Glass, sounds.Glass, 0f),
-                (NoiseType.Gunshot, sounds.Gunshot, 0f),
-                (NoiseType.Takedown, sounds.TakedownPunch, 0f),
-                (NoiseType.Takedown, sounds.TakedownBody, 0f));
+            WireNoiseSounds(noisePlayer, sounds);
 
             var hurt = EditorAssetUtils.GetOrAdd<PlayerHurtSound>(audioRoot);
             EditorAssetUtils.Wire(hurt, ("health", health), ("pool", pool), ("hurt", sounds.PlayerHurt));
@@ -101,6 +94,21 @@ namespace Axiom.EditorTools
             source.rolloffMode = AudioRolloffMode.Logarithmic;
             source.dopplerLevel = 0f;
             return source;
+        }
+
+        // Which sound belongs to which noise. Also called by step 31, which adds the noise of a dragged body.
+        internal static void WireNoiseSounds(NoiseSoundPlayer player, SoundLibraryBuilder.Library sounds)
+        {
+            var noiseSettings = AssetDatabase.LoadAssetAtPath<NoiseSettings>(NoiseSettingsPath);
+            SetNoiseSounds(player,
+                (NoiseType.Footstep, sounds.PlayerFootstep, noiseSettings.sprintRadius),
+                (NoiseType.Landing, sounds.Landing, noiseSettings.landingRadius),
+                (NoiseType.Resonator, sounds.Resonator, 0f),
+                (NoiseType.Glass, sounds.Glass, 0f),
+                (NoiseType.Gunshot, sounds.Gunshot, 0f),
+                (NoiseType.Takedown, sounds.TakedownPunch, 0f),
+                (NoiseType.Takedown, sounds.TakedownBody, 0f),
+                (NoiseType.Drag, sounds.Drag, 0f));
         }
 
         private static void SetNoiseSounds(NoiseSoundPlayer player, params (NoiseType type, SoundSet sound, float reference)[] entries)

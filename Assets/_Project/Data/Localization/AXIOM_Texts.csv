@@ -58,7 +58,7 @@ controls.crouch.pad;[xbox_button_b];[xbox_button_b];Controls table. [name] = pic
 controls.jump.action;Jump;Springen;Controls table
 controls.jump.keys;[keyboard_space];[keyboard_space];Controls table. [name] = picture from Art/UI/Icons
 controls.jump.pad;[xbox_button_a];[xbox_button_a];Controls table. [name] = picture from Art/UI/Icons
-controls.interact.action;Interact, takedown;Benutzen, überwältigen;Controls table
+controls.interact.action;Interact, takedown, drag;Benutzen, überwältigen, ziehen;Controls table
 controls.interact.keys;[keyboard_e]  hold;[keyboard_e]  halten;Controls table. [name] = picture from Art/UI/Icons
 controls.interact.pad;[xbox_button_y]  hold;[xbox_button_y]  halten;Controls table. [name] = picture from Art/UI/Icons
 controls.aim.action;Aim;Zielen;Controls table
@@ -121,6 +121,10 @@ prompt.cut_power;CUT POWER;STROM ABSCHALTEN;Verb
 prompt.open_panel;OPEN PANEL DOOR;ELEKTRISCHE TÜR ÖFFNEN;Verb
 prompt.overload;OVERLOAD CAPACITOR;KONDENSATOR ÜBERLADEN;Verb
 prompt.take_plans;TAKE HELIOS PLANS;HELIOS-PLÄNE NEHMEN;Verb
+prompt.drag_body;DRAG THE GUARD;WACHE WEGZIEHEN;Verb: take the knocked-out guard under the arms
+prompt.drop_body;LAY HIM DOWN;ABLEGEN;Verb: while dragging him
+prompt.hide_body;HIDE HIM UNDER THE CANVAS;UNTER DER PLANE VERSTECKEN;Verb: while dragging him, beside a canvas sheet
+hint.body;"In the dark, a guard on the floor is only seen from close by. Under a canvas sheet, nobody finds him. Run to let go of him.";"Im Dunkeln sieht man eine Wache am Boden nur aus der Nähe. Unter einer Plane findet sie niemand. Zum Loslassen losrennen.";HUD, while the player drags a guard
 prompt.broadcast;BROADCAST MANIFESTO;MANIFEST SENDEN;Verb
 mesmer.ready;[Q]   MESMER: {0};[Q]   MESMER: {0};"HUD; {0} = one of the four orders below"
 mesmer.open_door;OPEN THE DOOR;TÜR ÖFFNEN;Order given to a guard or student

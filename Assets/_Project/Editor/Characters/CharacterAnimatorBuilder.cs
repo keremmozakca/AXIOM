@@ -1,7 +1,8 @@
 // Builds the Animator Controllers in edit mode (Art/Animations/Controllers):
 //   AC_Player: Locomotion (1D blend on Speed: idle / walk / jog / sprint) <-> Crouch (crouch idle / crouch walk),
 //              JumpStart -> Airborne -> back to the ground, Takedown (a hook punch, then back to Locomotion).
-//              Parameters: Speed, Crouch, Grounded, Jump, Takedown. Gadgets are a second layer (GadgetLayerBuilder).
+//              Parameters: Speed, Crouch, Grounded, Jump, Takedown. Gadgets are a second layer (GadgetLayerBuilder), pulling a
+//              body is one more state (DragStateBuilder).
 //   AC_Guard:  Locomotion (idle / walk / jog), FoldedArms at a post, KnockedOut from any state (falls and stays down).
 //              Parameters: Speed, KnockedOut, Recover, Pose. Weapons are a second layer (WeaponLayerBuilder).
 // Blend thresholds are the clips' own root speeds in m/s, measured once from the root-motion versions of the
@@ -26,7 +27,7 @@ namespace Axiom.EditorTools
         private const float WalkClipSpeed = 0.97f;
         private const float JogClipSpeed = 5.36f;
         private const float SprintClipSpeed = 8.25f;
-        private const float CrouchWalkClipSpeed = 0.75f;
+        internal const float CrouchWalkClipSpeed = 0.75f;
 
         public static bool BuildAll(PlayerMovementSettings movement, GuardProfile guard)
         {
@@ -81,7 +82,7 @@ namespace Axiom.EditorTools
             recover.exitTime = 0.85f;
             recover.duration = 0.2f;
 
-            if (!GadgetLayerBuilder.Add(controller)) return false;
+            if (!GadgetLayerBuilder.Add(controller) || !DragStateBuilder.Add(controller, movement.dragSpeed)) return false;
             Save(controller);
             return true;
         }

@@ -27,6 +27,9 @@ namespace Axiom.Player
         // Set by actions that root the player for a moment (takedown): no walking, no jumping, gravity still works.
         public bool MovementLocked { get; set; }
 
+        // Set by PlayerBodyDrag: he pulls something heavy, so he goes backwards, slowly, without sprinting or jumping.
+        public bool IsDragging { get; set; }
+
         private Vector3 push;
         private Vector3 horizontalVelocity;
         private float verticalVelocity;
@@ -94,9 +97,10 @@ namespace Axiom.Player
         private void UpdateHorizontalVelocity(Vector3 moveDirection, float dt)
         {
             bool hasInput = moveDirection.sqrMagnitude > 0.01f;
-            IsSprinting = hasInput && input.SprintHeld && !stance.IsCrouching;
+            IsSprinting = hasInput && input.SprintHeld && !stance.IsCrouching && !IsDragging;
 
-            float targetSpeed = stance.IsCrouching ? settings.crouchSpeed
+            float targetSpeed = IsDragging ? settings.dragSpeed
+                : stance.IsCrouching ? settings.crouchSpeed
                 : IsSprinting ? settings.sprintSpeed
                 : settings.walkSpeed;
             Vector3 targetVelocity = moveDirection * targetSpeed; // analog stick: half push = half speed
@@ -113,7 +117,7 @@ namespace Axiom.Player
 
             bool jumpBuffered = Time.time - lastJumpPressedTime <= settings.jumpBufferTime;
             bool canJump = Time.time - lastGroundedTime <= settings.coyoteTime && !stance.IsCrouching;
-            if (jumpBuffered && canJump && !MovementLocked)
+            if (jumpBuffered && canJump && !MovementLocked && !IsDragging)
             {
                 verticalVelocity = Mathf.Sqrt(2f * settings.jumpHeight * -settings.gravity); // v = sqrt(2gh)
                 lastJumpPressedTime = float.NegativeInfinity;
@@ -134,9 +138,10 @@ namespace Axiom.Player
         private void RotateTowards(Vector3 moveDirection, float dt)
         {
             if (moveDirection.sqrMagnitude < 0.01f) return;
+            if (IsDragging) moveDirection = -moveDirection; // his back goes first, his face stays on the body
             float targetYaw = Mathf.Atan2(moveDirection.x, moveDirection.z) * Mathf.Rad2Deg;
             float yaw = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetYaw, ref rotationVelocity,
-                settings.rotationSmoothTime, Mathf.Infinity, dt);
+                IsDragging ? settings.dragTurnTime : settings.rotationSmoothTime, Mathf.Infinity, dt);
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 

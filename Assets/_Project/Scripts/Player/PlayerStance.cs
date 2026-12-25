@@ -21,6 +21,8 @@ namespace Axiom.Player
 
         public bool IsCrouching { get; private set; }
         public event Action<bool> CrouchChanged;
+        // Set while he drags a body: he stays bent down, whatever the crouch key says.
+        public bool ForceCrouch { get; set; }
 
         private bool wantsToCrouch;
         private float currentHeight;
@@ -55,9 +57,10 @@ namespace Axiom.Player
             // Sprinting while crouched means "stand up and run".
             if (IsCrouching && input.SprintHeld && input.Move.sqrMagnitude > 0.01f) wantsToCrouch = false;
 
-            if (wantsToCrouch != IsCrouching && (wantsToCrouch || CanStandUp()))
+            bool crouch = wantsToCrouch || ForceCrouch;
+            if (crouch != IsCrouching && (crouch || CanStandUp()))
             {
-                IsCrouching = wantsToCrouch;
+                IsCrouching = crouch;
                 CrouchChanged?.Invoke(IsCrouching);
             }
 

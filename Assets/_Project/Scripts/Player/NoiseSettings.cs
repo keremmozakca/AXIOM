@@ -17,6 +17,11 @@ namespace Axiom.Player
         [Min(0.05f)] public float walkStepInterval = 0.5f;
         [Min(0.05f)] public float sprintStepInterval = 0.33f;
 
+        [Header("Dragging a body")]
+        [Tooltip("The boots scrape over the floor.")]
+        [Min(0f)] public float dragRadius = 2.5f;
+        [Min(0.05f)] public float dragInterval = 0.8f;
+
         [Header("Landing after a jump or fall")]
         [Min(0f)] public float landingRadius = 6f;
         [Tooltip("Landings slower than this (m/s) are silent.")]
