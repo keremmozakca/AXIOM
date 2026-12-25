@@ -822,3 +822,15 @@ Short dated log of what was done each session.
 - `Check Guard Teamwork` failed once on the far radio call and passed the next time. Probably the patrol was out of the radio's 25 m; the test logs the distance
   and waits for him now. Not proven, because the failed run did not log it.
 - Not checked: a person dragging with mouse and keyboard, the sounds by ear, the balance of the 12 places.
+- P5, the closing film. After the escape from the roof AXIOM's manifesto comes out of a radio (40.5 s, six shots, six lines in English and German): Clara at the
+  radio, the Concordat's flag over the city, the two courtyard flags, soldiers under the tower, AXIOM on the roof with his own flag, then the sign and Q.E.D.
+  The newspaper comes after it; its time stops before the film. Enter skips it after 2 s, Esc pauses it.
+- New: game state `Closing`, `ClosingDirector`, step 32 (part of step 15) with `ClosingScript`, `ClosingSetBuilder`, `ClosingSetupTool`. `FilmKit` holds what both
+  films need. Radio model from Blender, AXIOM's flag from `Tools/make_board_and_flags.py`, voice effect `radio` in `make_voices.py`, noise from `synth_radio.py`.
+- Found while testing: after a skip the last subtitle stayed behind the newspaper, because the victory screen stops the game's clock while it fades (real time now).
+  The first shot cut in before the black had closed.
+- The Editor crashed once while the new preview drew 12 pictures in one frame: the graphics driver got no more memory (8 GB computer). It waits between them now.
+- In Play: `Check Closing` in both languages and `(Skip)` clean, the voice 12-18 dB over music and noise; `Check Opening` clean; `Check Texts` 249 of 249;
+  step 15: 168 complete paths, no warning. A run from the lecture: victory after 256 s, no death,
+  no exception (the pilot skips the film). `Check Voices` 38 of 38, `Check Language` clean.
+- Not checked: the voice and the radio noise by ear, the German by a native speaker.

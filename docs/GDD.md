@@ -51,7 +51,7 @@ Oyun alternatif bir 1940’larda, kurgusal Aldenmoor ülkesinde geçer. Akademi 
 
 ### Anlatım yöntemi
 
-Ara sahne yerine kapsamı küçük tutan araçlar kullanılır: kısa diyalog kutuları, Lucian’ın alaycı iç sesi (Lelouch tonu), toplanabilir notlar, propaganda afişleri, kara tahta yazıları ve Kessler’in hoparlör anonsları. Yalnızca oyunun başında Timeline ile yapılmış iki sahne vardır: 64 saniyelik **açılış filmi** (işgal altındaki şehir, Kessler ve HELIOS, Hale, Marsh, Lenz, Clara, Lucian ve maske) ve hemen ardından gelen **prolog dersi**. Filmi Lucian bir ispat gibi anlatır: önce olgular, sonra "Öyleyse:" ve AXIOM. Enter filmi, ikinci basışta dersi atlar; film yalnızca yeni oyunda oynar, kayıt noktasından dönüşte oynamaz.
+Ara sahne yerine kapsamı küçük tutan araçlar kullanılır: kısa diyalog kutuları, Lucian’ın alaycı iç sesi (Lelouch tonu), toplanabilir notlar, propaganda afişleri, kara tahta yazıları ve Kessler’in hoparlör anonsları. Timeline ile yapılmış üç sahne vardır. İkisi oyunun başındadır: 64 saniyelik **açılış filmi** (işgal altındaki şehir, Kessler ve HELIOS, Hale, Marsh, Lenz, Clara, Lucian ve maske) ve hemen ardından gelen **prolog dersi**. Filmi Lucian bir ispat gibi anlatır: önce olgular, sonra "Öyleyse:" ve AXIOM. Enter filmi, ikinci basışta dersi atlar; film yalnızca yeni oyunda oynar, kayıt noktasından dönüşte oynamaz. Üçüncüsü 40 saniyelik **kapanış filmidir**: çatıdan kaçıştan sonra AXIOM’un manifestosu bir radyodan duyulur; şehir, bayraklar, askerler ve kule çatısındaki AXIOM görünür. Son cümle "Reason cannot be chained.", ardından ∴ Q.E.D. ve zafer ekranı gelir.
 
 ## Karakterler
 
@@ -306,11 +306,12 @@ Tek bir `GameStateManager` tüm geçişleri yönetir; UI ise her karede değil, 
 | Durum | Giriş | Çıkış |
 | --- | --- | --- |
 | MainMenu | Oyun açılışı, zafer ya da game over sonrası | Başla / Devam → Playing |
-| Playing | Açılış filmi ve prolog ya da checkpoint’ten yükleme | Esc → Paused; can 0 → GameOver; kaçış → Victory |
+| Playing | Açılış filmi ve prolog ya da checkpoint’ten yükleme | Esc → Paused; can 0 → GameOver; kaçış → Closing |
 | Dialogue | Diyalog tetikleyicisi | Diyalog biter → Playing |
 | Paused | Esc / Start | Devam → Playing; Ana menü → MainMenu |
 | GameOver | Oyuncu canı 0 | Checkpoint / Baştan → Playing; Menü → MainMenu |
-| Victory | Çatı kaçış noktası | Menü → MainMenu |
+| Closing | Çatı kaçış noktası (kapanış filmi) | Film biter ya da Enter → Victory; Esc → Paused |
+| Victory | Kapanış filminin sonu | Menü → MainMenu |
 
 Oyun durumundan ayrı olarak bir `AlertLevelManager` dünyanın gerginlik seviyesini tutar: **Sakin → Tetikte → Alarm**. Üç muhafız aynı anda kovalarsa ya da yayın başlarsa Alarm 60 sn sürer. Müzik katmanları ve HUD’daki alarm göstergesi bu seviyeyi dinler.
 

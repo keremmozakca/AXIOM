@@ -37,7 +37,7 @@ Boy: **S** küçük, **M** orta, **L** büyük. İşaret: **[Z]** zorunlu, **[O]
 | **P2** [O] ✔ | Almanca seslendirme | M |
 | **P3** [O] ✔ | Bayılan muhafızı sürükleyip saklama | M |
 | **P4** [O] | Kalan süsler: gaz maskesi, kütüphaneci, dekan, zeplin, kamyon | M |
-| **P5** [Z] | Kapanış sahnesi: şehrin üstünde manifesto, ardından zafer ekranı | M |
+| **P5** [Z] ✔ | Kapanış sahnesi: şehrin üstünde manifesto, ardından zafer ekranı | M |
 
 ### Neden bu sıra?
 
@@ -633,18 +633,24 @@ Bayılan muhafız sürüklenip gölgeye ya da bir brandanın altına çekilir. B
 
 R5'ten kalan isteğe bağlı parçalar: gaz maskesi, kütüphaneci, dekan, zeplin, kamyon.
 
-### P5 — Kapanış sahnesi
+### P5 — Kapanış sahnesi ✔ (26 Aralık)
 
-Oyuncu çatıdan kaçınca zafer ekranı hemen açılmaz; önce ~25–30 sn'lik kısa bir film oynar.
+Oyuncu çatıdan kaçınca zafer ekranı hemen açılmaz; önce 40 sn'lik bir film oynar. (Planda 25–30 sn'ydi; manifesto orta tempoda
+okununca 29 sn yalnızca konuşma tutuyor.)
 
-- **Görüntü:** Saat kulesinden şehre bakış, yanan pencereler, rüzgârda dalgalanan bayraklar. I11'in araçları yeniden kullanılır
-  (`CameraShotTrack`, `FilmMusicTrack`, `FadeTrack`, siyah bantlar); yeni bölge kurulmaz.
-- **Ses:** AXIOM manifestoyu okur; ses bir radyodan geliyormuş gibi dar bantlı ve hafif cızırtılıdır. Metin altyazı olarak da geçer.
-  Son cümle: "Reason cannot be chained."
-- **Metin:** 4–6 kısa cümle, İngilizce ve Almanca, tabloda (`closing.*`). Ses P1'in düzeniyle üretilir (`Tools/Audio/make_voices.py`).
-- **Akış:** kaçış → film → zafer ekranı. Enter filmi atlar. Zafer ekranındaki süre, film başlamadan durur.
+| Çekim | Görüntü | Radyodaki cümle |
+| --- | --- | --- |
+| 1 | Yatakhanede bir radyo, Clara dinliyor | "The Concordat says that order is reason." |
+| 2 | Şehrin üstünde Konkordat bayrağı | "It is not. Order without questions is only fear." |
+| 3 | Avludaki iki bayrak, kamera Akademi'ninkine geçer | "They cannot burn what you have understood." |
+| 4 | Saat kulesinin altında yürüyen askerler | "A law of nature does not ask who wears the uniform." |
+| 5 | Kule çatısında AXIOM ve kendi ∴ bayrağı | "So ask questions. Check every proof." |
+| 6 | ∴ bayrağı şehre karşı, sonra siyahta ∴ Q.E.D. | "Reason cannot be chained." |
 
-**Bitti sayılır:** Çatıdan kaçış → film → manifesto baştan sona duyulur → zafer ekranı; Enter ile atlanınca da zafer ekranı gelir.
+- **Akış:** `Playing` → `Closing` → `Victory`. `ClosingDirector` oyuncuyu, herkesi, çanı ve Kessler'i siyahın arkasında kapatır.
+- **Ses:** ses 330–3100 Hz arasına sıkıştırılır (`make_voices.py`, `radio`), cızırtı ayrı bir dosyadır (`synth_radio.py`), altta Lenz'in kemanı çalar.
+- **Değiştirmek için:** süreler, kamera ve cümleler `ClosingScript` içinde; sonra 32. ve 25. adım.
+- **Denetim:** `Check Closing`, `Check Closing (German)`, `Check Closing (Skip)`.
 
 ---
 

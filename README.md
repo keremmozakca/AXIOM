@@ -65,7 +65,7 @@ _TBD: Profiler screenshot._
 | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 | Guard footsteps, gate winch latch, gate creaks |
 | Pistol shot (`Tools/synth_pistol.py`) | This project | Own work | Guard pistol |
 | "Long Note One", "Gloom Horizon", "Evil March" ([incompetech.com](https://incompetech.com)) | Kevin MacLeod | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Music layers: calm, tense, alarm; the march of the opening film |
-| ["Lament"](https://opengameart.org/content/lament) | peastman | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Main menu violin motif, Lenz in the opening film |
+| ["Lament"](https://opengameart.org/content/lament) | peastman | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Main menu violin motif, Lenz in the opening film, closing film |
 | [Pocket TTS](https://huggingface.co/kyutai/pocket-tts), ready voices "stuart_bell" and "peter_yearsley" (LibriVox readers, CC0), English and German model | Kyutai | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Synthetic voices of Lenz and Kessler (generated locally) |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voices "bm_fable" and "bf_isabella" | hexgrad | Apache 2.0 | Synthetic voices of Lucian and Clara (generated locally) |
 | [Piper TTS](https://github.com/rhasspy/piper) voice [en_GB-vctk-medium](https://huggingface.co/rhasspy/piper-voices) (VCTK corpus, speakers p226, p232, p254, p270, p286) | Rhasspy / CSTR, University of Edinburgh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Synthetic voices of the guards, the officer, Hale and Marsh (generated locally) |
@@ -82,6 +82,7 @@ _TBD: Profiler screenshot._
 | Brass UI parts, seal, emblem, gadget icons (`Tools/blender/render_ui_kit.py`) | This project | Own work | Menus and HUD |
 | Main menu picture (four layers, rendered from the game's own level by `AXIOM/Art/Render Main Menu Backdrop`) | This project | Own work | Main menu |
 | Dragging and canvas sounds (`Tools/Audio/synth_drag.py`) | This project | Own work | Pulling a knocked-out guard, covering him |
+| Radio noise (`Tools/Audio/synth_radio.py`) | This project | Own work | The radio in the closing film |
 | Ambient loops (`Tools/Audio/synth_ambience.py`) | This project | Own work | Wind, room tone, Tesla hum, clock tick, crickets, the far city |
 | Medieval Blocks 02, Plastered Stone Wall, Worn Planks, Herringbone Parquet, Marble 01, Cobblestone Floor 08, Roof Slates 02, Red Brick 03 ([polyhaven.com](https://polyhaven.com/textures)) | Poly Haven | CC0 1.0 | Architecture kit surfaces (colour-graded, mask maps repacked for URP) |
 | Ground037, Bark012 ([ambientcg.com](https://ambientcg.com)) | ambientCG (Lennart Demes) | CC0 1.0 | Forest floor and tree bark |
