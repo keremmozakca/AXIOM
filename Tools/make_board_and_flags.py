@@ -1,10 +1,10 @@
-"""The lecture blackboard and the two courtyard flags (INNOVATION_PLAN I10).
+"""The lecture blackboard, the two courtyard flags (INNOVATION_PLAN I10) and AXIOM's own flag for the closing film (P5).
 
   blackboard.png       chalk drawings and formulas on slate: the lens (1/f = 1/u + 1/v) on the left, the string and its resonance
                        (f = v / 2L) in the middle; the right side stays free for the controls, which are text in the scene.
   blackboard_glow.png  the same strokes in warm chalk with a ring round them; ChalkHighlight fades them in while Lenz speaks.
   chalk_grain.png      the grain of the chalk letters.
-  flag_concordat.png, flag_academy.png
+  flag_concordat.png, flag_academy.png, flag_axiom.png
 
 The board is 8 x 2.5 m, positions below are metres from its top left corner. Everything is invented; the letters are
 La Belle Aurore (OFL). Usage: python Tools/make_board_and_flags.py   (writes Assets/_Project/Art/Textures/Props)
@@ -262,11 +262,32 @@ def academy():
     return cloth(image)
 
 
+def axiom():
+    """A bed sheet dyed black, the sign for "therefore" painted on it by hand in gold; paint has run down from the dots."""
+    rng = random.Random(4213)
+    image = Image.new("RGB", (W, H), (20, 21, 27))
+    d = ImageDraw.Draw(image)
+    x, y, gold = W / 2, H * 0.47, (226, 178, 84)
+    for dx, dy in ((0, -205), (-205, 150), (205, 150)):
+        rim = []
+        for i in range(48):
+            t, r = 2 * math.pi * i / 48, 112 + rng.uniform(-5, 5)
+            rim.append((x + dx + r * math.cos(t), y + dy + r * math.sin(t)))
+        d.polygon(rim, fill=gold)
+        for _ in range(3):
+            at, long = x + dx + rng.uniform(-70, 70), rng.uniform(60, 150)
+            d.line([(at, y + dy + 60), (at, y + dy + 100 + long)], fill=gold, width=9)
+            d.ellipse((at - 8, y + dy + 92 + long, at + 8, y + dy + 112 + long), fill=gold)
+    streaks = noise((W, H), 6, 9, 96, 160)
+    return cloth(ImageChops.overlay(image, Image.merge("RGB", (streaks,) * 3)))
+
+
 def main():
     grain = Image.new("RGB", (128, 128), (255, 255, 255))
     grain.putalpha(ImageChops.lighter(noise((128, 128), 2, 9, 60, 255), noise((128, 128), 7, 10, 120, 255)))
     for name, image in (("blackboard", board()), ("blackboard_glow", glow()), ("chalk_grain", grain),
-                        ("flag_concordat", concordat()), ("flag_academy", academy())):
+                        ("flag_concordat", concordat()), ("flag_academy", academy()),
+                        ("flag_axiom", axiom())):
         image.save(OUT / f"{name}.png", optimize=True)
         print(name, image.size, (OUT / f"{name}.png").stat().st_size // 1024, "KB")
 

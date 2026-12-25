@@ -186,6 +186,14 @@ opening.lucian;And me? I study physics. I like a problem with a clear solution.;
 opening.mask;One city. One weapon. One mask.;Eine Stadt. Eine Waffe. Eine Maske.;Opening film: Lucian's thoughts
 opening.therefore;Therefore:;Daraus folgt:;Opening film: the last line of the proof, before the sign ∴
 opening.lecture;But first, I have to survive this lecture.;Aber vorher muss ich noch diese Vorlesung überstehen.;Opening film: Lucian's thoughts, then the lecture begins
+closing.order;People of Aldenmoor. The Concordat says that order is reason.;Bürger von Aldenmoor. Das Konkordat sagt, Ordnung sei Vernunft.;Closing film: AXIOM's manifesto on the radio. ORDER IS REASON stands on the Concordat's banners
+closing.fear;It is not. Order without questions is only fear.;Das ist falsch. Ordnung ohne Fragen ist nur Angst.;Closing film: manifesto
+closing.books;They can burn a book. They cannot burn what you have understood.;Ein Buch können sie verbrennen. Was ihr verstanden habt, nicht.;Closing film: manifesto
+closing.law;And a law of nature does not ask who wears the uniform.;Und ein Naturgesetz fragt nicht, wer die Uniform trägt.;Closing film: manifesto
+closing.ask;So ask questions. Check every proof. Then teach it to someone else.;Also stellt Fragen. Prüft jeden Beweis. Und dann bringt ihn anderen bei.;Closing film: manifesto
+closing.chained;Reason cannot be chained.;Die Vernunft lässt sich nicht in Ketten legen.;Closing film: the last line, Lenz's words from prologue.page
+closing.qed;Q.E.D.;Q. E. D.;Closing film: title under the sign ∴, the end of a proof
+closing.qed_line;which was to be shown;was zu beweisen war;Closing film: under Q.E.D.
 card.kessler;COLONEL VIKTOR KESSLER;OBERST VIKTOR KESSLER;Name card in the opening film
 card.kessler_role;Commander of the occupation;Befehlshaber der Besatzung;Under the name
 card.professors;PROFESSORS HALE AND MARSH;PROFESSOREN HALE UND MARSH;Name card in the opening film

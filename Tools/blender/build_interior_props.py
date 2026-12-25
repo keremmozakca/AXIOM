@@ -960,7 +960,48 @@ MODULES = [hand_lantern, wall_gas_lamp, chandelier, chandelier_rod, street_gas_l
            loose_papers] + [(lambda i=i: portrait(i)) for i in range(8)]
 
 
-MODULES += [canvas_flat, canvas_covered]
+def table_radio():
+    """The radio of the closing film (P5): a round-topped wooden set, cloth behind a fretwork, a lit dial, three knobs."""
+    p = Prop("TableRadio")
+    w, d, h = 0.36, 0.22, 0.46
+
+    def arch(width, height, depth, y, z, material, segs=14):
+        """A plate with a half round top, standing at height z, its front at y."""
+        r = width / 2
+        rim = [(-r, 0), (r, 0)] + [(r * math.cos(math.pi * i / segs), height - r + r * math.sin(math.pi * i / segs)) for i in range(segs + 1)]
+        bm = bmesh.new()
+        front = [bm.verts.new((x, y, z + up)) for x, up in rim]
+        back = [bm.verts.new((x, y + depth, z + up)) for x, up in rim]
+        bm.faces.new(front)
+        bm.faces.new(back[::-1])
+        for i in range(len(rim)):
+            j = (i + 1) % len(rim)
+            bm.faces.new((front[i], front[j], back[j], back[i]))
+        p.add(bm, material)
+
+    arch(w, h - 0.02, d, -d / 2, 0.02, "DarkWood")
+    arch(w - 0.05, h - 0.07, 0.006, -d / 2 - 0.005, 0.045, "Oak")
+    p.box((w + 0.03, d + 0.03, 0.028), (0, 0, 0.014), "DarkWood", 0.008)
+    # Loudspeaker: cloth and four curved bars in front of it.
+    arch(0.23, 0.2, 0.004, -d / 2 - 0.008, 0.2, "Burlap")
+    for x in (-0.07, -0.024, 0.024, 0.07):
+        top = 0.285 + math.sqrt(max(0.0, 0.115 ** 2 - x * x))
+        p.box((0.011, 0.014, top - 0.2), (x, -d / 2 - 0.012, (top + 0.2) / 2), "DarkWood", 0.003)
+    p.box((0.24, 0.014, 0.012), (0, -d / 2 - 0.012, 0.2), "DarkWood", 0.003)
+    # Dial: a lit half moon of glass in a brass ring, a needle.
+    p.lathe([(0.0, 0), (0.044, 0), (0.044, 0.006), (0.0, 0.009)], (0, -d / 2 - 0.008, 0.138), "LampGlass", 20, (90, 0, 0))
+    p.tube([(0.048 * math.cos(math.pi * i / 12), -d / 2 - 0.012, 0.138 + 0.048 * math.sin(math.pi * i / 12)) for i in range(24)], 0.0055, "Brass", 6, closed=True)
+    p.box((0.003, 0.002, 0.04), (0.009, -d / 2 - 0.0185, 0.15), "Black", 0, (0, 26, 0))
+    for i in range(7):
+        a = math.radians(-60 + 20 * i)
+        p.box((0.002, 0.002, 0.008), (0.036 * math.sin(a), -d / 2 - 0.0165, 0.138 + 0.036 * math.cos(a)), "Black", 0, (0, math.degrees(a), 0))
+    for x in (-0.1, 0, 0.1):
+        p.lathe([(0.017, 0), (0.017, 0.016), (0.013, 0.02), (0.0, 0.021)], (x, -d / 2 - 0.008, 0.069), "Black", 12, (90, 0, 0))
+        p.lathe([(0.021, 0), (0.021, 0.003)], (x, -d / 2 - 0.007, 0.069), "Brass", 12, (90, 0, 0))
+    return p.done()
+
+
+MODULES += [canvas_flat, canvas_covered, table_radio]
 
 
 def build_props(out_dir=OUT_DIR, only=None):

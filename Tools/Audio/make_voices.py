@@ -5,6 +5,7 @@ voice of its own, and the groups use different models, so that no two people sou
     Lenz, Kessler           Pocket TTS (Kyutai), ready voices from LibriVox readers (CC0)       CC BY 4.0
     Lucian, Clara           Kokoro-82M, ready voices                                            Apache 2.0
     officer, Hale, Marsh    Piper, en_GB vctk, one speaker each (like the guards)               CC BY 4.0
+    AXIOM (the manifesto)   Lucian's voice, a little deeper behind the mask, out of a radio
 and in German:
     Lenz, Kessler           Pocket TTS, German model, the same two voices as in English         CC BY 4.0
     Lucian                  Piper, thorsten (Thorsten Müller gave his voice to everybody)       CC0
@@ -41,6 +42,7 @@ VCTK, MLS = "en_GB-vctk-medium", "de_DE-mls-medium"
 # language -> character -> (model, voice, speed, pitch): pitch below 1 = deeper and a little slower
 CASTS = {"EN": {
     "lucian": ("kokoro", "bm_fable", 0.86, 1.0),
+    "axiom": ("kokoro", "bm_fable", 0.69, 0.95),
     "clara": ("kokoro", "bf_isabella", 0.8, 1.0),
     "lenz": ("pocket", "stuart_bell", 1.0, 1.0),
     "kessler": ("pocket", "peter_yearsley", 1.0, 0.96),
@@ -50,6 +52,7 @@ CASTS = {"EN": {
     "guard_95": ("piper", (VCTK, 95), 1.05, 1.0), "guard_60": ("piper", (VCTK, 60), 1.05, 1.0), "guard_76": ("piper", (VCTK, 76), 1.05, 1.0),
 }, "DE": {
     "lucian": ("piper", ("de_DE-thorsten-medium", None), 0.9, 1.0),
+    "axiom": ("piper", ("de_DE-thorsten-medium", None), 0.86, 0.96),
     "clara": ("piper", ("de_DE-kerstin-medium", None), 0.82, 1.0),
     "lenz": ("pocket", "stuart_bell", 1.0, 1.0),
     "kessler": ("pocket", "peter_yearsley", 1.0, 0.96),
@@ -60,7 +63,7 @@ CASTS = {"EN": {
 }}
 
 SPEAKERS = {  # who says it, and where
-    "opening.": ("lucian", "thought"), "announce.": ("kessler", "loudspeaker"), "note.": ("lenz", "memory"),
+    "opening.": ("lucian", "thought"), "closing.": ("axiom", "radio"), "announce.": ("kessler", "loudspeaker"), "note.": ("lenz", "memory"),
     "prologue.": ("lenz", "hall"), "prologue.over": ("kessler", "hall"), "prologue.hands": ("kessler", "hall"),
     "prologue.page": ("lenz", "near"), "prologue.book": ("clara", "near"),
     "meeting.week": ("officer", "room"), "meeting.hold": ("officer", "room"), "meeting.burn": ("hale", "room"), "meeting.optics": ("marsh", "room"),
@@ -81,7 +84,7 @@ def read_lines(language):
     lines = []
     for key, text in texts.items():
         match = max((p for p in SPEAKERS if key.startswith(p)), key=len, default=None)
-        if match is None or key == "note.title":
+        if match is None or key == "note.title" or key.startswith("closing.qed"):
             continue
         spoken = SPOKEN[language].get(key) or re.sub(r"\([^)]*\)\s*", "", text).replace("HELIOS", "Helios")
         lines.append((key, spoken, *SPEAKERS[match]))
@@ -92,10 +95,12 @@ def limits():
     """Seconds each line may last, from the scripts that show it."""
     found = {}
     number = r"([\d.]+)f(?: \+ r)?"
-    for name in ("OpeningScript.cs", "PrologueTimelineBuilder.cs"):
+    for name in ("OpeningScript.cs", "ClosingScript.cs", "PrologueTimelineBuilder.cs"):
+        if not os.path.exists(os.path.join(PROJECT, "Editor", "Story", name)):
+            continue
         with open(os.path.join(PROJECT, "Editor", "Story", name), encoding="utf-8-sig") as f:
             source = f.read()
-        for start, end, key in re.findall(r"\((?:talk, )?" + number + ", " + number + r', (?:"speaker\.\w+", )?"((?:opening|prologue)\.\w+)"\)', source):
+        for start, end, key in re.findall(r"\((?:talk, )?" + number + ", " + number + r', (?:"speaker\.\w+", )?"((?:opening|closing|prologue)\.\w+)"\)', source):
             found[key] = float(end) - float(start)
     return found
 
@@ -275,7 +280,17 @@ def loudspeaker(audio):
     return out
 
 
+def radio(audio):
+    """An old receiver: a narrow voice, a little overdriven, that fades and comes back. The crackle is a sound of its own
+    (synth_radio.py), so that it goes on between the lines."""
+    t = np.arange(len(audio)) / RATE
+    signal = np.tanh(2.2 * band(audio / np.max(np.abs(audio)), 330, 3100, 3))
+    signal *= 0.9 + 0.1 * np.sin(2 * np.pi * 0.37 * t + 1.0)
+    return reverb(signal, 0.35, 0.05)
+
+
 PLACES = {
+    "radio": radio,
     "thought": lambda a: a,
     "near": lambda a: reverb(a, 0.5, 0.05),
     "hall": lambda a: reverb(a, 1.1, 0.16),
@@ -365,8 +380,8 @@ def main():
             if too_long > 1 and language not in TEMPO:   # there the film must wait instead: "TOO LONG" is printed
                 audio = voices.speak(text, who, faster=min(1.2, too_long * 1.02))
             best = (0.0, audio)
-        audio = PLACES[place](clear(best[1]) if place == "thought" and language == "DE" else best[1])
-        audio = level(audio, THOUGHTS[language] if place == "thought" else -20.0)
+        audio = PLACES[place](clear(best[1]) if place in ("thought", "radio") and language == "DE" else best[1])
+        audio = level(audio, THOUGHTS[language] if place in ("thought", "radio") else -20.0)
         sf.write(os.path.join(folder, f"VO_{key}.wav"), audio, RATE, subtype="PCM_16")
         spoken = len(best[1]) / RATE
         mark = "  TOO LONG" if spoken + tail > limit else ""
