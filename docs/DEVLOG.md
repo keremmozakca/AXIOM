@@ -834,3 +834,6 @@ Short dated log of what was done each session.
   step 15: 168 complete paths, no warning. A run from the lecture: victory after 256 s, no death,
   no exception (the pilot skips the film). `Check Voices` 38 of 38, `Check Language` clean.
 - Not checked: the voice and the radio noise by ear, the German by a native speaker.
+- The closing film seemed not to play: the test player (`Autoplay`) was made to skip it, and `Check Closing` started while it ran got its film skipped as well.
+  The test player now watches the closing film to its end, and a check that starts takes the controls from it.
+  In Play: `Check Closing` started during a test run is clean; a full run from the main menu played the whole film (41 s) before the victory screen.

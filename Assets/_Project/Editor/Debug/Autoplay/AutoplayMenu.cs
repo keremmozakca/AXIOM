@@ -47,7 +47,7 @@ namespace Axiom.EditorTools.Autoplay
         private static void SneakFromHere() => Begin(rush: false, newGame: false);
 
         [MenuItem(Root + "Stop")]
-        private static void Stop()
+        internal static void Stop() // also called by the checks: two players with one gamepad each would disturb each other
         {
             EditorApplication.update -= Tick;
             EditorApplication.playModeStateChanged -= OnPlayModeChanged;

@@ -38,7 +38,7 @@ namespace Axiom.EditorTools.Autoplay
         private GameStateManager game;
         private ObjectiveManager objectives;
         private PrologueDirector prologue;
-        private bool filmReported;
+        private bool filmReported, closingReported;
         private PlayerHealth health;
         private PlayerStance stance;
         private PlayerInteractor interactor;
@@ -84,10 +84,19 @@ namespace Axiom.EditorTools.Autoplay
             if (checkpointCheck != null && game.State == GameState.Playing && !health.IsDead) checkpointCheck.Tick(checkpoints, health);
 
             if (game.State == GameState.Victory) Finish("VICTORY");
-            else if (game.State == GameState.Closing) { pad.Stop(); pad.Tap(GamepadButton.South); } // skips the closing film
+            else if (game.State == GameState.Closing) WatchClosingFilm();
             else if (health.IsDead || game.State == GameState.GameOver) HandleDeath();
             else if (prologue != null && prologue.IsPlaying) { pad.Stop(); if (Time.timeSinceLevelLoad > 3f) pad.Tap(GamepadButton.South); }
             else if (game.State == GameState.Playing) Play();
+        }
+
+        // To its end: whoever watches the run wants to see it, and the victory must come by itself.
+        private void WatchClosingFilm()
+        {
+            pad.Stop();
+            if (closingReported) return;
+            closingReported = true;
+            log.Write("closing film plays");
         }
 
         private bool FindScene()
@@ -107,7 +116,7 @@ namespace Axiom.EditorTools.Autoplay
             goals = new AutoplayGoals();
             log.Listen(guards);
             deathCounted = false;
-            filmReported = false;
+            filmReported = closingReported = false;
             walker.ResetProgress(health.transform.position);
             return true;
         }

@@ -30,6 +30,7 @@ namespace Axiom.EditorTools.Autoplay
 
         public AutoplayPad()
         {
+            AutoplayMenu.Stop(); // a check started during an autoplay takes over: that pilot would press keys into it (skip a film)
             oldEditorBehaviour = InputSystem.settings.editorInputBehaviorInPlayMode;
             oldBackground = InputSystem.settings.backgroundBehavior;
             oldRunInBackground = Application.runInBackground;

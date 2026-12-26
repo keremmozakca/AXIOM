@@ -29,6 +29,7 @@ namespace Axiom.EditorTools
         private static async void Watch(Language language)
         {
             Application.runInBackground = true;
+            AutoplayMenu.Stop();
             LanguageSettings settings = LocalizationSetupTool.LoadOrCreateSettings();
             Language chosen = settings.Current;
             try
@@ -78,6 +79,7 @@ namespace Axiom.EditorTools
         private static async void Skip()
         {
             Application.runInBackground = true;
+            AutoplayMenu.Stop();
             var pad = new AutoplayPad();
             EditorApplication.update += pad.Send;
             try
