@@ -10,7 +10,7 @@ using Axiom.AI.Guard;
 using Axiom.Audio;
 using Axiom.Core;
 using Axiom.Core.Objectives;
-using Axiom.EditorTools.Autoplay;
+using Axiom.Autoplay;
 using Axiom.Story;
 using Axiom.UI;
 using UnityEditor;

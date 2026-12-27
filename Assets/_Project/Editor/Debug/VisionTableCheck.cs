@@ -6,7 +6,7 @@
 // Editor-only; stop Play afterwards.
 using System.Collections.Generic;
 using Axiom.AI.Guard;
-using Axiom.EditorTools.Autoplay;
+using Axiom.Autoplay;
 using Axiom.Player;
 using Axiom.World;
 using UnityEditor;

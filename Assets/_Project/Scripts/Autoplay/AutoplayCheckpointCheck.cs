@@ -1,24 +1,25 @@
-// AUTOPLAY CHECKPOINT CHECK — proves that every checkpoint works (Editor only).
+// AUTOPLAY CHECKPOINT CHECK — proves that every checkpoint works (used by the Editor menu only).
 // Each time the pilot reaches a checkpoint for the first time, the player is killed there; the pilot then presses
 // "Restart from checkpoint" on the Game Over screen, and this class checks that the reloaded scene put the player back
 // at that checkpoint. At the clock tower it goes to the main menu instead, so the pilot tests Continue as well.
+using System;
 using System.Collections.Generic;
 using Axiom.Core;
 using Axiom.Core.Objectives;
 using Axiom.Player;
 using Axiom.World;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
 
-namespace Axiom.EditorTools.Autoplay
+namespace Axiom.Autoplay
 {
     public sealed class AutoplayCheckpointCheck
     {
         private const string ContinueCheckpoint = "tower";
-        public const string LastPassedKey = "axiom.autoplay.lastCheckpoint";
-        public const string ObjectiveIndexKey = "axiom.objectiveIndex"; // ObjectiveManager's own save key
         private const float SettleSeconds = 1.5f;
+
+        public event Action<string> Passed; // the checkpoint that has just been restored correctly
 
         private readonly AutoplayLog log;
         private readonly HashSet<string> tested = new HashSet<string>();
@@ -73,11 +74,7 @@ namespace Axiom.EditorTools.Autoplay
             string found = checkpoints.Current != null ? checkpoints.Current.Id : "none";
             float distance = checkpoints.Current != null
                 ? Vector3.Distance(health.transform.position, checkpoints.Current.SpawnPoint.position) : -1f;
-            if (found == expected)
-            {
-                SessionState.SetString(LastPassedKey, expected);
-                SessionState.SetInt(ObjectiveIndexKey, PlayerPrefs.GetInt(ObjectiveIndexKey, 0));
-            }
+            if (found == expected) Passed?.Invoke(expected);
             bool ok = found == expected && distance < 1.5f && !health.IsDead;
             log.Write($"CHECKPOINT {expected}: {(ok ? "ok" : "FAILED")} (back at {found}, {distance:0.0} m from its spawn point)");
             expected = null;

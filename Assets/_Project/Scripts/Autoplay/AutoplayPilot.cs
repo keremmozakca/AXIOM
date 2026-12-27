@@ -1,5 +1,6 @@
-// AUTOPLAY PILOT — plays the game from where it is to the victory screen through the virtual gamepad (Editor only).
-// Every frame: skip the prologue, handle Game Over (Restart from checkpoint), else walk to the current objective's goal and
+// AUTOPLAY PILOT — plays the game from where it is to the victory screen through the virtual gamepad.
+// Used by the menu's demo (DemoPlayer) and by the Editor's tests (AXIOM/Debug/Autoplay).
+// Every frame: watch or skip the opening film and the lecture, handle Game Over (Restart from checkpoint), else walk to the current objective's goal and
 // use it. No teleports and no skipped objectives, so a finished run proves that the game can be finished.
 //   Sneak : crouches near guards who are awake, sprints away while chased, uses the Mesmer Lens on a guard who sees him
 //           (and on the archivist, who then opens the archive), and waits for a guard's back before a takedown.
@@ -16,9 +17,8 @@ using Axiom.Player;
 using Axiom.Story;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.SceneManagement;
 
-namespace Axiom.EditorTools.Autoplay
+namespace Axiom.Autoplay
 {
     public sealed class AutoplayPilot
     {
@@ -31,8 +31,9 @@ namespace Axiom.EditorTools.Autoplay
         private readonly AutoplayLog log;
         private readonly AutoplayStalker stalker;
         private readonly bool rush;
+        private readonly bool watchFilms; // false = skip the opening film and the lecture (the closing film is always watched)
         private readonly AutoplayCheckpointCheck checkpointCheck; // null = a normal run
-        private int menuStep;
+        private readonly AutoplayMainMenu mainMenu;
 
         private AutoplayGoals goals;
         private GameStateManager game;
@@ -48,15 +49,19 @@ namespace Axiom.EditorTools.Autoplay
         private float nextMesmer;
         private CheckpointManager checkpoints;
         private GuardBrain[] guards;
+        private GuardBrain keyGuard; // the archivist
+        private Transform camera;
         private ObjectiveData lastObjective;
         private readonly Dictionary<ObjectiveData, int> deaths = new Dictionary<ObjectiveData, int>(); // kept over reloads
         private bool deathCounted;
         private float nextStanceTap;
         private float deathScreenSince;
 
-        public AutoplayPilot(AutoplayPad pad, AutoplayLog log, bool rush, AutoplayCheckpointCheck checkpointCheck = null)
+        public AutoplayPilot(AutoplayPad pad, AutoplayLog log, bool rush, bool watchFilms = false, AutoplayCheckpointCheck checkpointCheck = null)
         {
             this.checkpointCheck = checkpointCheck;
+            this.watchFilms = watchFilms;
+            mainMenu = new AutoplayMainMenu(pad, log, checkpointCheck);
             this.pad = pad;
             this.log = log;
             this.rush = rush;
@@ -72,7 +77,7 @@ namespace Axiom.EditorTools.Autoplay
         {
             if (game == null && !FindScene())
             {
-                PressMainMenu(); // or the scene is still loading
+                mainMenu.Tick(); // or the scene is still loading
                 return;
             }
             log.Watch(health);
@@ -86,8 +91,15 @@ namespace Axiom.EditorTools.Autoplay
             if (game.State == GameState.Victory) Finish("VICTORY");
             else if (game.State == GameState.Closing) WatchClosingFilm();
             else if (health.IsDead || game.State == GameState.GameOver) HandleDeath();
-            else if (prologue != null && prologue.IsPlaying) { pad.Stop(); if (Time.timeSinceLevelLoad > 3f) pad.Tap(GamepadButton.South); }
+            else if (prologue != null && prologue.IsPlaying) WatchPrologue();
             else if (game.State == GameState.Playing) Play();
+            else pad.Stop(); // paused by the person who watches: a held stick would move the focus of the menu
+        }
+
+        private void WatchPrologue()
+        {
+            pad.Stop();
+            if (!watchFilms && Time.timeSinceLevelLoad > 3f) pad.Tap(GamepadButton.South);
         }
 
         // To its end: whoever watches the run wants to see it, and the victory must come by itself.
@@ -113,39 +125,14 @@ namespace Axiom.EditorTools.Autoplay
             belt = health.GetComponent<GadgetBelt>();
             checkpoints = Object.FindFirstObjectByType<CheckpointManager>();
             guards = Object.FindObjectsByType<GuardBrain>(FindObjectsSortMode.None);
+            keyGuard = System.Array.Find(guards, guard => guard.TryGetComponent(out GuardKeyCarrier _));
+            camera = Camera.main.transform;
             goals = new AutoplayGoals();
             log.Listen(guards);
             deathCounted = false;
             filmReported = closingReported = false;
             walker.ResetProgress(health.transform.position);
             return true;
-        }
-
-        // Start has the focus when the main menu opens; Continue is the button below it. After Start the difficulty page has the
-        // focus on the level chosen last.
-        private void PressMainMenu()
-        {
-            if (SceneManager.GetActiveScene().name != "MainMenu") return;
-            pad.Stop(); // a stick still held from the game would move the focus
-            if (Time.timeSinceLevelLoad < 1f) menuStep = 0;
-            checkpointCheck?.OnMenuOpened();
-            bool wantsContinue = checkpointCheck != null && checkpointCheck.WantsContinue;
-            if (menuStep == 0 && Time.timeSinceLevelLoad > 2f)
-            {
-                menuStep = 1;
-                log.Write($"main menu: {(wantsContinue ? "Continue" : "Start")}");
-                if (wantsContinue) pad.Tap(GamepadButton.DpadDown);
-            }
-            else if (menuStep == 1 && Time.timeSinceLevelLoad > 3f)
-            {
-                menuStep = 2;
-                pad.Tap(GamepadButton.South);
-            }
-            else if (menuStep == 2 && !wantsContinue && Time.timeSinceLevelLoad > 4f)
-            {
-                menuStep = 3;
-                pad.Tap(GamepadButton.South);
-            }
         }
 
         private void Play()
@@ -176,7 +163,7 @@ namespace Axiom.EditorTools.Autoplay
 
         private void Approach(Vector3 position, AutoplayGoals.Goal goal)
         {
-            if (goal.Takedown != null && takedown.HasTarget || goal.Interactable != null && interactor.Focused == goal.Interactable)
+            if (goal.Guard != null && takedown.HasTarget || goal.Interactable != null && interactor.Focused == goal.Interactable)
             {
                 pad.Stop();
                 pad.Hold(GamepadButton.North);
@@ -193,25 +180,20 @@ namespace Axiom.EditorTools.Autoplay
 
             Vector3 destination = goal.Position;
             if (checkpointCheck != null && checkpointCheck.NeedsDetour(objectives.Current, out Vector3 detour)) destination = detour;
-            if (goal.Takedown != null && !stalker.TryGetPoint(position, goal.Takedown.GetComponent<GuardBrain>(), chased, guards, out destination))
+            if (goal.Guard != null && !stalker.TryGetPoint(position, goal.Guard, chased, guards, out destination))
             {
                 pad.Stop(); // he is looking this way: keep still until he turns
                 SetCrouch(true);
                 walker.ResetProgress(position);
                 return;
             }
-            bool sneak = !rush && !chased && (goal.Takedown != null || AnyGuard(position, SneakRange, fighting: false));
+            bool sneak = !rush && !chased && (goal.Guard != null || AnyGuard(position, SneakRange, fighting: false));
             SetCrouch(sneak);
-            walker.WalkTo(position, destination, rush || chased, Camera.main != null ? Camera.main.transform : null);
+            walker.WalkTo(position, destination, rush || chased, camera);
         }
 
         // The objective text names the lens for the archivist: the last charge is his as long as he has the key.
-        private bool KeepLastCharge()
-        {
-            foreach (GuardBrain guard in guards)
-                if (!guard.IsUnconscious && guard.TryGetComponent(out GuardKeyCarrier _)) return lens.Target.Body != guard.transform;
-            return false;
-        }
+        private bool KeepLastCharge() => keyGuard != null && !keyGuard.IsUnconscious && lens.Target.Body != keyGuard.transform;
 
         private int MesmerCharges() => belt.Gadgets.Count > 2 ? belt.GetCharges(belt.Gadgets[2]) : 0; // slot 3
 

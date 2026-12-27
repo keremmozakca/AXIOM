@@ -1,4 +1,4 @@
-// AUTOPLAY LOG — what happened during an Autoplay run (Editor only): one "[AUTOPLAY]" line per event in the Console, a
+// AUTOPLAY LOG — what happened during an Autoplay run: one "[AUTOPLAY]" line per event in the Console and, in the Editor's tests, a
 // screenshot per objective, alarm and death in <project>/Screenshots/Autoplay (not in git), and a summary at the end.
 using System.Collections.Generic;
 using System.IO;
@@ -8,7 +8,7 @@ using Axiom.Core.Objectives;
 using Axiom.Player;
 using UnityEngine;
 
-namespace Axiom.EditorTools.Autoplay
+namespace Axiom.Autoplay
 {
     public sealed class AutoplayLog
     {
@@ -21,9 +21,12 @@ namespace Axiom.EditorTools.Autoplay
         private string objectiveName;
         private float lastHealth = -1f, damageHere;
         private int alarmsHere, deathsHere, shot;
+        private readonly bool pictures;
 
-        public AutoplayLog()
+        public AutoplayLog(bool pictures)
         {
+            this.pictures = pictures;
+            if (!pictures) return;
             if (Directory.Exists(Folder))
                 foreach (string old in Directory.GetFiles(Folder, "*.png")) File.Delete(old); // the previous run's pictures
             Directory.CreateDirectory(Folder);
@@ -87,6 +90,9 @@ namespace Axiom.EditorTools.Autoplay
             objectiveName = null;
         }
 
-        private void Shot(string label) => ScreenCapture.CaptureScreenshot($"{Folder}/{shot++:00}_{label.Replace(' ', '_')}.png");
+        private void Shot(string label)
+        {
+            if (pictures) ScreenCapture.CaptureScreenshot($"{Folder}/{shot++:00}_{label.Replace(' ', '_')}.png");
+        }
     }
 }

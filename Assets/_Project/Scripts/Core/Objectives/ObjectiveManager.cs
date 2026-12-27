@@ -19,7 +19,7 @@ namespace Axiom.Core.Objectives
     [DefaultExecutionOrder(100)]
     public class ObjectiveManager : MonoBehaviour
     {
-        private const string SaveKey = "axiom.objectiveIndex";
+        public const string SaveKey = "axiom.objectiveIndex";
 
         [SerializeField] private ObjectiveData[] sequence = Array.Empty<ObjectiveData>();
         [SerializeField] private CheckpointManager checkpoints;

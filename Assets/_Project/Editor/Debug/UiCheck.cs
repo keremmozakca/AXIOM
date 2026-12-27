@@ -9,7 +9,7 @@ using System.Linq;
 using Axiom.AI;
 using Axiom.AI.Guard;
 using Axiom.Core;
-using Axiom.EditorTools.Autoplay;
+using Axiom.Autoplay;
 using Axiom.Core.Events;
 using Axiom.UI;
 using TMPro;
@@ -24,7 +24,7 @@ namespace Axiom.EditorTools
 {
     public static class UiCheck
     {
-        private static readonly string[] MenuButtons = { "StartButton", "ContinueButton", "SettingsButton", "ControlsButton", "CreditsButton", "QuitButton" };
+        private static readonly string[] MenuButtons = { "StartButton", "ContinueButton", "SettingsButton", "ControlsButton", "CreditsButton", "QuitButton", "DemoButton" };
         private static AutoplayPad pad;
         private static Keyboard keys;
         private static bool withPad;

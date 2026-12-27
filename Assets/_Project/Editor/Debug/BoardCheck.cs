@@ -5,7 +5,7 @@
 // The player's language is put back at the end. Pictures: Screenshots/LevelShots/42_Lecture_...
 using System.Linq;
 using Axiom.Core;
-using Axiom.EditorTools.Autoplay;
+using Axiom.Autoplay;
 using Axiom.Story;
 using TMPro;
 using UnityEditor;

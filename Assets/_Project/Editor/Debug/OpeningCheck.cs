@@ -5,7 +5,7 @@
 using System.Linq;
 using System.Reflection;
 using Axiom.Core;
-using Axiom.EditorTools.Autoplay;
+using Axiom.Autoplay;
 using Axiom.Story;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -29,7 +29,7 @@ namespace Axiom.EditorTools
         private static async void Watch(Language language)
         {
             Application.runInBackground = true;
-            AutoplayMenu.Stop();
+            new AutoplayPad().Dispose(); // stops an automatic run: it would skip the film
             LanguageSettings settings = LocalizationSetupTool.LoadOrCreateSettings();
             Language chosen = settings.Current;
             try
@@ -79,7 +79,6 @@ namespace Axiom.EditorTools
         private static async void Skip()
         {
             Application.runInBackground = true;
-            AutoplayMenu.Stop();
             var pad = new AutoplayPad();
             EditorApplication.update += pad.Send;
             try

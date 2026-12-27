@@ -1,4 +1,4 @@
-// AUTOPLAY REFUGE — where the Autoplay pilot hides while a guard hunts it (Editor only). Until I7 it ran to the last
+// AUTOPLAY REFUGE — where the Autoplay pilot hides while a guard hunts it. Until I7 it ran to the last
 // checkpoint and stood there in the open, which no person would do; the deaths this caused said nothing about the balance.
 // Now it looks for a floor point round it that no fighting guard can see: metres to walk + 40 when it is in sight + 15 when it is
 // closer than 6 m to a guard. It chooses again when a guard sees the chosen point, at most twice a second.
@@ -7,7 +7,7 @@ using Axiom.AI.Guard;
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace Axiom.EditorTools.Autoplay
+namespace Axiom.Autoplay
 {
     public sealed class AutoplayRefuge
     {

@@ -6,17 +6,20 @@
 //   Stop                               : give the controls back.
 // It drives the real player with a virtual gamepad (AutoplayPad) towards the current objective (AutoplayGoals), so walls,
 // doors, stairs, interaction, guards, damage, Game Over and checkpoints are all the real thing. Results go to the
-// Console ("[AUTOPLAY]") and Screenshots/Autoplay. Editor-only; never part of a build.
+// Console ("[AUTOPLAY]") and Screenshots/Autoplay. The player itself is in Scripts/Autoplay: the main menu's demo uses it, too.
+using Axiom.Autoplay;
 using Axiom.Core;
+using Axiom.Core.Objectives;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Axiom.EditorTools.Autoplay
+namespace Axiom.EditorTools
 {
     public static class AutoplayMenu
     {
         private const string Root = "AXIOM/Debug/Autoplay/";
+        private const string LastPassedKey = "axiom.autoplay.lastCheckpoint"; // SessionState: kept until the Editor closes
 
         private static AutoplayPad pad;
         private static AutoplayPilot pilot;
@@ -37,9 +40,9 @@ namespace Axiom.EditorTools.Autoplay
         private static void DieAtLaterCheckpoints()
         {
             // Pressing Play in Academy already saved the first checkpoint over the real one: put it back.
-            string saved = SessionState.GetString(AutoplayCheckpointCheck.LastPassedKey, "library");
+            string saved = SessionState.GetString(LastPassedKey, "library");
             PlayerPrefs.SetString(CheckpointManager.SaveKey, saved);
-            PlayerPrefs.SetInt(AutoplayCheckpointCheck.ObjectiveIndexKey, SessionState.GetInt(AutoplayCheckpointCheck.ObjectiveIndexKey, 6));
+            PlayerPrefs.SetInt(ObjectiveManager.SaveKey, SessionState.GetInt(ObjectiveManager.SaveKey, 6));
             Begin(rush: false, newGame: false, checkCheckpoints: true, saved, loadsMenu: true);
         }
 
@@ -47,7 +50,7 @@ namespace Axiom.EditorTools.Autoplay
         private static void SneakFromHere() => Begin(rush: false, newGame: false);
 
         [MenuItem(Root + "Stop")]
-        internal static void Stop() // also called by the checks: two players with one gamepad each would disturb each other
+        private static void Stop()
         {
             EditorApplication.update -= Tick;
             EditorApplication.playModeStateChanged -= OnPlayModeChanged;
@@ -65,15 +68,28 @@ namespace Axiom.EditorTools.Autoplay
             if (loadsMenu) SceneManager.LoadScene("MainMenu");
             else if (newGame) oldScene.ReloadFromStart();
             pad = new AutoplayPad();
-            var log = new AutoplayLog();
-            pilot = new AutoplayPilot(pad, log, rush, checkCheckpoints ? new AutoplayCheckpointCheck(log, savedCheckpoint) : null);
+            var log = new AutoplayLog(pictures: true);
+            AutoplayCheckpointCheck check = checkCheckpoints ? new AutoplayCheckpointCheck(log, savedCheckpoint) : null;
+            if (check != null) check.Passed += RememberCheckpoint;
+            pilot = new AutoplayPilot(pad, log, rush, checkpointCheck: check);
             EditorApplication.update += Tick;
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
             Debug.Log($"[AUTOPLAY] started ({(rush ? "rush" : "sneak")})");
         }
 
+        private static void RememberCheckpoint(string id)
+        {
+            SessionState.SetString(LastPassedKey, id);
+            SessionState.SetInt(ObjectiveManager.SaveKey, PlayerPrefs.GetInt(ObjectiveManager.SaveKey, 0));
+        }
+
         private static void Tick()
         {
+            if (pad.IsDisposed) // a check has started and has taken the controls
+            {
+                Stop();
+                return;
+            }
             if (oldScene != null) return; // the scene is loaded at the end of the frame: the pilot must not act before it
             pilot.Tick();
             pad.Send();

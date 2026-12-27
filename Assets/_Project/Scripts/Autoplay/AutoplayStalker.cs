@@ -1,11 +1,11 @@
-// AUTOPLAY STALKER — how the Autoplay pilot gets behind a guard for a takedown (Editor only).
+// AUTOPLAY STALKER — how the Autoplay pilot gets behind a guard for a takedown.
 // It walks to the spot behind his back, but waits while that would mean crossing his view (nearer than 7 m and in front of
 // him). A guard who is asleep or stunned can be walked round at once. While a guard fights, the pilot hides
 // instead (AutoplayRefuge). After 12 s of waiting it goes anyway, as an impatient person would, and says so in the log.
 using Axiom.AI.Guard;
 using UnityEngine;
 
-namespace Axiom.EditorTools.Autoplay
+namespace Axiom.Autoplay
 {
     public sealed class AutoplayStalker
     {

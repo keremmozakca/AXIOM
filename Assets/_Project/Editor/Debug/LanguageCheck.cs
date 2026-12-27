@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Axiom.Core;
-using Axiom.EditorTools.Autoplay;
+using Axiom.Autoplay;
 using Axiom.UI;
 using TMPro;
 using UnityEditor;

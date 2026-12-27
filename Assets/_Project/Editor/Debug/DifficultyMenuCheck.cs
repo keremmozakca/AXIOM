@@ -6,7 +6,7 @@
 // Pictures: Screenshots/LevelShots/31_... The player's saved choice is put back at the end. Editor-only.
 using System.Linq;
 using Axiom.Core;
-using Axiom.EditorTools.Autoplay;
+using Axiom.Autoplay;
 using Axiom.UI;
 using Axiom.World;
 using TMPro;

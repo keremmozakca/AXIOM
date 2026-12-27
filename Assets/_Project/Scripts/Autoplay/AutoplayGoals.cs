@@ -1,4 +1,4 @@
-// AUTOPLAY GOALS — answers "where must the player go for the current objective?" for the Autoplay test (Editor only).
+// AUTOPLAY GOALS — answers "where must the player go for the current objective?" for the automatic player.
 // Every object that completes an objective has a serialized field called "objective" (triggers, notes, levers, the
 // fuse box, the panel door, the capacitor, the key on the archivist), so the goals are read from the scene itself and
 // stay right when objectives are added or moved. Of several usable goals (three notes) the shortest walk wins.
@@ -13,7 +13,7 @@ using Axiom.World;
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace Axiom.EditorTools.Autoplay
+namespace Axiom.Autoplay
 {
     public sealed class AutoplayGoals
     {
@@ -22,10 +22,11 @@ namespace Axiom.EditorTools.Autoplay
             public string Name;
             public Vector3 Position;
             public IInteractable Interactable;   // hold Interact here (null = just walk into it)
-            public GuardTakedownTarget Takedown; // sneak up on this guard first
+            public GuardBrain Guard;             // sneak up on this guard first
         }
 
-        private readonly List<(MonoBehaviour owner, ObjectiveData objective)> owners = new();
+        private readonly List<(MonoBehaviour owner, ObjectiveData objective, Component helper)> owners = new();
+        private readonly FuseBox fuse = Object.FindFirstObjectByType<FuseBox>();
         private readonly NavMeshPath path = new NavMeshPath();
 
         public AutoplayGoals()
@@ -34,7 +35,10 @@ namespace Axiom.EditorTools.Autoplay
             {
                 if (owner == null || owner is not (IInteractable or ObjectiveTrigger)) continue;
                 FieldInfo field = owner.GetType().GetField("objective", BindingFlags.Instance | BindingFlags.NonPublic);
-                if (field?.GetValue(owner) is ObjectiveData objective) owners.Add((owner, objective));
+                if (field?.GetValue(owner) is not ObjectiveData objective) continue;
+                Component helper = owner is ObjectiveTrigger ? owner.GetComponent<BoxCollider>() // looked up once, not every frame
+                    : owner is GuardKeyCarrier ? owner.GetComponent<GuardBrain>() : null;
+                owners.Add((owner, objective, helper));
             }
         }
 
@@ -42,10 +46,10 @@ namespace Axiom.EditorTools.Autoplay
         {
             goal = default;
             float best = float.PositiveInfinity;
-            foreach ((MonoBehaviour owner, ObjectiveData objective) in owners)
+            foreach ((MonoBehaviour owner, ObjectiveData objective, Component helper) in owners)
             {
                 if (objective != current || owner == null || !owner.gameObject.activeInHierarchy) continue;
-                if (!Describe(owner, out Goal candidate)) continue;
+                if (!Describe(owner, helper, out Goal candidate)) continue;
                 float walk = Walk(from, candidate.Position);
                 if (goal.Name != null && walk >= best) continue;
                 best = walk;
@@ -54,20 +58,19 @@ namespace Axiom.EditorTools.Autoplay
             return goal.Name != null;
         }
 
-        private bool Describe(MonoBehaviour owner, out Goal goal)
+        private bool Describe(MonoBehaviour owner, Component helper, out Goal goal)
         {
             goal = new Goal { Name = owner.name, Position = owner.transform.position };
             switch (owner)
             {
-                case ObjectiveTrigger trigger:
-                    Bounds box = trigger.GetComponent<BoxCollider>().bounds;
+                case ObjectiveTrigger:
+                    Bounds box = ((BoxCollider)helper).bounds;
                     goal.Position = new Vector3(box.center.x, box.min.y, box.center.z);
                     return true;
                 case GuardKeyCarrier carrier when !carrier.CanInteract:
-                    goal.Takedown = carrier.GetComponent<GuardTakedownTarget>();
-                    return goal.Takedown != null;
+                    goal.Guard = (GuardBrain)helper;
+                    return goal.Guard != null;
                 case PanelDoorLock panel when !panel.CanInteract:
-                    var fuse = Object.FindFirstObjectByType<FuseBox>();
                     if (fuse == null || !fuse.CanInteract) return false;
                     goal = new Goal { Name = fuse.name, Position = fuse.Position, Interactable = fuse };
                     return true;

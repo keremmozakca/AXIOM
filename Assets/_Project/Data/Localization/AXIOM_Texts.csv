@@ -7,6 +7,8 @@ menu.settings;Settings;Einstellungen;Button
 menu.controls;Controls;Steuerung;Button
 menu.credits;Credits;Mitwirkende;Button
 menu.quit;Quit;Beenden;Button
+menu.demo;Play a Demo;Demo ansehen;Small button in the main menu: the game plays itself
+demo.caption;DEMO   [keyboard_escape]  Menu;DEMO   [keyboard_escape]  Menü;Corner of the screen while the game plays itself. [name] = picture from Art/UI/Icons
 menu.back;Back;Zurück;Button
 menu.resume;Resume;Weiterspielen;Button
 menu.restart_checkpoint;Restart from Checkpoint;Ab letztem Kontrollpunkt neu starten;Button

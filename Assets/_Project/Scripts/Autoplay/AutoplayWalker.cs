@@ -1,4 +1,4 @@
-// AUTOPLAY WALKER — turns a destination into steering for the Autoplay test (Editor only): the NavMesh gives the corners,
+// AUTOPLAY WALKER — turns a destination into steering for the automatic player: the NavMesh gives the corners,
 // the virtual pad pushes the stick towards the next one, and the real CharacterController does the walking.
 // It also notices when the player should be moving but is not (a prop or a door in the way): it logs the spot, then
 // tries to get free by jumping and side-stepping, as a person would. BlockedSeconds tells the pilot to give up.
@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem.LowLevel;
 
-namespace Axiom.EditorTools.Autoplay
+namespace Axiom.Autoplay
 {
     public sealed class AutoplayWalker
     {

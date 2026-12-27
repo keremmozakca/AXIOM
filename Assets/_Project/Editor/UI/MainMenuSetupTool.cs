@@ -1,6 +1,6 @@
-// Edit-mode tool. Menu: AXIOM/Setup/6. Build Main Menu Scene.
+// Edit-mode tool. Menu: AXIOM/Setup/6. Build Main Menu Scene, and 33. Rebuild Main Menu (builds the canvas again).
 // Opens MainMenu.unity and builds: the moving night picture of the Academy (MenuBackdropBuilder), the title, the buttons
-// driven by MainMenuView, the difficulty page that follows Start, the settings, controls and credits pages, and an "Audio" object that loads the saved volumes.
+// driven by MainMenuView, the small demo button (DemoMenuBuilder), the difficulty page that follows Start, the settings, controls and credits pages, and an "Audio" object that loads the saved volumes.
 // Saves the scene and returns to Academy.unity.
 // The canvas is built only if it is missing (delete "MainMenu_Canvas" to rebuild it, or pass rebuild: true).
 using Axiom.Audio;
@@ -23,6 +23,9 @@ namespace Axiom.EditorTools
 
         [MenuItem("AXIOM/Setup/6. Build Main Menu Scene")]
         public static void Run() => Run(rebuild: false);
+
+        [MenuItem("AXIOM/Setup/33. Rebuild Main Menu")]
+        public static void Rebuild() => Run(rebuild: true);
 
         public static void Run(bool rebuild)
         {
@@ -86,6 +89,8 @@ namespace Axiom.EditorTools
 
             UiLayout.Apply(column);
 
+            UnityEngine.UI.Button demo = DemoMenuBuilder.Button(menu, LeftSide);
+
             TextMeshProUGUI footer = UiKit.LocalText(menu, "Footer", "menu.footer", 22f,
                 new Color(UiKit.Paper.r, UiKit.Paper.g, UiKit.Paper.b, 0.6f));
             UiKit.Place(footer.rectTransform, left, new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(700f, 40f));
@@ -100,7 +105,8 @@ namespace Axiom.EditorTools
                 new[] { start, resume, settingsButton, quit }), eventSystem);
             EditorAssetUtils.Wire(view, ("startButton", start), ("continueButton", resume), ("quitButton", quit),
                 ("settingsButton", settingsButton), ("settings", settings), ("difficultyMenu", difficulty),
-                ("controlsButton", controlsButton), ("creditsButton", creditsButton), ("controls", controls), ("credits", credits));
+                ("controlsButton", controlsButton), ("creditsButton", creditsButton), ("controls", controls), ("credits", credits),
+                ("demoButton", demo), ("demo", DemoMenuBuilder.Player()));
         }
     }
 }

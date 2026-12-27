@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using Axiom.AI.Guard;
 using Axiom.Core.Objectives;
-using Axiom.EditorTools.Autoplay;
+using Axiom.Autoplay;
 using Axiom.Gadgets;
 using Axiom.Player;
 using UnityEditor;

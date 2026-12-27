@@ -1,15 +1,16 @@
-// AUTOPLAY PAD — a virtual gamepad for the Autoplay test (a plain class, Editor only). It sends the same input events a
+// AUTOPLAY PAD — a virtual gamepad for the automatic player and the checks (a plain class). It sends the same input events a
 // real controller would, so the whole chain is tested: Input Actions, PlayerInputReader, motor, camera, interaction.
 //   Steer(direction, sprint) : left stick towards a world direction; the right stick turns the camera that way.
 //   Tap / Hold               : presses a button for a moment (Hold is long enough for the Interact action).
 //   Aim, Fire                : the left trigger while true, a pull of the right one (the gadget checks).
-//   Send()                   : queues the state; called once per editor frame.
-// While it runs, input also reaches the Game view when the Editor is not the front window.
+//   Send()                   : queues the state; called once per frame.
+// Only one exists at a time: a new one switches the old one off (IsDisposed), so that a check that starts during an automatic run
+// is not disturbed by its key presses. While it runs, input also arrives when the window is not in front.
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
-namespace Axiom.EditorTools.Autoplay
+namespace Axiom.Autoplay
 {
     public sealed class AutoplayPad
     {
@@ -19,7 +20,9 @@ namespace Axiom.EditorTools.Autoplay
         private const int PressFrames = 2; // a slow frame (a screenshot, a loading scene) must not swallow a tap
 
         private readonly Gamepad pad;
+#if UNITY_EDITOR
         private readonly InputSettings.EditorInputBehaviorInPlayMode oldEditorBehaviour;
+#endif
         private readonly InputSettings.BackgroundBehavior oldBackground;
         private readonly bool oldRunInBackground;
         private Vector2 leftStick, rightStick;
@@ -30,17 +33,27 @@ namespace Axiom.EditorTools.Autoplay
 
         public AutoplayPad()
         {
-            AutoplayMenu.Stop(); // a check started during an autoplay takes over: that pilot would press keys into it (skip a film)
-            oldEditorBehaviour = InputSystem.settings.editorInputBehaviorInPlayMode;
+            active?.Dispose();
+            active = this;
             oldBackground = InputSystem.settings.backgroundBehavior;
             oldRunInBackground = Application.runInBackground;
+#if UNITY_EDITOR
+            oldEditorBehaviour = InputSystem.settings.editorInputBehaviorInPlayMode;
             InputSystem.settings.editorInputBehaviorInPlayMode =
                 InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             Application.runInBackground = true;
             pad = InputSystem.AddDevice<Gamepad>("AutoplayPad");
         }
 
+        private static AutoplayPad active;
+
+        // Statics are not cleared when Domain Reload is off in the Editor; clear them at every Play.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => active = null;
+
+        public bool IsDisposed { get; private set; }
         public bool Aim { get; set; }
 
         public void Fire() => fireUntil = Time.realtimeSinceStartup + TapSeconds;
@@ -83,6 +96,7 @@ namespace Axiom.EditorTools.Autoplay
 
         public void Send()
         {
+            if (IsDisposed) return;
             var state = new GamepadState { leftStick = leftStick, rightStick = rightStick,
                 leftTrigger = Aim ? 1f : 0f, rightTrigger = Time.realtimeSinceStartup < fireUntil ? 1f : 0f };
             if (sprint) state = state.WithButton(GamepadButton.LeftStick);
@@ -98,8 +112,13 @@ namespace Axiom.EditorTools.Autoplay
 
         public void Dispose()
         {
+            if (IsDisposed) return;
+            IsDisposed = true;
+            if (active == this) active = null;
             if (pad != null && pad.added) InputSystem.RemoveDevice(pad);
+#if UNITY_EDITOR
             InputSystem.settings.editorInputBehaviorInPlayMode = oldEditorBehaviour;
+#endif
             InputSystem.settings.backgroundBehavior = oldBackground;
             Application.runInBackground = oldRunInBackground;
         }
