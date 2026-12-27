@@ -845,3 +845,9 @@ Short dated log of what was done each session.
 - New check: `AXIOM > Debug > Check Stair Edges`. Before: stuck in 11 of 24 walks. After: none, each takes about 0.5 s. He still slides down a slope of
   55 degrees and still falls off a high edge.
   A full test run from the lecture: victory after 283 s, no death, no exception, not stuck on any stairs.
+- "Play a Demo" / "Demo ansehen": a small button in the main menu. The game plays itself from the opening film to the victory screen, in a build, too. The test player
+  of the Editor (`Autoplay`) moved to `Scripts/Autoplay` for this; `DemoPlayer` in `MainMenu.unity` owns it. Enter skips a film, Esc opens the pause menu, Main Menu ends
+  the demo. The person's saved game and difficulty are put back afterwards.
+- New: `AXIOM > Setup > 33. Rebuild Main Menu`, `AXIOM > Debug > Check Demo` and `Check Demo (to the Victory)`.
+  `Check Demo` clean, the whole demo with its films reached the victory screen after 426 s, `Check UI` reaches the new button, 251 of 251 texts. `Check Player Scripts`
+  (new) shows that the scripts compile for a Windows build; a build itself has not been made yet.

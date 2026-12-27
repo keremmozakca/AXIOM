@@ -317,7 +317,7 @@ Oyun durumundan ayrı olarak bir `AlertLevelManager` dünyanın gerginlik seviye
 
 ### Menüler
 
-- **Ana menü:** Başla (ardından zorluk seçimi), Devam (son checkpoint), Ayarlar, Kontroller, Krediler, Çıkış. Arka planda akademinin gece görüntüsü ve Lenz’in keman motifi.
+- **Ana menü:** Başla (ardından zorluk seçimi), Devam (son checkpoint), Ayarlar, Kontroller, Krediler, Çıkış; altta küçük **Demo** düğmesi: oyun kendini baştan sona oynar (`DemoPlayer`), oyuncunun kaydı değişmez. Arka planda akademinin gece görüntüsü ve Lenz’in keman motifi.
 - **Ayarlar:** Ana ses, müzik, efekt ve ses (voice) kaydırıcıları; fare hassasiyeti; Y ekseni ters çevirme; kalite ayarı; zorluk. PlayerPrefs ile kaydedilir.
 - **Duraklatma:** Devam, Checkpoint’ten başla, Ayarlar, Kontroller, Ana menü.
 - **Game over:** “AXIOM HAS FALLEN” başlığı + üç seçenek.
