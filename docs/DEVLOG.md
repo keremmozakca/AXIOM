@@ -851,3 +851,5 @@ Short dated log of what was done each session.
 - New: `AXIOM > Setup > 33. Rebuild Main Menu`, `AXIOM > Debug > Check Demo` and `Check Demo (to the Victory)`.
   `Check Demo` clean, the whole demo with its films reached the victory screen after 426 s, `Check UI` reaches the new button, 251 of 251 texts. `Check Player Scripts`
   (new) shows that the scripts compile for a Windows build; a build itself has not been made yet.
+- Icon of the game: `Assets/_Project/Art/UI/AppIcon/AppIcon.png`, drawn by `Tools/make_app_icon.py`. AXIOM's mask (Blender render of the game's model, `Tools/icon/axiom_portrait.png`)
+  between three gold seals (∴), the clock face behind, a strip of the Concordat's banner below. The hood exists only in this picture. Not yet assigned in Player Settings.

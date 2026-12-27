@@ -80,6 +80,7 @@ _TBD: Profiler screenshot._
 | [Parchment textures](https://opengameart.org/content/parchement-textures) | vwolfdog | CC0 1.0 | Menu paper |
 | Art Nouveau frames [1](https://commons.wikimedia.org/wiki/File:Art_Nouveau_frame.svg), [2](https://commons.wikimedia.org/wiki/File:Art_Nouveau_floral_frame_02.svg), [3](https://commons.wikimedia.org/wiki/File:Art_Nouveau_floral_frame,_Ser%C3%B5es,_1901,_02.svg) | Wikimedia Commons | Public domain | Ornaments of the menus |
 | Brass UI parts, seal, emblem, gadget icons (`Tools/blender/render_ui_kit.py`) | This project | Own work | Menus and HUD |
+| Icon of the game (`Tools/make_app_icon.py`; the portrait is a Blender render of the game's AXIOM model) | This project; head: Quaternius | Own work; CC0 | The .exe file |
 | Main menu picture (four layers, rendered from the game's own level by `AXIOM/Art/Render Main Menu Backdrop`) | This project | Own work | Main menu |
 | Dragging and canvas sounds (`Tools/Audio/synth_drag.py`) | This project | Own work | Pulling a knocked-out guard, covering him |
 | Radio noise (`Tools/Audio/synth_radio.py`) | This project | Own work | The radio in the closing film |
