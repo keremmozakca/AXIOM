@@ -852,4 +852,9 @@ Short dated log of what was done each session.
   `Check Demo` clean, the whole demo with its films reached the victory screen after 426 s, `Check UI` reaches the new button, 251 of 251 texts. `Check Player Scripts`
   (new) shows that the scripts compile for a Windows build; a build itself has not been made yet.
 - Icon of the game: `Assets/_Project/Art/UI/AppIcon/AppIcon.png`, drawn by `Tools/make_app_icon.py`. AXIOM's mask (Blender render of the game's model, `Tools/icon/axiom_portrait.png`)
-  between three gold seals (∴), the clock face behind, a strip of the Concordat's banner below. The hood exists only in this picture. Not yet assigned in Player Settings.
+  between three gold seals (∴), the clock face behind, a strip of the Concordat's banner below. The hood exists only in this picture.
+- **First Windows build** (version 1.0.0, 311 MB, `Builds/`, not in git; name, version and icon set in Player Settings). Played on a GTX 1650 with 8 GB of memory at 1920 x 1080:
+  the demo ran from the main menu through both films to the victory screen (442 s, quality Low, no exception, no death). About one more minute on quality High, pause, end of the demo,
+  settings, English and German, Quit: all fine. The saved game was as before.
+  Known: while the Academy loads, the log of the build says 31 times "Failed to create agent because there is no valid NavMesh" (the characters wake before the NavMesh);
+  they stand on it a moment later, walk and chase as in the Editor. Frame rate not measured.

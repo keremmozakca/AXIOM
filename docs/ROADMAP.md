@@ -31,7 +31,7 @@ Bu belge **hangi işin hangi sırayla** yapılacağını söyler. Her oturum bur
 | Görsel | Gece ışığı, sis, post-processing, ışık gizlilik ilişkisi. Gotik mimari kit (PBR taş, sıva, ahşap, vitray). AXIOM kostümü (maske, ∴, yaka, pelerin, lacivert üniforma; 3.1), Konkordato muhafızı (yün üniforma, miğfer, kol bandı, cop, tabanca; 3.2), öğrenciler (iki renk) ve hademe (3.3), Lenz (tüvit ceket, beyaz saç) ve Kessler (siyah deri, siyah miğfer, kırmızı kol bandı; 3.7). Blender prop seti (3.4): 22 model, kitaplıklar, okuma masaları, yeşil lambalar, kürsüler, sıralar, kara tahta, kum torbaları, sandık, projektör, çeşme, afişler, Tesla bobini, kondansatör, tezgâh, makine dolabı, sigorta kutusu, telsiz konsolu, çan. VFX ve geri bildirim (3.5): rezonatör ses halkaları, Volta arkı ve kıvılcımlar, toz, Tesla kıvılcımları, kütüphanede toz zerreleri, hasar ve patlamada Cinemachine Impulse sarsıntısı. Mesmer Lensi (3.6): Q / RB, 3 kullanım, 15 m, göz teması (muhafız seni görüyor ama alarm vermemiş), her NPC'ye bir kez; emirler Kapıyı aç (arşivci), Şurada ara (nişan alırken), Unut ve uyu; Emir altında durumu, altın ∴ hedef halkası, sol gözde ∴, HUD emir yazısı. Prolog (3.7): 40 sn Timeline (dört sabit kamera, diyalog kutuları, NavMesh üzerinde yürüyen Lenz, Kessler ve muhafız), kara tahtada tebeşirle kontroller, Enter ile atlama; Mesmer Lensi Lenz'in kitabından alınır (hedef 00) |
 | Ses | Efektler, mixer, ayarlar, alarm seviyesine bağlı müzik. Eksik: ortam sesi, replikler |
 | Menü ve HUD | Ana menü, duraklatma, ayarlar, game over, can, şarj, takedown istemi, şüphe göstergesi |
-| Build | Hiç alınmadı |
+| Build | İlk Windows build alındı (28 Aralık, 1.0.0); demo zafere kadar oynadı |
 
 ## Faz 1 — Baştan sona oynanabilir oyun (hedef: 20 Aralık akşamı)
 

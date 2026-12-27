@@ -46,7 +46,12 @@ rebellion against the army that occupied his academy. One night, five zones, 5â€
 
 ## Build
 
-_TBD: Windows standalone build instructions and download link._
+Windows 10 / 11, 64 bit, version 1.0.0. Unzip the whole folder and start `AXIOM Theorem of Rebellion.exe`; the `.exe` does not run without the files next to it.
+**Play a Demo** in the main menu shows the game playing itself from the opening film to the victory screen (about 7 minutes; Enter skips a film, Esc pauses).
+
+To build it yourself: Unity 6000.3.27f2, *File > Build Profiles > Windows > Build* (scenes `MainMenu` and `Academy`).
+
+_TBD: download link._
 
 ## Performance
 
