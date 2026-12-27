@@ -5,7 +5,16 @@ A third-person stealth game made with **Unity 6.3 LTS (URP)** for the CSE 4213 G
 A bored physics student puts on a porcelain mask and turns the science he learned in class into tools of a silent
 rebellion against the army that occupied his academy. One night, five zones, 5–10 minutes.
 
-> Status: in development. This README is a skeleton and will be completed before submission.
+![Main menu](docs/images/main_menu.jpg)
+
+| Courtyard | Grand corridor | Capacitor hall |
+| --- | --- | --- |
+| ![Courtyard](docs/images/courtyard.jpg) | ![Grand corridor](docs/images/grand_corridor.jpg) | ![Capacitor hall](docs/images/capacitor_hall.jpg) |
+
+**Win:** put on the mask, cross the Academy, sabotage the capacitor, read the manifesto from the Clock Tower and escape over the roof.
+**Lose:** the guards shoot or beat you down; you go on from the last checkpoint.
+
+Texts and voices in English and German, three difficulty levels, keyboard and mouse or gamepad.
 
 ## Track
 
@@ -25,23 +34,22 @@ rebellion against the army that occupied his academy. One night, five zones, 5�
 | Use / throw gadget | Left mouse | RT |
 | Select gadget | 1–3 / mouse wheel | D-pad left / right |
 | Mesmer Lens | Q | RB |
-| Objectives and notes | Tab | Select |
 | Pause | Esc | Start |
 
 ## Rubric mapping
 
 | Criterion | Points | How AXIOM meets it | Where it is shown |
 | --- | --- | --- | --- |
-| NPC and enemy AI | 25 | _TBD_ | _TBD_ |
-| Player control and camera | 15 | _TBD_ | _TBD_ |
-| Core loop and game state | 10 | _TBD_ | _TBD_ |
-| Level and environment design | 10 | _TBD_ | _TBD_ |
-| 3D physics and interaction | 8 | _TBD_ | _TBD_ |
-| UI and HUD | 7 | _TBD_ | _TBD_ |
-| Animation and visual feedback | 8 | _TBD_ | _TBD_ |
-| Audio | 5 | _TBD_ | _TBD_ |
-| Code architecture | 7 | _TBD_ | _TBD_ |
-| Build, stability and performance | 5 | _TBD_ | _TBD_ |
+| NPC and enemy AI | 25 | 15 guards (11 states) and 15 civilians (8 states: students, professors, a janitor), all `NavMeshAgent`s with one class per state. Sight is a formula (angle, distance, light, motion and three line-of-sight rays), hearing uses the length of the NavMesh path. Guards warn each other by radio, share out noises, find knocked-out colleagues; civilians run, hide, cower or report. `StuckDetector` as a safety net. All values in `GuardProfile` / `CivilianProfile` | `Scripts/AI`. Library: throw a resonator, two guards come; let a student see the mask; run from a chase and watch the search |
+| Player control and camera | 15 | `CharacterController`, new Input System: walk, sprint, crouch, jump, 45 degree slope limit, no sticking on stairs. Cinemachine 3 third-person camera with collision, sensitivity and inverted Y in the settings | `PlayerMotor`, `PlayerCameraLook`. East corridor with the back to the wall; stairs of the Library |
+| Core loop and game state | 10 | Main menu, pause, game over, restart from checkpoint, victory with time, alarms and a title (Ghost, Strategist, Brute). 19 objectives, 7 checkpoints, a saved game for Continue | `GameStateManager`, `ObjectiveManager`, `CheckpointManager`. Get caught, restart, finish |
+| Level and environment design | 10 | Five zones (Amphitheatre, Courtyard, Library, Laboratory, Clock Tower) and the main block, built from a modular Gothic kit in edit mode; one baked NavMesh, occlusion culling. Warm light is dangerous, dark is safe: 52 light zones feed the guards' sight | Walk from the Courtyard to the tower roof |
+| 3D physics and interaction | 8 | Resonators are thrown Rigidbodies with a preview of the arc; the Volta trap is a trigger. Levers, notes, pickups, a fuse box that blacks out the Laboratory, a panel door, the capacitor. Knocked-out guards can be dragged and hidden | `Scripts/Gadgets`, `Scripts/World`. Throw a resonator, cut the power, hide a body |
+| UI and HUD | 7 | The HUD changes on events, never by polling. World-space suspicion marks over the heads, prompts, gadget wheel, objective text; menus work with a gamepad; key icons follow the device in use | `Scripts/UI`. The mark over a guard fills from white to yellow to red |
+| Animation and visual feedback | 8 | Humanoid characters with blend trees for standing and crouching; the speed comes from the real movement. Throw, takedown, stun, cower and drag; pooled particles, Volta arc, camera shake, restrained post-processing; opening and closing film with Timeline | Takedown, Volta trap, both films |
+| Audio | 5 | Three music layers (calm, tense, alarm) that cross-fade with the alert level; 3D footsteps, guard calls and ambience; spoken lines; mixer with four volume sliders | `MusicLayerController`. Start a chase, then calm down; change the sliders in Settings |
+| Code architecture | 7 | Small components, tunable values in ScriptableObjects, event channels, eight interfaces (`IInteractable`, `IDamageable`, `IStunnable`, `ICommandable`, `INoiseListener`, ...). Everything stands in the scene in edit mode; temporary objects come from pre-placed pools | `Scripts/Core`; one state class next to its profile asset |
+| Build, stability and performance | 5 | Windows build 1.0.0; the demo ran in it from the main menu to the victory screen without an error. Occlusion culling, SRP Batcher, a Low quality level | [Build](#build), [Performance](#performance) |
 | **Total** | **100** | | |
 
 ## Build
@@ -54,6 +62,16 @@ To build it yourself: Unity 6000.3.27f2, *File > Build Profiles > Windows > Buil
 _TBD: download link._
 
 ## Performance
+
+Target: 60 FPS (16.7 ms per frame) at 1920 x 1080 on a mid-range laptop. Measured in the Unity Editor on the development laptop
+(Intel Core i5-12450H, NVIDIA GeForce GTX 1650, 8 GB RAM), quality High, with `AXIOM > Debug > Measure Frame Rate`:
+
+| Place | CPU main thread | GPU |
+| --- | --- | --- |
+| Courtyard | 6.9 ms | 6.5 ms |
+| Amphitheatre | 7.4 ms | 5.8 ms |
+
+These are the times that a frame needs. The Editor itself showed 38 to 41 FPS there, because it has work of its own; the frame rate of the build has not been measured yet.
 
 _TBD: Profiler screenshot._
 
@@ -97,12 +115,23 @@ _TBD: Profiler screenshot._
 
 ### AI tools
 
-_TBD_
+| Tool | Used for |
+| --- | --- |
+| [Claude Code](https://claude.com/claude-code) (Anthropic) | Wrote the C# scripts, the Editor tools, the Python and Blender scripts, the texts and most of the documentation, under the direction of the student. The sessions are recorded in [docs/DEVLOG.md](docs/DEVLOG.md) |
+| [MCP for Blender](https://github.com/ahujasid/blender-mcp) | Let Claude Code run its scripts in Blender (models, clothes, UI parts, icon) |
+| Pocket TTS, Kokoro-82M, Piper | All spoken lines are **synthetic voices**, generated on the development computer. No voice imitates a real person on purpose; the ready-made voices come from the open data sets listed above |
+
+No AI image generator and no AI music generator was used: pictures and textures are drawn by the scripts in `Tools/`, rendered from the project's own models, or come from the sources above.
 
 ### Fonts
 
-_TBD_
+Cinzel, EB Garamond, UnifrakturMaguntia, La Belle Aurore (SIL OFL 1.1) and Special Elite (Apache 2.0). The licence texts are in `Assets/_Project/Art/UI/Fonts/Licenses`.
 
 ### Audio
 
-_TBD_
+"Long Note One", "Gloom Horizon", "Evil March": Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0,
+https://creativecommons.org/licenses/by/4.0/
+
+"Lament": peastman (opengameart.org), licensed under Creative Commons: By Attribution 3.0, https://creativecommons.org/licenses/by/3.0/
+
+Sound effects: Kenney (CC0) and the project's own synthesised sounds. The music files are unchanged; the game fades and mixes them while it runs.
