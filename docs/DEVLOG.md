@@ -837,3 +837,11 @@ Short dated log of what was done each session.
 - The closing film seemed not to play: the test player (`Autoplay`) was made to skip it, and `Check Closing` started while it ran got its film skipped as well.
   The test player now watches the closing film to its end, and a check that starts takes the controls from it.
   In Play: `Check Closing` started during a test run is clean; a full run from the main menu played the whole film (41 s) before the victory screen.
+
+## 2026-12-28
+
+- The player no longer gets stuck when he walks onto a staircase from its side (Library and clock tower). The round foot of the controller reports a steep
+  normal on the edge of a step, so `PlayerMotor` pushed him back at 6 m/s. It now looks under his middle: walkable ground within one step means it is only an edge.
+- New check: `AXIOM > Debug > Check Stair Edges`. Before: stuck in 11 of 24 walks. After: none, each takes about 0.5 s. He still slides down a slope of
+  55 degrees and still falls off a high edge.
+  A full test run from the lecture: victory after 283 s, no death, no exception, not stuck on any stairs.

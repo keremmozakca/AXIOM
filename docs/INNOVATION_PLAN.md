@@ -108,7 +108,7 @@ Durdurmayan bulgular, düzeltileceği madde:
 
 - **I3:** Temiz turda servis yolu muhafızı kütüphane görevi sırasında pilotun karşısına çıktı; nedeni (telsiz?) incelenmedi.
 - **I7:** Arşivci oyunun en zor yeri; koşarak oynayan pilot kütüphaneyi geçemedi.
-- **P4:** Merdiven rampalarının yan kenarına sürtünen oyuncu ~2 sn takılıyor (kütüphane batı, kule alt merdivenleri).
+- **P4 ✔ (28 Aralık):** Merdiven rampalarının yan kenarına sürtünen oyuncu ~2 sn takılıyor (kütüphane batı, kule alt merdivenleri). Kenar artık dik yamaç sayılmıyor; `Check Stair Edges` ile denetlenir.
 - **P4:** AXIOM'un lacivert bedeni uyluklarda pantolondan taşıyor.
 - **I9:** Zafer sayfasında damganın altındaki açıklama yazısı damgayla üst üste biniyordu (24 Aralık'ta düzeltildi).
 

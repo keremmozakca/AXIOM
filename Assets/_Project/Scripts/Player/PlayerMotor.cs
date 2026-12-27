@@ -131,8 +131,20 @@ namespace Axiom.Player
         // On a slope steeper than the limit the controller would get stuck, so push it down along the slope.
         private Vector3 GetSteepSlopeSlide()
         {
-            if (!IsGrounded || Vector3.Angle(groundNormal, Vector3.up) <= controller.slopeLimit) return Vector3.zero;
+            if (!IsGrounded || !IsTooSteep(groundNormal) || IsOnlyTouchingAnEdge()) return Vector3.zero;
             return Vector3.ProjectOnPlane(Vector3.down, groundNormal).normalized * settings.steepSlopeSlideSpeed;
+        }
+
+        private bool IsTooSteep(Vector3 normal) => Vector3.Angle(normal, Vector3.up) > controller.slopeLimit;
+
+        // The round foot of the controller also reports a "steep" normal on the edge of a step or the side of a staircase,
+        // and sliding off it would stop him there. So look straight down under his middle: walkable ground within one step
+        // means it is only an edge. (On a real steep slope that ground is steep too; on a high ledge there is none.)
+        private bool IsOnlyTouchingAnEdge()
+        {
+            Vector3 origin = transform.position + Vector3.up * settings.stepOffset;
+            return Physics.Raycast(origin, Vector3.down, out RaycastHit ground, settings.stepOffset * 2f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !IsTooSteep(ground.normal);
         }
 
         private void RotateTowards(Vector3 moveDirection, float dt)
