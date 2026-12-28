@@ -59,7 +59,8 @@ Windows 10 / 11, 64 bit, version 1.0.0. Unzip the whole folder and start `AXIOM 
 
 To build it yourself: Unity 6000.3.27f2, *File > Build Profiles > Windows > Build* (scenes `MainMenu` and `Academy`).
 
-_TBD: download link._
+**Download:** [AXIOM 1.0.0 for Windows (zip, 159 MB)](https://github.com/keremmozakca/AXIOM/releases/download/v1.0.0/AXIOM.-.Theorem.of.Rebellion.zip)
+from the [release page](https://github.com/keremmozakca/AXIOM/releases/tag/v1.0.0). While the repository is private, the links work only for GitHub accounts with access to it.
 
 ## Performance
 
