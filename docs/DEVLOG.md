@@ -860,3 +860,6 @@ Short dated log of what was done each session.
   they stand on it a moment later, walk and chase as in the Editor. Frame rate not measured.
 - README filled in: rubric table (counted in the scene and the code: 15 guards, 15 civilians, 7 checkpoints, 19 objectives, 52 light zones), measured frame times, AI tools, fonts, audio, four pictures.
   Removed the control "Objectives and notes (Tab)", which the game does not have. The Profiler screenshot was added afterwards. The build is on GitHub as release v1.0.0 and linked there.
+- Trailer for YouTube (88 s, 1920 x 1080). New: `AXIOM > Art > Record Trailer Scenes` (`Editor/Trailer`) plays 16 moments of the game by itself and films them with up to four cameras
+  at once, one picture per frame; the cameras are lines in `Tools/trailer/cameras.txt`. Cut, titles, colours and sound mix are scripts in `Tools/trailer` (see its README).
+  The video itself is not in git.

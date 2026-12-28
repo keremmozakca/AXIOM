@@ -1,0 +1,21 @@
+TITLE
+AXIOM: Theorem of Rebellion | Official Trailer
+
+DESCRIPTION
+Light reveals. A lens persuades. Sound deceives. Current strikes. Darkness forgives.
+
+The Iron Concordat took the city in a single night. Now Colonel Kessler builds HELIOS in the cellars of the Academy, a weapon that burns whole cities with sunlight. A student finds a mask, a cape and the last lesson of his professor: reason cannot be chained.
+
+AXIOM: Theorem of Rebellion is a third-person stealth game about physics. Hypnotise guards with a lens, lure them with resonance, stop them with an electric arc, cut the lights and disappear.
+
+Student project for CSE 4213 Game Programming, made with Unity 6. All pictures were captured from the game.
+
+CREDITS
+Music: "Evil March" and "Long Note One" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/ (shortened and mixed)
+Music: "Lament" by peastman (https://opengameart.org/content/lament), licensed under Creative Commons: By Attribution 3.0, https://creativecommons.org/licenses/by/3.0/ (shortened and mixed)
+Voices: synthetic, generated with Pocket TTS (Kyutai, CC BY 4.0), Kokoro-82M (Apache 2.0) and Piper en_GB-vctk-medium (CC BY 4.0). No real person speaks.
+Characters and animations: Quaternius (CC0). Sounds: Kenney (CC0) and own work. Textures: Poly Haven, ambientCG (CC0).
+Scripts, tools and this trailer were made with the help of Claude Code (Anthropic).
+
+TAGS
+indie game, stealth game, unity, unity 6, game trailer, student game, dieselpunk, physics, axiom
