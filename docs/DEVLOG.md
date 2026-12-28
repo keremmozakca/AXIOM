@@ -864,3 +864,4 @@ Short dated log of what was done each session.
   at once, one picture per frame; the cameras are lines in `Tools/trailer/cameras.txt`. Cut, titles, colours and sound mix are scripts in `Tools/trailer` (see its README).
   The video itself is not in git.
 - The trailer is on YouTube (https://youtu.be/fFDNIXe8-wo) and linked at the top of the README.
+- The trailer has a German version of its own (German voices of the game, titles, end card, subtitles). The scripts choose it with `TRAILER_LANG=DE`; the English cut did not change.

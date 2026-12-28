@@ -10,3 +10,6 @@ Everything in the picture is the real game, filmed in Play mode by an Editor too
 6. `python subtitles.py <work> <folder>` writes the English and Turkish subtitles.
 
 `<work>` is an empty folder with an absolute path. `youtube.txt`: title, description and credits for YouTube.
+
+**The German film:** set `TRAILER_LANG=DE` before steps 3, 4 and 6 (PowerShell: `$env:TRAILER_LANG='DE'`) and draw 2784 pictures instead of 2644. The German sentences are longer,
+so the part before the march is 4.7 s longer; everything after it is the same cut. `youtube_de.txt` is its text for YouTube.

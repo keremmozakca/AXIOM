@@ -1,0 +1,23 @@
+TITEL
+AXIOM: Theorem der Rebellion | Offizieller Trailer (Deutsch)
+
+BESCHREIBUNG
+Licht verrät. Eine Linse überzeugt. Schall täuscht. Strom schlägt zu. Dunkelheit verzeiht.
+
+Das Eiserne Konkordat nahm die Stadt in einer einzigen Nacht. Jetzt baut Oberst Kessler in den Kellern der Akademie HELIOS, eine Waffe, die ganze Städte mit Sonnenlicht verbrennt. Ein Student findet eine Maske, einen Umhang und die letzte Lektion seines Professors: Die Vernunft lässt sich nicht in Ketten legen.
+
+AXIOM: Theorem der Rebellion ist ein Third-Person-Stealth-Spiel über Physik. Hypnotisiere Wachen mit einer Linse, locke sie mit Resonanz fort, halte sie mit einem Lichtbogen auf, schalte das Licht ab und verschwinde.
+
+Studentenprojekt für den Kurs CSE 4213 Game Programming, entwickelt mit Unity 6. Alle Bilder wurden im Spiel aufgenommen. Texte und Stimmen im Spiel gibt es auf Deutsch und Englisch.
+
+English trailer: https://youtu.be/fFDNIXe8-wo
+
+CREDITS
+Musik: "Evil March" und "Long Note One" von Kevin MacLeod (incompetech.com), lizenziert unter Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/ (gekürzt und gemischt)
+Musik: "Lament" von peastman (https://opengameart.org/content/lament), lizenziert unter Creative Commons: By Attribution 3.0, https://creativecommons.org/licenses/by/3.0/ (gekürzt und gemischt)
+Stimmen: synthetisch, erzeugt mit Pocket TTS (Kyutai, CC BY 4.0) und Piper de_DE-thorsten-medium (Thorsten Müller, CC0). Es spricht keine echte Person.
+Figuren und Animationen: Quaternius (CC0). Geräusche: Kenney (CC0) und eigene Arbeit. Texturen: Poly Haven, ambientCG (CC0).
+Skripte, Werkzeuge und dieser Trailer entstanden mit Hilfe von Claude Code (Anthropic).
+
+TAGS
+indie game, stealth spiel, unity, unity 6, trailer deutsch, studentenprojekt, dieselpunk, physik, axiom
