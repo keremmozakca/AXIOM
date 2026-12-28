@@ -73,7 +73,10 @@ Target: 60 FPS (16.7 ms per frame) at 1920 x 1080 on a mid-range laptop. Measure
 
 These are the times that a frame needs. The Editor itself showed 38 to 41 FPS there, because it has work of its own; the frame rate of the build has not been measured yet.
 
-_TBD: Profiler screenshot._
+![Unity Profiler, CPU Usage, Timeline](docs/images/profiler.png)
+
+The Unity Profiler in Play mode in the Editor. In the selected frame the game itself (`PlayerLoop`) takes 7.1 ms, most of it physics.
+The rest of the frame is `EditorLoop` (76 ms), the work of the Editor and the open Profiler window. It is why the CPU bar is red, and it does not exist in the build.
 
 ## Credits
 

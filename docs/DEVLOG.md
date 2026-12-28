@@ -859,4 +859,4 @@ Short dated log of what was done each session.
   Known: while the Academy loads, the log of the build says 31 times "Failed to create agent because there is no valid NavMesh" (the characters wake before the NavMesh);
   they stand on it a moment later, walk and chase as in the Editor. Frame rate not measured.
 - README filled in: rubric table (counted in the scene and the code: 15 guards, 15 civilians, 7 checkpoints, 19 objectives, 52 light zones), measured frame times, AI tools, fonts, audio, four pictures.
-  Removed the control "Objectives and notes (Tab)", which the game does not have. Still open there: download link, Profiler screenshot.
+  Removed the control "Objectives and notes (Tab)", which the game does not have. The Profiler screenshot was added afterwards. Still open there: the download link.
