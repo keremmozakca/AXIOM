@@ -4,6 +4,9 @@ d,wav,out=sys.argv[sys.argv.index('--')+1:]; f=sorted(x for x in os.listdir(d) i
 s=bpy.context.scene; r=s.render; r.resolution_x,r.resolution_y,r.resolution_percentage=1920,1080,100; r.fps,r.fps_base=30,1
 s.frame_start,s.frame_end=1,len(f); s.view_settings.view_transform='Standard'; s.view_settings.look='None'
 e=s.sequence_editor_create(); q=e.strips if hasattr(e,'strips') else e.sequences
+for n in dir(e):
+    if n.startswith('use_cache') or n=='use_prefetch': setattr(e,n,False)          # keep no picture in memory
+bpy.context.preferences.system.memory_cache_limit=256
 i=q.new_image('film',os.path.join(d,f[0]),1,1)
 for x in f[1:]: i.elements.append(x)
 i.frame_final_duration=len(f); q.new_sound('sound',wav,2,1)
