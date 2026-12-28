@@ -865,3 +865,4 @@ Short dated log of what was done each session.
   The video itself is not in git.
 - The trailer is on YouTube (https://youtu.be/fFDNIXe8-wo) and linked at the top of the README.
 - The trailer has a German version of its own (German voices of the game, titles, end card, subtitles). The scripts choose it with `TRAILER_LANG=DE`; the English cut did not change.
+- The German trailer is on YouTube too (https://youtu.be/-V2z8fB-CTk) and linked in the README.
