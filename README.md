@@ -5,6 +5,10 @@ A third-person stealth game made with **Unity 6.3 LTS (URP)** for the CSE 4213 G
 A bored physics student puts on a porcelain mask and turns the science he learned in class into tools of a silent
 rebellion against the army that occupied his academy. One night, five zones, 5–10 minutes.
 
+**[Watch the trailer on YouTube](https://youtu.be/fFDNIXe8-wo)** (1:28)
+
+[![Trailer of AXIOM](docs/images/trailer.jpg)](https://youtu.be/fFDNIXe8-wo)
+
 ![Main menu](docs/images/main_menu.jpg)
 
 | Courtyard | Grand corridor | Capacitor hall |

@@ -863,3 +863,4 @@ Short dated log of what was done each session.
 - Trailer for YouTube (88 s, 1920 x 1080). New: `AXIOM > Art > Record Trailer Scenes` (`Editor/Trailer`) plays 16 moments of the game by itself and films them with up to four cameras
   at once, one picture per frame; the cameras are lines in `Tools/trailer/cameras.txt`. Cut, titles, colours and sound mix are scripts in `Tools/trailer` (see its README).
   The video itself is not in git.
+- The trailer is on YouTube (https://youtu.be/fFDNIXe8-wo) and linked at the top of the README.
