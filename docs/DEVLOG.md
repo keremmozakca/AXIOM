@@ -866,3 +866,6 @@ Short dated log of what was done each session.
 - The trailer is on YouTube (https://youtu.be/fFDNIXe8-wo) and linked at the top of the README.
 - The trailer has a German version of its own (German voices of the game, titles, end card, subtitles). The scripts choose it with `TRAILER_LANG=DE`; the English cut did not change.
 - The German trailer is on YouTube too (https://youtu.be/-V2z8fB-CTk) and linked in the README.
+- New check for the gameplay video: `AXIOM > Debug > Check Video Route` starts Play itself and tries four moments with every guard and civilian awake.
+  4 of 4: takedown, drag and hide at the dormitory door (10 s, nobody noticed); Mesmer in the Grand Corridor from 13.9 m; Volta and a takedown in the
+  Laboratory; shot in the open Courtyard (first hit after 9 s, dead after 22 s).
