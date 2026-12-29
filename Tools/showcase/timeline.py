@@ -2,8 +2,9 @@
 # A chapter: n (number), title, points, shots. A shot: clip (folder in Screenshots/Showcase), at (from this second), dur (seconds), text,
 # panel (see panel.py), and if wanted: second=True (a second camera in the corner), view='outside' (that camera large), zoom/cx/cy/push,
 # speed, tag, card (drawn by cards.py), wipe (one picture in two languages), whole=True (fills the screen), cut=True (no dissolve), gain (sound).
+AUTHOR='Kerem Özakça - 220315059'
 TRAILER='https://youtu.be/fFDNIXe8-wo'
-GAMEPLAY=''      # the link of the full gameplay video: put it here, then draw the last seconds again (see README.md)
+TRAILER_DE='https://youtu.be/-V2z8fB-CTk'; GAMEPLAY='https://youtu.be/vHSblBXqQmY'      # the link of the full gameplay video: put it here, then draw the last seconds again (see README.md)
 CREDITS=['Music: “Long Note One”, “Gloom Horizon” and “Evil March”','by Kevin MacLeod (incompetech.com), CC BY 4.0','“Lament” by peastman (opengameart.org), CC BY 3.0','All voices are synthetic','Captured from the real game, in Play mode']
 def S(clip=None,at=0,dur=3,text=None,panel=None,**k): return dict(clip=clip,at=at,dur=dur,text=text,panel=panel,**k)
 SEE=('legend',['cone','side','near','ray','wall']); HEAR=('legend',['noise','radio','path','cone'])

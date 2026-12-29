@@ -1,5 +1,5 @@
 # cards.py : pictures that are drawn, not filmed: title, list of chapters, the guard's state machine, the event channels, the numbers of
-# the Profiler and the end card with the two QR codes. draw(name, seconds since its start, its length, width, height) -> picture
+# the Profiler and the end card with the QR codes. draw(name, seconds since its start, its length, width, height) -> picture
 import functools,math,os
 from PIL import Image,ImageDraw,ImageFilter
 import panel,qr,timeline
@@ -81,21 +81,20 @@ def code(link,size):
         for c in range(qr.N):
             if m[r,c]: x,y=(c+4)*s,(r+4)*s; d.rectangle((x,y,x+s-1,y+s-1),fill=(14,15,24))
     return q
-def picture(name,size):                                # a QR code given as a picture: Tools/showcase/qr_trailer.png, qr_gameplay.png
+def picture(name,size):                                # a QR code given as a picture: Tools/showcase/qr_*.png
     p=os.path.join(os.path.dirname(os.path.abspath(__file__)),name)
     if not os.path.exists(p): return None
     q=Image.open(p).convert('RGBA'); b=Image.new('RGBA',q.size,(255,255,255,255)); b.alpha_composite(q); b=b.convert('RGB'); b.thumbnail((size,size),Image.LANCZOS) if max(b.size)>size else None
     return b if max(b.size)>=size else b.resize((size*b.width//max(b.size),size*b.height//max(b.size)),Image.LANCZOS)
 def end(u,l,w,h):
-    im=Image.new('RGB',(w,h),NIGHT); d=ImageDraw.Draw(im); c=w/2; three(d,c,120,24); spaced(d,c,300,'AXIOM',font('Cinzel-Bold',120),30,GOLD); spaced(d,c,362,'THEOREM OF REBELLION',font('Cinzel-Regular',32),11,PALE); spaced(d,c,480,'A STUDENT GAME MADE WITH UNITY',font('Cinzel-Bold',40),9,GOLD)
-    f=font('EBGaramond-Regular',26)
-    for i,t in enumerate(timeline.CREDITS): d.text((c,700+i*39),t,font=f,fill=(205,196,180),anchor='mm')
-    for x,t,link,given in ((60,'WATCH THE TRAILER',timeline.TRAILER,'qr_trailer.png'),(w-60-370,'WATCH THE FULL GAMEPLAY',timeline.GAMEPLAY,'qr_gameplay.png')):
-        d.text((x+185,592),t,font=font('Cinzel-Bold',25),fill=GOLD,anchor='mm')
-        q=picture(given,370)
-        if q: im.paste(q,(x+(370-q.width)//2,620+(370-q.height)//2))
-        elif link: q=code(link,370); im.paste(q,(x+(370-q.width)//2,620))
-        else: d.rectangle((x,620,x+370,990),outline=DIM,width=2); d.text((x+185,805),'link follows',font=f,fill=DIM,anchor='mm')
-        if link: d.text((x+185,1022),link.replace('https://',''),font=f,fill=PALE,anchor='mm')
+    im=Image.new('RGB',(w,h),NIGHT); d=ImageDraw.Draw(im); c=w/2; three(d,c,120,24); spaced(d,c,300,'AXIOM',font('Cinzel-Bold',120),30,GOLD); spaced(d,c,362,'THEOREM OF REBELLION',font('Cinzel-Regular',32),11,PALE); spaced(d,c,480,'A STUDENT GAME MADE WITH UNITY',font('Cinzel-Bold',40),9,GOLD); d.text((c,540),timeline.AUTHOR,font=font('Cinzel-Regular',34),fill=PALE,anchor='mm')
+    f=font('EBGaramond-Regular',26); Q=300
+    for i,t in enumerate(timeline.CREDITS): d.text((1128,742+i*39),t,font=f,fill=(205,196,180),anchor='mm')
+    for x,t,link,given in ((60,'WATCH THE TRAILER',timeline.TRAILER,'qr_trailer.png'),(396,'TRAILER AUF DEUTSCH',timeline.TRAILER_DE,'qr_trailer_de.png'),(w-60-Q,'WATCH THE FULL GAMEPLAY',timeline.GAMEPLAY,'qr_gameplay.png')):
+        d.text((x+Q/2,640),t,font=font('Cinzel-Bold',22),fill=GOLD,anchor='mm')
+        q=picture(given,Q) or (code(link,Q) if link else None)
+        if q: im.paste(q,(x+(Q-q.width)//2,668+(Q-q.height)//2))
+        else: d.rectangle((x,668,x+Q,668+Q),outline=DIM,width=2); d.text((x+Q/2,668+Q/2),'link follows',font=f,fill=DIM,anchor='mm')
+        if link: d.text((x+Q/2,1000),link.replace('https://',''),font=f,fill=PALE,anchor='mm')
     return im
 def draw(name,u,l,w,h): return globals()[name](u,l,w,h)

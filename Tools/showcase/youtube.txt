@@ -4,6 +4,8 @@ Every feature of AXIOM, a third-person stealth game made with Unity 6.3 LTS (URP
 The guards’ senses are drawn into the picture: sight cones, rays, noise rings, radio calls and NavMesh paths. A virtual Xbox controller plays the real game.
 
 Trailer: https://youtu.be/fFDNIXe8-wo
+Trailer auf Deutsch: https://youtu.be/-V2z8fB-CTk
+Full gameplay: https://youtu.be/vHSblBXqQmY
 
 0:00 Title
 0:13 Opening film

@@ -18,5 +18,5 @@ A video that shows every criterion of the rubric for about 30 seconds. The game 
 | `sheet.py` | A contact sheet of clips |
 | `Assets/_Project/Editor/Showcase/` | The recorder: gamepad, scenes, drawn senses, data for the panel |
 
-**Other QR codes:** put them as `qr_trailer.png` and `qr_gameplay.png` into this folder (or change `TRAILER` and `GAMEPLAY` in `timeline.py`), draw only the end card again
+**Other QR codes:** put them as `qr_trailer.png`, `qr_trailer_de.png` and `qr_gameplay.png` into this folder (or change `TRAILER` and `GAMEPLAY` in `timeline.py`), draw only the end card again
 (`python timeline.py` prints when it begins; 30 frames are one second) and repeat step 5.

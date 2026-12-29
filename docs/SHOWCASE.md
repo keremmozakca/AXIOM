@@ -26,7 +26,7 @@ a virtual Xbox controller plays, and the guards decide for themselves. How it is
 | 6:40 | 14. Code architecture | 7 points |
 | 7:02 | 15. Build and performance | 5 points |
 | 7:18 | 16. Closing film |  |
-| 7:56 | End card: trailer and full gameplay as QR codes |  |
+| 7:56 | End card: both trailers and the full gameplay as QR codes |  |
 
 ## 1. Opening film (0:13 to 0:40)
 
