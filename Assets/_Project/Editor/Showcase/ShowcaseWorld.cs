@@ -1,6 +1,8 @@
 // SHOWCASE WORLD — the scenes about AXIOM and his world: movement and camera, the five zones with their NavMesh and light boxes,
 // levers, notes, fuse box, doors and capacitor, the Volta trap, takedown and dragging, the music layers and the volume sliders.
 using System.Linq;
+using System.Reflection;
+using Axiom.Audio;
 using Axiom.AI;
 using Axiom.AI.Civilian;
 using Axiom.AI.Guard;
@@ -215,14 +217,16 @@ namespace Axiom.EditorTools
             var alert = Object.FindFirstObjectByType<AlertLevelManager>();
             GuardBrain guard = s.Guard("Guard_Theatre");
             s.Wake(guard.name);
-            await s.Put(new Vector3(-24f, 0f, 23.5f), 90f);
+            var layers = (AudioSource[])typeof(MusicLayerController).GetField("layers", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(Object.FindFirstObjectByType<MusicLayerController>());
+            await s.Until(() => layers[0].volume > 0.75f, 60f); // the mask moment holds the Tense layer for a while
+            await s.Put(new Vector3(-18.5f, 0f, 23.5f), 90f);
             s.Film.Start("aud.layers");
             await s.Sec(3.5f, () => s.Walk(Vector3.right));
             var listener = guard.GetComponentInChildren<INoiseListener>();
             listener.OnNoise(new NoiseEvent(guard.transform.position + guard.transform.forward * 3f, 10f, NoiseType.Resonator, null));
             await s.Sec(5f, () => s.Walk(Vector3.right));
             alert.RaiseGeneralAlarm(30f);
-            await s.Sec(6f, () => s.Walk(Vector3.right, s.Player.position.x < 18f));
+            await s.Sec(6f, () => s.Walk(Vector3.right, s.Player.position.x < 20f));
             s.Pad.Stop();
             s.Film.Start("aud.sliders");
             await Sec(0.6f);

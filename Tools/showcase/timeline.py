@@ -75,7 +75,7 @@ CHAPTERS=[
   S('phy.overload',2.9,4.2,'The capacitor blows up: flash, sparks, camera shake, and the lights go out.'),
   S('anim.drag',0,5.9,'He drags the body backwards and hides it under a canvas sheet.',second=True,view='outside')]),
  dict(n='13',title='Audio',points='5 points',shots=[
-  S('aud.layers',2.1,12.0,'Three music layers follow the alert level: calm, search, alarm. Listen to them cross-fade.',['pad','music','feed']),
+  S('aud.layers',1.2,12.0,'Three music layers follow the alert level: calm, search, alarm. Listen to them cross-fade.',['pad','music','feed']),
   S('aud.sliders',0.2,7.0,'Four volume sliders work on the Audio Mixer. Steps, calls and machines are 3D sounds.',['menu','music'])]),
  dict(n='14',title='Code architecture',points='7 points',shots=[
   S(card='channels',dur=8.0,text='Small components that do not know each other. They talk through ScriptableObject event channels and interfaces.',panel=[F('Rules of the code','One job per component.','Values in ScriptableObjects.','No Find or GetComponent in Update.','Interfaces: IInteractable, IDamageable, IStunnable, ICommandable, INoiseListener.')]),

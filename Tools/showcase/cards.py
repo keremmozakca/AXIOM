@@ -29,7 +29,7 @@ def agenda(u,l,w,h):
     for i,(a,C) in enumerate(L):
         k=ease((u-.25-i*.09)/.4); x=150+(i//n)*850; y=215+(i%n)*(790/n); col=lambda c:tuple(int(NIGHT[j]*(1-k)+c[j]*k) for j in range(3))
         d.text((x,y),'%d:%02d'%(a//60,a%60),font=font('EBGaramond-Regular',30),fill=col((168,160,142)),anchor='lm'); d.text((x+95,y),C['title'],font=font('EBGaramond-Bold',35),fill=col(PALE),anchor='lm')
-        if C.get('points'): d.text((x+770,y),C['points'],font=font('Cinzel-Bold',22),fill=col(GOLD),anchor='rm')
+        if C.get('points'): d.text((x+770,y),C['points'].split(',')[0],font=font('Cinzel-Bold',22),fill=col(GOLD),anchor='rm')
     return im
 NODE={'Patrol':(.13,.44,GREEN,'walks his round'),'Listen':(.13,.76,(230,220,130),'somebody else goes'),'Suspicious':(.36,.23,(236,206,90),'stops and turns'),'Investigate':(.36,.62,(240,190,80),'walks to the place'),
  'Chase':(.62,.23,(236,110,60),'runs, calls the others'),'Attack':(.86,.23,RED,'pistol or baton'),'Search':(.62,.62,ORANGE,'three places, 15 s'),'Commanded':(.36,.89,(200,140,236),'Mesmer Lens'),'Stunned':(.62,.89,CYAN,'Volta trap, 7 s'),'Unconscious':(.86,.72,(160,160,172),'takedown')}
