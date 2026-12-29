@@ -1,0 +1,32 @@
+AXIOM: Theorem of Rebellion | Feature Showcase
+
+Every feature of AXIOM, a third-person stealth game made with Unity 6.3 LTS (URP) for CSE 4213 Game Programming (3D track).
+The guards’ senses are drawn into the picture: sight cones, rays, noise rings, radio calls and NavMesh paths. A virtual Xbox controller plays the real game.
+
+Trailer: https://youtu.be/fFDNIXe8-wo
+
+0:00 Title
+0:13 Opening film
+0:40 The last lecture
+1:15 Player and camera
+1:35 NPC and enemy AI: sight
+2:07 NPC and enemy AI: teamwork
+2:39 Civilians and the Mesmer Lens
+3:19 Core loop and game state
+3:45 Level and environment
+4:17 Physics and interaction
+4:49 User interface and controls
+5:17 Two languages
+5:55 Animation and feedback
+6:21 Audio
+6:40 Code architecture
+7:02 Build and performance
+7:18 Closing film
+7:56 Links
+
+Music: “Long Note One”, “Gloom Horizon” and “Evil March”
+by Kevin MacLeod (incompetech.com), CC BY 4.0
+“Lament” by peastman (opengameart.org), CC BY 3.0
+All voices are synthetic
+Captured from the real game, in Play mode
+Licences: https://creativecommons.org/licenses/by/4.0/ and https://creativecommons.org/licenses/by/3.0/

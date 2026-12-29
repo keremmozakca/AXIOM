@@ -1,0 +1,4 @@
+# Which scenes "AXIOM > Art > Record Showcase Scenes" plays and films (see ShowcaseRecorder.cs).
+menu language language_game glyphs loop demo films films_german closing
+sight light hearing chase body student janitor professors mesmer tweak
+player level physics volta takedown audio

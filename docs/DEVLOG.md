@@ -869,3 +869,9 @@ Short dated log of what was done each session.
 - New check for the gameplay video: `AXIOM > Debug > Check Video Route` starts Play itself and tries four moments with every guard and civilian awake.
   4 of 4: takedown, drag and hide at the dormitory door (10 s, nobody noticed); Mesmer in the Grand Corridor from 13.9 m; Volta and a takedown in the
   Laboratory; shot in the open Courtyard (first hit after 9 s, dead after 22 s).
+
+## 2026-12-30
+
+- Showcase video: about 30 seconds for each criterion of the rubric, with a short text below. New: `AXIOM > Art > Record Showcase Scenes` (`Editor/Showcase`) plays the game with a
+  virtual Xbox controller, films it (player view and outside view) and draws the senses of the guards from their real values: sight cone, rays, noise rings, radio calls, paths, NavMesh.
+  Cut, captions, panels, QR codes and sound are scripts in `Tools/showcase`; the timeline is `docs/SHOWCASE.md`. No code, scene or asset of the game was changed. The video is not in git.
